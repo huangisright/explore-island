@@ -45,6 +45,7 @@ th{font-size:12.5px;color:var(--ink-3);letter-spacing:.06em;position:sticky;top:
 .tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-3);white-space:nowrap}
 .tag.ok{border-color:var(--green);color:var(--green)}
 .tag.no{border-color:var(--orange);color:var(--orange)}
+.sure div{margin:3px 0;font-size:14px;line-height:1.6}
 .bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin:6px 0 4px}
 .bars i{display:block;height:14px;border-radius:3px;background:var(--indigo)}
 .pred{color:var(--indigo)} .obs{color:var(--ink)}
@@ -365,6 +366,7 @@ function drawRecords() {
   drawRecordsBody();
 }
 const cfg = () => U.find(u => u.slug === unitSlug);
+const CONF = { sure: "有把握", unsure: "不太確定" };
 function predText(c, s) {
   const parts = [];
   if (c.opts && s.opts && s.opts.length) parts.push(s.opts.map(i => c.opts[i]).join("、"));
@@ -404,14 +406,25 @@ function drawRecordsBody() {
     const cnt = c.opts.map(() => 0); let n = 0;
     people.forEach(({ S }) => { const s = S && S.st && S.st[station]; if (s && s.locked) { n++; (s.opts || []).forEach(j => cnt[j]++); } });
     h += '<p class="muted">預測選項（' + n + " 人送出" + (c.multi ? "，可複選" : "") + "）</p>" + bars(c.opts.map((o, j) => [o, cnt[j]]), n);
+    // 每個選項裡，有把握的是誰：選錯又有把握的，就是要找的人
+    const sureBy = c.opts.map(() => []);
+    people.forEach(({ r, S }) => { const s = S && S.st && S.st[station]; if (s && s.locked && s.conf === "sure") (s.opts || []).forEach(j => sureBy[j].push(r.name)); });
+    if (sureBy.some(a => a.length)) h += '<p class="muted" style="margin-top:12px">選了這一項而且「有把握」的人</p><div class="sure">' +
+      c.opts.map((o, j) => sureBy[j].length ? "<div><b>" + esc(o) + "</b>　" + sureBy[j].map(esc).join("、") + "</div>" : "").join("") + "</div>";
+  }
+  if (c.mode === "predict") {
+    const k = { sure: 0, unsure: 0, none: 0 };
+    people.forEach(({ S }) => { const s = S && S.st && S.st[station]; if (s && s.locked) k[s.conf === "sure" || s.conf === "unsure" ? s.conf : "none"]++; });
+    h += '<p class="muted" style="margin-top:12px">把握程度：有把握 ' + k.sure + " 人、不太確定 " + k.unsure + " 人" + (k.none ? "、沒填 " + k.none + " 人（這個功能上線前送出的）" : "") + "</p>";
   }
   h += '<p class="muted" style="margin-top:12px">觀察題：' + esc(c.obs) + "</p></div>";
-  h += '<div class="card scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>預測</th><th>看到的</th><th>最後存檔</th></tr></thead><tbody>';
+  h += '<div class="card scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>預測</th><th>把握</th><th>看到的</th><th>最後存檔</th></tr></thead><tbody>';
   people.forEach(({ r, S, in: inn }) => {
     const s = S && S.st && S.st[station];
+    const cf = s && s.locked && CONF[s.conf] ? '<span class="tag' + (s.conf === "sure" ? " ok" : "") + '">' + CONF[s.conf] + "</span>" : "";
     const pr = c.mode !== "predict" ? '<span class="empty">—</span>' : s && s.locked ? '<span class="pred">' + esc(predText(c, s)) + "</span>" : '<span class="empty">' + (inn ? "還沒寫" : "還沒登入過") + "</span>";
     const ob = s && s.done ? '<span class="obs">' + esc(s.obs) + "</span>" : '<span class="empty">還沒寫</span>';
-    h += "<tr><td>" + esc(r.cls) + "</td><td>" + esc(r.seat) + "</td><td>" + esc(r.name) + "</td><td>" + pr + "</td><td>" + ob + '</td><td class="time" title="' + esc(fmt(S && S.updated, 1)) + '">' + esc(ago(S && S.updated)) + "</td></tr>";
+    h += "<tr><td>" + esc(r.cls) + "</td><td>" + esc(r.seat) + "</td><td>" + esc(r.name) + "</td><td>" + pr + "</td><td>" + cf + "</td><td>" + ob + '</td><td class="time" title="' + esc(fmt(S && S.updated, 1)) + '">' + esc(ago(S && S.updated)) + "</td></tr>";
   });
   b.innerHTML = h + "</tbody></table></div>";
 }
@@ -431,7 +444,7 @@ function exportUnit() {
       C.quiz.filter((q, i) => qz[i] && qz[i].tried && qz[i].tried[0] === q.ans).length,
       fmt(S.stampAt, 1), fmt(S.updated, 1)];
     ids.forEach(id => { const c = C.stations[id], s = st[id];
-      if (c.mode === "predict") row.push(s && s.locked ? predText(c, s) : "");
+      if (c.mode === "predict") row.push(s && s.locked ? predText(c, s) + (CONF[s.conf] ? "（" + CONF[s.conf] + "）" : "") : "");
       row.push(s && s.done ? (s.obs || "") : ""); });
     C.quiz.forEach((q, i) => { const t = qz[i] && qz[i].tried; row.push(t && t.length ? q.opts[t[0]] + (t[0] === q.ans ? "（對）" : "") : ""); });
     rows.push(row);
