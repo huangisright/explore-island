@@ -130,9 +130,72 @@ function makeCover(bar) {
   };
 }
 
+/* ---------- 預測的把握程度＋記錄後的對照（2026-11-29） ----------
+   放在這裡而不是 island.js：island.js 內嵌在每一個章節頁，改它要重產全部頁面；這支是共用檔。
+   資料存在原本那份紀錄裡：S.st[站].conf ＝ "sure"（有把握）／"unsure"（不太確定），老師頁讀得到。 */
+const CONF = { sure: "有把握", unsure: "不太確定" };
+function predictPlus() {
+  const API = window.ISLAND_API, C = API.config;
+  if (!document.getElementById("isl-plus-css")) {
+    const css = document.createElement("style"); css.id = "isl-plus-css";
+    css.textContent = `.isl-conf{margin:0;padding:10px 22px 14px;background:var(--indigo-soft);border-bottom:1px solid var(--edge-soft);font-size:14.5px;color:var(--ink)}
+    .isl-conf .isl-k{font-size:12.5px;letter-spacing:.14em;font-weight:700;color:var(--indigo);margin-bottom:6px}
+    .isl-conf label{display:inline-flex;align-items:center;gap:6px;margin:2px 18px 2px 0;cursor:pointer}
+    .isl-conf .warn{color:var(--orange);font-weight:700;margin-left:4px}
+    .isl-cmp{margin:6px 10px 0;padding:10px 16px;border:1.5px dashed var(--indigo);border-radius:6px;font-size:14.5px;color:var(--ink-2);background:var(--card)}
+    .isl-cmp b{color:var(--indigo)} .isl-cmp .tag{display:inline-block;font-size:12.5px;padding:0 8px;border-radius:9px;border:1px solid var(--edge);margin-left:4px}
+    @media print{.isl-conf{display:none!important}}`;
+    document.head.appendChild(css);
+  }
+  Object.keys(C.stations).forEach(id => {
+    const cfg = C.stations[id], lab = document.getElementById(id);
+    if (!lab || cfg.mode !== "predict" || !lab._islRender || lab._islPlus) return;
+    lab._islPlus = true;
+    const orig = lab._islRender;
+    const pbox = lab.querySelector(".lab-head").nextElementSibling;   // island.js 把預測框放在 .lab-head 正後面
+    const foot = lab.querySelector(".lab-foot"), obox = lab.querySelector(".isl-obs");
+    const s = () => API.state().st[id] || {};
+    const conf = document.createElement("div"); conf.className = "isl-conf";
+    pbox.after(conf);
+    const cmp = document.createElement("div"); cmp.className = "isl-cmp";
+    if (foot) foot.before(cmp); else (obox || pbox).after(cmp);
+    const touch = () => { const ta = pbox.querySelector("textarea"); if (ta) ta.dispatchEvent(new Event("input", { bubbles: true })); };  // 借 island.js 的存檔
+    // 沒選把握程度，就攔下「預測寫好了」那一鍵
+    pbox.addEventListener("click", e => {
+      if (!e.target.closest(".isl-btn.primary") || s().locked || s().conf) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const w = conf.querySelector(".warn"); if (w) w.textContent = "還差這一格：選一個";
+    }, true);
+    const draw = () => {
+      const x = s();
+      if (x.locked) {
+        conf.hidden = true;
+        const mine = pbox.querySelector(".isl-mine b");
+        if (mine && x.conf && !pbox.querySelector(".isl-mine .tag")) mine.insertAdjacentHTML("afterend", '<span class="tag">' + CONF[x.conf] + "</span>");
+      } else {
+        conf.hidden = false;
+        conf.innerHTML = '<div class="isl-k">這個預測，你有幾分把握？</div>' +
+          Object.keys(CONF).map(k => '<label><input type="radio" name="cf-' + id + '" value="' + k + '"' + (x.conf === k ? " checked" : "") + "> " + CONF[k] + "</label>").join("") +
+          '<span class="warn"></span>';
+        conf.querySelectorAll("input").forEach(r => r.onchange = () => {
+          const st = API.state(); st.st[id] = st.st[id] || {}; st.st[id].conf = r.value;
+          conf.querySelector(".warn").textContent = ""; touch();
+        });
+      }
+      const show = x.locked && x.done;
+      cmp.hidden = !show;
+      if (show) cmp.innerHTML = "<div>對照一下：你原本猜的是 <b>" + esc(x.pt || "") + "</b>" + (x.conf ? '<span class="tag">' + CONF[x.conf] + "</span>" : "") + "</div>" +
+        "<div>" + (foot ? "看完下面這一段，" : "") + "哪裡和你想的一樣？哪裡不一樣？猜錯的地方，往往就是這一站最值得記住的地方。</div>";
+    };
+    lab._islRender = () => { orig(); draw(); };
+    draw();
+  });
+}
+
 /* ---------- 單元頁 ---------- */
 function unitPage(gated) {
   const API = window.ISLAND_API;
+  try { predictPlus(); } catch (e) { console.error(e); }
   const C = API.config, store = API.store;
   const anonKey = "isl:" + C.slug;
   const bar = authBar(API.progressBox);
