@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>報告島｜一線數光</title>
+<title>一線之外｜一線數光</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="report.css">
@@ -13,13 +13,13 @@
 <header class="top">
   <a class="back" href="index.html">← 回地圖</a>
   <a class="navr" href="report-show.html">展示廳 →</a>
-  <h1>報告島</h1>
+  <h1>一線之外</h1>
   <p class="say">一章上完，從那一章的六題裡選一題，做一頁海報，上台說給大家聽。</p>
 </header>
 <div class="steps">
   <div><b>1. 選題</b><p>先選章，再從六題裡挑一題。同一題可以好幾個人選。</p></div>
   <div><b>2. 做海報</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></div>
-  <div><b>3. 交上來</b><p>拍照或上傳圖檔（最多 3 張），也可以附 Canva／雲端連結。截止前都能改。</p></div>
+  <div><b>3. 交上來</b><p>拍照或上傳圖檔（最多 3 張），也可以附 Canva／雲端連結；交之前先用五件事替自己打分數。截止前都能改。</p></div>
   <div><b>4. 上台</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
 </div>
 <section class="sketch guide" id="guide"></section>
@@ -41,7 +41,8 @@ import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from 
 const $ = id => document.getElementById(id);
 const bar = authBar($("main"));
 let user = null, me = null, staff = "", mine = {}, sem = "", chap = "", counts = null, names = {}, ext = {}, grade = null, unsub = null;
-let draft = null;          // 這一章正在編輯的內容 { concl, link, imgs:[{show, thumb, full, fresh}] , dirty }
+let selfEv = null;        // 這一章存好的自評 { s:{r0..r4}, why:{r0..r4} }
+let draft = null;          // 這一章正在編輯的內容 { concl, link, imgs:[{show, thumb, full, fresh}], self:{s, why}, dirty }
 let busy = false, msg = "";
 
 /* ---------- 登入 ---------- */
@@ -110,7 +111,7 @@ async function openChap(id, keep) {
   const changed = chap !== id;
   chap = id; if (c.sem !== sem) { sem = c.sem; drawSems(); }
   drawChaps();
-  if (changed || !keep) { draft = null; grade = null; counts = null; }
+  if (changed || !keep) { draft = null; grade = null; counts = null; selfEv = null; }
   if (unsub) { unsub(); unsub = null; }
   ext = {};
   if (me || staff) {
@@ -128,7 +129,10 @@ async function openChap(id, keep) {
 
 async function loadDraft() {
   const m = mine[chap];
-  draft = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], dirty: false };
+  draft = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {} }, dirty: false };
+  selfEv = null;
+  if (m) { try { const d = await getDoc(selfRef()); if (d.exists()) selfEv = d.data(); } catch (e) {} }
+  if (selfEv) draft.self = { s: { ...(selfEv.s || {}) }, why: { ...(selfEv.why || {}) } };
   if (m && m.n) {
     for (let i = 0; i < m.n; i++) {
       try { const d = await getDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))); if (d.exists()) draft.imgs.push({ show: d.data().data, thumb: i === 0 ? m.thumb : "", fresh: false }); }
@@ -147,7 +151,7 @@ function drawChap() {
     else h += '<div class="banner"><b>輪到你上台了！</b><span>同學正在展示廳看你的海報。</span></div>';
   }
   if (me) h += draft ? mineCard(c, m, lock) : '<div class="sketch2 muted">載入中…</div>';
-  if (grade) h += gradeCard(grade);
+  if (grade) h += gradeCard(grade, selfEv);
   h += '<div class="qs">' + c.qs.map((x, i) => {
     const pickBtn = me && !lock ? (m && m.q === i ? '<span class="pill ok">✓ 我選的題</span>' : '<button class="ghost" data-q="' + i + '">選這題</button>') : "";
     const n = counts ? counts[i] || 0 : null;
@@ -175,6 +179,7 @@ function mineCard(c, m, lock) {
     if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
     h += '<div class="imgs">' + draft.imgs.map(im => '<figure><img src="' + im.show + '" alt=""></figure>').join("") + "</div>";
     if (m.link) h += '<p><a href="' + esc(m.link) + '" target="_blank" rel="noopener">海報連結 →</a></p>';
+    if (selfEv && !grade) h += selfTable(selfEv);
     return h + "</div>";
   }
   h += '<div class="field"><label for="fc">一句話的結論 <span class="muted">（海報上最顯眼的那一句，120 字以內）</span></label><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
@@ -182,6 +187,7 @@ function mineCard(c, m, lock) {
     draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="第 ' + (i + 1) + ' 張"><button data-del="' + i + '" title="拿掉這張">✕</button></figure>').join("") +
     (draft.imgs.length < 3 ? '<div class="add" id="add">＋ 拍照或選圖檔</div>' : "") + "</div></div>" +
     '<div class="field"><label for="fl">海報連結 <span class="muted">（選填：Canva、Google 簡報、雲端硬碟的分享連結）</span></label><input type="url" id="fl" placeholder="https://" value="' + esc(draft.link) + '"></div>' +
+    selfForm() +
     '<details class="more chk"><summary>送出前，自己對一次</summary><ul>' +
       POSTER_MUST.map(t => "<li><label><input type=\"checkbox\"> " + esc(t) + "</label></li>").join("") +
       '<li><label><input type="checkbox"> 這一題的「報告裡要有」都放進去了</label></li></ul></details>' +
@@ -194,6 +200,16 @@ function wireMine(c, m, lock) {
   $("fl").oninput = e => { draft.link = e.target.value.trim(); draft.dirty = true; };
   const add = $("add"); if (add) add.onclick = () => $("pick").click();
   $("imgs").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => { draft.imgs.splice(+b.dataset.del, 1); draft.dirty = true; drawChap(); });
+  $("mine").querySelectorAll(".se").forEach(se => {
+    const k = "r" + se.dataset.i;
+    se.querySelectorAll(".lv button").forEach(b => b.onclick = () => {
+      const n = +b.dataset.n;
+      draft.self.s[k] = draft.self.s[k] === n ? 0 : n; if (!draft.self.s[k]) delete draft.self.s[k];
+      se.querySelectorAll(".lv button").forEach(x => x.classList.toggle("on", draft.self.s[k] === +x.dataset.n));
+      se.classList.remove("miss"); draft.dirty = true;
+    });
+    se.querySelector(".why").oninput = e => { draft.self.why[k] = e.target.value; se.classList.remove("miss"); draft.dirty = true; };
+  });
   $("send").onclick = submit;
   $("drop").onclick = dropPick;
 }
@@ -210,15 +226,45 @@ $("pick").onchange = async e => {
 };
 function setMsg(t, cls) { msg = t; const e = $("msg"); if (e) { e.textContent = t; e.className = cls || "muted"; } }
 
-function gradeCard(g) {
+function gradeCard(g, se) {
   const s = g.s || {};
-  const rows = RUBRIC.map((r, i) => "<tr><td>" + esc(r) + "</td><td><b>" + esc(LEVEL[s["r" + i]] || "—") + "</b></td></tr>").join("");
-  return '<div class="sketch gradebox"><b style="font-size:18px">老師的回饋</b><table style="margin:6px 0">' + rows + "</table>" +
+  if (!se) {
+    const rows = RUBRIC.map((r, i) => "<tr><td>" + esc(r) + "</td><td><b>" + esc(LEVEL[s["r" + i]] || "—") + "</b></td></tr>").join("");
+    return '<div class="sketch gradebox"><b style="font-size:18px">老師的回饋</b><table style="margin:6px 0">' + rows + "</table>" +
+      (g.comment ? '<p style="margin:4px 0;white-space:pre-wrap">' + esc(g.comment) + "</p>" : "") + "</div>";
+  }
+  const ss = se.s || {}, why = se.why || {};
+  let nd = 0;
+  const rows = RUBRIC.map((r, i) => {
+    const a = ss["r" + i] || 0, b = s["r" + i] || 0, diff = a && b && a !== b; if (diff) nd++;
+    return '<tr class="' + (diff ? "diff" : "") + '"><th>' + esc(r) + '</th><td class="lvl">' + esc(LEVEL[a] || "—") + '</td><td class="lvl">' + esc(LEVEL[b] || "—") + '</td><td class="why">' + esc(why["r" + i] || "") + "</td></tr>";
+  }).join("");
+  return '<div class="sketch gradebox"><b style="font-size:18px">老師的回饋，對照你的自評</b>' +
+    '<table class="cmp"><thead><tr><th></th><th>我的自評</th><th>老師</th><th>我當時的理由</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+    '<p class="muted" style="margin:2px 0 6px">' + (nd ? "有 " + nd + " 項你和老師看的不一樣（橘色）。想一想：是誰看到了對方沒看到的地方？" : "五項你和老師看的都一樣。") + "</p>" +
     (g.comment ? '<p style="margin:4px 0;white-space:pre-wrap">' + esc(g.comment) + "</p>" : "") + "</div>";
+}
+/* 自評表單：跟老師同一套五件事，每項選一格＋一句理由 */
+function selfForm() {
+  const sv = draft.self;
+  return '<div class="selfev"><b style="font-size:17px">交之前，先替自己打分數</b>' +
+    '<p class="muted" style="margin:2px 0 4px">跟老師評分同一套五件事。每一項選一格，再寫一句「為什麼」：指出海報上哪裡讓你這樣判斷。只有你和老師看得到。</p>' +
+    RUBRIC.map((r, i) => {
+      const k = "r" + i;
+      return '<div class="se" data-i="' + i + '"><div class="se-h"><b>' + esc(r) + '</b><span class="lv">' +
+        [1, 2, 3].map(n => '<button type="button" data-n="' + n + '"' + (sv.s[k] === n ? ' class="on"' : "") + ">" + LEVEL[n] + "</button>").join("") + "</span></div>" +
+        '<div class="se-d">做到：' + esc(RUBRIC_DESC[i][0]) + "　很好：" + esc(RUBRIC_DESC[i][1]) + "</div>" +
+        '<input class="why" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.why[k] || "") + '"></div>';
+    }).join("") + "</div>";
+}
+function selfTable(se) {
+  const ss = se.s || {}, why = se.why || {};
+  return '<div class="selfev"><b>我的自評</b><table class="cmp"><tbody>' + RUBRIC.map((r, i) => "<tr><th>" + esc(r) + '</th><td class="lvl">' + esc(LEVEL[ss["r" + i]] || "—") + '</td><td class="why">' + esc(why["r" + i] || "") + "</td></tr>").join("") + "</tbody></table></div>";
 }
 
 /* ---------- 寫入 ---------- */
 const subRef = () => doc(db, "ext", chap, "subs", user.uid);
+const selfRef = () => doc(db, "ext", chap, "self", user.uid);
 function base() { return { name: me.name ?? "", cls: me.cls ?? "", seat: me.seat ?? 0 }; }
 
 async function pickQ(q) {
@@ -236,6 +282,7 @@ async function dropPick() {
   if (!confirm(m.done ? "已經交過了，取消會把交上來的海報一起刪掉。確定？" : "確定取消選題？")) return;
   try {
     for (let i = 0; i < 3; i++) await deleteDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))).catch(() => {});
+    await deleteDoc(selfRef()).catch(() => {}); selfEv = null;
     await deleteDoc(subRef());
     if (counts) counts[m.q]--;
     delete mine[chap]; draft = null; await loadDraft(); drawChaps(); drawChap();
@@ -248,9 +295,16 @@ async function submit() {
   if (!draft.concl) { setMsg("請寫一句話的結論", "warn"); return; }
   if (draft.link && !/^https:\/\/\S+$/.test(draft.link)) { setMsg("連結要以 https:// 開頭", "warn"); return; }
   if (!draft.imgs.length && !draft.link) { setMsg("至少要上傳一張海報照片，或附一個連結", "warn"); return; }
+  const miss = RUBRIC.map((r, i) => i).filter(i => !draft.self.s["r" + i] || !String(draft.self.why["r" + i] || "").trim());
+  $("mine").querySelectorAll(".se").forEach(se => se.classList.toggle("miss", miss.includes(+se.dataset.i)));
+  if (miss.length) { setMsg("自評還有 " + miss.length + " 項沒選，或沒寫理由（橘框）", "warn"); $("mine").querySelector(".se.miss")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   busy = true; $("send").disabled = true; setMsg("上傳中…");
   try {
     const now = new Date().toISOString();
+    const sd = { s: {}, why: {}, updated: now };
+    RUBRIC.forEach((r, i) => { sd.s["r" + i] = draft.self.s["r" + i]; sd.why["r" + i] = String(draft.self.why["r" + i]).trim().slice(0, 80); });
+    let selfOk = true;
+    try { await setDoc(selfRef(), sd); selfEv = sd; } catch (e) { selfOk = false; }
     for (let i = 0; i < draft.imgs.length; i++) await setDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i)), { data: draft.imgs[i].show, updated: now });
     for (let i = draft.imgs.length; i < Math.max(3, (m.n || 0)); i++) await deleteDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))).catch(() => {});
     let thumb = draft.imgs[0] ? (draft.imgs[0].thumb || m.thumb || "") : "";
@@ -259,7 +313,8 @@ async function submit() {
       drive: imgsChanged ? [] : (m.drive || []) };
     await setDoc(subRef(), d);
     mine[chap] = d; draft.dirty = false; draft.imgs.forEach(im => im.fresh = false);
-    busy = false; msg = "✓ 交好了"; drawChaps(); drawChap(); setMsg("✓ 交好了", "ok");
+    const okMsg = selfOk ? "✓ 交好了" : "✓ 海報交好了（自評沒有存到，請告訴老師）";
+    busy = false; msg = okMsg; drawChaps(); drawChap(); setMsg(okMsg, "ok");
     if (imgsChanged && draft.imgs.length && driveReady()) backup(d, draft.imgs.map(im => im.full || im.show));
   } catch (e) {
     busy = false; $("send").disabled = false;

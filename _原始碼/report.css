@@ -1,4 +1,4 @@
-/* 報告島（report.html／report-show.html）共用外觀：沿用入口地圖的手繪紙本風 */
+/* 一線之外（report.html／report-show.html）共用外觀：沿用入口地圖的手繪紙本風 */
 :root{
   color-scheme:light;
   --paper:#fdfcf8; --ink:#1d1d1d; --ink-2:#555; --ink-3:#8a8a8a;
@@ -94,3 +94,20 @@ table.rub tbody th{white-space:nowrap;font-weight:700}
 .chk ul{list-style:none;padding-left:4px;margin:4px 0;font-size:14.5px}
 .chk label{cursor:pointer}
 #mine .need{font-size:14.5px;background:#fbf6e7;border-radius:6px;padding:6px 10px}
+/* 自評（交海報時填，只有本人和老師看得到） */
+.selfev{border-top:1.5px dashed var(--edge);margin-top:14px;padding-top:10px}
+.selfev .se{margin:8px 0 10px}
+.selfev .se-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.selfev .se-h b{min-width:7em}
+.selfev .lv{display:flex;gap:4px}
+.selfev .lv button{padding:1px 12px;font-size:14px;border-width:1.5px;font-weight:600}
+.selfev .lv button.on{background:var(--sand);border-color:var(--ink);border-width:2px}
+.selfev .se-d{font-size:13px;color:var(--ink-3);margin:1px 0 4px}
+.selfev input.why{font-size:15px;padding:5px 9px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;width:100%}
+.selfev .se.miss input.why,.selfev .se.miss .lv button{border-color:var(--orange)}
+table.cmp{border-collapse:collapse;font-size:15px;width:100%;margin:6px 0}
+table.cmp th,table.cmp td{border-bottom:1px dashed var(--edge);padding:4px 10px 4px 0;text-align:left;vertical-align:top}
+table.cmp thead th{font-size:13px;color:var(--ink-3);font-weight:600}
+table.cmp td.why{font-size:13.5px;color:var(--ink-2)}
+table.cmp tr.diff td.lvl{color:var(--orange);font-weight:700}
+table.cmp th,table.cmp td.lvl{white-space:nowrap}

@@ -74,6 +74,7 @@ service cloud.firestore {
     //   ext/{chap}/subs/{uid}/img/{0|1|2}  海報照片（壓縮過的 JPEG，base64）
     //   ext/{chap}/grades/{uid}            老師評分與評語；show == true 之後學生本人才看得到
     //   ext/{chap}/peer/{target}_{rater}   同學互評；只有台上那一位正在報告時才能寫；老師與寫的人看得到
+    //   ext/{chap}/self/{uid}              交海報時的自評（五件事各 1～3＋一句理由）；只有本人和老師看得到
     function extDoc(chap) { return /databases/$(db)/documents/ext/$(chap); }
     function extOpen(chap) { return !exists(extDoc(chap)) || get(extDoc(chap)).data.get('lock', false) != true; }
     function myRoster() { return get(/databases/$(db)/documents/roster/$(myEmail())).data; }
@@ -119,6 +120,15 @@ service cloud.firestore {
           && request.resource.data.comment is string && request.resource.data.comment.size() <= 1000
           && request.resource.data.show is bool;
         allow delete: if isTeacher();
+      }
+
+      match /self/{uid} {
+        allow read: if canView() || isOwner(uid);
+        allow create, update: if isOwner(uid) && rostered() && extOpen(chap)
+          && request.resource.data.keys().hasOnly(['s', 'why', 'updated'])
+          && request.resource.data.s is map && request.resource.data.s.keys().hasOnly(['r0', 'r1', 'r2', 'r3', 'r4'])
+          && request.resource.data.why is map && request.resource.data.why.keys().hasOnly(['r0', 'r1', 'r2', 'r3', 'r4']);
+        allow delete: if (isOwner(uid) && extOpen(chap)) || isTeacher();
       }
 
       match /peer/{pid} {

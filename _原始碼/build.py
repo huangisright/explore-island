@@ -254,7 +254,7 @@ SEM_ID = {"七上": "g7a", "七下": "g7b", "八上": "g8a", "八下": "g8b", "�
 
 
 def build_report(out):
-    """報告島：章後延伸報告（report.html 學生選題繳交、report-show.html 展示與報告現場）。
+    """一線之外：章後延伸報告（report.html 學生選題繳交、report-show.html 展示與報告現場）。
     題庫 ext-questions.json 由學習單設計資料夾的 _原始碼/延伸題庫.json 複製過來（只含學生看得到的欄位，沒有教師備註）。"""
     data = json.loads(read(os.path.join(HERE, "ext-questions.json")))
     chaps = []
