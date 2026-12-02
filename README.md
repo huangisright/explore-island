@@ -4,6 +4,7 @@
 
 - `index.html`：入口地圖
 - `passport.html`：探索紀錄本（同一張地圖，標出走完的島）
+- `kinmen.html`：金門有多大？入口（金門地圖，六個主題標在實際位置）；`km-*.html`：六個主題的紀錄版。原始頁在 `_原始碼/kinmen/`（2026-12-02 從 GiftedMath 搬來，之後改這裡，不改 GiftedMath；GiftedMath 的舊網址會轉到這裡），設定檔 `units_km*.py`
 - `geo.html`：幾何拾光入口（八道光，一道光一個單元）（做好紀錄版的節連到 `gp-u*.html`，其他節連 GiftedMath 的動態頁；星座圖 `geo-stars.html` 先拿掉，原檔留在 `_原始碼/`）；網址加 `#teacher` 開一次，這台電腦才會出現教師視角按鈕。原檔在 `_原始碼/`，build 時原樣複製
 - `g*.html`：30 章單元頁（七上到九下）
 - `teacher.html`：老師頁面（跨章總表、單章紀錄、學生名單；可篩班級、匯出 CSV）

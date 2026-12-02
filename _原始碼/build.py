@@ -17,7 +17,7 @@ import glob, importlib
 
 # 每一章一個設定檔 units_*.py（CFG），依檔名排序
 BUILT = [importlib.import_module(os.path.basename(f)[:-3]).CFG for f in sorted(glob.glob(os.path.join(HERE, "units_*.py")))]
-BUILT.sort(key=lambda c: c.get("course") == "代數拾光")     # 代數拾光排在最後（老師頁的欄位順序）
+BUILT.sort(key=lambda c: {"代數拾光": 1, "金門有多大": 2}.get(c.get("course"), 0))     # 代數拾光、金門有多大排在最後（老師頁的欄位順序）
 GRADES = ["七年級上", "七年級下", "八年級上", "八年級下", "九年級上", "九年級下"]
 # 空殼頁設定：GATED = "ALL" 代表全部單元；TRIAL 是只做試做頁的單元
 GATED = set()
@@ -129,10 +129,17 @@ def build_unit(src_site, out, cfg, content_dir=None):
         s = restructure_gp(s, cfg)
         s = s.replace("<body>", '<body class="gp">', 1)
     # 回目錄改成回紀錄本（原本的 ../index.html 在新資料夾裡指不到）
-    s = re.sub(r'<div class="bk-top">.*?</div>',
-               '<div class="bk-top"><a href="passport.html">← 探索紀錄本</a></div>', s, count=1, flags=re.S)
-    s = re.sub(r'<a class="bk-fab" href="[^"]*"[^>]*>.*?</a>',
-               '<a class="bk-fab" href="passport.html" aria-label="回到探索紀錄本">← 紀錄本</a>', s, count=1, flags=re.S)
+    if cfg.get("course") == KM:
+        s = km_links(s)
+        s = re.sub(r'<div class="bk-top">.*?</div>',
+                   '<div class="bk-top"><a href="kinmen.html">← 金門有多大？</a><span class="bk-sep">｜</span><a href="passport.html">探索紀錄本</a></div>', s, count=1, flags=re.S)
+        s = re.sub(r'<a class="bk-fab" href="[^"]*"[^>]*>.*?</a>',
+                   '<a class="bk-fab" href="kinmen.html" aria-label="回到金門有多大的地圖">← 地圖</a>', s, count=1, flags=re.S)
+    else:
+        s = re.sub(r'<div class="bk-top">.*?</div>',
+                   '<div class="bk-top"><a href="passport.html">← 探索紀錄本</a></div>', s, count=1, flags=re.S)
+        s = re.sub(r'<a class="bk-fab" href="[^"]*"[^>]*>.*?</a>',
+                   '<a class="bk-fab" href="passport.html" aria-label="回到探索紀錄本">← 紀錄本</a>', s, count=1, flags=re.S)
     s = s.replace("數理資優班學習單", "學習單").replace("數理資優班", "")
     for old, new in cfg.get("patches", []):
         assert s.count(old) == 1, ("patch not found once", old[:60])
@@ -187,13 +194,24 @@ def split_page(s, cfg):
 
 GP = "幾何拾光"
 ALG = "代數拾光"
+KM = "金門有多大"
+# 金門有多大：原始頁的檔名 → 一線數光的檔名（2026-12-02 從 GiftedMath 搬來，原始頁在 kinmen/）
+KM_SLUG = {"tp-kinmen-1-school": "km-1-school", "tp-kinmen-2-bus": "km-2-bus", "tp-kinmen-3-jiangong": "km-3-jiangong",
+           "tp-kinmen-4-who-first": "km-4-who-first", "tp-kinmen-5-bridge": "km-5-bridge", "tp-kinmen-6-time-map": "km-6-time-map",
+           "tp-kinmen-isochrone": "kinmen"}
+
+
+def km_links(s):
+    for a, b in KM_SLUG.items():
+        s = s.replace(a + ".html", b + ".html")
+    return s
 NOCFG = ("patches", "restructure", "wrap", "src", "course")
 
 
-def alg_rows():
-    """代數拾光不在 GiftedMath 的目錄頁裡，直接從設定檔（"course": "代數拾光"）排出紀錄本的列。"""
-    return [dict(slug=c["slug"], grade=ALG, kind="專題", ch=c["chap"], title=c["title"])
-            for c in BUILT if c.get("course") == ALG]
+def alg_rows(course=ALG):
+    """代數拾光、金門有多大不在 GiftedMath 的目錄頁裡，直接從設定檔（"course"）排出紀錄本的列。"""
+    return [dict(slug=c["slug"], grade=course, kind="專題", ch=c["chap"], title=c["title"])
+            for c in BUILT if c.get("course") == course]
 
 
 def units_from_index(src_site, grades=None):
@@ -211,7 +229,7 @@ def units_from_index(src_site, grades=None):
 
 
 def build_passport(src_site, out):
-    rows = units_from_index(src_site, GRADES + [GP]) + alg_rows()
+    rows = units_from_index(src_site, GRADES + [GP]) + alg_rows() + alg_rows(KM)
     built = {c["slug"]: c for c in BUILT}
     for r in rows:
         if r["grade"] == GP:      # 「單元一 第 1 節」太長，紀錄本的章欄放不下 → 「一-1」
@@ -220,6 +238,8 @@ def build_passport(src_site, out):
                 r["ch"] = m.group(1) + "-" + m.group(2)
         if r["grade"] == ALG:     # 「代數二」→「二」
             r["ch"] = r["ch"].replace("代數", "")
+        if r["grade"] == KM:      # 「金門①」→「①」
+            r["ch"] = r["ch"].replace("金門", "")
         r["open"] = r["slug"] in built
         if r["open"]:      # 紀錄本要畫每一站的格子：站的代號、哪幾站不用先預測、判斷題幾題（都不是教材內容）
             c = built[r["slug"]]
@@ -229,7 +249,7 @@ def build_passport(src_site, out):
     tpl = read(os.path.join(HERE, "passport.tpl.html"))
     plain = {c["slug"]: c.get("plain", "") for c in BUILT}
     page = tpl.replace("/*UNITS*/[]", json.dumps(rows, ensure_ascii=False)) \
-              .replace("/*GRADES*/[]", json.dumps(GRADES + [GP] + ([ALG] if alg_rows() else []), ensure_ascii=False)) \
+              .replace("/*GRADES*/[]", json.dumps(GRADES + [GP] + ([ALG] if alg_rows() else []) + ([KM] if alg_rows(KM) else []), ensure_ascii=False)) \
               .replace("/*PLAIN*/{}", json.dumps(plain, ensure_ascii=False))
     with open(os.path.join(out, "passport.html"), "w", encoding="utf8") as f:
         f.write(page)
@@ -305,6 +325,19 @@ def build_alg(out):
         f.write(page.replace("/*ALG*/[]", json.dumps(units, ensure_ascii=False)))
 
 
+def build_km(out):
+    """金門有多大的入口頁（金門地圖）：原本 GiftedMath 的專題首頁，連結改成一線數光的紀錄版。"""
+    s = km_links(read(os.path.join(HERE, "kinmen", "tp-kinmen-isochrone.html")))
+    s = re.sub(r'<div class="bk-top">.*?</div>',
+               '<div class="bk-top"><a href="index.html">← 一線數光</a><span class="bk-sep">｜</span><a href="passport.html">探索紀錄本</a></div>', s, count=1, flags=re.S)
+    s = re.sub(r'<a class="bk-fab" href="[^"]*"[^>]*>.*?</a>', '<a class="bk-fab" href="index.html" aria-label="回到一線數光">← 一線數光</a>', s, count=1, flags=re.S)
+    s = s.replace("互動探索站", "一線數光").replace("數理資優班　·　", "")
+    s = re.sub(r"<title>(.*?)</title>", lambda m: "<title>" + m.group(1) + "｜一線數光</title>", s, count=1)
+    assert "tp-kinmen" not in s
+    with open(os.path.join(out, "kinmen.html"), "w", encoding="utf8") as f:
+        f.write(s)
+
+
 def build_teacher(out):
     tpl = read(os.path.join(HERE, "teacher.tpl.html"))
     page = tpl.replace("/*CFGS*/[]", json.dumps([{k: v for k, v in c.items() if k not in NOCFG} for c in BUILT], ensure_ascii=False))
@@ -324,6 +357,7 @@ if __name__ == "__main__":
         shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
     build_geo(out)
     build_alg(out)
+    build_km(out)
     build_teacher(out)
     build_report(out)
     build_home(src, out)
