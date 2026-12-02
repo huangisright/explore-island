@@ -174,6 +174,9 @@ function predictPlus() {
         if (mine && x.conf && !pbox.querySelector(".isl-mine .tag")) mine.insertAdjacentHTML("afterend", '<span class="tag">' + CONF[x.conf] + "</span>");
       } else {
         conf.hidden = false;
+        // 放在答案（選項與理由）和「預測寫好了」按鈕之間：先寫答案，再選把握，最後送出
+        const row = pbox.querySelector(".isl-row");
+        if (row) row.before(conf); else pbox.after(conf);
         conf.innerHTML = '<div class="isl-k">這個預測，你有幾分把握？</div>' +
           Object.keys(CONF).map(k => '<label><input type="radio" name="cf-' + id + '" value="' + k + '"' + (x.conf === k ? " checked" : "") + "> " + CONF[k] + "</label>").join("") +
           '<span class="warn"></span>';
