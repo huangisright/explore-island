@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>坐一段公車，範圍會變成什麼形狀？｜金門有多大？｜一線數光</title>
+<meta name="description" content="公車從金城車站出發往山外，每 3 分鐘到下一站，站和站相距 1 公里。可以在任何一站下車再走路。坐車比較快，但只能在站牌上下車，還要等車。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+/* ---- 按鈕與切換 ---- */
+.btn{
+  font-family:var(--sans);font-size:13.5px;padding:5px 11px;border-radius:5px;
+  border:1px solid var(--edge);background:var(--card);color:var(--ink-2);cursor:pointer;
+}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.segwrap{display:inline-flex;flex-wrap:wrap;gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--edge)}
+.seg{
+  font-family:var(--sans);font-size:13px;padding:6px 12px;border:none;
+  background:var(--card);color:var(--ink-3);cursor:pointer;border-right:1px solid var(--edge-soft);
+}
+.seg:last-child{border-right:none}
+.seg.on{background:var(--indigo);color:#fff}
+
+.row label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+.row input[type=range]{width:min(230px,58vw);max-width:100%}
+.row input[type=number]{
+  font-family:var(--math);font-size:16px;width:92px;padding:3px 7px;
+  border:1px solid var(--edge);border-radius:5px;background:var(--card);color:var(--ink);
+}
+
+.statrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 2px}
+.statbox{
+  border:1px solid var(--edge-soft);background:var(--card);border-radius:6px;
+  padding:6px 14px;text-align:center;min-width:104px;
+}
+.statbox .k{font-size:11.5px;color:var(--ink-3)}
+.statbox .v{font-family:var(--math);font-size:19px;font-variant-numeric:tabular-nums}
+.statbox.hot{border-color:var(--orange)}
+.statbox.hot .v{color:var(--orange)}
+.statbox.cool{border-color:var(--green)}
+.statbox.cool .v{color:var(--green)}
+.statbox.blue{border-color:var(--indigo)}
+.statbox.blue .v{color:var(--indigo)}
+
+/* ---- 九上2 專用 ---- */
+.hint{font-size:12.5px;color:var(--ink-3);text-align:center;margin:2px 0 0}
+.row .btn{margin-right:6px}
+.statbox.grn{border-color:var(--green)}
+.statbox.grn .v{color:var(--green)}
+
+
+/* ---- 等時線單元：探索站用的畫布與收合區 ---- */
+:root{--violet:#7A5AA6;--teal:#2F7A72;--gold:#9A7414}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--violet:#B497DB;--teal:#6FC2B8;--gold:#D9B34E}}
+:root[data-theme="dark"]{--violet:#B497DB;--teal:#6FC2B8;--gold:#D9B34E}
+.lab canvas{display:block;width:100%;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--card);touch-action:none;margin:12px 0 4px;cursor:pointer}
+.note-s{font-size:12.5px;color:var(--ink-3);margin:2px 0 10px;max-width:none}
+.ask{font-family:var(--serif);font-size:17px;line-height:1.6;margin:10px 0 0;color:var(--ink);max-width:none}
+details.more{margin-top:14px;border-top:1px dashed var(--edge);padding-top:10px}
+details.more summary{cursor:pointer;font-size:13.5px;color:var(--ink-3)}
+details.more summary:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.more-body{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.more-body .hint{font-size:12.5px;color:var(--ink-3);margin:0}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ticks label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink-2);cursor:pointer}
+.tbl{overflow-x:auto}
+table.mini{border-collapse:collapse;font-size:13.5px;width:100%;max-width:560px}
+table.mini th,table.mini td{padding:4px 8px;border-bottom:1px solid var(--edge-soft);text-align:right;font-variant-numeric:tabular-nums}
+table.mini th:first-child,table.mini td:first-child{text-align:left}
+table.mini th{color:var(--ink-3);font-weight:500}
+ol.order{margin:0;padding-left:1.5em;font-size:14px;columns:2;column-gap:28px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-3)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--edge)}
+select{font-family:var(--sans);font-size:14px;padding:5px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--card);color:var(--ink)}
+.route{font-size:14px;color:var(--ink-2);margin:6px 0 0;max-width:none}
+.warnline{font-size:13.5px;color:var(--orange);min-height:1.4em;margin:4px 0 0}
+section.mod h2{margin-bottom:6px}
+.statbox .v{font-style:normal}
+.more-body .hint{text-align:left}
+.btn.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.row .btn{margin:0}
+#m7pick{gap:6px}
+/* ---- 專題首頁的主題卡 ---- */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:30px 0 10px}
+a.mcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);
+  background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:16px 18px 14px;box-shadow:var(--shadow);transition:.15s}
+a.mcard:hover,a.mcard:focus-visible{border-color:var(--indigo);box-shadow:var(--shadow-lift);transform:translateY(-2px)}
+a.mcard:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mcard .tag{font-size:12.5px;letter-spacing:.14em;font-weight:700;display:flex;align-items:center;gap:8px}
+.mcard h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.4;margin:2px 0 0}
+.mcard p{font-size:14px;color:var(--ink-2);margin:0;line-height:1.7}
+.mcard .ft{margin-top:auto;padding-top:10px;border-top:1px solid var(--edge-soft);display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3)}
+.mcard .ft b{color:var(--indigo);font-weight:600}
+/* ---- 主題頁底部的上一個／下一個 ---- */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 0;padding-top:18px;border-top:1px solid var(--edge)}
+.pager a{text-decoration:none;color:var(--indigo);font-size:14.5px;font-weight:600;padding:8px 14px;border:1px solid var(--edge);border-radius:6px;background:var(--card)}
+.pager a:hover{border-color:var(--indigo)}
+.pager .mid{color:var(--ink-2)}
+header.sub-h{padding:46px 0 10px}
+header.sub-h h1{font-size:clamp(32px,6vw,50px)}
+header.sub-h .sub{margin-bottom:6px;max-width:64ch}
+</style>
+<!--hand-theme--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet"><link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet"><style id="hand-theme">
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+</style><!--/hand-theme--></head>
+<body>
+
+
+<style id="backnav">
+.bk-top{
+  max-width:1080px; margin:0 auto; padding:14px 20px 0;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:14px;
+}
+.bk-top a{color:#2E5A88; text-decoration:none; font-weight:600}
+.bk-top a:hover{text-decoration:underline}
+.bk-top .bk-sep{color:#B8AE9C; margin:0 10px}
+.bk-fab{
+  position:fixed; right:16px; bottom:16px; z-index:9999;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 15px; border-radius:24px;
+  background:#FFFDF8; border:1px solid #DFD6C4; color:#2E5A88;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:14px; font-weight:600; text-decoration:none;
+  box-shadow:0 2px 4px rgba(72,60,40,.10), 0 10px 26px rgba(72,60,40,.16);
+}
+.bk-fab:hover{border-color:#2E5A88}
+.bk-fab:focus-visible{outline:2px solid #2E5A88; outline-offset:2px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .bk-top a{color:#82ADDC}
+  :root:not([data-theme="light"]) .bk-fab{
+    background:#1F252B; border-color:#333C45; color:#82ADDC;
+    box-shadow:0 2px 4px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+  }
+  :root:not([data-theme="light"]) .bk-fab:hover{border-color:#82ADDC}
+}
+:root[data-theme="dark"] .bk-top a{color:#82ADDC}
+:root[data-theme="dark"] .bk-fab{
+  background:#1F252B; border-color:#333C45; color:#82ADDC;
+  box-shadow:0 2px 4px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+}
+@media print{ .bk-top, .bk-fab{display:none !important} }
+@media (max-width:520px){ .bk-fab{right:12px; bottom:12px; padding:8px 13px; font-size:13px} }
+</style>
+<div class="bk-top"><a href="kinmen.html">← 金門有多大？</a><span class="bk-sep">｜</span><a href="passport.html">探索紀錄本</a></div>
+<div class="wrap">
+
+<header class="sub-h">
+  <div class="eyebrow" style="color:var(--orange)">專題　金門有多大？　·　② 搭上公車</div>
+  <h1>坐一段公車，範圍會變成什麼形狀？</h1>
+  <p class="sub">公車從金城車站出發往山外，每 3 分鐘到下一站，站和站相距 1 公里。可以在任何一站下車再走路。坐車比較快，但只能在站牌上下車，還要等車。</p>
+</header>
+
+<div class="lab" id="lab2">
+  <div class="lab-head">
+    <span class="lab-no">2</span>
+    <div>
+      <p class="lab-title">坐一段，再走一段</p>
+      <p class="lab-why">改變總共的時間和等車的時間。點地圖上任何一個地方，看看怎麼去最快。</p>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="row">
+      <label>總共幾分鐘 <input type="range" id="m2t" min="0" max="30" step="1" value="12"><b class="num" id="m2tv"></b></label>
+    </div>
+    <div class="row">
+      <label>先等車幾分鐘 <input type="range" id="m2w" min="0" max="30" step="1" value="0"><b class="num" id="m2wv"></b></label>
+    </div>
+    <canvas id="m2cv" aria-label="公車路線與走得到的範圍，可以點地圖"></canvas>
+    <p class="note-s">走路每分鐘 80 公尺。在金城車站也可以不搭車，直接走。</p>
+    <div class="statrow" id="m2probe"></div>
+    <div class="statrow" id="m2area"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="m2run">隨機丟 1000 個點</button>
+      <button id="m2clear">清除</button>
+    </div>
+    <div class="statrow" id="m2stats"></div>
+    <p class="ask" id="m2ask" hidden></p>
+    <details class="more">
+      <summary>更多</summary>
+      <div class="more-body">
+        <p class="hint">留到大家畫出自己的範圍之後再打開。</p>
+        <div class="ticks">
+          <label><input type="checkbox" id="m2circles"> 畫出每一站各自走得到的範圍</label>
+          <label><input type="checkbox" id="m2color"> 依「在哪一站下車最快」塗色</label>
+        </div>
+        <div class="legend" id="m2legend" hidden></div>
+      </div>
+    </details>
+  </div>
+  <div class="lab-foot"><b>關鍵問題</b>　剛好錯過一班車、要多等 30 分鐘，範圍是整個縮小，還是只有某些地方縮？哪些地方完全不受影響？</div>
+</div>
+
+<div class="lab" id="lab3">
+  <div class="lab-head">
+    <span class="lab-no">3</span>
+    <div>
+      <p class="lab-title">隨機到站，要等多久？</p>
+      <p class="lab-why">金城車站往山外的兩條路線（車船處時刻表，2026 年 10 月 1 日起）。點時間軸，看那個時候到站要等幾分鐘。</p>
+    </div>
+  </div>
+  <div class="lab-body">
+    <div class="row">
+      <div class="segwrap" id="m3seg">
+        <button class="seg on" data-v="only3">只搭 3 路</button>
+        <button class="seg" data-v="both">3 路＋藍1</button>
+        <button class="seg" data-v="same">藍1 改成整點</button>
+      </div>
+    </div>
+    <p class="note-s" id="m3sched"></p>
+    <canvas id="m3cv" aria-label="一天的班車時間軸，下方是每個人等了多久"></canvas>
+    <p class="note-s">上面兩排是發車時間；下面每一點是一個人：橫的位置是他幾點到站，高度是他等了幾分鐘。</p>
+    <div class="statrow" id="m3probe"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="m3run">模擬 1000 個人隨機到站</button>
+      <button id="m3clear">清除</button>
+    </div>
+    <div class="statrow" id="m3stats"></div>
+    <p class="ask" id="m3ask" hidden></p>
+    <details class="more">
+      <summary>更多</summary>
+      <div class="more-body">
+        <p class="hint">留到大家猜過「錯開多少最好」之後再打開。</p>
+        <div class="row">
+          <label>藍1 比整點晚幾分鐘發車 <input type="range" id="m3off" min="0" max="59" step="1" value="30"><b class="num" id="m3offv"></b></label>
+        </div>
+        <canvas id="m3cv2" aria-label="藍1 錯開分鐘數和平均等待的關係"></canvas>
+        <p class="hint">橫軸是藍1 錯開幾分鐘，縱軸是兩條路線都能搭時的平均等待。17:40 那一班固定不動。</p>
+      </div>
+    </details>
+  </div>
+  <div class="lab-foot"><b>關鍵問題</b>　只搭 3 路時，電腦模擬出來平均大約等 30 分鐘。這樣算不算已經知道「平均要等半小時」？為什麼剛好是 30？</div>
+</div>
+
+<div class="pager"><a href="km-1-school.html">← ① 上學</a><a class="mid" href="kinmen.html">專題首頁</a><a href="km-3-jiangong.html">③ 建功嶼 →</a></div>
+
+</div>
+
+<script>
+/* ================================================================
+   專題　金門有多大？　等時線互動探索站
+   每一站各自包在一個函式裡；共用的只有畫布、配色與小工具。
+================================================================ */
+const $ = id => document.getElementById(id);
+const PAL = {};
+const PAL_KEYS = ['paper', 'card', 'edge', 'edge-soft', 'ink', 'ink-2', 'ink-3', 'indigo', 'indigo-soft',
+  'orange', 'orange-soft', 'green', 'green-soft', 'crimson', 'violet', 'teal', 'gold'];
+function readPal() {
+  const cs = getComputedStyle(document.documentElement);
+  PAL_KEYS.forEach(k => { PAL[k] = cs.getPropertyValue('--' + k).trim(); });
+}
+function rgba(c, a) {
+  const h = (c || '#000000').replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(x => x + x).join('') : h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+const sans = () => getComputedStyle(document.body).fontFamily;
+const MATHF = '"Crimson Text","Times New Roman",Georgia,serif';
+function fmt(v, d) {
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  return v.toFixed(d || 0).replace('-', '−');
+}
+const fmtMin = v => (Math.round(v * 10) / 10).toString().replace('-', '−');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+
+const REDRAW = [];
+function stage(id, W, H, draw) {
+  const cv = $(id), ctx = cv.getContext('2d');
+  cv.style.aspectRatio = W + ' / ' + H;
+  const s = { cv, ctx, W, H, w: 0, h: 0, k: 1 };
+  s.resize = () => {
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1;
+    s.w = r.width; s.h = r.width * H / W;
+    cv.width = Math.round(s.w * dpr); cv.height = Math.round(s.h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    s.k = s.w / W;
+    draw();
+  };
+  s.pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / s.k, y: (e.clientY - r.top) / s.k }; };
+  new ResizeObserver(s.resize).observe(cv);
+  REDRAW.push(() => { if (s.w) draw(); });
+  return s;
+}
+function boxes(el, list) {
+  el.innerHTML = list.map(b => `<div class="statbox ${b[2] || ''}"><div class="k">${b[0]}</div><div class="v">${b[1]}</div></div>`).join('');
+}
+function segbind(id, cb) {
+  const w = $(id);
+  w.querySelectorAll('.seg').forEach(b => {
+    b.setAttribute('aria-pressed', b.classList.contains('on'));
+    b.addEventListener('click', () => {
+      w.querySelectorAll('.seg').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      cb(b.dataset.v);
+    });
+  });
+}
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+/* 等高線：在格點上找變號，線性內插連線 */
+function gridVals(f, x0, y0, x1, y1, nx, ny) {
+  const v = new Float64Array((nx + 1) * (ny + 1)), dx = (x1 - x0) / nx, dy = (y1 - y0) / ny;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v[j * (nx + 1) + i] = f(x0 + i * dx, y0 + j * dy);
+  return { v, x0, y0, dx, dy, nx, ny };
+}
+function contourGrid(c, g, level, X, Y, keep) {
+  const { v, x0, y0, dx, dy, nx, ny } = g;
+  c.beginPath();
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const a = v[j * (nx + 1) + i] - level, b = v[j * (nx + 1) + i + 1] - level,
+      d = v[(j + 1) * (nx + 1) + i] - level, e = v[(j + 1) * (nx + 1) + i + 1] - level;
+    if (![a, b, d, e].every(isFinite)) continue;
+    const pts = [];
+    const ed = (p, q, ax, ay, bx, by) => { if ((p < 0) !== (q < 0)) { const t = p / (p - q); pts.push([ax + (bx - ax) * t, ay + (by - ay) * t]); } };
+    const xa = x0 + i * dx, ya = y0 + j * dy, xb = xa + dx, yb = ya + dy;
+    ed(a, b, xa, ya, xb, ya); ed(b, e, xb, ya, xb, yb); ed(d, e, xa, yb, xb, yb); ed(a, d, xa, ya, xa, yb);
+    if (pts.length >= 2) {
+      if (keep && !keep((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2)) continue;
+      c.moveTo(X(pts[0][0]), Y(pts[0][1])); c.lineTo(X(pts[1][0]), Y(pts[1][1]));
+      if (pts.length === 4) { c.moveTo(X(pts[2][0]), Y(pts[2][1])); c.lineTo(X(pts[3][0]), Y(pts[3][1])); }
+    }
+  }
+  c.stroke();
+}
+function label(c, txt, x, y, opt) {
+  opt = opt || {};
+  c.font = (opt.weight || '500') + ' ' + (opt.size || 13) + 'px ' + (opt.font || sans());
+  c.textAlign = opt.align || 'center'; c.textBaseline = opt.base || 'alphabetic';
+  if (opt.halo !== false) { c.lineWidth = 4; c.strokeStyle = opt.haloColor || PAL.card; c.lineJoin = 'round'; c.strokeText(txt, x, y); }
+  c.fillStyle = opt.color || PAL.ink; c.fillText(txt, x, y);
+  c.textBaseline = 'alphabetic';
+}
+
+/* ================================================================
+   LAB 2　② 搭上公車：坐一段，再走一段
+================================================================ */
+function lab2() {
+  const WK = 0.08, GAP = 3, NST = 5, W = 8.4, H = 4.8;     // 公里、分鐘
+  const stops = Array.from({ length: NST + 1 }, (_, k) => ({ x: 1.2 + k, y: 2.4 }));
+  const st = stage('m2cv', W, H, draw);
+  const X = x => x * st.k, Y = y => y * st.k;
+  const T = () => +$('m2t').value, Wt = () => +$('m2w').value;
+  const NAMES = ['直接走', '第 1 站', '第 2 站', '第 3 站', '第 4 站', '第 5 站'];
+  let probe = { x: 3.2, y: 1.4 }, samples = [];
+  const COL = () => [PAL.gold, PAL.indigo, PAL.orange, PAL.green, PAL.violet, PAL.teal];
+
+  function best(x, y) {
+    let b = 0, bt = Math.hypot(x - stops[0].x, y - stops[0].y) / WK;
+    for (let k = 1; k <= NST; k++) {
+      const t = Wt() + GAP * k + Math.hypot(x - stops[k].x, y - stops[k].y) / WK;
+      if (t < bt) { bt = t; b = k; }
+    }
+    return { k: b, t: bt };
+  }
+  const startOf = k => k === 0 ? 0 : Wt() + GAP * k;
+
+  function draw() {
+    if (!st.w) return;
+    const c = st.ctx, k = st.k, t = T(), col = COL(), byStop = $('m2color').checked;
+    c.fillStyle = PAL.card; c.fillRect(0, 0, st.w, st.h);
+    const step = Math.max(3, Math.round(st.w / 200));
+    for (let px = 0; px < st.w; px += step) for (let py = 0; py < st.h; py += step) {
+      const b = best((px + step / 2) / k, (py + step / 2) / k);
+      if (b.t <= t) { c.fillStyle = byStop ? rgba(col[b.k], 0.28) : rgba(PAL.indigo, 0.18); c.fillRect(px, py, step, step); }
+    }
+    if (t > 0) {
+      c.strokeStyle = PAL.indigo; c.lineWidth = 2;
+      contourGrid(c, gridVals((x, y) => best(x, y).t, 0, 0, W, H, 210, 120), t, X, Y);
+    }
+    if ($('m2circles').checked) {
+      c.setLineDash([5, 4]); c.lineWidth = 1.5;
+      for (let i = 0; i <= NST; i++) {
+        const r = (t - startOf(i)) * WK; if (r <= 0) continue;
+        c.strokeStyle = col[i]; c.beginPath(); c.arc(X(stops[i].x), Y(stops[i].y), r * k, 0, Math.PI * 2); c.stroke();
+      }
+      c.setLineDash([]);
+    }
+    for (const s of samples) {
+      const b = best(s.x, s.y), tie = t > 0 && Math.abs(b.t - t) < 0.03 * t;
+      c.fillStyle = b.t <= t ? rgba(PAL.indigo, 0.8) : rgba(PAL['ink-3'], 0.4);
+      c.beginPath(); c.arc(X(s.x), Y(s.y), tie ? 3 : 2, 0, Math.PI * 2); c.fill();
+      if (tie) { c.strokeStyle = PAL.ink; c.lineWidth = 1.4; c.beginPath(); c.arc(X(s.x), Y(s.y), 5.5, 0, Math.PI * 2); c.stroke(); }
+    }
+    // 公車路線
+    c.strokeStyle = PAL['ink-2']; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(X(stops[0].x), Y(stops[0].y)); c.lineTo(X(stops[NST].x), Y(stops[NST].y)); c.stroke();
+    const fs = clamp(k * 0.15, 10, 13);
+    for (let i = 0; i < NST; i++) label(c, '3 分', X(stops[i].x + 0.5), Y(stops[i].y) - 9, { size: fs - 1, color: PAL['ink-3'] });
+    stops.forEach((s, i) => {
+      if (i === 0) { c.fillStyle = PAL.ink; c.fillRect(X(s.x) - 7, Y(s.y) - 7, 14, 14); }
+      else { c.fillStyle = PAL.card; c.strokeStyle = PAL.ink; c.lineWidth = 2.5; c.beginPath(); c.arc(X(s.x), Y(s.y), 6, 0, Math.PI * 2); c.fill(); c.stroke(); }
+      label(c, i === 0 ? '金城車站' : '第 ' + i + ' 站', X(s.x), Y(s.y) + 22, { size: fs, weight: i === 0 ? 700 : 500 });
+    });
+    label(c, '往山外 →', X(stops[NST].x + 0.45), Y(stops[NST].y) + 4, { size: fs, color: PAL['ink-3'], align: 'left' });
+    // 比例尺
+    c.strokeStyle = PAL['ink-3']; c.lineWidth = 2;
+    const x0 = X(W - 1.25), y0 = st.h - 12;
+    c.beginPath(); c.moveTo(x0, y0 - 5); c.lineTo(x0, y0); c.lineTo(x0 + k, y0); c.lineTo(x0 + k, y0 - 5); c.stroke();
+    label(c, '1 公里', x0 + k / 2, y0 - 8, { size: 11, color: PAL['ink-3'] });
+    // 探測點
+    const b = best(probe.x, probe.y), px = X(probe.x), py = Y(probe.y);
+    c.setLineDash([4, 4]); c.strokeStyle = PAL.ink; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(X(stops[b.k].x), Y(stops[b.k].y)); c.lineTo(px, py); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = PAL.ink; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(px - 8, py); c.lineTo(px + 8, py); c.moveTo(px, py - 8); c.lineTo(px, py + 8); c.stroke();
+    c.beginPath(); c.arc(px, py, 11, 0, Math.PI * 2); c.stroke();
+  }
+
+  function panel() {
+    $('m2tv').textContent = T() + ' 分';
+    $('m2wv').textContent = Wt() + ' 分';
+    const b = best(probe.x, probe.y), walk = Math.hypot(probe.x - stops[0].x, probe.y - stops[0].y) / WK;
+    const off = Math.hypot(probe.x - stops[b.k].x, probe.y - stops[b.k].y) * 1000;
+    boxes($('m2probe'), [
+      ['到這裡最快', fmtMin(b.t) + ' 分', 'hot'],
+      ['怎麼去', b.k === 0 ? '直接走' : '坐到第 ' + b.k + ' 站', 'blue'],
+      [b.k === 0 ? '走' : '下車後走', fmt(off) + ' 公尺'],
+      ['只走路要', fmtMin(walk) + ' 分']
+    ]);
+    // 面積（包含畫面外）
+    const t = T(), R = t * WK;
+    let area = 0;
+    if (R > 0) {
+      const h = Math.max(0.01, R / 120), xa = stops[0].x - R, xb = stops[NST].x + R;
+      let n = 0;
+      for (let x = xa + h / 2; x < xb; x += h) for (let y = stops[0].y - R + h / 2; y < stops[0].y + R; y += h) if (best(x, y).t <= t) n++;
+      area = n * h * h;
+    }
+    const walkA = Math.PI * R * R;
+    boxes($('m2area'), [
+      ['到得了的面積', fmt(area, 2) + ' 平方公里', 'cool'],
+      ['只走路的面積', fmt(walkA, 2) + ' 平方公里'],
+      ['前者 ÷ 後者', walkA ? fmt(area / walkA, 2) : '—']
+    ]);
+    const n = samples.length;
+    if (!n) { $('m2stats').innerHTML = ''; $('m2ask').hidden = true; }
+    else {
+      const res = samples.map(s => best(s.x, s.y));
+      const ok = res.filter(r => r.t <= t).length, ties = res.filter(r => t > 0 && Math.abs(r.t - t) < 0.03 * t);
+      const cnt = NAMES.map(() => 0); ties.forEach(r => cnt[r.k]++);
+      const list = [['已經丟了', n + ' 個點'], ['到得了', ok + ' 個', 'blue'], ['剛好在邊界上（圈起來）', ties.length + ' 個']];
+      cnt.forEach((v, i) => { if (v) list.push(['邊界上：' + NAMES[i], v + ' 個']); });
+      boxes($('m2stats'), list);
+      $('m2ask').textContent = `電腦丟了 ${n} 個點，邊界上的點分別是從不同的站走過去的。你還需要什麼？`;
+      $('m2ask').hidden = false;
+    }
+    const lg = $('m2legend'); lg.hidden = !$('m2color').checked;
+    if (!lg.hidden) { const col = COL(); lg.innerHTML = NAMES.map((nm, i) => `<span><i style="background:${rgba(col[i], 0.5)}"></i>${nm}</span>`).join(''); }
+  }
+  function refresh() { panel(); draw(); }
+  ['m2t', 'm2w'].forEach(id => $(id).addEventListener('input', refresh));
+  ['m2circles', 'm2color'].forEach(id => $(id).addEventListener('change', refresh));
+  $('m2run').addEventListener('click', () => {
+    for (let n = 0; n < 1000; n++) samples.push({ x: Math.random() * W, y: Math.random() * H });
+    $('m2run').textContent = '再丟 1000 個點'; refresh();
+  });
+  $('m2clear').addEventListener('click', () => { samples = []; $('m2run').textContent = '隨機丟 1000 個點'; refresh(); });
+  st.cv.addEventListener('pointerdown', e => { const p = st.pos(e); probe = { x: clamp(p.x, 0, W), y: clamp(p.y, 0, H) }; refresh(); });
+  panel();
+}
+
+/* ================================================================
+   LAB 3　② 搭上公車：隨機到站要等多久
+================================================================ */
+function lab3() {
+  const T0 = 6 * 60, T1 = 20 * 60;
+  const R3 = []; for (let h = 6; h <= 20; h++) R3.push(h * 60);
+  const blue = off => { const a = []; for (let h = 7; h <= 16; h++) a.push(h * 60 + off); a.push(17 * 60 + 40); return a.sort((x, y) => x - y); };
+  let mode = 'only3', arr = [], me = 7 * 60 + 10;
+  const off = () => mode === 'same' ? 0 : +$('m3off').value;
+  const B1 = () => blue(off());
+  function deps() {
+    const all = mode === 'only3' ? R3.map(m => [m, '3 路']) : R3.map(m => [m, '3 路']).concat(B1().map(m => [m, '藍1']));
+    return all.sort((a, b) => a[0] - b[0]);
+  }
+  const next = (m, d) => { for (const x of d) if (x[0] >= m) return x; return null; };
+  function avgExact(times) {
+    const d = [...new Set(times)].sort((a, b) => a - b);
+    let prev = T0, s = 0;
+    for (const x of d) { if (x < T0 || x > T1) continue; const g = x - prev; s += g * g / 2; prev = x; }
+    return s / (T1 - T0);
+  }
+
+  const st = stage('m3cv', 900, 400, draw);
+  const X = m => (60 + (m - T0) / (T1 - T0) * 820) * st.k, Yw = w => (380 - w / 60 * 250) * st.k;
+  function draw() {
+    if (!st.w) return;
+    const c = st.ctx, k = st.k, d = deps(), fs = clamp(13 * k * 1.1, 10, 13);
+    c.fillStyle = PAL.card; c.fillRect(0, 0, st.w, st.h);
+    for (let h = 6; h <= 20; h += 2) {
+      c.strokeStyle = PAL['edge-soft']; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(X(h * 60), 26 * k); c.lineTo(X(h * 60), 380 * k); c.stroke();
+      label(c, hhmm(h * 60), X(h * 60), 18 * k, { size: fs - 1, color: PAL['ink-3'], halo: false });
+    }
+    const row = (y, list, colr, name, on) => {
+      label(c, name, 8 * k, y * k + 5, { size: fs, align: 'left', weight: 700, color: on ? colr : PAL['ink-3'], halo: false });
+      c.strokeStyle = on ? colr : rgba(PAL['ink-3'], 0.35); c.lineWidth = 2.5;
+      for (const m of list) { c.beginPath(); c.moveTo(X(m), (y - 10) * k); c.lineTo(X(m), (y + 10) * k); c.stroke(); }
+    };
+    row(48, R3, PAL.indigo, '3 路', true);
+    row(80, B1(), PAL.orange, '藍1', mode !== 'only3');
+    // 等待座標
+    c.strokeStyle = PAL.edge; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(X(T0), Yw(0)); c.lineTo(X(T1), Yw(0)); c.stroke();
+    c.setLineDash([3, 5]);
+    [30, 60].forEach(w => { c.beginPath(); c.moveTo(X(T0), Yw(w)); c.lineTo(X(T1), Yw(w)); c.stroke(); });
+    c.setLineDash([]);
+    [0, 30, 60].forEach(w => label(c, w + ' 分', 54 * k, Yw(w) + 4, { size: fs - 1, align: 'right', color: PAL['ink-3'], halo: false }));
+    label(c, '↓ 每個人等了幾分鐘', 62 * k, 108 * k, { size: fs - 1, align: 'left', color: PAL['ink-3'], halo: false });
+    // 每一個人
+    let sum = 0;
+    c.fillStyle = rgba(PAL.ink, 0.45);
+    for (const a of arr) { const n = next(a, d); const w = n[0] - a; sum += w; c.beginPath(); c.arc(X(a), Yw(w), 1.8, 0, Math.PI * 2); c.fill(); }
+    if (arr.length) {
+      const avg = sum / arr.length;
+      c.strokeStyle = PAL.green; c.lineWidth = 2; c.setLineDash([8, 5]);
+      c.beginPath(); c.moveTo(X(T0), Yw(avg)); c.lineTo(X(T1), Yw(avg)); c.stroke(); c.setLineDash([]);
+      label(c, '平均 ' + fmt(avg, 1) + ' 分', X(T1), Yw(avg) - 6, { size: fs, align: 'right', color: PAL.green, weight: 700 });
+    }
+    // 我
+    const n = next(me, d);
+    c.strokeStyle = PAL.crimson; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(X(me), 30 * k); c.lineTo(X(me), Yw(0)); c.stroke();
+    if (n) {
+      c.beginPath(); c.moveTo(X(me), Yw(n[0] - me)); c.lineTo(X(n[0]), Yw(0)); c.stroke();
+      c.fillStyle = PAL.crimson; c.beginPath(); c.arc(X(me), Yw(n[0] - me), 5, 0, Math.PI * 2); c.fill();
+    }
+  }
+  const st2 = stage('m3cv2', 900, 300, draw2);
+  function draw2() {
+    if (!st2.w) return;
+    const c = st2.ctx, k = st2.k, fs = clamp(13 * k * 1.1, 10, 13);
+    const XO = o => (60 + o / 59 * 810) * k, YA = a => (270 - a / 35 * 240) * k;
+    c.fillStyle = PAL.card; c.fillRect(0, 0, st2.w, st2.h);
+    c.strokeStyle = PAL.edge; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(XO(0), YA(0)); c.lineTo(XO(59), YA(0)); c.moveTo(XO(0), YA(0)); c.lineTo(XO(0), YA(35)); c.stroke();
+    [0, 10, 20, 30].forEach(a => label(c, a + ' 分', XO(0) - 6, YA(a) + 4, { size: fs - 1, align: 'right', color: PAL['ink-3'], halo: false }));
+    [0, 15, 30, 45, 59].forEach(o => label(c, o + '', XO(o), YA(0) + 16, { size: fs - 1, color: PAL['ink-3'], halo: false }));
+    c.setLineDash([5, 4]); c.strokeStyle = PAL['ink-3'];
+    c.beginPath(); c.moveTo(XO(0), YA(30)); c.lineTo(XO(59), YA(30)); c.stroke(); c.setLineDash([]);
+    label(c, '只搭 3 路', XO(59), YA(30) - 6, { size: fs - 1, align: 'right', color: PAL['ink-3'] });
+    c.strokeStyle = PAL.orange; c.lineWidth = 2.5; c.beginPath();
+    for (let o = 0; o <= 59; o++) { const a = avgExact(R3.concat(blue(o))); o ? c.lineTo(XO(o), YA(a)) : c.moveTo(XO(o), YA(a)); }
+    c.stroke();
+    const o = +$('m3off').value, a = avgExact(R3.concat(blue(o)));
+    c.fillStyle = PAL.orange; c.beginPath(); c.arc(XO(o), YA(a), 6, 0, Math.PI * 2); c.fill();
+    label(c, '晚 ' + o + ' 分：平均 ' + fmt(a, 1) + ' 分', XO(o), YA(a) - 12, { size: fs, weight: 700, align: o > 40 ? 'right' : 'left' });
+  }
+
+  function panel() {
+    const b = B1().filter(m => m < 17 * 60).map(hhmm);
+    $('m3sched').textContent = mode === 'only3' ? '3 路：06:00 到 20:00，每個整點一班。'
+      : mode === 'same' ? '3 路：每個整點一班。藍1 改成 07:00 到 16:00 整點發車，17:40 那班不變。'
+        : `3 路：每個整點一班。藍1：${b[0]} 到 ${b[b.length - 1]}，每小時一班，另外 17:40 一班。`;
+    $('m3offv').textContent = off() + ' 分';
+    const d = deps(), n = next(me, d);
+    boxes($('m3probe'), [['我幾點到站', hhmm(me)], ['下一班', n ? hhmm(n[0]) + '　' + n[1] : '—', 'blue'], ['要等', n ? (n[0] - me) + ' 分' : '—', 'hot']]);
+    if (!arr.length) { $('m3stats').innerHTML = ''; $('m3ask').hidden = true; return; }
+    const ws = arr.map(a => next(a, d)[0] - a), avg = ws.reduce((s, v) => s + v, 0) / ws.length;
+    boxes($('m3stats'), [
+      ['模擬了', arr.length + ' 人'], ['平均等', fmt(avg, 1) + ' 分', 'cool'], ['最久等', fmt(Math.max(...ws), 0) + ' 分', 'hot'],
+      ['等超過 30 分的人', fmt(ws.filter(w => w > 30).length / ws.length * 100, 0) + '%']
+    ]);
+    $('m3ask').textContent = `電腦模擬了 ${arr.length} 個人，平均等了 ${fmt(avg, 1)} 分鐘。為什麼會是這個數？你還需要什麼？`;
+    $('m3ask').hidden = false;
+  }
+  function refresh() { panel(); draw(); draw2(); }
+  segbind('m3seg', v => { mode = v; refresh(); });
+  $('m3off').addEventListener('input', refresh);
+  $('m3run').addEventListener('click', () => {
+    for (let n = 0; n < 1000; n++) arr.push(T0 + Math.random() * (T1 - T0));
+    $('m3run').textContent = '再模擬 1000 個人'; refresh();
+  });
+  $('m3clear').addEventListener('click', () => { arr = []; $('m3run').textContent = '模擬 1000 個人隨機到站'; refresh(); });
+  st.cv.addEventListener('pointerdown', e => { const p = st.pos(e); me = clamp(Math.round(T0 + (p.x - 60) / 820 * (T1 - T0)), T0, T1); refresh(); });
+  panel();
+}
+
+
+readPal();
+lab2(); lab3(); 
+const recolor = () => { readPal(); REDRAW.forEach(f => f()); };
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(recolor);
+
+</script>
+<a class="bk-fab" href="kinmen.html" aria-label="回到金門有多大的地圖">← 地圖</a>
+<style id="island">
+/* ===== 探索島：預測／紀錄／判斷題／單元章 ===== */
+.isl-box{margin:0;padding:16px 22px;border-bottom:1px solid var(--edge-soft);background:var(--indigo-soft)}
+.isl-box .isl-k{font-size:12.5px;letter-spacing:.14em;font-weight:700;color:var(--indigo);margin-bottom:6px}
+.isl-box .isl-q{font-size:15.5px;color:var(--ink);margin:0 0 10px;max-width:none}
+.isl-obs{background:var(--orange-soft);border-top:1px solid var(--edge-soft);border-bottom:0}
+.isl-obs .isl-k{color:var(--orange)}
+.isl-opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.isl-opts label{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;
+  padding:5px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--card);cursor:pointer}
+.isl-opts label:has(input:checked){border-color:var(--indigo);color:var(--indigo);font-weight:600}
+.isl-opts input{accent-color:var(--indigo);margin:0}
+.isl-ta{width:100%;min-height:62px;resize:vertical;font:inherit;font-size:15px;line-height:1.6;
+  padding:9px 12px;border:1px solid var(--edge);border-radius:5px;background:var(--card);color:var(--ink)}
+.isl-ta:focus{outline:2px solid var(--indigo);outline-offset:1px}
+.isl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.isl-btn{font:inherit;font-size:14.5px;font-weight:600;padding:7px 16px;border-radius:5px;cursor:pointer;
+  border:1px solid var(--indigo);background:var(--indigo);color:var(--card)}
+.isl-btn:disabled{opacity:.4;cursor:not-allowed}
+.isl-btn.ghost{background:var(--card);color:var(--indigo)}
+.isl-hint{font-size:13px;color:var(--ink-3)}
+.isl-hint.warn{color:var(--orange);font-weight:600}
+.isl-rule{font-size:13.5px;color:var(--ink-2);margin:6px 0 0;max-width:none}
+.isl-mine{font-size:14.5px;color:var(--ink-2);margin:0;max-width:none}
+.isl-mine b{color:var(--indigo)}
+.isl-wait{padding:26px 22px;text-align:center;color:var(--ink-3);font-size:14.5px;
+  background:repeating-linear-gradient(45deg,transparent 0 10px,var(--edge-soft) 10px 11px)}
+.isl-done-tag{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.08em}
+.lab-foot.isl-reveal::before{content:"對照看看";display:block;font-size:12px;letter-spacing:.14em;
+  font-weight:700;color:var(--green);margin-bottom:2px}
+.isl-gate{margin:20px 0;padding:14px 18px;border:1px dashed var(--edge);border-radius:5px;
+  color:var(--ink-3);font-size:14px;text-align:center}
+
+/* 進度列 */
+.isl-prog{margin:0 0 6px;padding:12px 16px;border:1px solid var(--edge);border-radius:5px;background:var(--card);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.isl-prog .t{font-weight:700;color:var(--ink-2);letter-spacing:.06em}
+.isl-dots{display:flex;gap:6px;flex-wrap:wrap}
+.isl-dots a{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:12.5px;font-weight:700;text-decoration:none;border:1.5px solid var(--edge);color:var(--ink-3);background:var(--paper)}
+.isl-dots a.half{border-color:var(--indigo);color:var(--indigo)}
+.isl-dots a.ok{border-color:var(--green);background:var(--green);color:var(--card)}
+.isl-prog .q{color:var(--ink-3)}
+.isl-prog .q.ok{color:var(--green);font-weight:700}
+
+/* 判斷題 */
+#isl-quiz{padding:44px 0 8px;scroll-margin-top:64px}
+.isl-qcard{background:var(--card);border:1px solid var(--edge);border-radius:5px;box-shadow:var(--shadow);
+  padding:18px 22px;margin:16px 0}
+.isl-qcard .isl-qn{font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--orange)}
+.isl-qcard p.isl-qt{font-size:16px;margin:4px 0 12px;max-width:none}
+.isl-choice{display:block;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.55;
+  padding:9px 14px;margin:0 0 8px;border:1px solid var(--edge);border-radius:5px;background:var(--paper);
+  color:var(--ink);cursor:pointer}
+.isl-choice:hover:not(:disabled){border-color:var(--indigo)}
+.isl-choice.no{border-color:var(--orange);background:var(--orange-soft);color:var(--ink-2);text-decoration:line-through}
+.isl-choice.yes{border-color:var(--green);background:var(--green-soft);font-weight:600}
+.isl-choice:disabled{cursor:default}
+.isl-fb{margin-top:6px;padding:10px 14px;border-radius:4px;font-size:14.5px;border:1px solid var(--edge)}
+.isl-fb.bad{border-color:var(--orange);background:var(--orange-soft)}
+.isl-fb.good{border-color:var(--green);background:var(--green-soft)}
+
+/* 紀錄與章 */
+#isl-record{padding:44px 0 8px;scroll-margin-top:64px}
+.isl-sheet{background:var(--card);border:1px solid var(--edge);border-radius:5px;box-shadow:var(--shadow);padding:22px 24px}
+.isl-sheet-head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--edge-soft);padding-bottom:14px;margin-bottom:6px}
+.isl-sheet-head h3{margin:0;font-size:22px}
+.isl-sheet-head .isl-sub{font-size:13.5px;color:var(--ink-3)}
+.isl-name{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.isl-name input{font:inherit;font-size:15px;padding:5px 10px;width:10em;border:1px solid var(--edge);
+  border-radius:5px;background:var(--paper);color:var(--ink)}
+.isl-tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.isl-tbl th,.isl-tbl td{border-bottom:1px solid var(--edge-soft);padding:9px 8px;vertical-align:top;text-align:left}
+.isl-tbl th{font-size:12.5px;letter-spacing:.1em;color:var(--ink-3);font-weight:700}
+.isl-tbl td.n{white-space:nowrap;font-weight:600;color:var(--ink-2);width:9.5em}
+.isl-tbl td .empty{color:var(--ink-3)}
+.isl-stamp-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}
+.isl-stamp{width:150px;height:150px;flex:none}
+.isl-stamp.off{opacity:.18;filter:grayscale(1)}
+.isl-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.isl-clear{font-size:13px;color:var(--ink-3);background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit}
+@media (max-width:600px){
+  .isl-tbl, .isl-tbl tbody, .isl-tbl tr, .isl-tbl td{display:block;width:auto}
+  .isl-tbl thead{display:none}
+  .isl-tbl td{border:0;padding:3px 0}
+  .isl-tbl tr{border-bottom:1px solid var(--edge-soft);padding:10px 0}
+  .isl-tbl td[data-h]::before{content:attr(data-h)"　";font-size:12px;color:var(--ink-3);font-weight:700}
+}
+@media print{
+  body.isl-print .wrap > *:not(#isl-record), body.isl-print .bk-top, body.isl-print .bk-fab,
+  body.isl-print .isl-tools, body.isl-print nav, body.isl-print #isl-record > .isl-hint{display:none !important}
+  body.isl-print{background:#fff}
+  body.isl-print .isl-sheet{box-shadow:none;border:1px solid #999}
+  body.isl-print .isl-name input{border:0;border-bottom:1px solid #999;border-radius:0}
+}
+/* 單元頁的手繪主題對所有 button 用了 !important，這裡要用更高的權重蓋回來 */
+button.isl-choice{background:var(--paper)!important;color:var(--ink)!important;opacity:1}
+button.isl-choice:disabled{color:var(--ink-2)!important}
+button.isl-choice.yes{background:var(--green-soft)!important;border-color:var(--green)!important;color:var(--ink)!important}
+button.isl-choice.no{background:var(--orange-soft)!important;border-color:var(--orange)!important;color:var(--ink-3)!important}
+button.isl-btn:disabled{opacity:.35}
+button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)!important;padding:0 4px}
+
+/* 舊版單元頁（h4 探索站）轉換後的基本樣式；新版頁面本來就有，這裡用低權重不會蓋掉 */
+:where(.lab) > :where(.lab-head){display:flex;align-items:baseline;gap:12px;padding:14px 20px 10px;border-bottom:1px solid var(--edge-soft)}
+:where(.lab-head) :where(.lab-no){display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700}
+:where(.lab-head) :where(.lab-title){margin:0;font-size:18px;font-weight:700}
+:where(.lab-head) :where(.lab-why){margin:2px 0 0;font-size:14px;color:var(--ink-3)}
+:where(.lab) > :where(.lab-body){padding:16px 20px}
+:where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
+</style>
+<script>window.ISLAND={"slug": "km-2-bus", "chap": "金門②", "title": "坐一段公車，範圍會變成什麼形狀？", "topic": "範圍的聯集與平均等候時間", "plain": "坐一段公車再走一段，範圍長成什麼樣子？隨便一個時間到站，平均要等多久？", "stations": {"lab2": {"mode": "predict", "q": "從金城車站出發，總共 12 分鐘，可以坐一段公車再下車走路。到得了的範圍長什麼樣子？", "opts": ["一個比走路大的圓", "沿著公車路線的一串圈", "一個長長的橢圓"], "multi": false, "obs": "點一個地方，看看最快的走法是在哪一站下車。把「先等車幾分鐘」拉長，哪些地方的範圍縮小了？哪些完全不受影響？"}, "lab3": {"mode": "predict", "q": "3 路一小時一班。隨便一個時間到站，平均要等幾分鐘？", "obs": "模擬 1000 個人之後，平均等幾分鐘？加上藍1，平均變多少？藍1 錯開幾分鐘發車，平均等最少？"}}, "gates": [], "quiz": [{"q": "某路線每 20 分鐘一班，準時發車。隨便一個時間到站，平均要等幾分鐘？", "opts": ["5 分鐘", "10 分鐘", "15 分鐘", "20 分鐘"], "ans": 1, "why": ["太短了：剛錯過的人要等快 20 分鐘。", "", "15 分鐘比一半還多。", "20 分鐘是最久的情況，不是平均。"], "exp": "到站的時間平均分布在兩班之間，等候時間從 0 到 20 分鐘都有可能，平均是一半：10 分鐘。"}, {"q": "兩條路線各一小時一班，都能搭。一條整點發車，另一條要晚幾分鐘發車，平均等候才會最短？", "opts": ["0 分鐘（一起發車）", "15 分鐘", "30 分鐘", "45 分鐘"], "ans": 2, "why": ["一起發車等於還是一小時一班，平均要等 30 分鐘。", "錯開 15 分鐘，會留下一段 45 分鐘的長空檔。", "", "錯開 45 分鐘和錯開 15 分鐘一樣，會留下 45 分鐘的長空檔。"], "exp": "錯開 30 分鐘，兩班平均分開，每 30 分鐘就有一班，平均只要等 15 分鐘。空檔越不平均，長空檔越容易碰到，平均就越久。"}, {"q": "總共 12 分鐘，等車的時間從 0 分鐘變成 6 分鐘。下列哪個地方到得了的範圍完全不受影響？", "opts": ["金城車站旁邊、走路就到得了的地方", "最後一站附近", "公車路線中間的站牌附近", "全部都會縮小"], "ans": 0, "why": ["", "最後一站要靠坐車才到得了，等車會讓它縮小。", "站牌附近也是靠坐車過去的，一樣會縮。", "不搭車直接走路的地方不用等車。"], "exp": "直接從金城車站走路到得了的地方，本來就不靠公車，等車多久都一樣。"}]};</script>
+<script>
+/* ===== 探索島：預測／紀錄／判斷題／單元章 =====
+   沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。
+   登入且在名單上：island-cloud.js 透過 window.ISLAND_API 接手，另存一份到雲端。 */
+(function () {
+  const C = window.ISLAND;
+  let KEY = "isl:" + C.slug;
+  let NAMEKEY = "isl:name";
+  let nameLocked = false;
+  const mem = {};
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
+  };
+  let S;
+  try { S = JSON.parse(store.get(KEY)) || {}; } catch (e) { S = {}; }
+  S.st = S.st || {}; S.quiz = S.quiz || {};
+  const save = () => {
+    S.updated = new Date().toISOString();
+    S.n = ids.length; S.nd = ids.filter(id => S.st[id] && S.st[id].done).length;
+    S.q = C.quiz.length; S.qd = C.quiz.filter((_, i) => S.quiz[i] && S.quiz[i].ok).length;
+    store.set(KEY, JSON.stringify(S));
+    if (API.onSave) API.onSave(S);
+  };
+  const API = window.ISLAND_API = window.ISLAND_API || {};
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const ids = Object.keys(C.stations);
+  const MIN_OBS = 1;   // 寫一個字（例如一個數字）就算
+
+  const st = id => (S.st[id] = S.st[id] || { opts: [], pred: "", locked: false, obs: "", done: false });
+  const predText = (cfg, s) => {
+    const parts = [];
+    if (cfg.opts && s.opts.length) parts.push(s.opts.map(i => cfg.opts[i]).join("、"));
+    else if (cfg.opts && cfg.multi) parts.push("一個都沒選");
+    if (s.pred.trim()) parts.push(s.pred.trim());
+    return parts.join("；");
+  };
+  const stationDone = id => !!st(id).done;
+  const quizDone = i => !!(S.quiz[i] && S.quiz[i].ok);
+  const allStations = () => ids.every(stationDone);
+  const allQuiz = () => C.quiz.every((_, i) => quizDone(i));
+
+  /* ---------- 每一站 ---------- */
+  ids.forEach(id => {
+    const cfg = C.stations[id];
+    const lab = document.getElementById(id);
+    if (!lab) return;
+    let s = st(id);
+    const head = lab.querySelector(".lab-head");
+    const body = lab.querySelector(".lab-body");
+    const foot = lab.querySelector(".lab-foot");
+    const no = lab.querySelector(".lab-no").textContent.trim();
+    if (cfg.why) lab.querySelector(".lab-why").innerHTML = esc(cfg.why);
+    const tag = el("span", "isl-done-tag", "");
+    head.appendChild(tag);
+
+    /* 預測 */
+    let pbox = null, wait = null;
+    if (cfg.mode === "predict") {
+      pbox = el("div", "isl-box");
+      head.after(pbox);
+      wait = el("div", "isl-wait", "先寫下你的預測，這一站才會打開。");
+      body.before(wait);
+    }
+    const renderPred = () => {
+      if (!pbox) return;
+      if (s.locked) {
+        pbox.innerHTML = '<div class="isl-k">我的預測</div><p class="isl-mine">' + esc(cfg.q) + "<br><b>" + esc(predText(cfg, s)) + "</b></p>";
+        return;
+      }
+      const type = cfg.multi ? "checkbox" : "radio";
+      let h = '<div class="isl-k">先預測，再動手</div><p class="isl-q">' + esc(cfg.q) + "</p>";
+      if (cfg.opts) {
+        h += '<div class="isl-opts">' + cfg.opts.map((o, i) =>
+          '<label><input type="' + type + '" name="o-' + id + '" value="' + i + '"' + (s.opts.includes(i) ? " checked" : "") + "> " + esc(o) + "</label>").join("") + "</div>";
+      }
+      h += '<textarea class="isl-ta" placeholder="' + (cfg.opts ? "為什麼這樣猜？（寫一句就好）" : "寫下你的答案和理由") + '">' + esc(s.pred) + "</textarea>";
+      const rule = !cfg.opts ? "寫下你的答案就能送出，一個數字也可以。"
+        : cfg.multi ? "勾選你覺得對的（可以都不勾），再寫一句為什麼，就能送出。"
+        : "選一個答案，再寫一句為什麼，就能送出。";
+      h += '<p class="isl-rule">' + rule + '</p>';
+      h += '<div class="isl-row"><button class="isl-btn primary">預測寫好了，開始操作</button><span class="isl-hint"></span></div>';
+      pbox.innerHTML = h;
+      const ta = pbox.querySelector("textarea"), btn = pbox.querySelector("button"), hint = pbox.querySelector(".isl-hint");
+      const ok = () => {
+        s.opts = [...pbox.querySelectorAll("input:checked")].map(x => +x.value);
+        s.pred = ta.value;
+        const needOpt = cfg.opts && !cfg.multi && s.opts.length === 0;
+        const needText = s.pred.trim().length === 0;
+        btn.disabled = needOpt || needText;
+        hint.classList.toggle("warn", btn.disabled);
+        hint.textContent = needOpt && needText ? "還差：選一個答案、寫一句為什麼。"
+          : needOpt ? "還差：選一個答案。"
+          : needText ? (cfg.opts ? "還差：寫一句為什麼。" : "還差：寫下你的答案。")
+          : "送出後就不能改。猜錯沒關係，等一下對照才有東西看。";
+      };
+      pbox.addEventListener("input", () => { ok(); save(); });
+      pbox.addEventListener("change", () => { ok(); save(); });
+      ok();
+      btn.addEventListener("click", () => {
+        ok();
+        if (btn.disabled) return;
+        s.locked = true; s.lockedAt = new Date().toISOString(); s.pt = predText(cfg, s); save();
+        renderAll(); body.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    };
+
+    /* 觀察紀錄 */
+    const obox = el("div", "isl-box isl-obs");
+    body.after(obox);
+    const renderObs = () => {
+      let h = '<div class="isl-k">我看到的</div><p class="isl-q">' + esc(cfg.obs) + "</p>";
+      h += '<textarea class="isl-ta" placeholder="把你看到的寫下來">' + esc(s.obs) + "</textarea>";
+      h += '<div class="isl-row"><button class="isl-btn' + (s.done ? "" : " primary") + '">' + (s.done ? "更新紀錄" : "記下來，看對照") + '</button><span class="isl-hint">' + (s.done ? "" : "寫下你看到的（一句話就好），就能記錄。") + '</span></div>';
+      obox.innerHTML = h;
+      const ta = obox.querySelector("textarea"), btn = obox.querySelector("button"), hint = obox.querySelector(".isl-hint");
+      const chk = () => { btn.disabled = ta.value.trim().length < MIN_OBS; };
+      ta.addEventListener("input", () => {
+        s.obs = ta.value; save(); chk();
+        hint.textContent = s.done ? "已自動儲存" : btn.disabled ? "寫下你看到的（一句話就好），就能記錄。" : "";
+      });
+      chk();
+      btn.addEventListener("click", () => {
+        s.obs = ta.value; if (s.obs.trim().length < MIN_OBS) return;
+        const first = !s.done;
+        s.done = true; s.doneAt = s.doneAt || new Date().toISOString(); save();
+        renderAll();
+        if (first && foot) foot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    };
+
+    lab._islRender = () => {
+      s = st(id);
+      if (s.locked && s.pt == null) s.pt = predText(cfg, s);   // 紀錄本要顯示預測的文字（那一頁沒有選項內容）
+      const open = cfg.mode !== "predict" || s.locked;
+      renderPred();
+      if (wait) wait.hidden = open;
+      body.hidden = !open;
+      obox.hidden = !open;
+      if (open) renderObs();
+      if (foot) { foot.hidden = !s.done; foot.classList.add("isl-reveal"); }
+      tag.textContent = s.done ? "✓ 已記錄" : "";
+    };
+  });
+
+  /* ---------- 會先講出答案的段落 ---------- */
+  const gates = (C.gates || []).map(g => {
+    const label = g.after === "ALL" ? "全部 " + ids.length + " 站都記錄完，這一段才會打開。" :
+      "第 " + document.querySelector("#" + g.after + " .lab-no").textContent.trim() + " 站記錄完，這一段才會打開。";
+    const note = el("div", "isl-gate", label);
+    if (g.hide) {                       // 直接藏起指定的元素（段落裡同時有探索站時用）
+      const kids = [...document.querySelectorAll(g.hide)];
+      if (!kids.length) return null;
+      kids[0].before(note);
+      return { g, kids, note };
+    }
+    const sec = document.querySelector(g.sel);
+    if (!sec) return null;
+    const kids = [...sec.children].filter(k => !k.classList.contains("pillar-tag"));
+    sec.appendChild(note);
+    return { g, kids, note };
+  }).filter(Boolean);
+
+  /* ---------- 進度列 ---------- */
+  const prog = el("div", "isl-prog");
+  document.querySelector("header").after(prog);
+
+  /* ---------- 判斷題 ---------- */
+  const quiz = el("section", "", "");
+  quiz.id = "isl-quiz";
+  const endSec = document.getElementById("end");
+  (endSec || document.querySelector(".wrap").lastElementChild).before(quiz);
+  const renderQuiz = () => {
+    let h = '<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>過關前的 ' + C.quiz.length + ' 題</div>' +
+      "<h2>選一個，答錯可以再選</h2>";
+    quiz.innerHTML = h;
+    C.quiz.forEach((q, i) => {
+      const r = S.quiz[i] = S.quiz[i] || { tried: [], ok: false };
+      const card = el("div", "isl-qcard");
+      card.innerHTML = '<div class="isl-qn">第 ' + (i + 1) + " 題</div><p class=\"isl-qt\">" + esc(q.q) + "</p>";
+      q.opts.forEach((o, j) => {
+        const b = el("button", "isl-choice", esc(o));
+        if (r.tried.includes(j)) b.classList.add(j === q.ans ? "yes" : "no");
+        if (r.ok || r.tried.includes(j)) b.disabled = true;
+        b.addEventListener("click", () => {
+          r.tried.push(j);
+          if (j === q.ans) { r.ok = true; r.okAt = new Date().toISOString(); }
+          save(); renderAll();
+        });
+        card.appendChild(b);
+      });
+      const last = r.tried[r.tried.length - 1];
+      if (r.ok) card.appendChild(el("div", "isl-fb good", "<b>對。</b>" + esc(q.exp)));
+      else if (last != null) card.appendChild(el("div", "isl-fb bad", "<b>再想想。</b>" + esc(q.why[last])));
+      quiz.appendChild(card);
+    });
+  };
+
+  /* ---------- 紀錄與章 ---------- */
+  const rec = el("section", "", "");
+  rec.id = "isl-record";
+  document.querySelector(".wrap").appendChild(rec);
+  const stamp = (on, date) => {
+    const d = date ? date.slice(0, 10).replace(/-/g, ".") : "";
+    return '<svg class="isl-stamp' + (on ? "" : " off") + '" viewBox="0 0 150 150" role="img" aria-label="單元章">' +
+      '<g transform="rotate(-8 75 75)" style="fill:none;stroke:var(--crimson)">' +
+      '<circle cx="75" cy="75" r="66" stroke-width="4"/><circle cx="75" cy="75" r="57" stroke-width="1.5"/>' +
+      '<text x="75" y="52" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:700 13px var(--sans);letter-spacing:2px">' + esc(C.chap) + "　探索完成</text>" +
+      '<text x="75" y="84" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:700 21px var(--serif)">' + esc(C.title) + "</text>" +
+      '<line x1="34" y1="96" x2="116" y2="96" stroke-width="1.2"/>' +
+      '<text x="75" y="114" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:600 12px var(--sans)">' + (d || "　") + "</text></g></svg>";
+  };
+  let clearArmed = false;
+  const renderRecord = () => {
+    const done = allStations() && allQuiz();
+    const firstOK = C.quiz.filter((q, i) => S.quiz[i] && S.quiz[i].tried[0] === q.ans).length;
+    let h = '<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>我的探索紀錄</div>';
+    h += '<div class="isl-sheet"><div class="isl-sheet-head"><div><h3>' + esc(C.chap) + "　" + esc(C.title) + '</h3><div class="isl-sub">' + esc(C.topic) + '</div></div>' +
+      '<label class="isl-name">姓名 <input type="text" maxlength="20" value="' + esc(store.get(NAMEKEY) || "") + '"' + (nameLocked ? " readonly" : "") + '></label></div>';
+    h += '<table class="isl-tbl"><thead><tr><th>站</th><th>我的預測</th><th>我看到的</th></tr></thead><tbody>';
+    ids.forEach(id => {
+      const cfg = C.stations[id], s = st(id);
+      const lab = document.getElementById(id);
+      const name = lab ? lab.querySelector(".lab-no").textContent.trim() + "　" + lab.querySelector(".lab-title").textContent.trim() : id;
+      const p = cfg.mode === "predict" ? (s.locked ? esc(predText(cfg, s)) : '<span class="empty">還沒寫</span>') : '<span class="empty">（這站直接操作）</span>';
+      const o = s.done ? esc(s.obs.trim()) : '<span class="empty">還沒寫</span>';
+      h += '<tr><td class="n">' + esc(name) + '</td><td data-h="預測">' + p + '</td><td data-h="看到">' + o + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    h += '<div class="isl-stamp-wrap">' + stamp(done, S.stampAt) + "<div>" +
+      (done ? "<b>這一章探索完成。</b><br>判斷題第一次就答對 " + firstOK + " ／ " + C.quiz.length + " 題。"
+            : "全部 " + ids.length + " 站都記錄完、" + C.quiz.length + " 題判斷題都答對，就會蓋上這個章。<br>目前：" +
+              ids.filter(stationDone).length + " ／ " + ids.length + " 站，" +
+              C.quiz.filter((_, i) => quizDone(i)).length + " ／ " + C.quiz.length + " 題。") +
+      "</div></div></div>";
+    h += '<div class="isl-tools"><button class="isl-btn primary" data-a="print">列印這份紀錄</button>' +
+      '<a class="isl-btn ghost" style="text-decoration:none" href="passport.html">看我的探索紀錄本</a>' +
+      '<button class="isl-clear" data-a="clear">' + (clearArmed ? "確定要清掉？再按一次" : "清除這一章的紀錄") + "</button></div>";
+    h += '<p class="isl-hint" style="margin-top:10px">' + (window.ISLAND_GATE ? "" : "沒登入時，紀錄只存在這台電腦的瀏覽器裡；") + '登入名單上的帳號，紀錄會存到雲端。在共用電腦上用完記得登出。</p>';
+    rec.innerHTML = h;
+    rec.querySelector(".isl-name input").addEventListener("input", e => store.set(NAMEKEY, e.target.value));
+    rec.querySelector('[data-a="print"]').addEventListener("click", () => {
+      document.body.classList.add("isl-print"); window.print();
+      setTimeout(() => document.body.classList.remove("isl-print"), 500);
+    });
+    rec.querySelector('[data-a="clear"]').addEventListener("click", () => {
+      if (!clearArmed) { clearArmed = true; renderRecord(); setTimeout(() => { clearArmed = false; renderRecord(); }, 4000); return; }
+      if (API.onClear) { API.onClear(); return; }
+      store.del(KEY); location.reload();
+    });
+  };
+
+  function renderAll() {
+    if (allStations() && allQuiz() && !S.stampAt) { S.stampAt = new Date().toISOString(); save(); }
+    ids.forEach(id => { const lab = document.getElementById(id); lab && lab._islRender && lab._islRender(); });
+    gates.forEach(({ g, kids, note }) => {
+      const open = g.after === "ALL" ? allStations() : stationDone(g.after);
+      kids.forEach(k => { if (k !== note) k.hidden = !open; });
+      note.hidden = open;
+    });
+    const nq = C.quiz.filter((_, i) => quizDone(i)).length;
+    prog.innerHTML = '<span class="t">探索紀錄</span><span class="isl-dots">' + ids.map(id => {
+      const s = st(id), cfg = C.stations[id];
+      const n = document.querySelector("#" + id + " .lab-no").textContent.trim();
+      const cls = s.done ? "ok" : (cfg.mode === "predict" && s.locked) ? "half" : "";
+      return '<a class="' + cls + '" href="#' + id + '" title="第 ' + n + ' 站">' + n + "</a>";
+    }).join("") + '</span><a class="q' + (nq === C.quiz.length ? " ok" : "") + '" href="#isl-quiz" style="text-decoration:none">判斷題 ' + nq + " ／ " + C.quiz.length + "</a>" +
+      '<a class="q' + (S.stampAt ? " ok" : "") + '" href="#isl-record" style="text-decoration:none">' + (S.stampAt ? "✓ 已蓋章" : "我的紀錄 →") + "</a>";
+    renderQuiz();
+    renderRecord();
+  }
+  /* 給雲端模組用：換一個人的紀錄、換姓名、整頁重畫 */
+  API.config = C;
+  API.store = store;
+  API.state = () => S;
+  API.adopt = (newKey, newS, opts) => {
+    KEY = newKey;
+    S = newS || {};
+    S.st = S.st || {}; S.quiz = S.quiz || {};
+    if (opts && opts.nameKey) NAMEKEY = opts.nameKey;
+    if (opts && "name" in opts) { store.set(NAMEKEY, opts.name || ""); }
+    nameLocked = !!(opts && opts.nameLocked);
+    clearArmed = false;
+    store.set(KEY, JSON.stringify(S));
+    renderAll();
+  };
+  API.progressBox = prog;
+  API.recordBox = rec;
+  renderAll();
+  if (API.onReady) API.onReady();
+})();
+</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="island-cloud.js"></script>
+</body>
+</html>
