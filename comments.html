@@ -180,7 +180,7 @@ const app = $("app");
 const S = {
   user: null, email: "", role: "", myName: "",
   cfg: { ...DEF }, phrases: DEF_PHRASES, courses: [], students: [], comments: {}, history: null,
-  tab: "mine", sem: "", course: null, sid: "", unsub: null, staff: null
+  tab: "mine", sem: null, course: null, sid: "", unsub: null, staff: null
 };
 
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
