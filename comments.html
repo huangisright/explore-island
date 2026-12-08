@@ -102,19 +102,20 @@ kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;
 </div>
 <div class="toast" id="toast"></div>
 <script src="firebase-config.js"></script>
+<script>
+/* 部署好 Apps Script（_原始碼/comments-api.gs）後，把網址貼在這裡 */
+window.CM_API = "";
+</script>
 <script type="module">
-import { auth, db, login, logout, emailOf, staffRole } from "./island-cloud.js";
+import { auth, login, logout, emailOf } from "./island-cloud.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-/* ===== 資料（Firestore，規則見 firestore.rules 的「評語系統」）=====
-   cmConfig/main                 學年設定 {year, semester, deadline, minLen, maxLen, title, titles, gradeOrder}
-   cmConfig/phrases              片語庫 {list:[{a:面向, l:優|良|加油, t:片語}]}
-   cmCourses/{cid}               課程 {year, name, semester, grade, teachers:[email], order}
-   cmStudents/{sid}              學生 {year, grade, name, order, enroll:{cid: "已修"|"未修"}}
-   cmComments/{sid}__{cid}       評語 {year, sid, cid, text, status:""|"草稿"|"完成", by, byName, updated}
-   cmHistory/{id}                歷年評語（參考用）{year, grade, name, course, semester, text}
-   老師帳號沿用一線數光的 staff/{email}（管理者／老師／檢視）；課程的 teachers 裡有自己的 email 才能寫那門課。 */
+/* 後端：Google Apps Script 網頁應用程式的網址（部署方式見 _原始碼/comments-api.gs 開頭）。資料都存在那份試算表裡。 */
+const CM_API = window.CM_API || "";
+
+/* ===== 資料：都在 Apps Script 後端的那份試算表（設定、老師帳號、課程、學生、修課、評語、片語庫、歷年評語）=====
+   登入用一線數光同一個 Firebase 專案的學校 Google 帳號；每個請求帶 ID token，後端驗證後才讀寫。
+   老師名單在試算表的「老師帳號」工作表；課程的授課老師欄有自己的 email 才能寫那門課。 */
 
 const DEF = {
   year: "115", semester: "上學期", deadline: "", minLen: 40, maxLen: 150,
@@ -185,56 +186,68 @@ const S = {
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
 function errBox(m) { app.insertAdjacentHTML("afterbegin", '<div class="banner">' + esc(m) + "</div>"); }
 
+/* ---------- 和後端溝通 ---------- */
+async function api(action, data = {}) {
+  if (!CM_API) throw new Error("還沒設定後端網址（CM_API）");
+  const u = auth.currentUser;
+  if (!u) throw new Error("請先登入");
+  const token = await u.getIdToken();
+  const r = await fetch(CM_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, token, ...data }) });
+  if (!r.ok) throw new Error("連線失敗（" + r.status + "）");
+  const j = await r.json();
+  if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; throw e; }
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
 /* ---------- 登入 ---------- */
+let poll = null;
 onAuthStateChanged(auth, async u => {
-  if (S.unsub) { S.unsub(); S.unsub = null; }
+  clearInterval(poll); poll = null;
   S.user = u;
   if (!u) {
     $("who").innerHTML = "";
     app.innerHTML = '<div class="gate"><p>請用老師的學校 Google 帳號登入，填寫特殊需求課程的學生評語。</p><button class="p" id="li">用 Google 登入</button></div>';
-    $("li").onclick = () => login().catch(e => errBox(e.code || e.message));
+    $("li").onclick = () => login().catch(e => errBoxe.message);
     return;
   }
   S.email = emailOf(u);
-  S.role = await staffRole(u);
-  S.myName = u.displayName || S.email;
-  try { const me = await getDoc(doc(db, "staff", S.email)); if (me.exists() && me.data().name) S.myName = me.data().name; } catch (e) {}
   $("who").innerHTML = esc(S.email) + ' <button class="sm" id="lo">登出</button>';
   $("lo").onclick = () => logout();
-  if (!S.role) {
-    app.innerHTML = '<div class="gate"><p>這個帳號還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加入老師名單後重新整理即可。</p></div>';
-    return;
-  }
   app.innerHTML = '<p class="gate muted">讀取資料中…</p>';
-  try { await loadAll(); } catch (e) { app.innerHTML = ""; errBox("讀取失敗：" + (e.code || e.message)); return; }
+  try { await loadAll(); }
+  catch (e) {
+    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加到評語試算表的「老師帳號」後重新整理即可。</p></div>'; return; }
+    app.innerHTML = ""; errBox("讀取失敗：" + e.message); return;
+  }
   S.tab = myCourses().length || S.role !== "admin" ? "mine" : "prog";
   draw();
+  poll = setInterval(refreshComments, 30000);
 });
 
 async function loadAll() {
-  const c = await getDoc(doc(db, "cmConfig", "main"));
-  S.cfg = { ...DEF, ...(c.exists() ? c.data() : {}) };
-  S.sem = S.sem || S.cfg.semester;
-  try { const p = await getDoc(doc(db, "cmConfig", "phrases")); if (p.exists() && (p.data().list || []).length) S.phrases = p.data().list; } catch (e) {}
-  const Y = String(S.cfg.year);
-  const cs = await getDocs(query(collection(db, "cmCourses"), where("year", "==", Y)));
-  S.courses = []; cs.forEach(d => S.courses.push({ id: d.id, ...d.data() }));
+  const d = await api("load");
+  S.role = d.me.role; S.myName = d.me.name; S.names = d.names || {};
+  S.cfg = { ...DEF, ...d.cfg };
+  if (!S.cfg.title) S.cfg.title = DEF.title;
+  S.sem = S.sem ?? S.cfg.semester;
+  S.phrases = (d.phrases || []).length ? d.phrases : DEF_PHRASES;
+  S.courses = d.courses || [];
   S.courses.sort((a, b) => (a.semester === b.semester ? 0 : a.semester === "上學期" ? -1 : 1) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
-  const ss = await getDocs(query(collection(db, "cmStudents"), where("year", "==", Y)));
-  S.students = []; ss.forEach(d => S.students.push({ id: d.id, enroll: {}, ...d.data() }));
+  S.students = d.students || [];
   sortStudents();
-  S.comments = {};
-  await new Promise((res, rej) => {
-    let first = true;
-    S.unsub = onSnapshot(query(collection(db, "cmComments"), where("year", "==", Y)), qs => {
-      const changed = [];
-      qs.docChanges().forEach(ch => {
-        if (ch.type === "removed") delete S.comments[ch.doc.id];
-        else { S.comments[ch.doc.id] = ch.doc.data(); changed.push(ch.doc.id); }
-      });
-      if (first) { first = false; res(); } else onRemote(changed, qs.metadata.hasPendingWrites);
-    }, e => { if (first) rej(e); else errBox("同步中斷：" + (e.code || e.message)); });
-  });
+  S.comments = d.comments || {};
+}
+/* 每 30 秒看看別的老師有沒有改過（同一門課兩位老師一起寫時用得到） */
+async function refreshComments() {
+  if (document.hidden || !S.user) return;
+  try {
+    const d = await api("comments");
+    const changed = [];
+    Object.keys(d.comments).forEach(k => { const a = S.comments[k], b = d.comments[k]; if (!a || a.updated !== b.updated) changed.push(k); });
+    S.comments = d.comments;
+    if (changed.length) onRemote(changed, false);
+  } catch (e) {}
 }
 function gradeRank(g) { const i = (S.cfg.gradeOrder || []).indexOf(g); return i < 0 ? 99 : i; }
 function sortStudents() { S.students.sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name)); }
@@ -322,13 +335,8 @@ function drawProgress() {
   p.innerHTML = h;
   p.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => openCourse(b.dataset.c));
   if ($("cp")) $("cp").onclick = () => { navigator.clipboard.writeText($("remind").value).then(() => toast("已複製")); };
-  if (S.role === "admin" && !S.staff) loadStaff().then(() => { if (S.tab === "prog" && !S.course) drawProgress(); });
 }
-function nameOfEmail(e) { const s = (S.staff || []).find(x => x.email === String(e).toLowerCase()); return s && s.name ? s.name : String(e).replace(/@.*/, ""); }
-async function loadStaff() {
-  S.staff = [];
-  try { const qs = await getDocs(collection(db, "staff")); qs.forEach(d => S.staff.push({ email: d.id, ...d.data() })); } catch (e) {}
-}
+function nameOfEmail(e) { e = String(e).toLowerCase(); return (S.names || {})[e] || e.replace(/@.*/, ""); }
 
 /* ---------- 填寫畫面 ---------- */
 let cur = null;          // {sid, cid, key, base, dirty, timer, saving}
@@ -345,7 +353,7 @@ function openCourse(cid) {
 }
 async function loadHistory() {
   S.history = [];
-  try { const qs = await getDocs(collection(db, "cmHistory")); qs.forEach(d => S.history.push(d.data())); } catch (e) {}
+  try { S.history = (await api("history")).history || []; } catch (e) {}
   if (S.course) drawRefs();
 }
 async function closeCourse() { await flush(); S.course = null; cur = null; draw(); }
@@ -455,23 +463,19 @@ async function save() {
   clearTimeout(cur.timer);
   const ta = $("txt"), c = cur;
   const text = (ta && cur.key === c.key ? ta.value : "").replace(/\r\n/g, "\n").trim();
-  const remote = S.comments[c.key];
-  if (remote && remote.updated && remote.updated !== c.base && remote.by !== S.email && (remote.text || "") !== text) {
-    showRemote(remote); return false;
-  }
-  const status = c.status === "完成" && text ? "完成" : text ? "草稿" : "";
-  const data = { year: String(S.cfg.year), sid: c.sid, cid: c.cid, text, status, by: S.email, byName: S.myName, updated: new Date().toISOString() };
   setSave("儲存中…");
-  c.saving = setDoc(doc(db, "cmComments", c.key), data).then(() => {
-    c.dirty = false; c.base = data.updated; c.status = status;
+  c.saving = api("save", { sid: c.sid, cid: c.cid, text, status: c.status === "完成" ? "完成" : "", base: c.base, force: !!c.force }).then(res => {
+    if (res.conflict) { S.comments[c.key] = res.comment; if (cur === c) { showRemote(res.comment); setSave(""); } return false; }
+    const data = res.comment;
+    c.dirty = false; c.force = false; c.base = data.updated; c.status = data.status;
     S.comments[c.key] = data;
     clearLocal(c.key);
-    if (cur === c) { setSave("已儲存 " + fmt(data.updated)); updMeta(); const u = $("undone"); if (u) u.style.display = status === "完成" ? "" : "none"; }
+    if (cur === c) { setSave("已儲存 " + fmt(data.updated)); updMeta(); const u = $("undone"); if (u) u.style.display = data.status === "完成" ? "" : "none"; }
     drawList();
     return true;
   }).catch(e => {
-    if (cur === c) setSave('<span class="warn">沒存到（' + esc(e.code || e.message) + '），內容先留在這台電腦，稍後會再試</span>');
-    c.timer = setTimeout(() => save(), 8000);
+    if (cur === c) setSave('<span class="warn">沒存到（' + esc(e.message) + '），內容先留在這台電腦，稍後會再試</span>');
+    clearTimeout(c.timer); c.timer = setTimeout(() => { if (cur === c) save(); }, 8000);
     return false;
   }).finally(() => { c.saving = null; });
   return c.saving;
@@ -481,7 +485,7 @@ function showRemote(r) {
   const box = $("remote"); if (!box) return;
   box.innerHTML = '<div class="banner"><b>' + esc(r.byName || r.by) + "</b> 在 " + fmt(r.updated) + " 也改了這則評語：<div style=\"margin:6px 0;white-space:pre-wrap\">" + esc(r.text) + '</div><button class="sm" id="useR">改用對方的版本</button> <button class="sm" id="keepMine">保留我的版本</button></div>';
   $("useR").onclick = () => { $("txt").value = r.text || ""; cur.base = r.updated; cur.dirty = false; clearLocal(cur.key); box.innerHTML = ""; setSave("已改用 " + esc(r.byName || r.by) + " 的版本"); updMeta(); };
-  $("keepMine").onclick = () => { cur.base = r.updated; box.innerHTML = ""; cur.dirty = true; save(); };
+  $("keepMine").onclick = () => { cur.base = r.updated; cur.force = true; box.innerHTML = ""; cur.dirty = true; save(); };
 }
 function onRemote(keys, pending) {
   if (!S.course) { if (!pending && (S.tab === "mine" || S.tab === "prog")) draw(); return; }
@@ -587,9 +591,9 @@ function drawExport() {
     '<div class="row"><label>班別 <select id="exG"><option value="">全部</option>' + grades.map(g => "<option>" + esc(g) + "</option>").join("") + "</select></label>" +
     '<label><input type="checkbox" id="exDone"> 只匯出標記「完成」的評語</label></div>' +
     '<div class="row"><button class="p" id="exDoc">下載 Word 檔</button><button id="exCsv">下載 CSV（可用試算表開）</button><button id="exPrint">預覽／列印</button></div></div>';
-  $("exDoc").onclick = () => download(S.cfg.year + "特殊需求課程學習評量紀錄.doc", "application/msword", wordHtml(true));
-  $("exCsv").onclick = () => download(S.cfg.year + "特殊需求課程評語.csv", "text/csv", "﻿" + csv());
-  $("exPrint").onclick = () => { const w = window.open("", "_blank"); w.document.write(wordHtml(false)); w.document.close(); };
+  $("exDoc").onclick = async () => { await refreshComments(); download(S.cfg.year + "特殊需求課程學習評量紀錄.doc", "application/msword", wordHtml(true)); };
+  $("exCsv").onclick = async () => { await refreshComments(); download(S.cfg.year + "特殊需求課程評語.csv", "text/csv", "\ufeff" + csv()); };
+  $("exPrint").onclick = async () => { const w = window.open("", "_blank"); await refreshComments(); w.document.write(wordHtml(false)); w.document.close(); };
 }
 function exportRows() {
   const g = $("exG") ? $("exG").value : "", onlyDone = $("exDone") && $("exDone").checked;
@@ -666,13 +670,6 @@ function parseTable(text) {
   return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
 }
 const isHeader = (r, word) => r.some(x => x.includes(word));
-async function commitOps(ops) {   // ops: [{type:"set"|"merge"|"delete", ref, data}]
-  for (let i = 0; i < ops.length; i += 400) {
-    const b = writeBatch(db);
-    ops.slice(i, i + 400).forEach(o => o.type === "delete" ? b.delete(o.ref) : b.set(o.ref, o.data, o.type === "merge" ? { merge: true } : undefined));
-    await b.commit();
-  }
-}
 
 function setupCourses() {
   const sp = $("sp");
@@ -681,7 +678,7 @@ function setupCourses() {
     '八年級的「綜合評述」也當成一門課建立（課程名稱寫「綜合評述」），匯出時會放在表格下方。</p>' +
     '<textarea class="code" id="cIn" placeholder="數學專題-七年級\t上學期\t七年級\tteacher1@cnc.km.edu.tw\n情意\t下學期\t七年級\tteacher2@cnc.km.edu.tw"></textarea><div class="row" style="margin-top:8px"><button class="p" id="cAdd">加入</button><span class="muted" id="cMsg"></span></div></div>';
   h += '<div class="card scroll"><b>' + esc(Y()) + " 學年課程（" + list.length + "）</b>";
-  h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先在<a href="teacher.html" style="color:var(--indigo)">老師頁面</a>的「老師帳號」加入（層級選「檢視」就能寫評語，又不會動到一線數光的學生名單）。</p>';
+  h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先加到評語試算表的「老師帳號」工作表（Email、姓名、角色：老師或管理者）。</p>';
   h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師 Email</th><th>學生</th><th></th></tr></thead><tbody>" +
     list.map((c, i) => "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
     "</tbody></table></div>";
@@ -692,30 +689,27 @@ function setupCourses() {
     rows.forEach((r, i) => {
       const [name, sem, grade, emails] = r;
       if (!name || !/[上下]/.test(sem || "")) { bad.push(i + 1); return; }
-      const id = cidOf(Y(), name, sem);
-      const ex = S.courses.find(c => c.id === id);
-      ops.push({ type: "set", ref: doc(db, "cmCourses", id), data: { year: Y(), name: name.trim(), semester: normSem(sem), grade: (grade || "").trim(), teachers: splitEmails(emails), order: ex ? (ex.order ?? 0) : S.courses.length + i } });
+      ops.push({ name: name.trim(), semester: normSem(sem), grade: (grade || "").trim(), teachers: splitEmails(emails).join(",") });
     });
     if (bad.length) { $("cMsg").textContent = "第 " + bad.join("、") + " 行格式不對（要有課程名稱和學期），先修正再加入。"; return; }
-    try { await commitOps(ops); await loadAll2(); toast("已加入 " + ops.length + " 門課"); drawSetup(); } catch (e) { $("cMsg").textContent = "失敗：" + (e.code || e.message); }
+    $("cMsg").textContent = "儲存中…";
+    try { await api("upsertCourses", { rows: ops }); await loadAll2(); toast("已加入 " + ops.length + " 門課"); drawSetup(); } catch (e) { $("cMsg").textContent = "失敗：" + e.message; }
   };
   sp.querySelectorAll("input[data-ct]").forEach(inp => inp.onchange = async () => {
     const c = list[+inp.dataset.ct];
-    try { await setDoc(doc(db, "cmCourses", c.id), { teachers: splitEmails(inp.value) }, { merge: true }); c.teachers = splitEmails(inp.value); toast("已更新 " + c.name + " 的授課老師"); } catch (e) { errBox("更新失敗：" + (e.code || e.message)); }
+    try { await api("setTeachers", { cid: c.id, teachers: splitEmails(inp.value).join(",") }); c.teachers = splitEmails(inp.value); toast("已更新 " + c.name + " 的授課老師"); } catch (e) { errBox("更新失敗：" + e.message); }
   });
   sp.querySelectorAll("button[data-cd]").forEach(b => b.onclick = async () => {
     const c = list[+b.dataset.cd];
     const n = Object.values(S.comments).filter(m => m.cid === c.id && m.text).length;
-    if (!confirm("刪除「" + c.name + "（" + c.semester + "）」？" + (n ? "\n這門課已經有 " + n + " 則評語，評語會保留在資料庫，但不會再顯示。" : ""))) return;
+    if (!confirm("刪除「" + c.name + "（" + c.semester + "）」？" + (n ? "\n這門課已經有 " + n + " 則評語，評語會保留在試算表，但不會再顯示。" : ""))) return;
     try {
-      const ops = [{ type: "delete", ref: doc(db, "cmCourses", c.id) }];
-      S.students.filter(s => s.enroll && s.enroll[c.id]).forEach(s => ops.push({ type: "merge", ref: doc(db, "cmStudents", s.id), data: { enroll: { [c.id]: deleteField() } } }));
-      await commitOps(ops); await loadAll2(); drawSetup();
-    } catch (e) { errBox("刪除失敗：" + (e.code || e.message)); }
+      await api("deleteCourse", { cid: c.id }); await loadAll2(); drawSetup();
+    } catch (e) { errBox("刪除失敗：" + e.message); }
   });
 }
 function splitEmails(s) { return String(s || "").split(/[,，;；\s]+/).map(x => x.trim().toLowerCase()).filter(x => x.includes("@")); }
-async function loadAll2() { if (S.unsub) { S.unsub(); S.unsub = null; } await loadAll(); }
+async function loadAll2() { await loadAll(); }
 
 function setupStudents() {
   const sp = $("sp");
@@ -745,27 +739,26 @@ function setupStudents() {
     });
     if (bad.length) { $("sMsg").textContent = "第 " + bad.join("、") + " 行缺班別或姓名。"; return; }
     if (missing.size) { $("sMsg").textContent = "這些課程還沒建立：" + [...missing].join("、") + "。請先到「課程與授課老師」加入。"; return; }
-    const ops = Object.keys(per).map((sid, i) => {
-      const ex = S.students.find(s => s.id === sid);
-      return { type: "merge", ref: doc(db, "cmStudents", sid), data: { year: Y(), grade: per[sid].grade, name: per[sid].name, order: ex ? (ex.order ?? 0) : S.students.length + i, enroll: per[sid].enroll } };
-    });
-    try { await commitOps(ops); await loadAll2(); toast("已更新 " + ops.length + " 位學生"); drawSetup(); } catch (e) { $("sMsg").textContent = "失敗：" + (e.code || e.message); }
+    const ops = [];
+    rows.forEach(r => { const [grade, name, course, sem, status] = r; ops.push({ grade, name, course: course || "", semester: sem || "", status: status || "" }); });
+    $("sMsg").textContent = "儲存中…";
+    try { await api("upsertEnroll", { rows: ops }); await loadAll2(); toast("已更新 " + Object.keys(per).length + " 位學生"); drawSetup(); } catch (e) { $("sMsg").textContent = "失敗：" + e.message; }
   };
   if ($("bGo")) $("bGo").onclick = async () => {
     const c = S.courses[+$("bC").value], g = $("bG").value;
     if (!c) return;
     const list = S.students.filter(s => s.grade === g && !(s.enroll && s.enroll[c.id]));
     if (!list.length) { toast("沒有需要加入的學生"); return; }
-    try { await commitOps(list.map(s => ({ type: "merge", ref: doc(db, "cmStudents", s.id), data: { enroll: { [c.id]: "已修" } } }))); await loadAll2(); toast("已加入 " + list.length + " 位"); drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+    try { await api("upsertEnroll", { rows: list.map(s => ({ grade: s.grade, name: s.name, course: c.name, semester: c.semester })) }); await loadAll2(); toast("已加入 " + list.length + " 位"); drawSetup(); } catch (e) { errBox("失敗：" + e.message); }
   };
   sp.querySelectorAll("button[data-rm]").forEach(b => b.onclick = async () => {
     const [i, cid] = b.dataset.rm.split("|"); const s = S.students[+i];
-    try { await setDoc(doc(db, "cmStudents", s.id), { enroll: { [cid]: deleteField() } }, { merge: true }); delete s.enroll[cid]; drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+    try { await api("removeEnroll", { sid: s.id, cid }); delete s.enroll[cid]; drawSetup(); } catch (e) { errBox("失敗：" + e.message); }
   });
   sp.querySelectorAll("button[data-sd]").forEach(b => b.onclick = async () => {
     const s = S.students[+b.dataset.sd];
-    if (!confirm("刪除學生「" + s.name + "」？已寫的評語會保留在資料庫，但不會再顯示。")) return;
-    try { await deleteDoc(doc(db, "cmStudents", s.id)); await loadAll2(); drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+    if (!confirm("刪除學生「" + s.name + "」？已寫的評語會保留在試算表，但不會再顯示。")) return;
+    try { await api("deleteStudent", { sid: s.id }); await loadAll2(); drawSetup(); } catch (e) { errBox("失敗：" + e.message); }
   });
 }
 
@@ -782,7 +775,7 @@ function setupPhrases() {
       if (!a || !LEVELS.includes(l) || !t) bad.push(i + 1); else list.push({ a, l, t });
     });
     if (bad.length) { $("pMsg").textContent = "第 " + bad.join("、") + " 行格式不對。"; return; }
-    try { await setDoc(doc(db, "cmConfig", "phrases"), { list }); S.phrases = list; toast("片語庫已儲存（" + list.length + " 句）"); } catch (e) { $("pMsg").textContent = "失敗：" + (e.code || e.message); }
+    try { await api("savePhrases", { list }); S.phrases = list; toast("片語庫已儲存（" + list.length + " 句）"); } catch (e) { $("pMsg").textContent = "失敗：" + e.message; }
   };
   $("pReset").onclick = () => { $("pIn").value = DEF_PHRASES.map(p => p.a + "｜" + p.l + "｜" + p.t).join("\n"); $("pMsg").textContent = "已填入預設，按儲存才會生效。"; };
 }
@@ -801,10 +794,10 @@ function setupHistory() {
     rows.forEach((r, i) => {
       const [year, grade, name, course, sem, text] = r;
       if (!year || !name || !course) { bad.push(i + 1); return; }
-      ops.push({ type: "set", ref: doc(db, "cmHistory", clean([year, grade, name, course, normSem(sem)].join("-"))), data: { year, grade: grade || "", name, course, semester: normSem(sem), text: text || "" } });
+      ops.push({ year, grade: grade || "", name, course, semester: normSem(sem), text: text || "" });
     });
     if (bad.length) { $("hMsg").textContent = "第 " + bad.join("、") + " 行缺學年、姓名或課程。"; return; }
-    try { $("hMsg").textContent = "匯入中…"; await commitOps(ops); S.history = null; await loadHistory(); $("hMsg").textContent = "已匯入 " + ops.length + " 筆"; $("hCount").textContent = "目前有 " + S.history.length + " 筆"; } catch (e) { $("hMsg").textContent = "失敗：" + (e.code || e.message); }
+    try { $("hMsg").textContent = "匯入中…"; for (let i = 0; i < ops.length; i += 300) { await api("importHistory", { rows: ops.slice(i, i + 300) }); $("hMsg").textContent = "匯入中…" + Math.min(i + 300, ops.length) + "／" + ops.length; } S.history = null; await loadHistory(); $("hMsg").textContent = "已匯入 " + ops.length + " 筆"; $("hCount").textContent = "目前有 " + S.history.length + " 筆"; } catch (e) { $("hMsg").textContent = "失敗：" + e.message; }
   };
 }
 
@@ -826,7 +819,7 @@ function setupYear() {
     const data = { year: $("yY").value.trim(), semester: $("yS").value, deadline: $("yD").value.trim(), minLen: +$("yMin").value || 0, maxLen: +$("yMax").value || 0,
       gradeOrder: $("yO").value.split(/[,，]/).map(x => x.trim()).filter(Boolean), title: $("yT").value.trim(), titles: t };
     if (!data.year) { $("yMsg").textContent = "請填學年"; return; }
-    try { await setDoc(doc(db, "cmConfig", "main"), data); S.sem = data.semester; await loadAll2(); toast("已儲存"); drawSetup(); } catch (e) { $("yMsg").textContent = "失敗：" + (e.code || e.message); }
+    try { await api("saveConfig", { cfg: data }); S.sem = data.semester; await loadAll2(); toast("已儲存"); drawSetup(); } catch (e) { $("yMsg").textContent = "失敗：" + e.message; }
   };
 }
 </script>

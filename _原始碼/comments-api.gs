@@ -1,0 +1,422 @@
+/**
+ * 課程評語系統 後端（Google Apps Script，資料存在這份試算表）
+ * 前端：comments.html（老師用學校 Google 帳號登入，和一線數光／TRML 同一個 Firebase 專案）
+ *
+ * 部署步驟（只要做一次）：
+ *   1. 新建一份 Google 試算表（例如「資優班課程評語」）→ 擴充功能 → Apps Script。
+ *   2. 把這個檔案的內容整個貼到 Code.gs，儲存。
+ *   3. 上方函式選單選 setup → 執行，依指示授權。試算表會長出所有工作表，
+ *      「老師帳號」會先放入您自己（管理者）。
+ *   4. 部署 → 新增部署作業 → 類型「網頁應用程式」
+ *      執行身分：我；誰可以存取：所有人 → 部署，複製網址（…/exec）。
+ *   5. 把網址貼到 comments.html 開頭的 CM_API。
+ *   之後改了這個檔案：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署（網址不變）。
+ *
+ * 安全性：每個請求都帶 Firebase 的 ID token，後端向 Google 驗證後取得 email，
+ * 只有「老師帳號」工作表裡的人（或試算表擁有者）能讀寫；只有該課程的授課老師能寫那門課的評語。
+ * 學生資料只在這份試算表裡，不在公開的程式碼中。
+ */
+
+var FIREBASE_API_KEY = 'AIzaSyADSoa44HY5q0mM42Ezuomw5FmnFRA5JRM';   // giftedmath-island（本來就公開在網頁上，不是密碼）
+var SITE_REFERER = 'https://huangisright.github.io/';
+
+var SHEETS = {
+  settings: { name: '設定', headers: ['項目', '值', '說明'] },
+  teachers: { name: '老師帳號', headers: ['Email', '姓名', '角色'] },
+  courses: { name: '課程', headers: ['學年', '課程名稱', '學期', '班別', '授課老師Email', '順序'] },
+  students: { name: '學生', headers: ['學年', '班別', '姓名', '順序'] },
+  enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態'] },
+  comments: { name: '評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語', '狀態', '最後編輯者', 'Email', '更新時間'] },
+  phrases: { name: '片語庫', headers: ['面向', '程度', '片語'] },
+  history: { name: '歷年評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語'] }
+};
+
+var DEFAULT_SETTINGS = [
+  ['學年', '115', '目前填寫的學年'],
+  ['預設學期', '上學期', '首頁預設顯示的學期'],
+  ['繳交期限', '', '例如 1/15（五），顯示在老師首頁'],
+  ['建議字數下限', '40', '低於時提醒（不會擋）'],
+  ['建議字數上限', '150', '高於時提醒（不會擋）'],
+  ['班別順序', '七年級,八年級,九年級,語資', ''],
+  ['文件標題', '{學年}金城國中 數理資優班 特殊需求課程學習評量紀錄', '匯出 Word 檔每位學生的標題'],
+  ['文件標題:語資', '{學年}金城國中 語文資優生 校本資優課程學習評量紀錄', '個別班別的標題：項目寫「文件標題:班別」']
+];
+
+// ---------- 小工具 ----------
+
+function str_(v) {
+  if (v instanceof Date) return v.toISOString();
+  return String(v === null || v === undefined ? '' : v).trim();
+}
+function normSem_(s) { s = str_(s); return /上/.test(s) ? '上學期' : /下/.test(s) ? '下學期' : s; }
+function clean_(s) { return str_(s).replace(/[\/\\#?\s]+/g, '_').replace(/_{2,}/g, '_'); }
+function cid_(y, name, sem) { return clean_(y + '-' + name + '-' + normSem_(sem)); }
+function sid_(y, grade, name) { return clean_(y + '-' + grade + '-' + name); }
+function emails_(s) {
+  return str_(s).split(/[,，;；\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return x.indexOf('@') > 0; });
+}
+
+function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+
+function sheet_(key) {
+  var def = SHEETS[key], ss = ss_();
+  var sh = ss.getSheetByName(def.name);
+  if (!sh) {
+    sh = ss.insertSheet(def.name);
+    sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, sh.getMaxRows(), def.headers.length).setNumberFormat('@');
+  }
+  return sh;
+}
+
+/** 整張表讀成物件陣列（每列帶 _row = 試算表列號） */
+function rows_(key) {
+  var def = SHEETS[key], sh = sheet_(key), last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, def.headers.length).getValues(), out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var o = { _row: i + 2 }, any = false;
+    for (var j = 0; j < def.headers.length; j++) { o[def.headers[j]] = str_(vals[i][j]); if (o[def.headers[j]]) any = true; }
+    if (any) out.push(o);
+  }
+  return out;
+}
+function append_(key, list) {
+  if (!list.length) return;
+  var sh = sheet_(key);
+  sh.getRange(sh.getLastRow() + 1, 1, list.length, list[0].length).setNumberFormat('@').setValues(list);
+}
+function writeRow_(key, row, values) {
+  sheet_(key).getRange(row, 1, 1, values.length).setNumberFormat('@').setValues([values]);
+}
+/** 由下往上刪列，避免列號跑掉 */
+function deleteRows_(key, rowNums) {
+  var sh = sheet_(key);
+  rowNums.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+}
+
+function settings_() {
+  var m = {};
+  DEFAULT_SETTINGS.forEach(function (r) { m[r[0]] = r[1]; });
+  rows_('settings').forEach(function (r) { if (r['項目']) m[r['項目']] = r['值']; });
+  return m;
+}
+function cfg_() {
+  var s = settings_(), titles = {};
+  Object.keys(s).forEach(function (k) { if (k.indexOf('文件標題:') === 0) titles[k.slice(5)] = s[k]; });
+  return {
+    year: str_(s['學年']), semester: normSem_(s['預設學期']), deadline: str_(s['繳交期限']),
+    minLen: Number(s['建議字數下限']) || 0, maxLen: Number(s['建議字數上限']) || 0,
+    gradeOrder: str_(s['班別順序']).split(/[,，]/).map(str_).filter(String),
+    title: str_(s['文件標題']), titles: titles
+  };
+}
+
+// ---------- 登入驗證 ----------
+
+/** 向 Google 驗證 Firebase ID token，回傳小寫 email（快取 30 分鐘） */
+function verify_(token) {
+  if (!token) throw new Error('請先登入');
+  var cache = CacheService.getScriptCache();
+  var k = 'tok:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
+  var hit = cache.get(k);
+  if (hit) return hit;
+  var res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FIREBASE_API_KEY, {
+    method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: token }),
+    headers: { Referer: SITE_REFERER }, muteHttpExceptions: true
+  });
+  if (res.getResponseCode() !== 200) throw new Error('登入已過期，請重新整理頁面再登入一次');
+  var u = (JSON.parse(res.getContentText()).users || [])[0];
+  if (!u || !u.email || u.emailVerified === false) throw new Error('無法確認登入的帳號');
+  var email = String(u.email).toLowerCase();
+  cache.put(k, email, 1800);
+  return email;
+}
+
+function who_(email) {
+  var owner = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+  var t = null;
+  rows_('teachers').forEach(function (r) { if (r['Email'].toLowerCase() === email) t = r; });
+  var admin = email === owner || (t && /管理/.test(t['角色']));
+  if (!t && !admin) return null;
+  return { email: email, name: (t && t['姓名']) || email.replace(/@.*/, ''), role: admin ? 'admin' : 'teacher' };
+}
+
+// ---------- 讀資料 ----------
+
+function courses_(y) {
+  return rows_('courses').filter(function (r) { return r['學年'] === y && r['課程名稱']; }).map(function (r) {
+    return { id: cid_(y, r['課程名稱'], r['學期']), year: y, name: r['課程名稱'], semester: normSem_(r['學期']), grade: r['班別'],
+      teachers: emails_(r['授課老師Email']), order: Number(r['順序']) || r._row, _row: r._row };
+  });
+}
+function students_(y) {
+  var map = {}, list = [];
+  rows_('students').forEach(function (r) {
+    if (r['學年'] !== y || !r['姓名']) return;
+    var id = sid_(y, r['班別'], r['姓名']);
+    if (map[id]) return;
+    map[id] = { id: id, year: y, grade: r['班別'], name: r['姓名'], order: Number(r['順序']) || r._row, enroll: {}, _row: r._row };
+    list.push(map[id]);
+  });
+  rows_('enroll').forEach(function (r) {
+    if (r['學年'] !== y || !r['姓名']) return;
+    var id = sid_(y, r['班別'], r['姓名']);
+    if (!map[id]) { map[id] = { id: id, year: y, grade: r['班別'], name: r['姓名'], order: 100000 + r._row, enroll: {} }; list.push(map[id]); }
+    map[id].enroll[cid_(y, r['課程名稱'], r['學期'])] = /未/.test(r['狀態']) ? '未修' : '已修';
+  });
+  return list;
+}
+function comments_(y) {
+  var out = {};
+  rows_('comments').forEach(function (r) {
+    if (r['學年'] !== y) return;
+    var sid = sid_(y, r['班別'], r['姓名']), cid = cid_(y, r['課程名稱'], r['學期']);
+    out[sid + '__' + cid] = { sid: sid, cid: cid, text: r['評語'], status: r['狀態'], byName: r['最後編輯者'], by: r['Email'], updated: r['更新時間'], _row: r._row };
+  });
+  return out;
+}
+function strip_(o) {   // 不把列號送到前端
+  if (Array.isArray(o)) return o.map(strip_);
+  var c = {}; Object.keys(o).forEach(function (k) { if (k !== '_row') c[k] = o[k]; }); return c;
+}
+
+// ---------- API ----------
+
+function doPost(e) {
+  var out;
+  try {
+    var req = JSON.parse(e.postData.contents);
+    var email = verify_(req.token);
+    var me = who_(email);
+    if (!me) out = { error: 'not_registered', email: email };
+    else out = handle_(req, me);
+  } catch (err) {
+    out = { error: String(err && err.message || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return ContentService.createTextOutput('課程評語系統後端運作中。請從 comments.html 使用。');
+}
+
+function handle_(req, me) {
+  var cfg = cfg_(), y = cfg.year, a = req.action;
+  var ADMIN = { saveConfig: 1, upsertCourses: 1, setTeachers: 1, deleteCourse: 1, upsertEnroll: 1, removeEnroll: 1, deleteStudent: 1, savePhrases: 1, importHistory: 1 };
+  if (ADMIN[a] && me.role !== 'admin') throw new Error('只有管理者可以做這件事');
+
+  if (a === 'load') {
+    var names = {};
+    rows_('teachers').forEach(function (t) { names[t['Email'].toLowerCase()] = t['姓名'] || t['Email']; });
+    var cm = comments_(y), cmOut = {};
+    Object.keys(cm).forEach(function (k) { cmOut[k] = strip_(cm[k]); });
+    return {
+      me: me, cfg: cfg, names: names,
+      phrases: rows_('phrases').map(function (p) { return { a: p['面向'], l: p['程度'], t: p['片語'] }; }).filter(function (p) { return p.t; }),
+      courses: strip_(courses_(y)), students: strip_(students_(y)), comments: cmOut
+    };
+  }
+  if (a === 'comments') {
+    var c2 = comments_(y), o2 = {};
+    Object.keys(c2).forEach(function (k) { o2[k] = strip_(c2[k]); });
+    return { comments: o2 };
+  }
+  if (a === 'history') {
+    return { history: rows_('history').map(function (h) {
+      return { year: h['學年'], grade: h['班別'], name: h['姓名'], course: h['課程名稱'], semester: normSem_(h['學期']), text: h['評語'] };
+    }) };
+  }
+  if (a === 'save') return save_(req, me, y);
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (a === 'saveConfig') {
+      var c = req.cfg || {}, set = {
+        '學年': c.year, '預設學期': c.semester, '繳交期限': c.deadline, '建議字數下限': c.minLen, '建議字數上限': c.maxLen,
+        '班別順序': (c.gradeOrder || []).join(','), '文件標題': c.title
+      };
+      Object.keys(c.titles || {}).forEach(function (g) { set['文件標題:' + g] = c.titles[g]; });
+      var have = {};
+      rows_('settings').forEach(function (r) { have[r['項目']] = r; });
+      var add = [];
+      Object.keys(set).forEach(function (k) {
+        if (set[k] === undefined) return;
+        if (have[k]) writeRow_('settings', have[k]._row, [k, str_(set[k]), have[k]['說明']]);
+        else add.push([k, str_(set[k]), '']);
+      });
+      append_('settings', add);
+      return { ok: true };
+    }
+    if (a === 'upsertCourses') {     // rows: [{name, semester, grade, teachers}]
+      var cs = courses_(y), byId = {}, addC = [];
+      cs.forEach(function (x) { byId[x.id] = x; });
+      (req.rows || []).forEach(function (r, i) {
+        var id = cid_(y, r.name, r.semester), ex = byId[id];
+        var vals = [y, str_(r.name), normSem_(r.semester), str_(r.grade), emails_(r.teachers).join(', '), ex ? String(ex.order) : String(cs.length + addC.length + 1)];
+        if (ex) writeRow_('courses', ex._row, vals); else { addC.push(vals); byId[id] = { _row: -1 }; }
+      });
+      append_('courses', addC);
+      return { ok: true };
+    }
+    if (a === 'setTeachers') {
+      var hit = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
+      if (!hit) throw new Error('找不到課程');
+      sheet_('courses').getRange(hit._row, 5).setNumberFormat('@').setValue(emails_(req.teachers).join(', '));
+      return { ok: true };
+    }
+    if (a === 'deleteCourse') {
+      var dc = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
+      if (!dc) return { ok: true };
+      deleteRows_('enroll', rows_('enroll').filter(function (r) { return r['學年'] === y && cid_(y, r['課程名稱'], r['學期']) === dc.id; }).map(function (r) { return r._row; }));
+      deleteRows_('courses', [dc._row]);
+      return { ok: true };     // 評語列保留在「評語」工作表
+    }
+    if (a === 'upsertEnroll') {      // rows: [{grade, name, course?, semester?, status?}]
+      var studs = {}, en = {}, addS = [], addE = [], nS = 0;
+      rows_('students').forEach(function (r) { if (r['學年'] === y) { studs[sid_(y, r['班別'], r['姓名'])] = r; nS++; } });
+      rows_('enroll').forEach(function (r) { if (r['學年'] === y) en[sid_(y, r['班別'], r['姓名']) + '__' + cid_(y, r['課程名稱'], r['學期'])] = r; });
+      var cids = {};
+      courses_(y).forEach(function (x) { cids[x.id] = x; });
+      (req.rows || []).forEach(function (r) {
+        var sid = sid_(y, r.grade, r.name);
+        if (!studs[sid]) { studs[sid] = { _row: -1 }; addS.push([y, str_(r.grade), str_(r.name), String(nS + addS.length + 1)]); }
+        if (!r.course) return;
+        var cid = cid_(y, r.course, r.semester), course = cids[cid];
+        if (!course) throw new Error('還沒建立的課程：' + r.course + '（' + normSem_(r.semester) + '）');
+        var st = /未/.test(r.status || '') ? '未修' : '已修', k = sid + '__' + cid;
+        var vals = [y, str_(r.grade), str_(r.name), course.name, course.semester, st];
+        if (en[k] && en[k]._row > 0) writeRow_('enroll', en[k]._row, vals);
+        else if (!en[k]) { addE.push(vals); en[k] = { _row: -1 }; }
+      });
+      append_('students', addS);
+      append_('enroll', addE);
+      return { ok: true, students: addS.length, enroll: addE.length };
+    }
+    if (a === 'removeEnroll') {
+      deleteRows_('enroll', rows_('enroll').filter(function (r) {
+        return r['學年'] === y && sid_(y, r['班別'], r['姓名']) === req.sid && cid_(y, r['課程名稱'], r['學期']) === req.cid;
+      }).map(function (r) { return r._row; }));
+      return { ok: true };
+    }
+    if (a === 'deleteStudent') {
+      var m = function (r) { return r['學年'] === y && sid_(y, r['班別'], r['姓名']) === req.sid; };
+      deleteRows_('enroll', rows_('enroll').filter(m).map(function (r) { return r._row; }));
+      deleteRows_('students', rows_('students').filter(m).map(function (r) { return r._row; }));
+      return { ok: true };     // 評語列保留
+    }
+    if (a === 'savePhrases') {
+      var sh = sheet_('phrases');
+      if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).clearContent();
+      var list = (req.list || []).map(function (p) { return [str_(p.a), str_(p.l), str_(p.t)]; });
+      if (list.length) sh.getRange(2, 1, list.length, 3).setNumberFormat('@').setValues(list);
+      return { ok: true };
+    }
+    if (a === 'importHistory') {     // rows: [{year, grade, name, course, semester, text}]，同一筆覆蓋
+      var have2 = {}, addH = [];
+      rows_('history').forEach(function (r) { have2[[r['學年'], r['班別'], r['姓名'], r['課程名稱'], normSem_(r['學期'])].join('|')] = r._row; });
+      (req.rows || []).forEach(function (r) {
+        var vals = [str_(r.year), str_(r.grade), str_(r.name), str_(r.course), normSem_(r.semester), str_(r.text)];
+        var k = vals.slice(0, 5).join('|');
+        if (have2[k] > 0) writeRow_('history', have2[k], vals);
+        else if (!have2[k]) { addH.push(vals); have2[k] = -1; }
+      });
+      append_('history', addH);
+      return { ok: true, count: (req.rows || []).length };
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  throw new Error('不認得的動作：' + a);
+}
+
+/** 存一則評語。別人在您打開之後改過，就回傳 conflict，讓老師選要用哪一版。 */
+function save_(req, me, y) {
+  var course = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
+  if (!course) throw new Error('找不到課程');
+  if (me.role !== 'admin' && course.teachers.indexOf(me.email) < 0) throw new Error('您不是這門課的授課老師');
+  var st = students_(y).filter(function (x) { return x.id === req.sid; })[0];
+  if (!st) throw new Error('找不到學生');
+  var text = str_(req.text).replace(/\r\n/g, '\n');
+  if (text.length > 3000) throw new Error('評語太長了（上限 3000 字）');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var cur = comments_(y)[req.sid + '__' + req.cid];
+    if (cur && !req.force && cur.updated && cur.updated !== str_(req.base) && cur.by !== me.email && cur.text !== text) {
+      return { conflict: true, comment: strip_(cur) };
+    }
+    var status = req.status === '完成' && text ? '完成' : text ? '草稿' : '';
+    var now = new Date().toISOString();
+    var vals = [y, st.grade, st.name, course.name, course.semester, text, status, me.name, me.email, now];
+    if (cur) writeRow_('comments', cur._row, vals); else append_('comments', [vals]);
+    return { ok: true, comment: { sid: req.sid, cid: req.cid, text: text, status: status, byName: me.name, by: me.email, updated: now } };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- 試算表選單與初始化 ----------
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('評語系統').addItem('初始化／補齊工作表', 'setup').addToUi();
+}
+
+function setup() {
+  Object.keys(SHEETS).forEach(function (k) { sheet_(k); });
+  var have = rows_('settings').map(function (r) { return r['項目']; });
+  append_('settings', DEFAULT_SETTINGS.filter(function (r) { return have.indexOf(r[0]) < 0; }));
+  var owner = Session.getEffectiveUser().getEmail();
+  if (!rows_('teachers').length && owner) append_('teachers', [[owner, '召集人', '管理者']]);
+  if (!rows_('phrases').length) append_('phrases', DEFAULT_PHRASES);
+  ['工作表1', 'Sheet1'].forEach(function (n) {
+    var d = ss_().getSheetByName(n);
+    if (d && d.getLastRow() === 0 && ss_().getSheets().length > 1) ss_().deleteSheet(d);
+  });
+  try { SpreadsheetApp.getUi().alert('完成！接著：部署 → 新增部署作業 → 網頁應用程式（執行身分：我；存取：所有人），把網址貼到 comments.html。'); } catch (e) {}
+}
+
+// 片語庫預設內容（由 114 學年老師們的評語整理、去識別化）
+var DEFAULT_PHRASES = [
+  ['學習態度', '優', '學習態度積極主動，能確實完成交付的任務'],
+  ['學習態度', '優', '對課程充滿熱情，樂於挑戰不同類型的題材'],
+  ['學習態度', '優', '本學期的學習積極度明顯進步並提升'],
+  ['學習態度', '良', '課堂表現穩定，能配合課程安排完成學習活動'],
+  ['學習態度', '良', '能按部就班完成任務，學習態度踏實'],
+  ['學習態度', '加油', '若能更積極投入課程情境，相信會有更多收穫'],
+  ['學習態度', '加油', '若能在時間管理上更自律，按時完成各項任務，表現將更穩定'],
+  ['思考與探究', '優', '思考靈活，能從不同角度切入問題並提出獨到見解'],
+  ['思考與探究', '優', '能將所學靈活應用於解決問題，展現優異的邏輯推理能力'],
+  ['思考與探究', '優', '能針對問題深入探究，逐步分析並找出解決策略'],
+  ['思考與探究', '優', '能迅速理解課程內容與同儕的不同觀點，並進行統整歸納'],
+  ['思考與探究', '良', '能理解課程核心概念，並嘗試運用所學解決問題'],
+  ['思考與探究', '良', '在引導下能逐步釐清想法並完成作品'],
+  ['思考與探究', '良', '能依據指導意見調整內容，使想法更具結構性'],
+  ['思考與探究', '加油', '若能對背後原理多加深入探究，思考層次會更上一層'],
+  ['思考與探究', '加油', '若能在完成後再檢視細節、思考其他可能性，作品會更完整'],
+  ['實作與研究', '優', '動手能力佳，實驗操作條理分明，能有效率地完成工作'],
+  ['實作與研究', '優', '能將所學靈活運用於研究中，對問題的深化與延伸有獨到見解'],
+  ['實作與研究', '良', '實驗態度認真，能細心蒐集資料並完成實作'],
+  ['實作與研究', '加油', '若能在事前規劃與材料準備上更周全，成果會更好'],
+  ['實作與研究', '加油', '實驗紀錄若能更詳盡仔細，研究成果的呈現會更完整'],
+  ['合作與互動', '優', '團隊合作表現優異，能主動協助組員並推動小組進度'],
+  ['合作與互動', '優', '展現良好的領導與統籌能力，能帶領團隊完成任務'],
+  ['合作與互動', '良', '與組員合作順暢，能共同討論並完成實作'],
+  ['合作與互動', '良', '與同儕互動良好，能尊重並傾聽不同意見'],
+  ['合作與互動', '加油', '建議多與組員溝通協調，釐清分工，讓合作更順利'],
+  ['合作與互動', '加油', '可嘗試跨出一步，在團隊中主動提出想法或承擔領導角色'],
+  ['表達與分享', '優', '樂於分享想法，能以清楚、有條理的方式表達觀點'],
+  ['表達與分享', '優', '報告內容充實，呈現清楚完整'],
+  ['表達與分享', '良', '願意在討論中適時表達個人想法'],
+  ['表達與分享', '加油', '若能更有自信地分享自己的想法，能在討論中獲得更多收穫'],
+  ['表達與分享', '加油', '在書面紀錄與表達上可再多著墨，讓學習歷程更完整'],
+  ['情意與自我', '優', '具備良好的同理心，能設身處地思考他人感受'],
+  ['情意與自我', '優', '能深入反思自身經驗，展現成熟的自我覺察'],
+  ['情意與自我', '良', '能完成學習單並進行基本反思'],
+  ['情意與自我', '加油', '可嘗試更深入地探索自我，並具體表達內心想法'],
+  ['期許與鼓勵', '優', '表現可圈可點，期許持續保持熱忱，未來必能更上層樓'],
+  ['期許與鼓勵', '良', '整體表現穩定，期許持續努力，展現更多潛能'],
+  ['期許與鼓勵', '加油', '相信只要持續努力，必能看見自己的成長']
+];

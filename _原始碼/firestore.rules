@@ -147,46 +147,6 @@ service cloud.firestore {
       }
     }
 
-    // ===== 評語系統（comments.html：特殊需求課程學習評量） =====
-    //   cmConfig/{main|phrases}   學年設定、片語庫：老師帳號都能讀，管理者能改
-    //   cmCourses/{cid}           課程 {year, name, semester, grade, teachers:[email], order}：管理者能改
-    //   cmStudents/{sid}          學生與修課 {year, grade, name, order, enroll:{cid: 已修|未修}}：管理者能改
-    //   cmHistory/{id}            歷年評語（參考用）：管理者能改
-    //   cmComments/{sid}__{cid}   評語：老師帳號都能讀；管理者，或這門課 teachers 名單上的老師才能寫
-    // 學生帳號（roster）一律讀不到這幾個集合。
-    function cmTeaches(cid) {
-      return canView() && exists(/databases/$(db)/documents/cmCourses/$(cid))
-        && myEmail() in get(/databases/$(db)/documents/cmCourses/$(cid)).data.get('teachers', []);
-    }
-    match /cmConfig/{id} {
-      allow read: if canView();
-      allow write: if isAdmin();
-    }
-    match /cmCourses/{id} {
-      allow read: if canView();
-      allow write: if isAdmin();
-    }
-    match /cmStudents/{id} {
-      allow read: if canView();
-      allow write: if isAdmin();
-    }
-    match /cmHistory/{id} {
-      allow read: if canView();
-      allow write: if isAdmin();
-    }
-    match /cmComments/{id} {
-      allow read: if canView();
-      allow create, update: if (isAdmin() || cmTeaches(request.resource.data.cid))
-        && request.resource.data.keys().hasOnly(['year', 'sid', 'cid', 'text', 'status', 'by', 'byName', 'updated'])
-        && id == request.resource.data.sid + '__' + request.resource.data.cid
-        && request.resource.data.year is string
-        && request.resource.data.text is string && request.resource.data.text.size() <= 3000
-        && request.resource.data.status in ['', '草稿', '完成']
-        && request.resource.data.by == myEmail()
-        && (resource == null || resource.data.cid == request.resource.data.cid);
-      allow delete: if isAdmin();
-    }
-
     match /records/{uid} {
       allow read: if canView() || isOwner(uid);
       allow create, update: if isOwner(uid) && rostered()
