@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>課程評語｜一線數光</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#F5F2E8; --card:#FFFDF8; --edge:#DFD6C4; --edge-soft:#EBE3D4;
+  --ink:#23282D; --ink-2:#5C554A; --ink-3:#847B6C; --indigo:#2E5A88; --indigo-soft:#E7EEF6;
+  --orange:#C1652F; --orange-soft:#FBEEE1; --green:#4A7C59; --green-soft:#E7F0E9; --crimson:#B23A3A;
+  --serif:"Noto Serif TC",'Songti TC',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#161A1E; --card:#1F252B; --edge:#333C45; --edge-soft:#2A323A;
+  --ink:#E7E2D6; --ink-2:#B3AC9E; --ink-3:#8B857A; --indigo:#82ADDC; --indigo-soft:#1E2C3B;
+  --orange:#E28B52; --orange-soft:#3A2718; --green:#82B893; --green-soft:#1D2C22; --crimson:#D66B6B;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 80px}
+header{padding:30px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}
+h1{font-family:var(--serif);font-size:30px;margin:0}
+h2{font-family:var(--serif);font-size:22px;margin:0}
+.who{margin-left:auto;font-size:14px;color:var(--ink-2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button,select,textarea,input{font:inherit;color:var(--ink)}
+button{padding:6px 14px;border:1px solid var(--edge);border-radius:5px;background:var(--card);cursor:pointer;font-weight:600}
+button.p{background:var(--indigo);border-color:var(--indigo);color:var(--card)}
+button.g{background:var(--green);border-color:var(--green);color:var(--card)}
+button.link{border:0;background:none;color:var(--indigo);padding:2px 4px;font-weight:600}
+button.sm{padding:3px 10px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}
+select,input[type=text],input[type=email],input[type=number],input:not([type]){padding:6px 10px;border:1px solid var(--edge);border-radius:5px;background:var(--card)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--edge);margin:6px 0 18px;flex-wrap:wrap}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;color:var(--ink-3)}
+.tabs button.on{color:var(--indigo);border-bottom-color:var(--indigo)}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:6px;padding:16px 18px;margin:0 0 16px}
+.muted{color:var(--ink-3);font-size:13.5px}
+.gate{padding:60px 0;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.course{cursor:pointer;transition:border-color .15s}
+.course:hover{border-color:var(--indigo)}
+.course .nm{font-weight:700;font-size:16.5px}
+.bar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--edge-soft);margin:10px 0 6px}
+.bar i{display:block;height:100%}
+.bar .d{background:var(--green)} .bar .h{background:var(--indigo);opacity:.55}
+.tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--edge);color:var(--ink-3);white-space:nowrap}
+.tag.ok{border-color:var(--green);color:var(--green)}
+.tag.no{border-color:var(--orange);color:var(--orange)}
+.tag.in{border-color:var(--indigo);color:var(--indigo)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--edge);flex:none}
+.dot.half{border-color:var(--indigo);background:linear-gradient(90deg,var(--indigo) 50%,transparent 50%)}
+.dot.ok{border-color:var(--green);background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--edge-soft);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--ink-3);letter-spacing:.06em}
+.scroll{overflow-x:auto}
+textarea{width:100%;padding:10px;border:1px solid var(--edge);border-radius:5px;background:var(--paper)}
+textarea.code{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+/* 填寫畫面 */
+.ed{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.ed{grid-template-columns:1fr}.slist{max-height:180px}}
+.slist{background:var(--card);border:1px solid var(--edge);border-radius:6px;max-height:75vh;overflow:auto;position:sticky;top:10px}
+.slist button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--edge-soft);border-radius:0;background:none;padding:9px 12px;font-weight:500}
+.slist button.on{background:var(--indigo-soft);font-weight:700}
+.slist .gr{font-size:12px;color:var(--ink-3);padding:6px 12px 2px;background:var(--paper)}
+#txt{min-height:170px;font-size:16px;line-height:1.8;font-family:var(--sans);background:var(--card)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--ink-3);margin:6px 0 12px}
+.meta .warn{color:var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:13.5px;font-weight:500;padding:4px 11px;border-radius:999px;border:1px solid var(--edge);background:var(--paper);cursor:pointer;text-align:left;line-height:1.5}
+.chip:hover{border-color:var(--indigo);color:var(--indigo)}
+.chip.l-優{border-left:4px solid var(--green)} .chip.l-良{border-left:4px solid var(--indigo)} .chip.l-加油{border-left:4px solid var(--orange)}
+.qc{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:5px;overflow:hidden}
+.seg button{border:0;border-radius:0;border-right:1px solid var(--edge);padding:4px 12px;font-weight:500;background:var(--card)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--indigo);color:var(--card)}
+.qc .seg{justify-self:start}
+details{border:1px solid var(--edge);border-radius:6px;background:var(--card);margin:0 0 10px}
+details summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px}
+details .in{padding:0 14px 12px}
+.ref{font-size:14px;margin:6px 0;padding:6px 0;border-top:1px dashed var(--edge-soft)}
+.ref b{font-size:12.5px;color:var(--ink-3);font-weight:600;display:block}
+.banner{border:1px solid var(--orange);background:var(--orange-soft);border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+.ok-msg{border-color:var(--green);background:var(--green-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
+.actions .sp{flex:1}
+kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;color:var(--ink-3)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>課程評語</h1><span class="muted">特殊需求課程學習評量・一線數光</span><span class="who" id="who"></span></header>
+<div id="app"><p class="gate muted">載入中…</p></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import { auth, db, login, logout, emailOf, staffRole } from "./island-cloud.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+/* ===== 資料（Firestore，規則見 firestore.rules 的「評語系統」）=====
+   cmConfig/main                 學年設定 {year, semester, deadline, minLen, maxLen, title, titles, gradeOrder}
+   cmConfig/phrases              片語庫 {list:[{a:面向, l:優|良|加油, t:片語}]}
+   cmCourses/{cid}               課程 {year, name, semester, grade, teachers:[email], order}
+   cmStudents/{sid}              學生 {year, grade, name, order, enroll:{cid: "已修"|"未修"}}
+   cmComments/{sid}__{cid}       評語 {year, sid, cid, text, status:""|"草稿"|"完成", by, byName, updated}
+   cmHistory/{id}                歷年評語（參考用）{year, grade, name, course, semester, text}
+   老師帳號沿用一線數光的 staff/{email}（管理者／老師／檢視）；課程的 teachers 裡有自己的 email 才能寫那門課。 */
+
+const DEF = {
+  year: "115", semester: "上學期", deadline: "", minLen: 40, maxLen: 150,
+  title: "{學年}金城國中 數理資優班 特殊需求課程學習評量紀錄",
+  titles: { "語資": "{學年}金城國中 語文資優生 校本資優課程學習評量紀錄" },
+  gradeOrder: ["七年級", "八年級", "九年級", "語資"]
+};
+const ASPECTS = ["學習態度", "思考與探究", "實作與研究", "合作與互動", "表達與分享", "情意與自我", "期許與鼓勵"];
+const LEVELS = ["優", "良", "加油"];
+const DEF_PHRASES = [
+  ["學習態度", "優", "學習態度積極主動，能確實完成交付的任務"],
+  ["學習態度", "優", "對課程充滿熱情，樂於挑戰不同類型的題材"],
+  ["學習態度", "優", "本學期的學習積極度明顯進步並提升"],
+  ["學習態度", "良", "課堂表現穩定，能配合課程安排完成學習活動"],
+  ["學習態度", "良", "能按部就班完成任務，學習態度踏實"],
+  ["學習態度", "加油", "若能更積極投入課程情境，相信會有更多收穫"],
+  ["學習態度", "加油", "若能在時間管理上更自律，按時完成各項任務，表現將更穩定"],
+  ["思考與探究", "優", "思考靈活，能從不同角度切入問題並提出獨到見解"],
+  ["思考與探究", "優", "能將所學靈活應用於解決問題，展現優異的邏輯推理能力"],
+  ["思考與探究", "優", "能針對問題深入探究，逐步分析並找出解決策略"],
+  ["思考與探究", "優", "能迅速理解課程內容與同儕的不同觀點，並進行統整歸納"],
+  ["思考與探究", "良", "能理解課程核心概念，並嘗試運用所學解決問題"],
+  ["思考與探究", "良", "在引導下能逐步釐清想法並完成作品"],
+  ["思考與探究", "良", "能依據指導意見調整內容，使想法更具結構性"],
+  ["思考與探究", "加油", "若能對背後原理多加深入探究，思考層次會更上一層"],
+  ["思考與探究", "加油", "若能在完成後再檢視細節、思考其他可能性，作品會更完整"],
+  ["實作與研究", "優", "動手能力佳，實驗操作條理分明，能有效率地完成工作"],
+  ["實作與研究", "優", "能將所學靈活運用於研究中，對問題的深化與延伸有獨到見解"],
+  ["實作與研究", "良", "實驗態度認真，能細心蒐集資料並完成實作"],
+  ["實作與研究", "加油", "若能在事前規劃與材料準備上更周全，成果會更好"],
+  ["實作與研究", "加油", "實驗紀錄若能更詳盡仔細，研究成果的呈現會更完整"],
+  ["合作與互動", "優", "團隊合作表現優異，能主動協助組員並推動小組進度"],
+  ["合作與互動", "優", "展現良好的領導與統籌能力，能帶領團隊完成任務"],
+  ["合作與互動", "良", "與組員合作順暢，能共同討論並完成實作"],
+  ["合作與互動", "良", "與同儕互動良好，能尊重並傾聽不同意見"],
+  ["合作與互動", "加油", "建議多與組員溝通協調，釐清分工，讓合作更順利"],
+  ["合作與互動", "加油", "可嘗試跨出一步，在團隊中主動提出想法或承擔領導角色"],
+  ["表達與分享", "優", "樂於分享想法，能以清楚、有條理的方式表達觀點"],
+  ["表達與分享", "優", "報告內容充實，呈現清楚完整"],
+  ["表達與分享", "良", "願意在討論中適時表達個人想法"],
+  ["表達與分享", "加油", "若能更有自信地分享自己的想法，能在討論中獲得更多收穫"],
+  ["表達與分享", "加油", "在書面紀錄與表達上可再多著墨，讓學習歷程更完整"],
+  ["情意與自我", "優", "具備良好的同理心，能設身處地思考他人感受"],
+  ["情意與自我", "優", "能深入反思自身經驗，展現成熟的自我覺察"],
+  ["情意與自我", "良", "能完成學習單並進行基本反思"],
+  ["情意與自我", "加油", "可嘗試更深入地探索自我，並具體表達內心想法"],
+  ["期許與鼓勵", "優", "表現可圈可點，期許持續保持熱忱，未來必能更上層樓"],
+  ["期許與鼓勵", "良", "整體表現穩定，期許持續努力，展現更多潛能"],
+  ["期許與鼓勵", "加油", "相信只要持續努力，必能看見自己的成長"]
+].map(([a, l, t]) => ({ a, l, t }));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clean = s => String(s ?? "").trim().replace(/[\/\\#?\s]+/g, "_").replace(/_{2,}/g, "_");
+const normSem = s => /上/.test(s) ? "上學期" : /下/.test(s) ? "下學期" : String(s || "").trim();
+const cidOf = (y, name, sem) => clean(y + "-" + name + "-" + normSem(sem));
+const sidOf = (y, grade, name) => clean(y + "-" + grade + "-" + name);
+const keyOf = (sid, cid) => sid + "__" + cid;
+const isSummary = name => /^綜合評述/.test(name || "");
+const app = $("app");
+
+const S = {
+  user: null, email: "", role: "", myName: "",
+  cfg: { ...DEF }, phrases: DEF_PHRASES, courses: [], students: [], comments: {}, history: null,
+  tab: "mine", sem: "", course: null, sid: "", unsub: null, staff: null
+};
+
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
+function errBox(m) { app.insertAdjacentHTML("afterbegin", '<div class="banner">' + esc(m) + "</div>"); }
+
+/* ---------- 登入 ---------- */
+onAuthStateChanged(auth, async u => {
+  if (S.unsub) { S.unsub(); S.unsub = null; }
+  S.user = u;
+  if (!u) {
+    $("who").innerHTML = "";
+    app.innerHTML = '<div class="gate"><p>請用老師的學校 Google 帳號登入，填寫特殊需求課程的學生評語。</p><button class="p" id="li">用 Google 登入</button></div>';
+    $("li").onclick = () => login().catch(e => errBox(e.code || e.message));
+    return;
+  }
+  S.email = emailOf(u);
+  S.role = await staffRole(u);
+  S.myName = u.displayName || S.email;
+  try { const me = await getDoc(doc(db, "staff", S.email)); if (me.exists() && me.data().name) S.myName = me.data().name; } catch (e) {}
+  $("who").innerHTML = esc(S.email) + ' <button class="sm" id="lo">登出</button>';
+  $("lo").onclick = () => logout();
+  if (!S.role) {
+    app.innerHTML = '<div class="gate"><p>這個帳號還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加入老師名單後重新整理即可。</p></div>';
+    return;
+  }
+  app.innerHTML = '<p class="gate muted">讀取資料中…</p>';
+  try { await loadAll(); } catch (e) { app.innerHTML = ""; errBox("讀取失敗：" + (e.code || e.message)); return; }
+  S.tab = myCourses().length || S.role !== "admin" ? "mine" : "prog";
+  draw();
+});
+
+async function loadAll() {
+  const c = await getDoc(doc(db, "cmConfig", "main"));
+  S.cfg = { ...DEF, ...(c.exists() ? c.data() : {}) };
+  S.sem = S.sem || S.cfg.semester;
+  try { const p = await getDoc(doc(db, "cmConfig", "phrases")); if (p.exists() && (p.data().list || []).length) S.phrases = p.data().list; } catch (e) {}
+  const Y = String(S.cfg.year);
+  const cs = await getDocs(query(collection(db, "cmCourses"), where("year", "==", Y)));
+  S.courses = []; cs.forEach(d => S.courses.push({ id: d.id, ...d.data() }));
+  S.courses.sort((a, b) => (a.semester === b.semester ? 0 : a.semester === "上學期" ? -1 : 1) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
+  const ss = await getDocs(query(collection(db, "cmStudents"), where("year", "==", Y)));
+  S.students = []; ss.forEach(d => S.students.push({ id: d.id, enroll: {}, ...d.data() }));
+  sortStudents();
+  S.comments = {};
+  await new Promise((res, rej) => {
+    let first = true;
+    S.unsub = onSnapshot(query(collection(db, "cmComments"), where("year", "==", Y)), qs => {
+      const changed = [];
+      qs.docChanges().forEach(ch => {
+        if (ch.type === "removed") delete S.comments[ch.doc.id];
+        else { S.comments[ch.doc.id] = ch.doc.data(); changed.push(ch.doc.id); }
+      });
+      if (first) { first = false; res(); } else onRemote(changed, qs.metadata.hasPendingWrites);
+    }, e => { if (first) rej(e); else errBox("同步中斷：" + (e.code || e.message)); });
+  });
+}
+function gradeRank(g) { const i = (S.cfg.gradeOrder || []).indexOf(g); return i < 0 ? 99 : i; }
+function sortStudents() { S.students.sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name)); }
+
+const canEdit = c => S.role === "admin" || (c.teachers || []).map(x => x.toLowerCase()).includes(S.email);
+const myCourses = () => S.courses.filter(c => (c.teachers || []).map(x => x.toLowerCase()).includes(S.email));
+const enrolled = c => S.students.filter(s => s.enroll && s.enroll[c.id] && s.enroll[c.id] !== "未修");
+function stat(c) {
+  const list = enrolled(c); let done = 0, draft = 0;
+  list.forEach(s => { const m = S.comments[keyOf(s.id, c.id)]; if (m && m.status === "完成") done++; else if (m && m.text) draft++; });
+  return { total: list.length, done, draft, left: list.length - done };
+}
+const semOk = c => !S.sem || c.semester === S.sem;
+
+/* ---------- 主畫面 ---------- */
+function draw() {
+  if (S.course) return drawEditor();
+  const tabs = [["mine", "我的課程"]];
+  if (S.role !== "admin" && S.role) tabs.push(["prog", "全部進度"]);
+  if (S.role === "admin") tabs.push(["prog", "總進度"], ["export", "匯出"], ["setup", "設定"]);
+  const t = tabs.find(x => x[0] === S.tab) ? S.tab : "mine";
+  S.tab = t;
+  app.innerHTML = '<div class="tabs">' + tabs.map(x => '<button data-t="' + x[0] + '">' + x[1] + "</button>").join("") +
+    '<span style="margin-left:auto;align-self:center" class="row" id="semBox"></span></div><div id="pane"></div>';
+  app.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); b.onclick = () => { S.tab = b.dataset.t; draw(); }; });
+  if (t !== "setup") {
+    $("semBox").innerHTML = '<span class="muted">' + esc(S.cfg.year) + ' 學年</span><span class="seg" id="semSeg">' +
+      ["上學期", "下學期", ""].map(s => '<button data-s="' + s + '" class="' + (S.sem === s ? "on" : "") + '">' + (s || "全部") + "</button>").join("") + "</span>";
+    $("semSeg").querySelectorAll("button").forEach(b => b.onclick = () => { S.sem = b.dataset.s; draw(); });
+  }
+  if (t === "mine") drawMine(); else if (t === "prog") drawProgress(); else if (t === "export") drawExport(); else drawSetup();
+}
+
+function courseCard(c) {
+  const s = stat(c);
+  const pct = n => s.total ? (n / s.total * 100).toFixed(1) : 0;
+  return '<div class="card course" data-c="' + esc(c.id) + '"><div class="nm">' + esc(c.name) + '</div>' +
+    '<div class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "・" + s.total + " 位學生</div>" +
+    '<div class="bar"><i class="d" style="width:' + pct(s.done) + '%"></i><i class="h" style="width:' + pct(s.draft) + '%"></i></div>' +
+    '<div class="row" style="margin:0;justify-content:space-between"><span class="muted">完成 ' + s.done + "／" + s.total + (s.draft ? "・草稿 " + s.draft : "") + "</span>" +
+    (s.total && s.done === s.total ? '<span class="tag ok">全部完成</span>' : s.total ? '<span class="tag in">還有 ' + s.left + " 位</span>" : '<span class="tag">尚無學生</span>') + "</div></div>";
+}
+function bindCards(root) {
+  root.querySelectorAll(".course").forEach(el => el.onclick = () => openCourse(el.dataset.c));
+}
+
+function drawMine() {
+  const p = $("pane");
+  const list = myCourses().filter(semOk);
+  const all = myCourses();
+  let h = "";
+  if (S.cfg.deadline) h += '<p class="muted">繳交期限：<b style="color:var(--orange)">' + esc(S.cfg.deadline) + "</b></p>";
+  if (!all.length) {
+    h += '<div class="card"><p>目前沒有指派給您（' + esc(S.email) + '）的課程。</p><p class="muted">如果您這學期有授課，請請召集人在「設定 → 課程」把您的帳號加到授課老師欄。</p></div>';
+  } else {
+    const left = list.reduce((n, c) => n + stat(c).left, 0);
+    h += '<p>' + (left ? "這學期還有 <b>" + left + "</b> 則評語待完成。點課程開始寫，會自動存檔，可以分好幾次寫完。" : "這學期的評語都完成了，辛苦了！") + "</p>";
+    h += '<div class="grid">' + (list.map(courseCard).join("") || '<p class="muted">這個學期沒有您的課程，切換上方的學期看看。</p>') + "</div>";
+  }
+  p.innerHTML = h;
+  bindCards(p);
+}
+
+/* ---------- 總進度 ---------- */
+function drawProgress() {
+  const p = $("pane");
+  const list = S.courses.filter(semOk);
+  const tot = list.reduce((a, c) => { const s = stat(c); a.t += s.total; a.d += s.done; return a; }, { t: 0, d: 0 });
+  let h = '<div class="card"><b>整體完成 ' + tot.d + "／" + tot.t + "</b>" +
+    '<div class="bar"><i class="d" style="width:' + (tot.t ? tot.d / tot.t * 100 : 0) + '%"></i></div></div>';
+  h += '<div class="card scroll"><table><thead><tr><th>課程</th><th>學期</th><th>班別</th><th>授課老師</th><th style="width:30%">進度</th><th></th></tr></thead><tbody>';
+  list.forEach(c => {
+    const s = stat(c);
+    h += "<tr><td><b>" + esc(c.name) + "</b></td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + "</td><td>" + esc((c.teachers || []).map(nameOfEmail).join("、")) +
+      '</td><td><div class="bar" style="margin:4px 0"><i class="d" style="width:' + (s.total ? s.done / s.total * 100 : 0) + '%"></i><i class="h" style="width:' + (s.total ? s.draft / s.total * 100 : 0) + '%"></i></div><span class="muted">完成 ' + s.done + "／" + s.total + (s.draft ? "・草稿 " + s.draft : "") +
+      '</span></td><td><button class="sm" data-c="' + esc(c.id) + '">' + (canEdit(c) ? "開啟" : "檢視") + "</button></td></tr>";
+  });
+  h += "</tbody></table></div>";
+  if (S.role === "admin") {
+    const by = {};
+    list.forEach(c => { const s = stat(c); if (!s.left) return; (c.teachers || []).forEach(e => { (by[e] = by[e] || []).push(c.name + "（" + c.semester + "）還有 " + s.left + " 位"); }); });
+    const lines = Object.keys(by).map(e => nameOfEmail(e) + "：" + by[e].join("；"));
+    h += '<div class="card"><b>尚未完成的老師</b><p class="muted">可以複製下面這段，貼到 LINE 群組提醒。</p><textarea class="code" id="remind" readonly>' + esc(lines.length ? "【評語填寫提醒】\n" + lines.join("\n") + (S.cfg.deadline ? "\n請於 " + S.cfg.deadline + " 前完成，謝謝！" : "") : "全部完成了！") + '</textarea><button class="sm" id="cp">複製</button></div>';
+  }
+  p.innerHTML = h;
+  p.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => openCourse(b.dataset.c));
+  if ($("cp")) $("cp").onclick = () => { navigator.clipboard.writeText($("remind").value).then(() => toast("已複製")); };
+  if (S.role === "admin" && !S.staff) loadStaff().then(() => { if (S.tab === "prog" && !S.course) drawProgress(); });
+}
+function nameOfEmail(e) { const s = (S.staff || []).find(x => x.email === String(e).toLowerCase()); return s && s.name ? s.name : String(e).replace(/@.*/, ""); }
+async function loadStaff() {
+  S.staff = [];
+  try { const qs = await getDocs(collection(db, "staff")); qs.forEach(d => S.staff.push({ email: d.id, ...d.data() })); } catch (e) {}
+}
+
+/* ---------- 填寫畫面 ---------- */
+let cur = null;          // {sid, cid, key, base, dirty, timer, saving}
+function openCourse(cid) {
+  const c = S.courses.find(x => x.id === cid);
+  if (!c) return;
+  S.course = c;
+  const list = enrolled(c);
+  const firstTodo = list.find(s => (S.comments[keyOf(s.id, c.id)] || {}).status !== "完成");
+  S.sid = (firstTodo || list[0] || {}).id || "";
+  if (!S.history) loadHistory();
+  drawEditor();
+  window.scrollTo(0, 0);
+}
+async function loadHistory() {
+  S.history = [];
+  try { const qs = await getDocs(collection(db, "cmHistory")); qs.forEach(d => S.history.push(d.data())); } catch (e) {}
+  if (S.course) drawRefs();
+}
+async function closeCourse() { await flush(); S.course = null; cur = null; draw(); }
+
+function drawEditor() {
+  const c = S.course, list = enrolled(c), edit = canEdit(c);
+  const s = stat(c);
+  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(c.name) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
+    '</span><span id="cTag" class="tag ' + (s.done === s.total && s.total ? "ok" : "in") + '" style="margin-left:auto">完成 ' + s.done + "／" + s.total + "</span></div>";
+  if (!edit) h += '<div class="banner">您不是這門課的授課老師，只能檢視。</div>';
+  if (!list.length) { app.innerHTML = h + '<div class="card">這門課還沒有學生，請召集人在「設定 → 學生與修課」加入。</div>'; $("back").onclick = closeCourse; return; }
+  h += '<div class="ed"><div class="slist" id="slist"></div><div id="main"></div></div>';
+  app.innerHTML = h;
+  $("back").onclick = closeCourse;
+  drawList();
+  drawMain();
+}
+function drawList() {
+  const c = S.course, list = enrolled(c);
+  let h = "", g = null;
+  const grades = new Set(list.map(s => s.grade));
+  list.forEach(s => {
+    if (grades.size > 1 && s.grade !== g) { g = s.grade; h += '<div class="gr">' + esc(g) + "</div>"; }
+    const m = S.comments[keyOf(s.id, c.id)] || {};
+    const cls = m.status === "完成" ? "ok" : m.text ? "half" : "";
+    h += '<button data-s="' + esc(s.id) + '" class="' + (s.id === S.sid ? "on" : "") + '"><span class="dot ' + cls + '"></span>' + esc(s.name) + "</button>";
+  });
+  $("slist").innerHTML = h;
+  const st = stat(c), tg = $("cTag");
+  if (tg) { tg.textContent = "完成 " + st.done + "／" + st.total; tg.className = "tag " + (st.done === st.total && st.total ? "ok" : "in"); }
+  $("slist").querySelectorAll("button").forEach(b => b.onclick = async () => { await flush(); S.sid = b.dataset.s; drawList(); drawMain(); });
+}
+
+function drawMain() {
+  const c = S.course, st = S.students.find(x => x.id === S.sid), edit = canEdit(c);
+  if (!st) return;
+  const key = keyOf(st.id, c.id), m = S.comments[key] || {};
+  cur = { sid: st.id, cid: c.id, key, base: m.updated || "", dirty: false, timer: null, saving: null, status: m.status || "" };
+  const local = readLocal(key);
+  let h = '<div class="row" style="margin-bottom:6px"><h2>' + esc(st.name) + '</h2><span class="muted">' + esc(st.grade) + "</span>" +
+    '<span id="stTag" style="margin-left:auto"></span></div>';
+  if (local && local.text !== (m.text || "") && local.at > (m.updated || "")) {
+    h += '<div class="banner" id="restore">這台電腦有一份還沒存上去的內容（' + esc(local.at.slice(5, 16).replace("T", " ")) + '）。<button class="sm" id="useLocal">用這份</button> <button class="sm" id="dropLocal">不用</button></div>';
+  }
+  h += '<div id="remote"></div>';
+  h += '<textarea id="txt" placeholder="' + (edit ? "寫下對這位學生的觀察與鼓勵…\n不知道從哪裡開始？用下面的「快速組句」點三下就有草稿，再改成您的話。" : "") + '"' + (edit ? "" : " readonly") + ">" + esc(m.text || "") + "</textarea>";
+  h += '<div class="meta"><span id="cnt"></span><span id="saveSt"></span><span id="dup" class="warn"></span></div>';
+  if (edit) {
+    h += '<div class="actions"><button id="prev">← 上一位</button><button id="next">下一位 →</button><span class="sp"></span>' +
+      '<button id="undone" class="sm">改回草稿</button><button class="g" id="doneNext">✓ 完成，下一位</button> <kbd>Ctrl+Enter</kbd></div>';
+    h += '<details open id="qcBox"><summary>快速組句：選每個面向的表現，產生一段草稿</summary><div class="in"><div class="qc" id="qc"></div>' +
+      '<div class="row" style="margin:10px 0 0"><button class="p sm" id="gen">產生草稿</button><button class="sm" id="regen">換一組說法</button><span class="muted">不想評的面向不用選。產生後可以自由修改。</span></div></div></details>';
+    h += '<details id="chipBox"><summary>片語庫：點一下插入到游標位置</summary><div class="in"><div class="seg" id="aspSeg" style="flex-wrap:wrap"></div><div class="chips" id="chips"></div></div></details>';
+  }
+  h += '<details id="refBox"><summary>參考：這位學生的其他評語</summary><div class="in" id="refs"></div></details>';
+  $("main").innerHTML = h;
+
+  const ta = $("txt");
+  updMeta();
+  ta.oninput = () => { if (!edit) return; cur.dirty = true; writeLocal(key, ta.value); setSave("編輯中…"); clearTimeout(cur.timer); cur.timer = setTimeout(() => save(), 1200); updMeta(); };
+  ta.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("doneNext") && $("doneNext").click(); } };
+  if ($("useLocal")) {
+    $("useLocal").onclick = () => { ta.value = local.text; $("restore").remove(); ta.oninput(); };
+    $("dropLocal").onclick = () => { clearLocal(key); $("restore").remove(); };
+  }
+  setSave(m.updated ? "已儲存・" + esc(m.byName || m.by || "") + " " + fmt(m.updated) : "");
+  if (edit) {
+    const list = enrolled(c), i = list.findIndex(x => x.id === st.id);
+    $("prev").disabled = i <= 0; $("next").disabled = i >= list.length - 1;
+    $("prev").onclick = () => go(list[i - 1]);
+    $("next").onclick = () => go(list[i + 1]);
+    $("doneNext").onclick = async () => {
+      if (!ta.value.trim()) { toast("還沒有內容喔"); ta.focus(); return; }
+      cur.status = "完成"; cur.dirty = true;
+      const ok = await save();
+      if (!ok) return;
+      const nxt = list.slice(i + 1).find(x => (S.comments[keyOf(x.id, c.id)] || {}).status !== "完成") || list.find(x => (S.comments[keyOf(x.id, c.id)] || {}).status !== "完成");
+      if (nxt) go(nxt); else { toast("這門課全部完成了！"); drawList(); drawMain(); }
+    };
+    $("undone").onclick = async () => { cur.status = "草稿"; cur.dirty = true; await save(); drawMain(); };
+    $("undone").style.display = cur.status === "完成" ? "" : "none";
+    drawQuick(); drawChips();
+  }
+  drawRefs();
+  if (edit && !ta.value) ta.focus();
+}
+async function go(s) { if (!s) return; await flush(); S.sid = s.id; drawList(); drawMain(); $("slist").querySelector(".on")?.scrollIntoView({ block: "nearest" }); }
+function fmt(iso) { const d = new Date(iso); return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function setSave(m) { const el = $("saveSt"); if (el) el.innerHTML = m; }
+function updMeta() {
+  const ta = $("txt"); if (!ta) return;
+  const n = ta.value.replace(/\s/g, "").length, mn = +S.cfg.minLen || 0, mx = +S.cfg.maxLen || 0;
+  let t = n + " 字";
+  if (n && mn && n < mn) t += '<span class="warn">（建議 ' + mn + " 字以上）</span>";
+  if (mx && n > mx) t += '<span class="warn">（建議 ' + mx + " 字以內）</span>";
+  $("cnt").innerHTML = t;
+  const same = enrolled(S.course).filter(s => s.id !== cur.sid && n && ((S.comments[keyOf(s.id, S.course.id)] || {}).text || "").trim() === ta.value.trim()).map(s => s.name);
+  $("dup").textContent = same.length ? "和 " + same.join("、") + " 的評語完全相同，建議加一點個人化的描述。" : "";
+  const tag = $("stTag");
+  if (tag) tag.innerHTML = cur.status === "完成" ? '<span class="tag ok">已完成</span>' : ta.value.trim() ? '<span class="tag in">草稿</span>' : '<span class="tag">未填寫</span>';
+}
+
+/* 存檔：草稿自動存，完成要按按鈕。別人改過同一則時先提醒。 */
+async function save() {
+  if (!cur || !cur.dirty) return true;
+  if (cur.saving) await cur.saving;
+  clearTimeout(cur.timer);
+  const ta = $("txt"), c = cur;
+  const text = (ta && cur.key === c.key ? ta.value : "").replace(/\r\n/g, "\n").trim();
+  const remote = S.comments[c.key];
+  if (remote && remote.updated && remote.updated !== c.base && remote.by !== S.email && (remote.text || "") !== text) {
+    showRemote(remote); return false;
+  }
+  const status = c.status === "完成" && text ? "完成" : text ? "草稿" : "";
+  const data = { year: String(S.cfg.year), sid: c.sid, cid: c.cid, text, status, by: S.email, byName: S.myName, updated: new Date().toISOString() };
+  setSave("儲存中…");
+  c.saving = setDoc(doc(db, "cmComments", c.key), data).then(() => {
+    c.dirty = false; c.base = data.updated; c.status = status;
+    S.comments[c.key] = data;
+    clearLocal(c.key);
+    if (cur === c) { setSave("已儲存 " + fmt(data.updated)); updMeta(); const u = $("undone"); if (u) u.style.display = status === "完成" ? "" : "none"; }
+    drawList();
+    return true;
+  }).catch(e => {
+    if (cur === c) setSave('<span class="warn">沒存到（' + esc(e.code || e.message) + '），內容先留在這台電腦，稍後會再試</span>');
+    c.timer = setTimeout(() => save(), 8000);
+    return false;
+  }).finally(() => { c.saving = null; });
+  return c.saving;
+}
+async function flush() { if (cur && cur.dirty) await save(); }
+function showRemote(r) {
+  const box = $("remote"); if (!box) return;
+  box.innerHTML = '<div class="banner"><b>' + esc(r.byName || r.by) + "</b> 在 " + fmt(r.updated) + " 也改了這則評語：<div style=\"margin:6px 0;white-space:pre-wrap\">" + esc(r.text) + '</div><button class="sm" id="useR">改用對方的版本</button> <button class="sm" id="keepMine">保留我的版本</button></div>';
+  $("useR").onclick = () => { $("txt").value = r.text || ""; cur.base = r.updated; cur.dirty = false; clearLocal(cur.key); box.innerHTML = ""; setSave("已改用 " + esc(r.byName || r.by) + " 的版本"); updMeta(); };
+  $("keepMine").onclick = () => { cur.base = r.updated; box.innerHTML = ""; cur.dirty = true; save(); };
+}
+function onRemote(keys, pending) {
+  if (!S.course) { if (!pending && (S.tab === "mine" || S.tab === "prog")) draw(); return; }
+  drawList();
+  if (cur && keys.includes(cur.key)) {
+    const r = S.comments[cur.key];
+    if (r && r.by !== S.email && r.updated !== cur.base) {
+      if (cur.dirty) showRemote(r);
+      else { $("txt").value = r.text || ""; cur.base = r.updated; cur.status = r.status; setSave("已更新為 " + esc(r.byName || r.by) + " 的最新版本"); updMeta(); }
+    }
+  }
+}
+const LK = k => "cm-draft:" + k;
+function readLocal(k) { try { return JSON.parse(localStorage.getItem(LK(k)) || "null"); } catch (e) { return null; } }
+function writeLocal(k, text) { try { localStorage.setItem(LK(k), JSON.stringify({ text, at: new Date().toISOString() })); } catch (e) {} }
+function clearLocal(k) { try { localStorage.removeItem(LK(k)); } catch (e) {} }
+window.addEventListener("beforeunload", e => { if (cur && cur.dirty) { save(); e.preventDefault(); e.returnValue = ""; } });
+
+/* 快速組句 */
+const pick = {};
+function aspectsFor(c) {
+  const n = c.name;
+  const has = a => S.phrases.some(p => p.a === a);
+  let list = ASPECTS.filter(has);
+  if (!/情意|領導|策略/.test(n)) list = list.filter(a => a !== "情意與自我");
+  if (!/獨立研究|自然|STEAM|ＳＴＥＡＭ|科學|科技|實驗/.test(n)) list = list.filter(a => a !== "實作與研究");
+  S.phrases.forEach(p => { if (!ASPECTS.includes(p.a) && !list.includes(p.a)) list.push(p.a); });
+  return list;
+}
+function drawQuick() {
+  const box = $("qc"); if (!box) return;
+  box.innerHTML = aspectsFor(S.course).map(a => '<span>' + esc(a) + '</span><span class="seg" data-a="' + esc(a) + '">' +
+    LEVELS.map(l => '<button data-l="' + l + '" class="' + (pick[a] === l ? "on" : "") + '">' + l + "</button>").join("") + "</span>").join("");
+  box.querySelectorAll(".seg").forEach(sg => sg.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const a = sg.dataset.a; pick[a] = pick[a] === b.dataset.l ? "" : b.dataset.l;
+    sg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.l === pick[a]));
+  }));
+  $("gen").onclick = () => compose(false);
+  $("regen").onclick = () => compose(true);
+}
+function rnd(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function compose(force) {
+  const asp = aspectsFor(S.course).filter(a => pick[a]);
+  if (!asp.length) { toast("先選一兩個面向的表現"); return; }
+  const good = [], tips = [];
+  let close = "";
+  asp.forEach(a => {
+    const opts = S.phrases.filter(p => p.a === a && p.l === pick[a]);
+    if (!opts.length) return;
+    const t = rnd(opts).t.replace(/[。．.]+$/, "");
+    if (a === "期許與鼓勵") close = t;
+    else if (pick[a] === "加油") tips.push(t);
+    else good.push(t);
+  });
+  let s = "";
+  if (good.length) s += good.join("；") + "。";
+  tips.forEach(t => { s += t + "。"; });
+  if (close) s += close + "。";
+  const ta = $("txt");
+  if (ta.value.trim() && !force && !confirm("要用新產生的草稿取代目前的內容嗎？\n（按「取消」會接在後面）")) ta.value = ta.value.trim() + s;
+  else ta.value = s;
+  ta.oninput(); ta.focus();
+}
+/* 片語庫 */
+let chipAsp = "";
+function drawChips() {
+  const seg = $("aspSeg"); if (!seg) return;
+  const asp = [...new Set(S.phrases.map(p => p.a))];
+  if (!asp.includes(chipAsp)) chipAsp = asp[0] || "";
+  seg.innerHTML = asp.map(a => '<button data-a="' + esc(a) + '" class="' + (a === chipAsp ? "on" : "") + '">' + esc(a) + "</button>").join("");
+  seg.querySelectorAll("button").forEach(b => b.onclick = () => { chipAsp = b.dataset.a; drawChips(); });
+  $("chips").innerHTML = S.phrases.filter(p => p.a === chipAsp).map((p, i) => '<button class="chip l-' + esc(p.l) + '" data-t="' + esc(p.t) + '">' + esc(p.t) + "</button>").join("");
+  $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => insertAtCursor(b.dataset.t));
+}
+function insertAtCursor(t) {
+  const ta = $("txt"); const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+  const before = ta.value.slice(0, a), after = ta.value.slice(b);
+  const sep = before && !/[，。；、\s]$/.test(before) ? "，" : "";
+  const end = after ? "" : "。";
+  const ins = sep + t.replace(/[。]+$/, "") + end;
+  ta.value = before + ins + after;
+  const pos = (before + ins).length - (end ? 1 : 0);
+  ta.setSelectionRange(pos, pos); ta.focus(); ta.oninput();
+}
+/* 參考資料 */
+function drawRefs() {
+  const box = $("refs"); if (!box || !S.course) return;
+  const st = S.students.find(x => x.id === S.sid); if (!st) return;
+  let h = "";
+  const others = S.courses.filter(c => c.id !== S.course.id && (S.comments[keyOf(st.id, c.id)] || {}).text);
+  if (others.length) h += others.map(c => '<div class="ref"><b>' + esc(S.cfg.year) + "・" + esc(c.name) + "（" + esc(c.semester) + "）</b>" + esc(S.comments[keyOf(st.id, c.id)].text) + "</div>").join("");
+  const past = (S.history || []).filter(x => x.name === st.name && x.text).sort((a, b) => String(b.year).localeCompare(String(a.year)) || (a.semester === "上學期" ? -1 : 1));
+  if (past.length) h += past.map(x => '<div class="ref"><b>' + esc(x.year) + "・" + esc(x.course) + "（" + esc(x.semester) + "）</b>" + esc(x.text) + "</div>").join("");
+  box.innerHTML = h || '<p class="muted">還沒有其他評語可以參考。</p>';
+  $("refBox").querySelector("summary").textContent = "參考：這位學生的其他評語（" + (others.length + past.length) + "）";
+}
+
+/* ---------- 匯出 ---------- */
+function drawExport() {
+  const p = $("pane");
+  const grades = [...new Set(S.students.map(s => s.grade))];
+  p.innerHTML = '<div class="card"><b>匯出評語</b><p class="muted">Word 檔的版面和原本的共編文件一樣：每位學生一頁，標題、姓名、課程表格，八年級的綜合評述放在表格下面。學期用上方的切換決定（選「全部」就是上下學期一起）。</p>' +
+    '<div class="row"><label>班別 <select id="exG"><option value="">全部</option>' + grades.map(g => "<option>" + esc(g) + "</option>").join("") + "</select></label>" +
+    '<label><input type="checkbox" id="exDone"> 只匯出標記「完成」的評語</label></div>' +
+    '<div class="row"><button class="p" id="exDoc">下載 Word 檔</button><button id="exCsv">下載 CSV（可用試算表開）</button><button id="exPrint">預覽／列印</button></div></div>';
+  $("exDoc").onclick = () => download(S.cfg.year + "特殊需求課程學習評量紀錄.doc", "application/msword", wordHtml(true));
+  $("exCsv").onclick = () => download(S.cfg.year + "特殊需求課程評語.csv", "text/csv", "﻿" + csv());
+  $("exPrint").onclick = () => { const w = window.open("", "_blank"); w.document.write(wordHtml(false)); w.document.close(); };
+}
+function exportRows() {
+  const g = $("exG") ? $("exG").value : "", onlyDone = $("exDone") && $("exDone").checked;
+  const out = [];
+  S.students.filter(s => !g || s.grade === g).forEach(s => {
+    const rows = S.courses.filter(c => s.enroll && s.enroll[c.id] && semOk(c)).map(c => {
+      const m = S.comments[keyOf(s.id, c.id)] || {};
+      return { c, status: s.enroll[c.id], text: !onlyDone || m.status === "完成" ? (m.text || "") : "", done: m.status || "", by: m.byName || "" };
+    });
+    if (rows.length) out.push({ s, rows });
+  });
+  return out;
+}
+function csv() {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lines = [["學年", "班別", "學生姓名", "課程名稱", "修課學期", "狀態", "評語", "填寫狀態", "最後編輯者"].map(q).join(",")];
+  exportRows().forEach(({ s, rows }) => rows.forEach(r => lines.push([S.cfg.year, s.grade, s.name, r.c.name, r.c.semester, r.status, r.text, r.done, r.by].map(q).join(","))));
+  return lines.join("\r\n");
+}
+function wordHtml(forWord) {
+  const title = g => String((S.cfg.titles || {})[g] || S.cfg.title).replace("{學年}", S.cfg.year);
+  const td = "border:1px solid #888;padding:4pt 6pt;vertical-align:top;font-size:11pt";
+  const data = exportRows();
+  let body = "";
+  data.forEach(({ s, rows }, i) => {
+    const tbl = rows.filter(r => !isSummary(r.c.name));
+    const sum = rows.filter(r => isSummary(r.c.name));
+    body += '<div style="' + (i ? "page-break-before:always;" : "") + '">' +
+      '<p style="text-align:center;font-size:15pt;font-weight:bold;margin:0 0 4pt">' + esc(title(s.grade)) + "</p>" +
+      '<p style="text-align:right;font-size:12pt;margin:0 0 8pt">姓名:' + esc(s.name) + "</p>" +
+      '<table style="border-collapse:collapse;width:100%"><tr>' + ["課程名稱", "狀態", "修課學期", "評語"].map((h, j) => '<th style="' + td + ";background:#eee;width:" + ["22%", "9%", "11%", "58%"][j] + '">' + h + "</th>").join("") + "</tr>" +
+      tbl.map(r => "<tr><td style=\"" + td + "\">" + esc(r.c.name) + '</td><td style="' + td + '">' + esc(r.status) + '</td><td style="' + td + '">' + esc(r.c.semester) + '</td><td style="' + td + '">' + esc(r.text).replace(/\n/g, "<br>") + "</td></tr>").join("") +
+      "</table>" +
+      sum.map(r => '<p style="font-weight:bold;margin:12pt 0 2pt">綜合評述（' + esc(r.c.semester) + "）：</p><p style=\"margin:0\">" + esc(r.text).replace(/\n/g, "<br>") + "</p>").join("") +
+      "</div>";
+  });
+  return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>評量紀錄</title>' +
+    '<style>body{font-family:"標楷體","DFKai-SB","PingFang TC","Microsoft JhengHei",serif}@page{margin:2cm}</style></head><body>' +
+    (body || "<p>沒有資料</p>") + (forWord ? "" : "<script>setTimeout(()=>print(),300)<\/script>") + "</body></html>";
+}
+function download(name, type, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---------- 設定（管理者） ---------- */
+let setupTab = "courses";
+function drawSetup() {
+  const p = $("pane");
+  const t = [["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"]];
+  p.innerHTML = '<div class="seg" id="stSeg" style="margin:0 0 14px;flex-wrap:wrap">' + t.map(x => '<button data-t="' + x[0] + '" class="' + (x[0] === setupTab ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="sp"></div>';
+  $("stSeg").querySelectorAll("button").forEach(b => b.onclick = () => { setupTab = b.dataset.t; drawSetup(); });
+  ({ courses: setupCourses, students: setupStudents, phrases: setupPhrases, history: setupHistory, year: setupYear })[setupTab]();
+}
+const Y = () => String(S.cfg.year);
+
+/* 解析從試算表複製的內容（Tab 分隔）或 CSV，支援引號與儲存格內換行 */
+function parseTable(text) {
+  text = String(text || "").replace(/^﻿/, "");
+  const first = text.split("\n")[0] || "";
+  const sep = first.includes("\t") ? "\t" : ",";
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"' && f === "") q = true;
+    else if (ch === sep) { row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += ch;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
+}
+const isHeader = (r, word) => r.some(x => x.includes(word));
+async function commitOps(ops) {   // ops: [{type:"set"|"merge"|"delete", ref, data}]
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db);
+    ops.slice(i, i + 400).forEach(o => o.type === "delete" ? b.delete(o.ref) : b.set(o.ref, o.data, o.type === "merge" ? { merge: true } : undefined));
+    await b.commit();
+  }
+}
+
+function setupCourses() {
+  const sp = $("sp");
+  const list = S.courses;
+  let h = '<div class="card"><b>新增／更新課程</b><p class="muted">從試算表複製四欄貼上：<b>課程名稱、學期（上學期/下學期）、班別、授課老師 Email</b>（多位老師用逗號或空白分開）。同一門課再貼一次就是更新。<br>' +
+    '八年級的「綜合評述」也當成一門課建立（課程名稱寫「綜合評述」），匯出時會放在表格下方。</p>' +
+    '<textarea class="code" id="cIn" placeholder="數學專題-七年級\t上學期\t七年級\tteacher1@cnc.km.edu.tw\n情意\t下學期\t七年級\tteacher2@cnc.km.edu.tw"></textarea><div class="row" style="margin-top:8px"><button class="p" id="cAdd">加入</button><span class="muted" id="cMsg"></span></div></div>';
+  h += '<div class="card scroll"><b>' + esc(Y()) + " 學年課程（" + list.length + "）</b>";
+  h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先在<a href="teacher.html" style="color:var(--indigo)">老師頁面</a>的「老師帳號」加入（層級選「檢視」就能寫評語，又不會動到一線數光的學生名單）。</p>';
+  h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師 Email</th><th>學生</th><th></th></tr></thead><tbody>" +
+    list.map((c, i) => "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
+    "</tbody></table></div>";
+  sp.innerHTML = h;
+  $("cAdd").onclick = async () => {
+    const rows = parseTable($("cIn").value).filter(r => !isHeader(r, "課程名稱"));
+    const ops = [], bad = [];
+    rows.forEach((r, i) => {
+      const [name, sem, grade, emails] = r;
+      if (!name || !/[上下]/.test(sem || "")) { bad.push(i + 1); return; }
+      const id = cidOf(Y(), name, sem);
+      const ex = S.courses.find(c => c.id === id);
+      ops.push({ type: "set", ref: doc(db, "cmCourses", id), data: { year: Y(), name: name.trim(), semester: normSem(sem), grade: (grade || "").trim(), teachers: splitEmails(emails), order: ex ? (ex.order ?? 0) : S.courses.length + i } });
+    });
+    if (bad.length) { $("cMsg").textContent = "第 " + bad.join("、") + " 行格式不對（要有課程名稱和學期），先修正再加入。"; return; }
+    try { await commitOps(ops); await loadAll2(); toast("已加入 " + ops.length + " 門課"); drawSetup(); } catch (e) { $("cMsg").textContent = "失敗：" + (e.code || e.message); }
+  };
+  sp.querySelectorAll("input[data-ct]").forEach(inp => inp.onchange = async () => {
+    const c = list[+inp.dataset.ct];
+    try { await setDoc(doc(db, "cmCourses", c.id), { teachers: splitEmails(inp.value) }, { merge: true }); c.teachers = splitEmails(inp.value); toast("已更新 " + c.name + " 的授課老師"); } catch (e) { errBox("更新失敗：" + (e.code || e.message)); }
+  });
+  sp.querySelectorAll("button[data-cd]").forEach(b => b.onclick = async () => {
+    const c = list[+b.dataset.cd];
+    const n = Object.values(S.comments).filter(m => m.cid === c.id && m.text).length;
+    if (!confirm("刪除「" + c.name + "（" + c.semester + "）」？" + (n ? "\n這門課已經有 " + n + " 則評語，評語會保留在資料庫，但不會再顯示。" : ""))) return;
+    try {
+      const ops = [{ type: "delete", ref: doc(db, "cmCourses", c.id) }];
+      S.students.filter(s => s.enroll && s.enroll[c.id]).forEach(s => ops.push({ type: "merge", ref: doc(db, "cmStudents", s.id), data: { enroll: { [c.id]: deleteField() } } }));
+      await commitOps(ops); await loadAll2(); drawSetup();
+    } catch (e) { errBox("刪除失敗：" + (e.code || e.message)); }
+  });
+}
+function splitEmails(s) { return String(s || "").split(/[,，;；\s]+/).map(x => x.trim().toLowerCase()).filter(x => x.includes("@")); }
+async function loadAll2() { if (S.unsub) { S.unsub(); S.unsub = null; } await loadAll(); }
+
+function setupStudents() {
+  const sp = $("sp");
+  const courseOpts = S.courses.map((c, i) => '<option value="' + i + '">' + esc(c.name) + "（" + esc(c.semester) + "）</option>").join("");
+  const grades = [...new Set(S.students.map(s => s.grade).concat(S.cfg.gradeOrder || []))];
+  let h = '<div class="card"><b>貼上修課名單</b><p class="muted">從試算表複製貼上：<b>班別、學生姓名、課程名稱、學期</b>，第五欄「狀態」可省略（預設已修，也可以填未修）。課程要先在「課程與授課老師」建立。<br>只有學生、還沒有課程時，可以只貼前兩欄（班別、學生姓名）。</p>' +
+    '<textarea class="code" id="sIn" placeholder="七年級\t王小明\t數學專題-七年級\t上學期\n七年級\t王小明\t情意\t下學期"></textarea><div class="row" style="margin-top:8px"><button class="p" id="sAdd">加入</button><span class="muted" id="sMsg"></span></div></div>';
+  h += '<div class="card"><b>整班加入一門課</b><div class="row" style="margin-top:8px"><select id="bC">' + courseOpts + '</select><span>加入</span><select id="bG">' + grades.map(g => "<option>" + esc(g) + "</option>").join("") + '</select><span>的全部學生</span><button id="bGo">加入</button></div></div>';
+  h += '<div class="card scroll"><b>' + esc(Y()) + " 學年學生（" + S.students.length + "）</b><p class=\"muted\">點課程標籤上的 × 可以把學生從那門課移除。</p><table><thead><tr><th>班別</th><th>姓名</th><th>修課</th><th></th></tr></thead><tbody>" +
+    S.students.map((s, i) => "<tr><td>" + esc(s.grade) + "</td><td><b>" + esc(s.name) + "</b></td><td>" +
+      S.courses.filter(c => s.enroll && s.enroll[c.id]).map(c => '<span class="tag ' + (s.enroll[c.id] === "未修" ? "no" : "in") + '" style="display:inline-block;margin:2px">' + esc(c.name) + "・" + esc(c.semester.slice(0, 1)) + (s.enroll[c.id] === "未修" ? "・未修" : "") + ' <button class="link sm" data-rm="' + i + "|" + esc(c.id) + '">×</button></span>').join("") +
+      '</td><td><button class="sm" data-sd="' + i + '">刪除</button></td></tr>').join("") + "</tbody></table></div>";
+  sp.innerHTML = h;
+  $("sAdd").onclick = async () => {
+    const rows = parseTable($("sIn").value).filter(r => !isHeader(r, "姓名"));
+    const per = {}, bad = [], missing = new Set();
+    rows.forEach((r, i) => {
+      const [grade, name, course, sem, status] = r;
+      if (!grade || !name) { bad.push(i + 1); return; }
+      const sid = sidOf(Y(), grade, name);
+      per[sid] = per[sid] || { grade: grade.trim(), name: name.trim(), enroll: {} };
+      if (course) {
+        const cid = cidOf(Y(), course, sem || "");
+        if (!S.courses.find(c => c.id === cid)) { missing.add(course + "（" + (normSem(sem) || "?") + "）"); return; }
+        per[sid].enroll[cid] = /未/.test(status || "") ? "未修" : "已修";
+      }
+    });
+    if (bad.length) { $("sMsg").textContent = "第 " + bad.join("、") + " 行缺班別或姓名。"; return; }
+    if (missing.size) { $("sMsg").textContent = "這些課程還沒建立：" + [...missing].join("、") + "。請先到「課程與授課老師」加入。"; return; }
+    const ops = Object.keys(per).map((sid, i) => {
+      const ex = S.students.find(s => s.id === sid);
+      return { type: "merge", ref: doc(db, "cmStudents", sid), data: { year: Y(), grade: per[sid].grade, name: per[sid].name, order: ex ? (ex.order ?? 0) : S.students.length + i, enroll: per[sid].enroll } };
+    });
+    try { await commitOps(ops); await loadAll2(); toast("已更新 " + ops.length + " 位學生"); drawSetup(); } catch (e) { $("sMsg").textContent = "失敗：" + (e.code || e.message); }
+  };
+  if ($("bGo")) $("bGo").onclick = async () => {
+    const c = S.courses[+$("bC").value], g = $("bG").value;
+    if (!c) return;
+    const list = S.students.filter(s => s.grade === g && !(s.enroll && s.enroll[c.id]));
+    if (!list.length) { toast("沒有需要加入的學生"); return; }
+    try { await commitOps(list.map(s => ({ type: "merge", ref: doc(db, "cmStudents", s.id), data: { enroll: { [c.id]: "已修" } } }))); await loadAll2(); toast("已加入 " + list.length + " 位"); drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+  };
+  sp.querySelectorAll("button[data-rm]").forEach(b => b.onclick = async () => {
+    const [i, cid] = b.dataset.rm.split("|"); const s = S.students[+i];
+    try { await setDoc(doc(db, "cmStudents", s.id), { enroll: { [cid]: deleteField() } }, { merge: true }); delete s.enroll[cid]; drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+  });
+  sp.querySelectorAll("button[data-sd]").forEach(b => b.onclick = async () => {
+    const s = S.students[+b.dataset.sd];
+    if (!confirm("刪除學生「" + s.name + "」？已寫的評語會保留在資料庫，但不會再顯示。")) return;
+    try { await deleteDoc(doc(db, "cmStudents", s.id)); await loadAll2(); drawSetup(); } catch (e) { errBox("失敗：" + (e.code || e.message)); }
+  });
+}
+
+function setupPhrases() {
+  const sp = $("sp");
+  sp.innerHTML = '<div class="card"><b>片語庫</b><p class="muted">一行一句：<b>面向｜程度｜片語</b>。程度填「優」「良」「加油」其中一個（加油＝建議與期許）。面向「期許與鼓勵」會放在草稿最後一句。<br>面向可以自己新增，例如「國語文表現」。</p>' +
+    '<textarea class="code" id="pIn" style="min-height:360px">' + esc(S.phrases.map(p => p.a + "｜" + p.l + "｜" + p.t).join("\n")) + '</textarea>' +
+    '<div class="row" style="margin-top:8px"><button class="p" id="pSave">儲存</button><button id="pReset">還原成預設</button><span class="muted" id="pMsg"></span></div></div>';
+  $("pSave").onclick = async () => {
+    const list = [], bad = [];
+    $("pIn").value.split("\n").forEach((ln, i) => {
+      if (!ln.trim()) return;
+      const [a, l, t] = ln.split(/[｜|]/).map(x => (x || "").trim());
+      if (!a || !LEVELS.includes(l) || !t) bad.push(i + 1); else list.push({ a, l, t });
+    });
+    if (bad.length) { $("pMsg").textContent = "第 " + bad.join("、") + " 行格式不對。"; return; }
+    try { await setDoc(doc(db, "cmConfig", "phrases"), { list }); S.phrases = list; toast("片語庫已儲存（" + list.length + " 句）"); } catch (e) { $("pMsg").textContent = "失敗：" + (e.code || e.message); }
+  };
+  $("pReset").onclick = () => { $("pIn").value = DEF_PHRASES.map(p => p.a + "｜" + p.l + "｜" + p.t).join("\n"); $("pMsg").textContent = "已填入預設，按儲存才會生效。"; };
+}
+
+function setupHistory() {
+  const sp = $("sp");
+  sp.innerHTML = '<div class="card"><b>歷年評語（老師填寫時的參考）</b><p class="muted">上傳 CSV 或從試算表貼上六欄：<b>學年、班別、學生姓名、課程名稱、學期、評語</b>。老師寫評語時，會在「參考」裡看到同一位學生以前的評語（用姓名比對）。同一筆再匯入一次會覆蓋。</p>' +
+    '<div class="row"><input type="file" id="hFile" accept=".csv,.tsv,.txt"><span class="muted" id="hCount"></span></div>' +
+    '<textarea class="code" id="hIn" placeholder="114\t七年級\t王小明\t數學專題-七年級\t上學期\t評語……"></textarea><div class="row" style="margin-top:8px"><button class="p" id="hAdd">匯入</button><span class="muted" id="hMsg"></span></div></div>';
+  if (!S.history) loadHistory().then(() => { if ($("hCount")) $("hCount").textContent = "目前有 " + S.history.length + " 筆"; });
+  else $("hCount").textContent = "目前有 " + S.history.length + " 筆";
+  $("hFile").onchange = async e => { const f = e.target.files[0]; if (f) $("hIn").value = await f.text(); };
+  $("hAdd").onclick = async () => {
+    const rows = parseTable($("hIn").value).filter(r => !isHeader(r, "姓名"));
+    const ops = [], bad = [];
+    rows.forEach((r, i) => {
+      const [year, grade, name, course, sem, text] = r;
+      if (!year || !name || !course) { bad.push(i + 1); return; }
+      ops.push({ type: "set", ref: doc(db, "cmHistory", clean([year, grade, name, course, normSem(sem)].join("-"))), data: { year, grade: grade || "", name, course, semester: normSem(sem), text: text || "" } });
+    });
+    if (bad.length) { $("hMsg").textContent = "第 " + bad.join("、") + " 行缺學年、姓名或課程。"; return; }
+    try { $("hMsg").textContent = "匯入中…"; await commitOps(ops); S.history = null; await loadHistory(); $("hMsg").textContent = "已匯入 " + ops.length + " 筆"; $("hCount").textContent = "目前有 " + S.history.length + " 筆"; } catch (e) { $("hMsg").textContent = "失敗：" + (e.code || e.message); }
+  };
+}
+
+function setupYear() {
+  const c = S.cfg;
+  const titles = Object.entries(c.titles || {}).map(([g, t]) => g + "=" + t).join("\n");
+  $("sp").innerHTML = '<div class="card"><b>學年設定</b><p class="muted">換新學年時，改「學年」後，課程與學生要重新建立（舊學年的資料都還在，改回來就看得到）。</p>' +
+    '<div class="qc" style="max-width:720px">' +
+    '<span>學年</span><input id="yY" value="' + esc(c.year) + '" style="width:90px">' +
+    '<span>預設學期</span><select id="yS">' + ["上學期", "下學期"].map(s => "<option" + (c.semester === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select>" +
+    '<span>繳交期限</span><input id="yD" value="' + esc(c.deadline) + '" placeholder="例如 1/15（五）">' +
+    '<span>建議字數</span><span><input id="yMin" type="number" value="' + esc(c.minLen) + '" style="width:80px"> ～ <input id="yMax" type="number" value="' + esc(c.maxLen) + '" style="width:80px"> 字</span>' +
+    '<span>班別順序</span><input id="yO" value="' + esc((c.gradeOrder || []).join(",")) + '">' +
+    '<span>文件標題</span><input id="yT" value="' + esc(c.title) + '" style="width:100%">' +
+    '<span>個別班別標題</span><textarea class="code" id="yTs" style="min-height:60px">' + esc(titles) + "</textarea>" +
+    '</div><p class="muted">標題裡的 {學年} 會換成學年。個別班別標題一行一個：班別=標題。</p><div class="row"><button class="p" id="ySave">儲存</button><span class="muted" id="yMsg"></span></div></div>';
+  $("ySave").onclick = async () => {
+    const t = {}; $("yTs").value.split("\n").forEach(ln => { const i = ln.indexOf("="); if (i > 0) t[ln.slice(0, i).trim()] = ln.slice(i + 1).trim(); });
+    const data = { year: $("yY").value.trim(), semester: $("yS").value, deadline: $("yD").value.trim(), minLen: +$("yMin").value || 0, maxLen: +$("yMax").value || 0,
+      gradeOrder: $("yO").value.split(/[,，]/).map(x => x.trim()).filter(Boolean), title: $("yT").value.trim(), titles: t };
+    if (!data.year) { $("yMsg").textContent = "請填學年"; return; }
+    try { await setDoc(doc(db, "cmConfig", "main"), data); S.sem = data.semester; await loadAll2(); toast("已儲存"); drawSetup(); } catch (e) { $("yMsg").textContent = "失敗：" + (e.code || e.message); }
+  };
+}
+</script>
+</body>
+</html>
