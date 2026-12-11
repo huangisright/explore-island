@@ -98,7 +98,7 @@ function makeCover(bar) {
   const t = (document.title || "").replace(/\s*[｜|].*$/, "");
   c.innerHTML = '<div class="isl-cover-in"><p class="isl-cover-site">一線數光</p><h2>' + esc(t) + '</h2>' +
     '<p class="isl-cover-say">這一頁要先登入才能用。</p><div class="isl-cover-bar"></div>' +
-    '<p class="isl-cover-fine">請用老師登記的 Google 帳號；第一次登入要輸入老師給的加入碼。<br><a href="index.html">回一線數光首頁</a></p></div>';
+    '<p class="isl-cover-fine">請用<b>縣網帳號（@cnc.km.edu.tw）</b>或<b>自己的 Google 帳號</b>；學校的 @kcjh.km.edu.tw 帳號登不進來。第一次登入要輸入老師給的加入碼。<br><a href="index.html">回一線數光首頁</a></p></div>';
   const css = document.createElement("style");
   css.textContent = `.isl-cover{position:fixed;inset:0;z-index:2147482000;background:var(--card,#fffdf8);color:var(--ink,#1d1d1d);overflow:auto;
       display:flex;align-items:center;justify-content:center;padding:24px 16px}
@@ -210,7 +210,7 @@ function unitPage(gated) {
   const paint = () => {
     if (user && (unitRef || staff)) cover.open(); else cover.close();
     if (!user) {
-      bar.innerHTML = '<span>登入學校帳號，紀錄會存到雲端，換電腦也接得下去。</span><button class="primary">用 Google 登入</button>';
+      bar.innerHTML = '<span>用縣網帳號或自己的 Google 帳號登入，紀錄會存到雲端，換電腦也接得下去（@kcjh 校內帳號登不進來）。</span><button class="primary">用 Google 登入</button>';
       bar.querySelector("button").onclick = () => login().catch(e => { status = "登入沒有完成：" + (e.code || e.message); paintMsg(); });
       return;
     }
@@ -312,7 +312,7 @@ function passportPage() {
     if (btn2) bs[1].onclick = fn2;
   };
   const askLogin = note => paint(ebar, (note ? '<span class="warn row">' + esc(note) + "</span>" : "") +
-    (ebar === bar ? "<span>登入學校帳號，就能看到存在雲端的紀錄。</span>" : ""), "用 Google 登入",
+    (ebar === bar ? "<span>用縣網帳號或自己的 Google 帳號登入，就能看到存在雲端的紀錄。</span>" : ""), "用 Google 登入",
     () => login().catch(e => { if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") askLogin("登入沒有完成：" + (e.code || e.message)); }));
   onAuthStateChanged(auth, async u => {
     if (!u) { door(false); askLogin(); P.show(null, null); return; }
@@ -403,7 +403,7 @@ function gatePage() {
     box.innerHTML = '<p>' + html + '</p>' + (btn ? '<button class="primary">' + btn + "</button>" : "");
     if (btn) box.querySelector("button").onclick = fn;
   };
-  const askLogin = note => say((note ? '<span class="warn">' + esc(note) + "</span><br>" : "") + "這一頁要先登入才看得到內容。請用老師登記的 Google 帳號登入。",
+  const askLogin = note => say((note ? '<span class="warn">' + esc(note) + "</span><br>" : "") + "這一頁要先登入才看得到內容。請用縣網帳號（@cnc.km.edu.tw）或自己的 Google 帳號登入；@kcjh 校內帳號登不進來。",
     "用 Google 登入", () => login().catch(e => askLogin("登入沒有完成：" + (e.code || e.message))));
 
   async function open(u) {
