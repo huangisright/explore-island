@@ -399,7 +399,9 @@ function prevComment(st, c) {
   (S.history || []).forEach(h => {
     if (h.name !== st.name || !h.text || !(Number(h.year) < y)) return;
     const same = h.course === c.name, fam = family(h.course) === family(c.name), sem = h.semester === c.semester;
-    let sc = same ? (sem ? 4 : 3) : fam ? (sem ? 2 : 1) : 0;
+    const noG = n => String(n || "").replace(/[-－]?[七八九]年級/g, "");   // 數學專題-七年級 和 數學專題-八年級 算同一系列
+    const ser = noG(h.course) === noG(c.name);
+    let sc = same ? (sem ? 6 : 5) : ser ? (sem ? 4 : 3) : fam ? (sem ? 2 : 1) : 0;
     if (!sc) return;
     sc += Number(h.year) / 10000;           // 同分時取比較近的學年
     if (sc > bs) { bs = sc; best = h; }
