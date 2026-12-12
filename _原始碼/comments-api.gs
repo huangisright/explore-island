@@ -275,6 +275,7 @@ function handle_(req, me) {
   }
   if (a === 'save') return save_(req, me, y);
   if (a === 'claimCourse') return claim_(req, me, y);
+  if (a === 'claimMentor') return mentor_(req, me, y);
   if (a === 'setEnroll') return setEnroll_(req, me, y);
 
   var lock = LockService.getScriptLock();
@@ -451,6 +452,30 @@ function claim_(req, me, y) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** 資優班導師自己登記年段：沒有這個年段、學期的「綜合評述」就建立（全年段學生都加入），再把自己加為導師。綜合評述選填。 */
+function mentor_(req, me, y) {
+  var g = str_(req.grade), sem = normSem_(req.semester);
+  if (!g || !/學期/.test(sem)) throw new Error('請選年段和學期');
+  var c = courses_(y).filter(function (x) { return /^綜合評述/.test(x.name) && x.grade === g && x.semester === sem; })[0];
+  if (!c) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      var name = '綜合評述-' + g, all = courses_(y);
+      append_('courses', [[y, name, sem, g, '', String(all.length + 1)]]);
+      var en = {};
+      rows_('enroll').forEach(function (r) { if (r['學年'] === y) en[sid_(y, r['班別'], r['姓名']) + '__' + cid_(y, r['課程名稱'], r['學期'])] = 1; });
+      var add = [], cid = cid_(y, name, sem);
+      students_(y).forEach(function (s) { if (s.grade === g && !en[s.id + '__' + cid]) add.push([y, s.grade, s.name, name, sem, '已修', '']); });
+      append_('enroll', add);
+    } finally {
+      lock.releaseLock();
+    }
+    c = courses_(y).filter(function (x) { return x.id === cid_(y, '綜合評述-' + g, sem); })[0];
+  }
+  return claim_({ cid: c.id, on: true }, me, y);
 }
 
 /** 授課老師勾選這門課的修課學生：add / remove 是學生 id 陣列。評語不會因為取消勾選而刪掉。 */

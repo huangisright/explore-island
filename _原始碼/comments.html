@@ -212,7 +212,7 @@ async function api(action, data = {}) {
 /* ---------- 使用說明（給老師） ---------- */
 const HELP = [
   ["登入", "打開課程評語網頁，用學校 Google 帳號（縣網 @cnc.km.edu.tw）登入；或輸入召集人私訊給您的 8 碼登入代碼。代碼等於密碼，請不要外流；這台電腦會記住，按「登出」就會清掉。"],
-  ["1. 認領您的課程", "第一次進來，在「我的課程」下方打開「＋ 新增我有上的課程」，在您的年段區塊勾選這學期有上的課。和其他老師合開的課，兩位都勾。擔任資優班導師的，勾「我是○年級資優班導師」。"],
+  ["1. 認領您的課程", "第一次進來，在「我的課程」下方打開「＋ 新增我有上的課程」，在您的年段區塊勾選這學期有上的課。和其他老師合開的課，兩位都勾。擔任資優班導師的，在自己帶的年段勾「我是○年級資優班導師」（七、八、九年級、語資都可以）。"],
   ["2. 勾選您帶的學生", "點進課程，按「勾選我帶的學生」，從名冊勾選。去年資料推算的已經先勾好，改成實際名單後按「儲存名單」。合開課每位老師只勾自己帶的；兩位都帶的學生，兩位都勾。取消勾選不會刪掉已寫的評語。"],
   ["3. 寫評語", "左邊點學生，右邊寫。打字就會自動存檔，可以分好幾次寫完。寫好按「✓ 完成，下一位」（Ctrl+Enter）。圓點：空心＝未寫、半滿＝草稿、實心＝完成。"],
   ["舊生：去年的評語當底稿", "舊生打開時，框框裡會先放這位學生去年最接近的評語，上方會註明出處。改一改就好；沒修改不會存，直接按「完成」就照這段存。不想用就按「清空，自己寫」。"],
@@ -388,17 +388,33 @@ function drawMine() {
         '<span class="muted">' + (S.sem ? "" : esc(c.semester) + " ") + (others.length ? (isSummary(c.name) ? "導師：" : "也在上：") + esc(others.join("、")) : "") + "</span></span></label>"; };
     const order = [...(S.cfg.gradeOrder || [])];
     pick.forEach(c => { const g = c.grade || ""; if (!order.includes(g)) order.push(g); });
+    const sems = S.sem ? [S.sem] : ["上學期", "下學期"];
+    const hasStu = g => S.students.some(s => s.grade === g);
     const blocks = order.map(g => {
       const items = pick.map((c, i) => ({ c, i })).filter(x => (x.c.grade || "") === g);
-      if (!items.length) return "";
+      if (!items.length && !(g && hasStu(g))) return "";
       const reg = items.filter(x => !isSummary(x.c.name)).map(x => chip(x.c, x.i, x.c.name)).join("");
-      const sum = items.filter(x => isSummary(x.c.name)).map(x => chip(x.c, x.i, "我是" + g + "資優班導師（綜合評述，選填）")).join("");
+      const mLabel = sem => "我是" + g + "資優班導師" + (S.sem ? "" : "（" + sem.slice(0, 1) + "）") + "・綜合評述選填";
+      const sum = !g ? "" : sems.map(sem => {
+        const x = items.find(x => isSummary(x.c.name) && x.c.semester === sem);
+        if (x) return chip(x.c, x.i, mLabel(sem));
+        return '<label class="pick sum"><input type="checkbox" data-mentor="' + esc(g + "|" + sem) + '"><span><b>' + esc(mLabel(sem)) + '</b><span class="muted">還沒有導師登記</span></span></label>';
+      }).join("");
       return '<div class="gblock"><div class="gname">' + esc(g || "跨年級（獨立研究等）") + '</div><div class="picks">' + reg + sum + "</div></div>";
     }).join("");
-    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（依年段勾選）</summary><div class="in"><p class="muted">勾選您' + (S.sem ? "這學期（" + esc(S.sem) + "）" : "") + '有上的課，就會出現在「我的課程」。合開的課兩位老師都勾。「綜合評述」不是一門課，是資優班導師看過各課程評語後寫的整體評語，想寫的導師請勾「我是○年級資優班導師」，選填。</p>' + blocks + "</div></details>";
+    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（依年段勾選）</summary><div class="in"><p class="muted">勾選您' + (S.sem ? "這學期（" + esc(S.sem) + "）" : "") + '有上的課，就會出現在「我的課程」。合開的課兩位老師都勾。「綜合評述」不是一門課，是資優班導師看過各課程評語後寫的整體評語，資優班導師請在自己的年段勾「我是○年級資優班導師」，綜合評述選填。</p>' + blocks + "</div></details>";
   }
   p.innerHTML = h;
   bindCards(p);
+  p.querySelectorAll("input[data-mentor]").forEach(cb => cb.onchange = async () => {
+    const [grade, semester] = cb.dataset.mentor.split("|");
+    cb.disabled = true;
+    try {
+      await api("claimMentor", { grade, semester }); await loadAll();
+      toast("已登記為" + grade + "資優班導師");
+      drawMine(); if ($("claimBox")) $("claimBox").open = true;
+    } catch (e) { cb.checked = false; cb.disabled = false; errBox("失敗：" + e.message); }
+  });
   p.querySelectorAll("input[data-cl]").forEach(cb => cb.onchange = async () => {
     const c = pick[+cb.dataset.cl];
     cb.disabled = true;
