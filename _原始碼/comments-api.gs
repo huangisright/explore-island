@@ -12,8 +12,10 @@
  *   5. 把網址貼到 comments.html 開頭的 CM_API。
  *   之後改了這個檔案：部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署（網址不變）。
  *
- * 安全性：每個請求都帶 Firebase 的 ID token，後端向 Google 驗證後取得 email，
+ * 安全性：每個請求都帶 Firebase 的 ID token（後端向 Google 驗證後取得 email），
+ * 或老師的個人登入代碼（「老師帳號」工作表的「代碼」欄，8 碼、錯太多次會暫停）。
  * 只有「老師帳號」工作表裡的人（或試算表擁有者）能讀寫；只有該課程的授課老師能寫那門課的評語。
+ * 課程的授課老師欄可以寫 Email 或姓名（和「老師帳號」的姓名一樣）。
  * 學生資料只在這份試算表裡，不在公開的程式碼中。
  */
 
@@ -22,7 +24,7 @@ var SITE_REFERER = 'https://huangisright.github.io/';
 
 var SHEETS = {
   settings: { name: '設定', headers: ['項目', '值', '說明'] },
-  teachers: { name: '老師帳號', headers: ['Email', '姓名', '角色'] },
+  teachers: { name: '老師帳號', headers: ['Email', '姓名', '角色', '代碼'] },
   courses: { name: '課程', headers: ['學年', '課程名稱', '學期', '班別', '授課老師Email', '順序'] },
   students: { name: '學生', headers: ['學年', '班別', '姓名', '順序'] },
   enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態'] },
@@ -52,8 +54,9 @@ function normSem_(s) { s = str_(s); return /上/.test(s) ? '上學期' : /下/.t
 function clean_(s) { return str_(s).replace(/[\/\\#?\s]+/g, '_').replace(/_{2,}/g, '_'); }
 function cid_(y, name, sem) { return clean_(y + '-' + name + '-' + normSem_(sem)); }
 function sid_(y, grade, name) { return clean_(y + '-' + grade + '-' + name); }
-function emails_(s) {
-  return str_(s).split(/[,，;；\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return x.indexOf('@') > 0; });
+/** 授課老師欄：Email 或姓名，用逗號、頓號或空白分開；比對時不分大小寫 */
+function teacherKeys_(s) {
+  return str_(s).split(/[,，;；、\s]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(String);
 }
 
 function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
@@ -66,6 +69,8 @@ function sheet_(key) {
     sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange(1, 1, sh.getMaxRows(), def.headers.length).setNumberFormat('@');
+  } else if (sh.getLastColumn() < def.headers.length) {   // 舊版工作表少了新欄位（例如「代碼」）就補上標題
+    sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers]).setFontWeight('bold');
   }
   return sh;
 }
@@ -134,13 +139,45 @@ function verify_(token) {
   return email;
 }
 
+function owner_() { return String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); }
+
+/** 把「老師帳號」的一列變成登入身分。id 用來記錄是誰改的：有 Email 用 Email，沒有就用姓名。 */
+function me_(t, email) {
+  email = String(email || (t && t['Email']) || '').toLowerCase();
+  var name = (t && t['姓名']) || email.replace(/@.*/, '');
+  var admin = (email && email === owner_()) || (t && /管理/.test(t['角色']));
+  var keys = [email, String((t && t['姓名']) || '').toLowerCase()].filter(String);
+  return { id: email || 'name:' + name, email: email, name: name, role: admin ? 'admin' : 'teacher', keys: keys };
+}
+
 function who_(email) {
-  var owner = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
   var t = null;
   rows_('teachers').forEach(function (r) { if (r['Email'].toLowerCase() === email) t = r; });
-  var admin = email === owner || (t && /管理/.test(t['角色']));
-  if (!t && !admin) return null;
-  return { email: email, name: (t && t['姓名']) || email.replace(/@.*/, ''), role: admin ? 'admin' : 'teacher' };
+  if (!t && email !== owner_()) return null;
+  return me_(t, email);
+}
+
+var CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 去掉容易看錯的 I O 0 1
+function normCode_(c) { return str_(c).toUpperCase().replace(/[\s-]+/g, ''); }
+
+/** 用代碼登入。錯太多次（10 分鐘內 30 次）就暫停代碼登入，防止有人亂猜。 */
+function whoByCode_(code) {
+  code = normCode_(code);
+  var cache = CacheService.getScriptCache();
+  var fails = Number(cache.get('codefail') || 0);
+  if (fails >= 30) throw new Error('代碼輸入錯誤太多次，請 10 分鐘後再試，或改用 Google 登入');
+  var t = null;
+  if (code.length >= 6) rows_('teachers').forEach(function (r) { if (normCode_(r['代碼']) === code) t = r; });
+  if (!t) { cache.put('codefail', String(fails + 1), 600); throw new Error('代碼不正確，請再確認一次'); }
+  return me_(t);
+}
+
+function newCode_(used) {
+  for (;;) {
+    var h = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''), c = '';
+    for (var i = 0; c.length < 8; i += 2) { if (i === 12 || i === 16 || i === 44 || i === 48) continue; c += CODE_ABC[parseInt(h.substr(i, 2), 16) % 32]; }
+    if (!used[c]) { used[c] = 1; return c; }
+  }
 }
 
 // ---------- 讀資料 ----------
@@ -148,7 +185,7 @@ function who_(email) {
 function courses_(y) {
   return rows_('courses').filter(function (r) { return r['學年'] === y && r['課程名稱']; }).map(function (r) {
     return { id: cid_(y, r['課程名稱'], r['學期']), year: y, name: r['課程名稱'], semester: normSem_(r['學期']), grade: r['班別'],
-      teachers: emails_(r['授課老師Email']), order: Number(r['順序']) || r._row, _row: r._row };
+      teachers: teacherKeys_(r['授課老師Email']), order: Number(r['順序']) || r._row, _row: r._row };
   });
 }
 function students_(y) {
@@ -187,11 +224,14 @@ function strip_(o) {   // 不把列號送到前端
 function doPost(e) {
   var out;
   try {
-    var req = JSON.parse(e.postData.contents);
-    var email = verify_(req.token);
-    var me = who_(email);
-    if (!me) out = { error: 'not_registered', email: email };
-    else out = handle_(req, me);
+    var req = JSON.parse(e.postData.contents), me;
+    if (/^code:/.test(String(req.token || ''))) me = whoByCode_(String(req.token).slice(5));
+    else {
+      var email = verify_(req.token);
+      me = who_(email);
+      if (!me) out = { error: 'not_registered', email: email };
+    }
+    if (me) out = handle_(req, me);
   } catch (err) {
     out = { error: String(err && err.message || err) };
   }
@@ -204,16 +244,18 @@ function doGet() {
 
 function handle_(req, me) {
   var cfg = cfg_(), y = cfg.year, a = req.action;
-  var ADMIN = { saveConfig: 1, upsertCourses: 1, setTeachers: 1, deleteCourse: 1, upsertEnroll: 1, removeEnroll: 1, deleteStudent: 1, savePhrases: 1, importHistory: 1 };
+  var ADMIN = { saveConfig: 1, upsertCourses: 1, setTeachers: 1, upsertTeachers: 1, genCodes: 1, deleteTeacher: 1, deleteCourse: 1, upsertEnroll: 1, removeEnroll: 1, deleteStudent: 1, savePhrases: 1, importHistory: 1 };
   if (ADMIN[a] && me.role !== 'admin') throw new Error('只有管理者可以做這件事');
 
   if (a === 'load') {
     var names = {};
-    rows_('teachers').forEach(function (t) { names[t['Email'].toLowerCase()] = t['姓名'] || t['Email']; });
+    var trs = rows_('teachers');
+    trs.forEach(function (t) { if (t['Email']) names[t['Email'].toLowerCase()] = t['姓名'] || t['Email']; });
     var cm = comments_(y), cmOut = {};
     Object.keys(cm).forEach(function (k) { cmOut[k] = strip_(cm[k]); });
     return {
       me: me, cfg: cfg, names: names,
+      teachers: me.role === 'admin' ? trs.map(function (t) { return { email: t['Email'], name: t['姓名'], role: t['角色'], code: normCode_(t['代碼']) }; }) : undefined,
       phrases: rows_('phrases').map(function (p) { return { a: p['面向'], l: p['程度'], t: p['片語'] }; }).filter(function (p) { return p.t; }),
       courses: strip_(courses_(y)), students: strip_(students_(y)), comments: cmOut
     };
@@ -250,12 +292,44 @@ function handle_(req, me) {
       append_('settings', add);
       return { ok: true };
     }
+    if (a === 'upsertTeachers') {    // rows: [{email, name, role}]，有 Email 用 Email 對，沒有就用姓名對
+      var tr = rows_('teachers'), addT = [];
+      (req.rows || []).forEach(function (r) {
+        var em = str_(r.email).toLowerCase(), nm = str_(r.name);
+        if (!em && !nm) return;
+        var ex = tr.filter(function (t) { return em ? t['Email'].toLowerCase() === em : !t['Email'] && t['姓名'] === nm; })[0];
+        var role = /管理/.test(r.role || '') ? '管理者' : '老師';
+        if (ex) { ex['姓名'] = nm || ex['姓名']; ex['角色'] = r.role ? role : (ex['角色'] || '老師'); writeRow_('teachers', ex._row, [ex['Email'], ex['姓名'], ex['角色'], ex['代碼']]); }
+        else { var o = { Email: em, '姓名': nm, '角色': role, '代碼': '', _row: -1 }; tr.push(o); addT.push([em, nm, role, '']); }
+      });
+      append_('teachers', addT);
+      return { ok: true, added: addT.length };
+    }
+    if (a === 'genCodes') {          // 沒有代碼的老師都補上（管理者除外，要個別按）；給 key（Email 或姓名）就只重發那一位
+      var used = {}, n = 0;
+      rows_('teachers').forEach(function (t) { if (t['代碼']) used[normCode_(t['代碼'])] = 1; });
+      rows_('teachers').forEach(function (t) {
+        var hitT = req.key ? (t['Email'].toLowerCase() === String(req.key).toLowerCase() || (!t['Email'] && t['姓名'] === req.key)) : !t['代碼'] && !/管理/.test(t['角色']);
+        if (!hitT) return;
+        sheet_('teachers').getRange(t._row, 4).setNumberFormat('@').setValue(newCode_(used));
+        n++;
+      });
+      return { ok: true, count: n };
+    }
+    if (a === 'deleteTeacher') {
+      var k = String(req.key || '').toLowerCase();
+      if (!k) throw new Error('沒有指定老師');
+      deleteRows_('teachers', rows_('teachers').filter(function (t) {
+        return t['Email'] ? t['Email'].toLowerCase() === k : t['姓名'].toLowerCase() === k;
+      }).map(function (t) { return t._row; }));
+      return { ok: true };
+    }
     if (a === 'upsertCourses') {     // rows: [{name, semester, grade, teachers}]
       var cs = courses_(y), byId = {}, addC = [];
       cs.forEach(function (x) { byId[x.id] = x; });
       (req.rows || []).forEach(function (r, i) {
         var id = cid_(y, r.name, r.semester), ex = byId[id];
-        var vals = [y, str_(r.name), normSem_(r.semester), str_(r.grade), emails_(r.teachers).join(', '), ex ? String(ex.order) : String(cs.length + addC.length + 1)];
+        var vals = [y, str_(r.name), normSem_(r.semester), str_(r.grade), teacherKeys_(r.teachers).join(', '), ex ? String(ex.order) : String(cs.length + addC.length + 1)];
         if (ex) writeRow_('courses', ex._row, vals); else { addC.push(vals); byId[id] = { _row: -1 }; }
       });
       append_('courses', addC);
@@ -264,7 +338,7 @@ function handle_(req, me) {
     if (a === 'setTeachers') {
       var hit = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
       if (!hit) throw new Error('找不到課程');
-      sheet_('courses').getRange(hit._row, 5).setNumberFormat('@').setValue(emails_(req.teachers).join(', '));
+      sheet_('courses').getRange(hit._row, 5).setNumberFormat('@').setValue(teacherKeys_(req.teachers).join(', '));
       return { ok: true };
     }
     if (a === 'deleteCourse') {
@@ -336,7 +410,7 @@ function handle_(req, me) {
 function save_(req, me, y) {
   var course = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
   if (!course) throw new Error('找不到課程');
-  if (me.role !== 'admin' && course.teachers.indexOf(me.email) < 0) throw new Error('您不是這門課的授課老師');
+  if (me.role !== 'admin' && !course.teachers.some(function (k) { return me.keys.indexOf(k) >= 0; })) throw new Error('您不是這門課的授課老師');
   var st = students_(y).filter(function (x) { return x.id === req.sid; })[0];
   if (!st) throw new Error('找不到學生');
   var text = str_(req.text).replace(/\r\n/g, '\n');
@@ -345,14 +419,14 @@ function save_(req, me, y) {
   lock.waitLock(20000);
   try {
     var cur = comments_(y)[req.sid + '__' + req.cid];
-    if (cur && !req.force && cur.updated && cur.updated !== str_(req.base) && cur.by !== me.email && cur.text !== text) {
+    if (cur && !req.force && cur.updated && cur.updated !== str_(req.base) && cur.by !== me.id && cur.text !== text) {
       return { conflict: true, comment: strip_(cur) };
     }
     var status = req.status === '完成' && text ? '完成' : text ? '草稿' : '';
     var now = new Date().toISOString();
-    var vals = [y, st.grade, st.name, course.name, course.semester, text, status, me.name, me.email, now];
+    var vals = [y, st.grade, st.name, course.name, course.semester, text, status, me.name, me.id, now];
     if (cur) writeRow_('comments', cur._row, vals); else append_('comments', [vals]);
-    return { ok: true, comment: { sid: req.sid, cid: req.cid, text: text, status: status, byName: me.name, by: me.email, updated: now } };
+    return { ok: true, comment: { sid: req.sid, cid: req.cid, text: text, status: status, byName: me.name, by: me.id, updated: now } };
   } finally {
     lock.releaseLock();
   }
@@ -369,7 +443,7 @@ function setup() {
   var have = rows_('settings').map(function (r) { return r['項目']; });
   append_('settings', DEFAULT_SETTINGS.filter(function (r) { return have.indexOf(r[0]) < 0; }));
   var owner = Session.getEffectiveUser().getEmail();
-  if (!rows_('teachers').length && owner) append_('teachers', [[owner, '召集人', '管理者']]);
+  if (!rows_('teachers').length && owner) append_('teachers', [[owner, '召集人', '管理者', '']]);
   if (!rows_('phrases').length) append_('phrases', DEFAULT_PHRASES);
   ['工作表1', 'Sheet1'].forEach(function (n) {
     var d = ss_().getSheetByName(n);

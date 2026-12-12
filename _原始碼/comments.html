@@ -189,45 +189,78 @@ function errBox(m) { app.insertAdjacentHTML("afterbegin", '<div class="banner">'
 /* ---------- 和後端溝通 ---------- */
 async function api(action, data = {}) {
   if (!CM_API) throw new Error("還沒設定後端網址（CM_API）");
-  const u = auth.currentUser;
-  if (!u) throw new Error("請先登入");
-  const token = await u.getIdToken();
+  let token;
+  if (S.mode === "code") token = "code:" + S.code;
+  else { const u = auth.currentUser; if (!u) throw new Error("請先登入"); token = await u.getIdToken(); }
   const r = await fetch(CM_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, token, ...data }) });
   if (!r.ok) throw new Error("連線失敗（" + r.status + "）");
   const j = await r.json();
   if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; throw e; }
-  if (j.error) throw new Error(j.error);
+  if (j.error) { const e = new Error(j.error); if (S.mode === "code" && /代碼不正確/.test(j.error)) e.code = "bad_code"; throw e; }
   return j;
 }
 
-/* ---------- 登入 ---------- */
+/* ---------- 登入：學校 Google 帳號，或召集人發的個人代碼（記在這台電腦，登出就清掉） ---------- */
 let poll = null;
-onAuthStateChanged(auth, async u => {
+const CODE_KEY = "cm-code";
+function savedCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } }
+function setSavedCode(c) { try { c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY); } catch (e) {} }
+
+function showLogin(msg) {
   clearInterval(poll); poll = null;
-  S.user = u;
-  if (!u) {
-    $("who").innerHTML = "";
-    app.innerHTML = '<div class="gate"><p>請用老師的學校 Google 帳號登入，填寫特殊需求課程的學生評語。</p><button class="p" id="li">用 Google 登入</button></div>';
-    $("li").onclick = () => login().catch(e => errBoxe.message);
-    return;
-  }
-  S.email = emailOf(u);
-  $("who").innerHTML = esc(S.email) + ' <button class="sm" id="lo">登出</button>';
-  $("lo").onclick = () => logout();
+  S.user = null; S.mode = ""; S.code = "";
+  $("who").innerHTML = "";
+  app.innerHTML = '<div class="gate"><p>請登入，填寫特殊需求課程的學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
+    '<p><button class="p" id="li">用學校 Google 帳號登入</button></p>' +
+    '<p class="muted" style="margin:22px 0 8px">或輸入召集人給您的登入代碼</p>' +
+    '<form id="codeF" class="row" style="justify-content:center"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7QM-2XPA" style="width:170px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button class="g">登入</button></form></div>';
+  $("li").onclick = () => login().catch(e => errBox("登入失敗：" + e.message));
+  $("codeF").onsubmit = ev => {
+    ev.preventDefault();
+    const c = $("codeIn").value.toUpperCase().replace(/[\s-]+/g, "");
+    if (c.length < 6) { $("codeIn").focus(); return; }
+    startCode(c);
+  };
+}
+
+async function start(mode) {
+  clearInterval(poll); poll = null;
+  S.mode = mode;
+  $("who").innerHTML = '<span id="whoName"></span> <button class="sm" id="lo">登出</button>';
+  $("whoName").textContent = mode === "code" ? "（代碼登入）" : S.email;
+  $("lo").onclick = () => {
+    if (S.mode === "code") { setSavedCode(""); showLogin(); }
+    else logout();
+  };
   app.innerHTML = '<p class="gate muted">讀取資料中…</p>';
   try { await loadAll(); }
   catch (e) {
-    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加到評語試算表的「老師帳號」後重新整理即可。</p></div>'; return; }
+    if (e.code === "bad_code") { setSavedCode(""); showLogin("代碼不正確，請再確認一次（大小寫不拘）。"); return; }
+    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加到評語試算表的「老師帳號」後重新整理即可；或請召集人給您登入代碼。</p><button id="back">改用代碼登入</button></div>'; $("back").onclick = () => logout(); return; }
+    if (S.mode === "code" && /太多次/.test(e.message)) { showLogin(e.message); return; }
     app.innerHTML = ""; errBox("讀取失敗：" + e.message); return;
   }
+  S.user = true;
+  if (mode === "code") setSavedCode(S.code);
+  $("whoName").textContent = S.myName + (mode === "code" ? "" : "（" + S.email + "）");
   S.tab = myCourses().length || S.role !== "admin" ? "mine" : "prog";
   draw();
   poll = setInterval(refreshComments, 30000);
+}
+function startCode(c) { S.code = c; S.email = ""; return start("code"); }
+
+onAuthStateChanged(auth, u => {
+  if (u) { S.email = emailOf(u); setSavedCode(""); return start("google"); }
+  if (S.mode === "code") return;          // 用代碼登入中，Google 狀態變化不影響
+  const c = savedCode();
+  if (c) return startCode(c);
+  showLogin();
 });
 
 async function loadAll() {
   const d = await api("load");
   S.role = d.me.role; S.myName = d.me.name; S.names = d.names || {};
+  S.me = d.me; S.keys = (d.me.keys || [d.me.email]).map(x => String(x).toLowerCase()); S.teachers = d.teachers || [];
   S.cfg = { ...DEF, ...d.cfg };
   if (!S.cfg.title) S.cfg.title = DEF.title;
   S.sem = S.sem ?? S.cfg.semester;
@@ -252,8 +285,9 @@ async function refreshComments() {
 function gradeRank(g) { const i = (S.cfg.gradeOrder || []).indexOf(g); return i < 0 ? 99 : i; }
 function sortStudents() { S.students.sort((a, b) => gradeRank(a.grade) - gradeRank(b.grade) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name)); }
 
-const canEdit = c => S.role === "admin" || (c.teachers || []).map(x => x.toLowerCase()).includes(S.email);
-const myCourses = () => S.courses.filter(c => (c.teachers || []).map(x => x.toLowerCase()).includes(S.email));
+const isMine = c => (c.teachers || []).some(x => (S.keys || []).includes(String(x).toLowerCase()));
+const canEdit = c => S.role === "admin" || isMine(c);
+const myCourses = () => S.courses.filter(isMine);
 const enrolled = c => S.students.filter(s => s.enroll && s.enroll[c.id] && s.enroll[c.id] !== "未修");
 function stat(c) {
   const list = enrolled(c); let done = 0, draft = 0;
@@ -301,7 +335,7 @@ function drawMine() {
   let h = "";
   if (S.cfg.deadline) h += '<p class="muted">繳交期限：<b style="color:var(--orange)">' + esc(S.cfg.deadline) + "</b></p>";
   if (!all.length) {
-    h += '<div class="card"><p>目前沒有指派給您（' + esc(S.email) + '）的課程。</p><p class="muted">如果您這學期有授課，請請召集人在「設定 → 課程」把您的帳號加到授課老師欄。</p></div>';
+    h += '<div class="card"><p>目前沒有指派給您（' + esc(S.myName) + '）的課程。</p><p class="muted">如果您這學期有授課，請召集人在「設定 → 課程」把您的姓名或 Email 加到授課老師欄。</p></div>';
   } else {
     const left = list.reduce((n, c) => n + stat(c).left, 0);
     h += '<p>' + (left ? "這學期還有 <b>" + left + "</b> 則評語待完成。點課程開始寫，會自動存檔，可以分好幾次寫完。" : "這學期的評語都完成了，辛苦了！") + "</p>";
@@ -336,7 +370,7 @@ function drawProgress() {
   p.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => openCourse(b.dataset.c));
   if ($("cp")) $("cp").onclick = () => { navigator.clipboard.writeText($("remind").value).then(() => toast("已複製")); };
 }
-function nameOfEmail(e) { e = String(e).toLowerCase(); return (S.names || {})[e] || e.replace(/@.*/, ""); }
+function nameOfEmail(e) { e = String(e).toLowerCase(); return (S.names || {})[e] || e.replace(/@.*/, ""); }   // 授課老師欄也可以直接寫姓名
 
 /* ---------- 填寫畫面 ---------- */
 let cur = null;          // {sid, cid, key, base, dirty, timer, saving}
@@ -492,7 +526,7 @@ function onRemote(keys, pending) {
   drawList();
   if (cur && keys.includes(cur.key)) {
     const r = S.comments[cur.key];
-    if (r && r.by !== S.email && r.updated !== cur.base) {
+    if (r && r.by !== (S.me && S.me.id) && r.updated !== cur.base) {
       if (cur.dirty) showRemote(r);
       else { $("txt").value = r.text || ""; cur.base = r.updated; cur.status = r.status; setSave("已更新為 " + esc(r.byName || r.by) + " 的最新版本"); updMeta(); }
     }
@@ -645,10 +679,10 @@ function download(name, type, text) {
 let setupTab = "courses";
 function drawSetup() {
   const p = $("pane");
-  const t = [["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"]];
+  const t = [["teachers", "老師帳號"], ["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"]];
   p.innerHTML = '<div class="seg" id="stSeg" style="margin:0 0 14px;flex-wrap:wrap">' + t.map(x => '<button data-t="' + x[0] + '" class="' + (x[0] === setupTab ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="sp"></div>';
   $("stSeg").querySelectorAll("button").forEach(b => b.onclick = () => { setupTab = b.dataset.t; drawSetup(); });
-  ({ courses: setupCourses, students: setupStudents, phrases: setupPhrases, history: setupHistory, year: setupYear })[setupTab]();
+  ({ teachers: setupTeachers, courses: setupCourses, students: setupStudents, phrases: setupPhrases, history: setupHistory, year: setupYear })[setupTab]();
 }
 const Y = () => String(S.cfg.year);
 
@@ -674,12 +708,12 @@ const isHeader = (r, word) => r.some(x => x.includes(word));
 function setupCourses() {
   const sp = $("sp");
   const list = S.courses;
-  let h = '<div class="card"><b>新增／更新課程</b><p class="muted">從試算表複製四欄貼上：<b>課程名稱、學期（上學期/下學期）、班別、授課老師 Email</b>（多位老師用逗號或空白分開）。同一門課再貼一次就是更新。<br>' +
+  let h = '<div class="card"><b>新增／更新課程</b><p class="muted">從試算表複製四欄貼上：<b>課程名稱、學期（上學期/下學期）、班別、授課老師</b>（老師寫 Email 或「老師帳號」裡的姓名都可以，多位用逗號或頓號分開）。同一門課再貼一次就是更新。<br>' +
     '八年級的「綜合評述」也當成一門課建立（課程名稱寫「綜合評述」），匯出時會放在表格下方。</p>' +
     '<textarea class="code" id="cIn" placeholder="數學專題-七年級\t上學期\t七年級\tteacher1@cnc.km.edu.tw\n情意\t下學期\t七年級\tteacher2@cnc.km.edu.tw"></textarea><div class="row" style="margin-top:8px"><button class="p" id="cAdd">加入</button><span class="muted" id="cMsg"></span></div></div>';
   h += '<div class="card scroll"><b>' + esc(Y()) + " 學年課程（" + list.length + "）</b>";
-  h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先加到評語試算表的「老師帳號」工作表（Email、姓名、角色：老師或管理者）。</p>';
-  h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師 Email</th><th>學生</th><th></th></tr></thead><tbody>" +
+  h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先加到「設定 → 老師帳號」。</p>';
+  h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師（Email 或姓名）</th><th>學生</th><th></th></tr></thead><tbody>" +
     list.map((c, i) => "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
     "</tbody></table></div>";
   sp.innerHTML = h;
@@ -708,7 +742,54 @@ function setupCourses() {
     } catch (e) { errBox("刪除失敗：" + e.message); }
   });
 }
-function splitEmails(s) { return String(s || "").split(/[,，;；\s]+/).map(x => x.trim().toLowerCase()).filter(x => x.includes("@")); }
+function setupTeachers() {
+  const sp = $("sp");
+  const list = S.teachers || [];
+  const url = location.href.replace(/[?#].*$/, "");
+  let h = '<div class="card"><b>新增老師</b><p class="muted">從試算表複製貼上：<b>姓名、Email、角色</b>。Email 可以空白（只用代碼登入的老師）；角色寫「管理者」才有設定權限，其他都當老師。同一位再貼一次就是更新。</p>' +
+    '<textarea class="code" id="tIn" placeholder="林老師\tlin@cnc.km.edu.tw\t老師\n陳老師\t\t老師"></textarea><div class="row" style="margin-top:8px"><button class="p" id="tAdd">加入</button><span class="muted" id="tMsg"></span></div></div>';
+  h += '<div class="card scroll"><div class="row" style="justify-content:space-between"><b>老師（' + list.length + "）</b><span class=\"row\" style=\"margin:0\">" +
+    '<button id="tGen">替沒有代碼的老師產生代碼（管理者除外）</button><button id="tCopy">複製代碼通知</button></span></div>' +
+    '<p class="muted">老師可以用學校 Google 帳號登入（要有 Email），也可以用代碼登入。代碼等於密碼，請個別私訊給老師；外流了就按「重發」，舊代碼立刻失效。</p>' +
+    "<table><thead><tr><th>姓名</th><th>Email</th><th>角色</th><th>登入代碼</th><th></th></tr></thead><tbody>" +
+    list.map((t, i) => "<tr><td>" + esc(t.name) + "</td><td>" + esc(t.email || "—") + "</td><td>" + esc(t.role || "老師") + '</td><td><code style="letter-spacing:.1em">' + esc(fmtCode(t.code) || "—") + '</code></td><td style="white-space:nowrap"><button class="sm" data-tg="' + i + '">' + (t.code ? "重發" : "產生") + '</button> <button class="sm" data-td="' + i + '">刪除</button></td></tr>').join("") +
+    "</tbody></table></div>";
+  sp.innerHTML = h;
+  const reload = async m => { await loadAll2(); if (m) toast(m); drawSetup(); };
+  $("tAdd").onclick = async () => {
+    const rows = parseTable($("tIn").value).filter(r => !isHeader(r, "姓名"));
+    const ops = rows.map(([name, email, role]) => ({ name: (name || "").trim(), email: (email || "").trim().toLowerCase(), role: (role || "").trim() }))
+      .filter(r => r.name || r.email);
+    const bad = ops.filter(r => r.email && !r.email.includes("@"));
+    if (bad.length) { $("tMsg").textContent = "這些 Email 格式不對：" + bad.map(r => r.email).join("、"); return; }
+    if (!ops.length) return;
+    $("tMsg").textContent = "儲存中…";
+    try { await api("upsertTeachers", { rows: ops }); await reload("已更新 " + ops.length + " 位老師"); } catch (e) { $("tMsg").textContent = "失敗：" + e.message; }
+  };
+  $("tGen").onclick = async () => { try { const r = await api("genCodes"); await reload(r.count ? "已產生 " + r.count + " 組代碼" : "每位老師都有代碼了"); } catch (e) { errBox("失敗：" + e.message); } };
+  $("tCopy").onclick = () => {
+    const txt = list.filter(t => t.code).map(t => t.name + " 老師您好，課程評語系統：" + url + "\n登入代碼：" + fmtCode(t.code) + "（請勿外流；也可以用學校 Google 帳號登入）").join("\n\n");
+    if (!txt) { toast("還沒有老師有代碼"); return; }
+    copyText(txt).then(() => toast("已複製，可以分別貼給每位老師"));
+  };
+  sp.querySelectorAll("button[data-tg]").forEach(b => b.onclick = async () => {
+    const t = list[+b.dataset.tg];
+    if (t.code && !confirm("重發「" + t.name + "」的代碼？舊代碼會立刻失效。")) return;
+    try { await api("genCodes", { key: t.email || t.name }); await reload("已產生新代碼"); } catch (e) { errBox("失敗：" + e.message); }
+  });
+  sp.querySelectorAll("button[data-td]").forEach(b => b.onclick = async () => {
+    const t = list[+b.dataset.td];
+    if (!confirm("從老師帳號刪除「" + t.name + "」？（已寫的評語會保留）")) return;
+    try { await api("deleteTeacher", { key: t.email || t.name }); await reload("已刪除"); } catch (e) { errBox("刪除失敗：" + e.message); }
+  });
+}
+const fmtCode = c => c ? String(c).replace(/^(.{4})(.+)$/, "$1-$2") : "";
+function copyText(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(() => fallbackCopy(t));
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); }
+function splitEmails(s) { return String(s || "").split(/[,，;；、\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean); }
 async function loadAll2() { await loadAll(); }
 
 function setupStudents() {
