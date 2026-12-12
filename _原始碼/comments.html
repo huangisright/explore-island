@@ -388,7 +388,33 @@ function openCourse(cid) {
 async function loadHistory() {
   S.history = [];
   try { S.history = (await api("history")).history || []; } catch (e) {}
-  if (S.course) drawRefs();
+  if (S.course) { drawRefs(); applyPrev(); }
+}
+/* 舊生：找這位學生去年（或更早）最接近這門課的評語，當底稿。
+   同課名同學期 > 同課名 > 同類課程（「-」前面相同，例如 數學專題-七年級 → 數學專題-八年級）同學期 > 同類課程 */
+const family = n => String(n || "").split(/[-－]/)[0].trim();
+function prevComment(st, c) {
+  const y = Number(S.cfg.year);
+  let best = null, bs = 0;
+  (S.history || []).forEach(h => {
+    if (h.name !== st.name || !h.text || !(Number(h.year) < y)) return;
+    const same = h.course === c.name, fam = family(h.course) === family(c.name), sem = h.semester === c.semester;
+    let sc = same ? (sem ? 4 : 3) : fam ? (sem ? 2 : 1) : 0;
+    if (!sc) return;
+    sc += Number(h.year) / 10000;           // 同分時取比較近的學年
+    if (sc > bs) { bs = sc; best = h; }
+  });
+  return best;
+}
+function applyPrev() {
+  const ta = $("txt"), box = $("prevBox");
+  if (!ta || !box || !cur || !canEdit(S.course) || cur.dirty || ta.value.trim() || $("restore")) return;
+  const st = S.students.find(x => x.id === cur.sid), p = st && prevComment(st, S.course);
+  if (!p) return;
+  ta.value = p.text;
+  box.innerHTML = '<div class="banner ok-msg">已帶入 <b>' + esc(p.year) + "・" + esc(p.course) + "（" + esc(p.semester) + '）</b> 的評語當底稿，改一改就好。沒有修改就不會存；直接按「完成」就照這段存。 <button class="sm" id="prevClr">清空，自己寫</button></div>';
+  $("prevClr").onclick = () => { ta.value = ""; box.innerHTML = ""; updMeta(); ta.focus(); };
+  updMeta();
 }
 async function closeCourse() { await flush(); S.course = null; cur = null; draw(); }
 
@@ -432,7 +458,7 @@ function drawMain() {
   if (local && local.text !== (m.text || "") && local.at > (m.updated || "")) {
     h += '<div class="banner" id="restore">這台電腦有一份還沒存上去的內容（' + esc(local.at.slice(5, 16).replace("T", " ")) + '）。<button class="sm" id="useLocal">用這份</button> <button class="sm" id="dropLocal">不用</button></div>';
   }
-  h += '<div id="remote"></div>';
+  h += '<div id="remote"></div><div id="prevBox"></div>';
   h += '<textarea id="txt" placeholder="' + (edit ? "寫下對這位學生的觀察與鼓勵…\n不知道從哪裡開始？用下面的「快速組句」點三下就有草稿，再改成您的話。" : "") + '"' + (edit ? "" : " readonly") + ">" + esc(m.text || "") + "</textarea>";
   h += '<div class="meta"><span id="cnt"></span><span id="saveSt"></span><span id="dup" class="warn"></span></div>';
   if (edit) {
@@ -454,6 +480,7 @@ function drawMain() {
     $("dropLocal").onclick = () => { clearLocal(key); $("restore").remove(); };
   }
   setSave(m.updated ? "已儲存・" + esc(m.byName || m.by || "") + " " + fmt(m.updated) : "");
+  applyPrev();
   if (edit) {
     const list = enrolled(c), i = list.findIndex(x => x.id === st.id);
     $("prev").disabled = i <= 0; $("next").disabled = i >= list.length - 1;
@@ -679,6 +706,7 @@ function download(name, type, text) {
 let setupTab = "courses";
 function drawSetup() {
   const p = $("pane");
+  if (!S.history) { p.innerHTML = '<p class="muted">讀取中…</p>'; loadHistory().then(() => { if (S.tab === "setup" && !S.course) drawSetup(); }); return; }
   const t = [["teachers", "老師帳號"], ["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"]];
   p.innerHTML = '<div class="seg" id="stSeg" style="margin:0 0 14px;flex-wrap:wrap">' + t.map(x => '<button data-t="' + x[0] + '" class="' + (x[0] === setupTab ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="sp"></div>';
   $("stSeg").querySelectorAll("button").forEach(b => b.onclick = () => { setupTab = b.dataset.t; drawSetup(); });
@@ -711,12 +739,15 @@ function setupCourses() {
   let h = '<div class="card"><b>新增／更新課程</b><p class="muted">從試算表複製四欄貼上：<b>課程名稱、學期（上學期/下學期）、班別、授課老師</b>（老師寫 Email 或「老師帳號」裡的姓名都可以，多位用逗號或頓號分開）。同一門課再貼一次就是更新。<br>' +
     '八年級的「綜合評述」也當成一門課建立（課程名稱寫「綜合評述」），匯出時會放在表格下方。</p>' +
     '<textarea class="code" id="cIn" placeholder="數學專題-七年級\t上學期\t七年級\tteacher1@cnc.km.edu.tw\n情意\t下學期\t七年級\tteacher2@cnc.km.edu.tw"></textarea><div class="row" style="margin-top:8px"><button class="p" id="cAdd">加入</button><span class="muted" id="cMsg"></span></div></div>';
+  const prevY = String(Number(Y()) - 1), carry = carryCourses(prevY);
+  if (carry.length) h += '<div class="card"><b>從 ' + esc(prevY) + ' 學年帶入課程</b><p class="muted">把去年的課程（' + carry.length + ' 門，今年還沒建立的）放進上面的框框，請刪掉今年沒開的、補上授課老師，再按「加入」。</p><button id="cCarry">帶入去年的課程</button></div>';
   h += '<div class="card scroll"><b>' + esc(Y()) + " 學年課程（" + list.length + "）</b>";
   h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先加到「設定 → 老師帳號」。</p>';
   h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師（Email 或姓名）</th><th>學生</th><th></th></tr></thead><tbody>" +
     list.map((c, i) => "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
     "</tbody></table></div>";
   sp.innerHTML = h;
+  if ($("cCarry")) $("cCarry").onclick = () => { $("cIn").value = carry.map(c => [c.name, c.semester, c.grade, ""].join("\t")).join("\n"); $("cIn").focus(); $("cIn").scrollIntoView({ block: "center" }); $("cMsg").textContent = "已放入 " + carry.length + " 門課，請確認後按「加入」。"; };
   $("cAdd").onclick = async () => {
     const rows = parseTable($("cIn").value).filter(r => !isHeader(r, "課程名稱"));
     const ops = [], bad = [];
@@ -789,6 +820,50 @@ function copyText(t) {
   return Promise.resolve(fallbackCopy(t));
 }
 function fallbackCopy(t) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); }
+/* ---------- 從去年帶入（用「歷年評語」裡去年的資料推出來） ---------- */
+const PROMOTE = { "七年級": "八年級", "八年級": "九年級", "九年級": null };
+function carryCourses(prevY) {
+  const rows = (S.history || []).filter(h => String(h.year) === prevY && h.course);
+  const m = {};
+  rows.forEach(h => {
+    const k = h.course + "|" + h.semester;
+    (m[k] ||= { name: h.course, semester: h.semester, g: {} }).g[h.grade] = (m[k].g[h.grade] || 0) + 1;
+  });
+  const have = new Set(S.courses.map(c => c.name + "|" + c.semester));
+  const order = g => { const i = (S.cfg.gradeOrder || []).indexOf(g); return i < 0 ? 99 : i; };
+  return Object.values(m).filter(c => !have.has(c.name + "|" + c.semester)).map(c => {
+    const gs = Object.entries(c.g).sort((a, b) => b[1] - a[1]);
+    return { name: c.name, semester: c.semester, grade: /^獨立研究/.test(c.name) || (gs.length > 1 && gs[1][1] > 1) ? "" : gs[0][0] };   // 好幾個年級都在修的課（例如獨立研究）班別留空
+  }).sort((a, b) => order(a.grade) - order(b.grade) || (a.semester === b.semester ? 0 : a.semester === "上學期" ? -1 : 1) || a.name.localeCompare(b.name));
+}
+function carryStudents(prevY) {
+  const rows = (S.history || []).filter(h => String(h.year) === prevY && h.name);
+  const stu = {}, took = {}, gradeSize = {}, courseCnt = {};
+  rows.forEach(h => {
+    const k = h.grade + "|" + h.name;
+    if (!stu[k]) { stu[k] = { grade: h.grade, name: h.name }; gradeSize[h.grade] = (gradeSize[h.grade] || 0) + 1; }
+    (took[k] ||= new Set()).add(h.course + "|" + h.semester);
+  });
+  Object.keys(took).forEach(k => took[k].forEach(cs => { const g = k.split("|")[0]; courseCnt[g + "|" + cs] = (courseCnt[g + "|" + cs] || 0) + 1; }));
+  const haveS = new Set(S.students.map(s => s.name));
+  const out = []; let n = 0;
+  Object.keys(stu).forEach(k => {
+    const s = stu[k], ng = s.grade in PROMOTE ? PROMOTE[s.grade] : s.grade;
+    if (!ng || haveS.has(s.name)) return;
+    n++;
+    const mine = S.courses.filter(c => {
+      if (c.grade && c.grade !== ng) return false;
+      const cs = c.name + "|" + c.semester;
+      if (took[k].has(cs)) return true;                                   // 去年修過同一門（獨立研究等）
+      return c.grade === ng && (courseCnt[ng + "|" + cs] || 0) >= (gradeSize[ng] || 1) / 2;   // 去年這個年級大部分人都修的課
+    });
+    if (!mine.length) out.push([ng, s.name]);
+    mine.forEach(c => out.push([ng, s.name, c.name, c.semester]));
+  });
+  const ord = g => { const i = (S.cfg.gradeOrder || []).indexOf(g); return i < 0 ? 99 : i; };
+  out.sort((a, b) => ord(a[0]) - ord(b[0]));
+  return { students: n, rows: out };
+}
 function splitEmails(s) { return String(s || "").split(/[,，;；、\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean); }
 async function loadAll2() { await loadAll(); }
 
@@ -798,12 +873,17 @@ function setupStudents() {
   const grades = [...new Set(S.students.map(s => s.grade).concat(S.cfg.gradeOrder || []))];
   let h = '<div class="card"><b>貼上修課名單</b><p class="muted">從試算表複製貼上：<b>班別、學生姓名、課程名稱、學期</b>，第五欄「狀態」可省略（預設已修，也可以填未修）。課程要先在「課程與授課老師」建立。<br>只有學生、還沒有課程時，可以只貼前兩欄（班別、學生姓名）。</p>' +
     '<textarea class="code" id="sIn" placeholder="七年級\t王小明\t數學專題-七年級\t上學期\n七年級\t王小明\t情意\t下學期"></textarea><div class="row" style="margin-top:8px"><button class="p" id="sAdd">加入</button><span class="muted" id="sMsg"></span></div></div>';
+  const prevY = String(Number(Y()) - 1), carry = carryStudents(prevY);
+  if (carry.students) h += '<div class="card"><b>從 ' + esc(prevY) + ' 學年帶入舊生</b><p class="muted">去年的七年級升八年級、八年級升九年級（九年級畢業不帶），語資留在語資，共 ' + carry.students + ' 位。' +
+    (S.courses.length ? "會一起排好今年的修課：去年大部分同學都修的課全班加入；其他課（例如獨立研究）去年有修同一門的才加入。" : "<b>今年還沒建立課程</b>，建議先到「課程與授課老師」帶入課程，這裡才能一起排修課。") +
+    '放進上面的框框後請檢查，新的七年級另外貼上，再按「加入」。</p><button id="sCarry">帶入舊生</button></div>';
   h += '<div class="card"><b>整班加入一門課</b><div class="row" style="margin-top:8px"><select id="bC">' + courseOpts + '</select><span>加入</span><select id="bG">' + grades.map(g => "<option>" + esc(g) + "</option>").join("") + '</select><span>的全部學生</span><button id="bGo">加入</button></div></div>';
   h += '<div class="card scroll"><b>' + esc(Y()) + " 學年學生（" + S.students.length + "）</b><p class=\"muted\">點課程標籤上的 × 可以把學生從那門課移除。</p><table><thead><tr><th>班別</th><th>姓名</th><th>修課</th><th></th></tr></thead><tbody>" +
     S.students.map((s, i) => "<tr><td>" + esc(s.grade) + "</td><td><b>" + esc(s.name) + "</b></td><td>" +
       S.courses.filter(c => s.enroll && s.enroll[c.id]).map(c => '<span class="tag ' + (s.enroll[c.id] === "未修" ? "no" : "in") + '" style="display:inline-block;margin:2px">' + esc(c.name) + "・" + esc(c.semester.slice(0, 1)) + (s.enroll[c.id] === "未修" ? "・未修" : "") + ' <button class="link sm" data-rm="' + i + "|" + esc(c.id) + '">×</button></span>').join("") +
       '</td><td><button class="sm" data-sd="' + i + '">刪除</button></td></tr>').join("") + "</tbody></table></div>";
   sp.innerHTML = h;
+  if ($("sCarry")) $("sCarry").onclick = () => { $("sIn").value = carry.rows.map(r => r.join("\t")).join("\n"); $("sIn").focus(); $("sIn").scrollIntoView({ block: "center" }); $("sMsg").textContent = "已放入 " + carry.students + " 位學生、" + carry.rows.filter(r => r.length > 2).length + " 筆修課，請確認後按「加入」。"; };
   $("sAdd").onclick = async () => {
     const rows = parseTable($("sIn").value).filter(r => !isHeader(r, "姓名"));
     const per = {}, bad = [], missing = new Set();
