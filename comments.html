@@ -335,14 +335,32 @@ function drawMine() {
   let h = "";
   if (S.cfg.deadline) h += '<p class="muted">繳交期限：<b style="color:var(--orange)">' + esc(S.cfg.deadline) + "</b></p>";
   if (!all.length) {
-    h += '<div class="card"><p>目前沒有指派給您（' + esc(S.myName) + '）的課程。</p><p class="muted">如果您這學期有授課，請召集人在「設定 → 課程」把您的姓名或 Email 加到授課老師欄。</p></div>';
+    h += '<div class="card"><p>您（' + esc(S.myName) + '）還沒有課程。</p><p class="muted">請在下面勾選您這學期有上的課，再到課程裡勾選修課的學生。</p></div>';
   } else {
     const left = list.reduce((n, c) => n + stat(c).left, 0);
     h += '<p>' + (left ? "這學期還有 <b>" + left + "</b> 則評語待完成。點課程開始寫，會自動存檔，可以分好幾次寫完。" : "這學期的評語都完成了，辛苦了！") + "</p>";
     h += '<div class="grid">' + (list.map(courseCard).join("") || '<p class="muted">這個學期沒有您的課程，切換上方的學期看看。</p>') + "</div>";
   }
+  const pick = S.courses.filter(semOk);
+  if (pick.length) {
+    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（從課程清單勾選）</summary><div class="in"><p class="muted">勾選您這學期有上的課，就會出現在「我的課程」。一門課可以有好幾位老師一起認領。</p><table><tbody>' +
+      pick.map((c, i) => { const mine = isMine(c), others = (c.teachers || []).filter(k => !(S.keys || []).includes(String(k).toLowerCase())).map(nameOfEmail);
+        return '<tr><td><label><input type="checkbox" data-cl="' + i + '"' + (mine ? " checked" : "") + "> <b>" + esc(c.name) + '</b></label></td><td class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + '</td><td class="muted">' + (others.length ? "也在上：" + esc(others.join("、")) : "") + "</td></tr>"; }).join("") +
+      "</tbody></table></div></details>";
+  }
   p.innerHTML = h;
   bindCards(p);
+  p.querySelectorAll("input[data-cl]").forEach(cb => cb.onchange = async () => {
+    const c = pick[+cb.dataset.cl];
+    cb.disabled = true;
+    try {
+      const r = await api("claimCourse", { cid: c.id, on: cb.checked });
+      c.teachers = r.teachers;
+      toast(cb.checked ? "已加入「" + c.name + "」" : "已移除「" + c.name + "」");
+      const open = $("claimBox") && $("claimBox").open;
+      drawMine(); if (open && $("claimBox")) $("claimBox").open = true;
+    } catch (e) { cb.checked = !cb.checked; cb.disabled = false; errBox("失敗：" + e.message); }
+  });
 }
 
 /* ---------- 總進度 ---------- */
@@ -426,12 +444,50 @@ function drawEditor() {
   let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(c.name) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
     '</span><span id="cTag" class="tag ' + (s.done === s.total && s.total ? "ok" : "in") + '" style="margin-left:auto">完成 ' + s.done + "／" + s.total + "</span></div>";
   if (!edit) h += '<div class="banner">您不是這門課的授課老師，只能檢視。</div>';
-  if (!list.length) { app.innerHTML = h + '<div class="card">這門課還沒有學生，請召集人在「設定 → 學生與修課」加入。</div>'; $("back").onclick = closeCourse; return; }
+  if (edit) h += '<div class="row"><button class="sm" id="pickBtn">勾選修課學生（' + list.length + ' 位）</button><span class="muted">這門課有誰、分在哪一組，由授課老師勾選最準。</span></div>';
+  if (!list.length) { app.innerHTML = h + '<div class="card">這門課還沒有學生' + (edit ? "，請按上面的「勾選修課學生」。" : "。") + "</div>"; $("back").onclick = closeCourse; if (edit) $("pickBtn").onclick = drawPicker; return; }
   h += '<div class="ed"><div class="slist" id="slist"></div><div id="main"></div></div>';
   app.innerHTML = h;
   $("back").onclick = closeCourse;
+  if (edit) $("pickBtn").onclick = drawPicker;
   drawList();
   drawMain();
+}
+/* 授課老師勾選修課學生（名單來自召集人建好的學生名冊） */
+async function drawPicker() {
+  await flush();
+  const c = S.course;
+  const grades = [...new Set(S.students.map(s => s.grade))];
+  const inC = s => s.enroll && s.enroll[c.id] && s.enroll[c.id] !== "未修";
+  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(c.name) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "</span></div>" +
+    '<div class="card"><b>勾選修這門課的學生</b><p class="muted">去年資料推算的已經先勾好，請改成實際名單。取消勾選不會刪掉已寫的評語。名冊裡沒有的學生，請告訴召集人。</p>';
+  grades.forEach(g => {
+    const ss = S.students.filter(s => s.grade === g);
+    h += '<div style="margin:12px 0 4px"><b>' + esc(g) + '</b> <button class="link sm" data-all="' + esc(g) + '">全選</button><button class="link sm" data-none="' + esc(g) + '">全不選</button></div><div class="chips">' +
+      ss.map(s => '<label class="chip"><input type="checkbox" data-sid="' + esc(s.id) + '" data-g="' + esc(g) + '"' + (inC(s) ? " checked" : "") + "> " + esc(s.name) + "</label>").join("") + "</div>";
+  });
+  h += '<div class="row" style="margin-top:14px"><button class="p" id="pkSave">儲存名單</button><button id="pkCancel">取消</button><span class="muted" id="pkMsg"></span></div></div>';
+  app.innerHTML = h;
+  $("back").onclick = closeCourse;
+  $("pkCancel").onclick = () => drawEditor();
+  const boxes = [...app.querySelectorAll("input[data-sid]")];
+  const cnt = () => { $("pkMsg").textContent = "已勾選 " + boxes.filter(b => b.checked).length + " 位"; };
+  boxes.forEach(b => b.onchange = cnt); cnt();
+  app.querySelectorAll("[data-all]").forEach(b => b.onclick = () => { boxes.filter(x => x.dataset.g === b.dataset.all).forEach(x => x.checked = true); cnt(); });
+  app.querySelectorAll("[data-none]").forEach(b => b.onclick = () => { boxes.filter(x => x.dataset.g === b.dataset.none).forEach(x => x.checked = false); cnt(); });
+  $("pkSave").onclick = async () => {
+    const add = [], remove = [];
+    boxes.forEach(b => { const s = S.students.find(x => x.id === b.dataset.sid); if (b.checked && !inC(s)) add.push(s.id); if (!b.checked && inC(s)) remove.push(s.id); });
+    if (!add.length && !remove.length) { drawEditor(); return; }
+    $("pkSave").disabled = true; $("pkMsg").textContent = "儲存中…";
+    try {
+      await api("setEnroll", { cid: c.id, add, remove });
+      S.students.forEach(s => { if (add.includes(s.id)) (s.enroll ||= {})[c.id] = "已修"; if (remove.includes(s.id) && s.enroll) delete s.enroll[c.id]; });
+      toast("名單已更新");
+      const list = enrolled(c); if (!list.find(s => s.id === S.sid)) S.sid = (list[0] || {}).id || "";
+      drawEditor();
+    } catch (e) { $("pkSave").disabled = false; $("pkMsg").textContent = "失敗：" + e.message; }
+  };
 }
 function drawList() {
   const c = S.course, list = enrolled(c);

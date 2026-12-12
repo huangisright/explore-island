@@ -271,6 +271,8 @@ function handle_(req, me) {
     }) };
   }
   if (a === 'save') return save_(req, me, y);
+  if (a === 'claimCourse') return claim_(req, me, y);
+  if (a === 'setEnroll') return setEnroll_(req, me, y);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -427,6 +429,53 @@ function save_(req, me, y) {
     var vals = [y, st.grade, st.name, course.name, course.semester, text, status, me.name, me.id, now];
     if (cur) writeRow_('comments', cur._row, vals); else append_('comments', [vals]);
     return { ok: true, comment: { sid: req.sid, cid: req.cid, text: text, status: status, byName: me.name, by: me.id, updated: now } };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 老師自己認領（或取消）一門課。同一門課可以有好幾位老師。 */
+function claim_(req, me, y) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var c = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
+    if (!c) throw new Error('找不到課程');
+    var keys = c.teachers.filter(function (k) { return me.keys.indexOf(k) < 0; });
+    if (req.on) keys.push(me.email || me.name.toLowerCase());
+    sheet_('courses').getRange(c._row, 5).setNumberFormat('@').setValue(keys.join(', '));
+    return { ok: true, teachers: keys };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 授課老師勾選這門課的修課學生：add / remove 是學生 id 陣列。評語不會因為取消勾選而刪掉。 */
+function setEnroll_(req, me, y) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var c = courses_(y).filter(function (x) { return x.id === req.cid; })[0];
+    if (!c) throw new Error('找不到課程');
+    if (me.role !== 'admin' && !c.teachers.some(function (k) { return me.keys.indexOf(k) >= 0; })) throw new Error('要先把這門課加到「我的課程」，才能勾選學生');
+    var studs = {};
+    students_(y).forEach(function (s) { studs[s.id] = s; });
+    var have = {};
+    rows_('enroll').forEach(function (r) {
+      if (r['學年'] === y && cid_(y, r['課程名稱'], r['學期']) === c.id) have[sid_(y, r['班別'], r['姓名'])] = r;
+    });
+    var add = [], fix = [], del = [];
+    (req.add || []).forEach(function (sid) {
+      var s = studs[sid];
+      if (!s) return;
+      if (!have[sid]) { add.push([y, s.grade, s.name, c.name, c.semester, '已修']); have[sid] = { _row: -1 }; }
+      else if (have[sid]._row > 0 && /未/.test(have[sid]['狀態'])) fix.push(have[sid]._row);
+    });
+    fix.forEach(function (r) { sheet_('enroll').getRange(r, 6).setNumberFormat('@').setValue('已修'); });
+    (req.remove || []).forEach(function (sid) { if (have[sid] && have[sid]._row > 0) del.push(have[sid]._row); });
+    deleteRows_('enroll', del);
+    append_('enroll', add);
+    return { ok: true, added: add.length + fix.length, removed: del.length };
   } finally {
     lock.releaseLock();
   }
