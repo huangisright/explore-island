@@ -91,13 +91,20 @@ details .in{padding:0 14px 12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}
 .actions .sp{flex:1}
 kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;color:var(--ink-3)}
+.gblock{margin:10px 0 16px}.gname{font-weight:700;font-family:var(--serif);font-size:17px;border-left:4px solid var(--indigo);padding-left:8px;margin:0 0 8px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.pick{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;background:var(--paper);cursor:pointer;font-size:14px;line-height:1.45}
+.pick:hover{border-color:var(--indigo)} .pick.on{border-color:var(--green);background:var(--green-soft)}
+.pick.sum{border-style:dashed} .pick span{display:flex;flex-direction:column} .pick .muted{font-size:12px}
+#help{margin-top:8px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>課程評語</h1><span class="muted">特殊需求課程學習評量・一線數光</span><span class="who" id="who"></span></header>
+<header><h1>課程評語</h1><span class="muted">特殊需求課程學習評量・一線數光</span><span class="who"><button class="link" id="helpBtn">使用說明</button><span id="who" class="who" style="margin:0"></span></span></header>
+<div id="help" class="card" hidden></div>
 <div id="app"><p class="gate muted">載入中…</p></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -201,6 +208,31 @@ async function api(action, data = {}) {
   if (j.error) { const e = new Error(j.error); if (S.mode === "code" && /代碼不正確/.test(j.error)) e.code = "bad_code"; throw e; }
   return j;
 }
+
+/* ---------- 使用說明（給老師） ---------- */
+const HELP = [
+  ["登入", "打開課程評語網頁，用學校 Google 帳號（縣網 @cnc.km.edu.tw）登入；或輸入召集人私訊給您的 8 碼登入代碼。代碼等於密碼，請不要外流；這台電腦會記住，按「登出」就會清掉。"],
+  ["1. 認領您的課程", "第一次進來，在「我的課程」下方打開「＋ 新增我有上的課程」，在您的年段區塊勾選這學期有上的課。和其他老師合開的課，兩位都勾。擔任資優班導師的，勾「我是○年級資優班導師」。"],
+  ["2. 勾選您帶的學生", "點進課程，按「勾選我帶的學生」，從名冊勾選。去年資料推算的已經先勾好，改成實際名單後按「儲存名單」。合開課每位老師只勾自己帶的；兩位都帶的學生，兩位都勾。取消勾選不會刪掉已寫的評語。"],
+  ["3. 寫評語", "左邊點學生，右邊寫。打字就會自動存檔，可以分好幾次寫完。寫好按「✓ 完成，下一位」（Ctrl+Enter）。圓點：空心＝未寫、半滿＝草稿、實心＝完成。"],
+  ["舊生：去年的評語當底稿", "舊生打開時，框框裡會先放這位學生去年最接近的評語，上方會註明出處。改一改就好；沒修改不會存，直接按「完成」就照這段存。不想用就按「清空，自己寫」。"],
+  ["寫不出來的時候", "「快速組句」：每個面向點 優／良／加油，按「產生草稿」，再改成您的話。「片語庫」：點一下插入到游標位置。「參考」：看這位學生其他課程和歷年的評語。"],
+  ["合開課程", "預設只列出您帶的學生，可以切到「全部」看整門課。共同帶的學生只有一則評語，兩位一起修改；如果同時在改，會提醒您選要用哪一版。"],
+  ["綜合評述（資優班導師）", "綜合評述不是一門課，是導師對學生本學期的整體評語。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
+  ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找召集人。"]
+];
+function helpText() { return "【課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
+function toggleHelp(force) {
+  const box = $("help"), show = force ?? box.hidden;
+  box.hidden = !show;
+  if (!show) return;
+  box.innerHTML = '<div class="row" style="justify-content:space-between"><h2>老師使用說明</h2><span class="row" style="margin:0"><button class="sm" id="helpCopy">複製說明文字（轉發給老師）</button><button class="sm" id="helpClose">關閉</button></span></div>' +
+    HELP.map(([t, d]) => '<div class="ref"><b style="font-size:14.5px;color:var(--ink)">' + esc(t) + "</b>" + esc(d) + "</div>").join("");
+  $("helpClose").onclick = () => toggleHelp(false);
+  $("helpCopy").onclick = () => copyText(helpText()).then(() => toast("已複製，可以貼到 LINE 或 email"));
+  box.scrollIntoView({ block: "start" });
+}
+$("helpBtn").onclick = () => toggleHelp();
 
 /* ---------- 登入：學校 Google 帳號，或召集人發的個人代碼（記在這台電腦，登出就清掉） ---------- */
 let poll = null;
@@ -351,13 +383,19 @@ function drawMine() {
   }
   const pick = S.courses.filter(semOk);
   if (pick.length) {
-    const row = (c, i, label) => { const mine = isMine(c), others = (c.teachers || []).filter(k => !(S.keys || []).includes(String(k).toLowerCase())).map(nameOfEmail);
-      return '<tr><td><label><input type="checkbox" data-cl="' + i + '"' + (mine ? " checked" : "") + "> <b>" + esc(label) + '</b></label></td><td class="muted">' + esc(c.semester) + (c.grade && !isSummary(c.name) ? "・" + esc(c.grade) : "") + '</td><td class="muted">' + (others.length ? (isSummary(c.name) ? "導師：" : "也在上：") + esc(others.join("、")) : "") + "</td></tr>"; };
-    const reg = pick.map((c, i) => isSummary(c.name) ? "" : row(c, i, c.name)).join("");
-    const sum = pick.map((c, i) => isSummary(c.name) ? row(c, i, "我是" + (c.grade || "") + "資優班導師") : "").join("");
-    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（從課程清單勾選）</summary><div class="in"><p class="muted">勾選您這學期有上的課，就會出現在「我的課程」。一門課可以有好幾位老師一起認領。</p><table><tbody>' + reg + "</tbody></table>" +
-      (sum ? '<p style="margin:16px 0 4px"><b>資優班導師</b></p><p class="muted">「綜合評述」不是一門課，是導師看過學生這學期各課程的評語後，寫的一段整體評語。擔任導師的請勾選，寫的時候畫面上會列出這位學生各課程的評語當依據。</p><table><tbody>' + sum + "</tbody></table>" : "") +
-      "</div></details>";
+    const chip = (c, i, label) => { const mine = isMine(c), others = (c.teachers || []).filter(k => !(S.keys || []).includes(String(k).toLowerCase())).map(nameOfEmail);
+      return '<label class="pick' + (mine ? " on" : "") + (isSummary(c.name) ? " sum" : "") + '"><input type="checkbox" data-cl="' + i + '"' + (mine ? " checked" : "") + "><span><b>" + esc(label) + "</b>" +
+        '<span class="muted">' + (S.sem ? "" : esc(c.semester) + " ") + (others.length ? (isSummary(c.name) ? "導師：" : "也在上：") + esc(others.join("、")) : "") + "</span></span></label>"; };
+    const order = [...(S.cfg.gradeOrder || [])];
+    pick.forEach(c => { const g = c.grade || ""; if (!order.includes(g)) order.push(g); });
+    const blocks = order.map(g => {
+      const items = pick.map((c, i) => ({ c, i })).filter(x => (x.c.grade || "") === g);
+      if (!items.length) return "";
+      const reg = items.filter(x => !isSummary(x.c.name)).map(x => chip(x.c, x.i, x.c.name)).join("");
+      const sum = items.filter(x => isSummary(x.c.name)).map(x => chip(x.c, x.i, "我是" + g + "資優班導師（寫綜合評述）")).join("");
+      return '<div class="gblock"><div class="gname">' + esc(g || "跨年級（獨立研究等）") + '</div><div class="picks">' + reg + sum + "</div></div>";
+    }).join("");
+    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（依年段勾選）</summary><div class="in"><p class="muted">勾選您' + (S.sem ? "這學期（" + esc(S.sem) + "）" : "") + '有上的課，就會出現在「我的課程」。合開的課兩位老師都勾。「綜合評述」不是一門課，是資優班導師看過各課程評語後寫的整體評語，擔任導師的請勾「我是○年級資優班導師」。</p>' + blocks + "</div></details>";
   }
   p.innerHTML = h;
   bindCards(p);
