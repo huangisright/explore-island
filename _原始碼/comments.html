@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>課程評語｜一線數光</title>
+<title>課程評語｜金城國中數理資優班</title>
 <style>
 :root{
   color-scheme:light dark;
@@ -103,7 +103,7 @@ kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;
 </head>
 <body>
 <div class="wrap">
-<header><h1>課程評語</h1><span class="muted">特殊需求課程學習評量・一線數光</span><span class="who"><button class="link" id="helpBtn">使用說明</button><span id="who" class="who" style="margin:0"></span></span></header>
+<header><h1>金城國中數理資優班・課程評語</h1><span class="muted">特殊需求課程學習評量</span><span class="who"><button class="link" id="helpBtn">使用說明</button><span id="who" class="who" style="margin:0"></span></span></header>
 <div id="help" class="card" hidden></div>
 <div id="app"><p class="gate muted">載入中…</p></div>
 </div>
@@ -121,7 +121,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/fi
 const CM_API = window.CM_API || "";
 
 /* ===== 資料：都在 Apps Script 後端的那份試算表（設定、老師帳號、課程、學生、修課、評語、片語庫、歷年評語）=====
-   登入用一線數光同一個 Firebase 專案的學校 Google 帳號；每個請求帶 ID token，後端驗證後才讀寫。
+   登入用同一個 Firebase 專案（giftedmath-island）的學校 Google 帳號；每個請求帶 ID token，後端驗證後才讀寫。
    老師名單在試算表的「老師帳號」工作表；課程的授課老師欄有自己的 email 才能寫那門課。 */
 
 const DEF = {
@@ -221,7 +221,7 @@ const HELP = [
   ["綜合評述（資優班導師，選填）", "綜合評述不是一門課，是導師對學生本學期的整體評語，選填，不寫不影響進度，列印時沒寫就不會出現。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
   ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找召集人。"]
 ];
-function helpText() { return "【課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
+function helpText() { return "【金城國中數理資優班 課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
 function toggleHelp(force) {
   const box = $("help"), show = force ?? box.hidden;
   box.hidden = !show;
@@ -244,7 +244,7 @@ function showLogin(msg) {
   clearInterval(poll); poll = null;
   S.user = null; S.mode = ""; S.code = "";
   $("who").innerHTML = "";
-  app.innerHTML = '<div class="gate"><p>請登入，填寫特殊需求課程的學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
+  app.innerHTML = '<div class="gate"><p><b>金城國中數理資優班</b> 特殊需求課程評語</p><p>請登入，填寫學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
     '<p><button class="p" id="li">用學校 Google 帳號登入</button></p>' +
     '<p class="muted" style="margin:22px 0 8px">或輸入召集人給您的登入代碼</p>' +
     '<form id="codeF" class="row" style="justify-content:center"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7QM-2XPA" style="width:170px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button class="g">登入</button></form></div>';
@@ -506,7 +506,7 @@ async function closeCourse() { await flush(); S.course = null; cur = null; draw(
 function drawEditor() {
   const c = S.course, list = listFor(c), edit = canEdit(c);
   const s = stat(c, true);
-  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(cName(c)) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
+  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(cName(c)) + '</h2>' + (edit && !isSummary(c.name) ? '<button class="link sm" id="renBtn">改課名</button>' : "") + '<span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
     '</span><span id="cTag" class="tag ' + (s.done === s.total && s.total ? "ok" : "in") + '" style="margin-left:auto">完成 ' + s.done + "／" + s.total + "</span></div>";
   if (!edit) h += '<div class="banner">您不是這門課的授課老師，只能檢視。</div>';
   if (edit) h += '<div class="row"><button class="sm" id="pickBtn">勾選我帶的學生（' + list.length + ' 位）</button>' +
@@ -517,6 +517,11 @@ function drawEditor() {
   app.innerHTML = h;
   $("back").onclick = closeCourse;
   if (edit) $("pickBtn").onclick = drawPicker;
+  if ($("renBtn")) $("renBtn").onclick = async () => {
+    const nm = (prompt("把課程名稱改成：（已寫的評語和修課名單會跟著走）", c.name) || "").trim();
+    if (!nm || nm === c.name) return;
+    try { const r = await api("renameCourse", { cid: c.id, name: nm }); await loadAll(); S.course = S.courses.find(x => x.id === r.cid) || null; toast("已改名為「" + nm + "」"); S.course ? drawEditor() : closeCourse(); } catch (e) { errBox("改名失敗：" + e.message); }
+  };
   if ($("viewSeg")) $("viewSeg").querySelectorAll("button").forEach(b => b.onclick = async () => { await flush(); S.allStu = b.dataset.v === "all" ? c.id : null; const l = listFor(c); if (!l.find(x => x.id === S.sid)) S.sid = (l[0] || {}).id || ""; drawEditor(); });
   drawList();
   drawMain();
@@ -878,9 +883,10 @@ function setupCourses() {
   const prevY = String(Number(Y()) - 1), carry = carryCourses(prevY);
   if (carry.length) h += '<div class="card"><b>從 ' + esc(prevY) + ' 學年帶入課程</b><p class="muted">把去年的課程（' + carry.length + ' 門，今年還沒建立的）放進上面的框框，請刪掉今年沒開的、補上授課老師，再按「加入」。</p><button id="cCarry">帶入去年的課程</button></div>';
   h += '<div class="card scroll"><b>' + esc(Y()) + " 學年課程（" + list.length + "）</b>";
+  h += '<p class="muted">課程名稱也可以直接改（每年微調用），已寫的評語、修課名單、認領都會跟著走。</p>';
   h += '<p class="muted">授課老師欄可以直接改，離開欄位就會存。老師要先加到「設定 → 老師帳號」。</p>';
   h += "<table><thead><tr><th>課程名稱</th><th>學期</th><th>班別</th><th>授課老師（Email 或姓名）</th><th>學生</th><th></th></tr></thead><tbody>" +
-    list.map((c, i) => "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
+    list.map((c, i) => '<tr><td><input style="width:100%;min-width:140px" data-cn="' + i + '" value="' + esc(c.name) + '"></td><td>' + esc(c.semester) + "</td><td>" + esc(c.grade || "") + '</td><td><input style="width:100%" data-ct="' + i + '" value="' + esc((c.teachers || []).join(", ")) + '"></td><td>' + enrolled(c).length + '</td><td><button class="sm" data-cd="' + i + '">刪除</button></td></tr>').join("") +
     "</tbody></table></div>";
   sp.innerHTML = h;
   if ($("cCarry")) $("cCarry").onclick = () => { $("cIn").value = carry.map(c => [c.name, c.semester, c.grade, ""].join("\t")).join("\n"); $("cIn").focus(); $("cIn").scrollIntoView({ block: "center" }); $("cMsg").textContent = "已放入 " + carry.length + " 門課，請確認後按「加入」。"; };
@@ -896,6 +902,11 @@ function setupCourses() {
     $("cMsg").textContent = "儲存中…";
     try { await api("upsertCourses", { rows: ops }); await loadAll2(); toast("已加入 " + ops.length + " 門課"); drawSetup(); } catch (e) { $("cMsg").textContent = "失敗：" + e.message; }
   };
+  sp.querySelectorAll("input[data-cn]").forEach(inp => inp.onchange = async () => {
+    const c = list[+inp.dataset.cn], nm = inp.value.trim();
+    if (!nm || nm === c.name) { inp.value = c.name; return; }
+    try { await api("renameCourse", { cid: c.id, name: nm }); await loadAll2(); toast("已改名為「" + nm + "」"); drawSetup(); } catch (e) { inp.value = c.name; errBox("改名失敗：" + e.message); }
+  });
   sp.querySelectorAll("input[data-ct]").forEach(inp => inp.onchange = async () => {
     const c = list[+inp.dataset.ct];
     try { await api("setTeachers", { cid: c.id, teachers: splitEmails(inp.value).join(",") }); c.teachers = splitEmails(inp.value); toast("已更新 " + c.name + " 的授課老師"); } catch (e) { errBox("更新失敗：" + e.message); }
@@ -935,7 +946,7 @@ function setupTeachers() {
   };
   $("tGen").onclick = async () => { try { const r = await api("genCodes"); await reload(r.count ? "已產生 " + r.count + " 組代碼" : "每位老師都有代碼了"); } catch (e) { errBox("失敗：" + e.message); } };
   $("tCopy").onclick = () => {
-    const txt = list.filter(t => t.code).map(t => t.name + " 老師您好，課程評語系統：" + url + "\n登入代碼：" + fmtCode(t.code) + "（請勿外流；也可以用學校 Google 帳號登入）").join("\n\n");
+    const txt = list.filter(t => t.code).map(t => t.name + " 老師您好，金城國中數理資優班課程評語系統：" + url + "\n登入代碼：" + fmtCode(t.code) + "（請勿外流；也可以用學校 Google 帳號登入）").join("\n\n");
     if (!txt) { toast("還沒有老師有代碼"); return; }
     copyText(txt).then(() => toast("已複製，可以分別貼給每位老師"));
   };

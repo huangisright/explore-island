@@ -1,6 +1,6 @@
 /**
  * 課程評語系統 後端（Google Apps Script，資料存在這份試算表）
- * 前端：comments.html（老師用學校 Google 帳號登入，和一線數光／TRML 同一個 Firebase 專案）
+ * 前端：comments.html（老師用學校 Google 帳號登入，和 TRML 同一個 Firebase 專案 giftedmath-island）
  *
  * 部署步驟（只要做一次）：
  *   1. 新建一份 Google 試算表（例如「資優班課程評語」）→ 擴充功能 → Apps Script。
@@ -276,6 +276,7 @@ function handle_(req, me) {
   if (a === 'save') return save_(req, me, y);
   if (a === 'claimCourse') return claim_(req, me, y);
   if (a === 'claimMentor') return mentor_(req, me, y);
+  if (a === 'renameCourse') return rename_(req, me, y);
   if (a === 'setEnroll') return setEnroll_(req, me, y);
 
   var lock = LockService.getScriptLock();
@@ -476,6 +477,32 @@ function mentor_(req, me, y) {
     c = courses_(y).filter(function (x) { return x.id === cid_(y, '綜合評述-' + g, sem); })[0];
   }
   return claim_({ cid: c.id, on: true }, me, y);
+}
+
+/** 改課程名稱（管理者或這門課的授課老師）。修課與評語工作表裡的課程名稱一起改，評語、認領、修課都不會斷。 */
+function rename_(req, me, y) {
+  var nm = str_(req.name);
+  if (!nm) throw new Error('課程名稱不能空白');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var all = courses_(y), c = all.filter(function (x) { return x.id === req.cid; })[0];
+    if (!c) throw new Error('找不到課程');
+    if (me.role !== 'admin' && !c.teachers.some(function (k) { return me.keys.indexOf(k) >= 0; })) throw new Error('只有這門課的授課老師或管理者可以改名');
+    if (nm === c.name) return { ok: true, cid: c.id };
+    var nid = cid_(y, nm, c.semester);
+    if (all.some(function (x) { return x.id === nid; })) throw new Error('同一學期已經有「' + nm + '」這門課');
+    sheet_('courses').getRange(c._row, 2).setNumberFormat('@').setValue(nm);
+    ['enroll', 'comments'].forEach(function (k) {
+      var sh = sheet_(k);
+      rows_(k).forEach(function (r) {
+        if (r['學年'] === y && cid_(y, r['課程名稱'], r['學期']) === c.id) sh.getRange(r._row, 4).setNumberFormat('@').setValue(nm);
+      });
+    });
+    return { ok: true, cid: nid };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** 授課老師勾選這門課的修課學生：add / remove 是學生 id 陣列。評語不會因為取消勾選而刪掉。 */
