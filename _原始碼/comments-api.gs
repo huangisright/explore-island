@@ -27,7 +27,7 @@ var SHEETS = {
   teachers: { name: '老師帳號', headers: ['Email', '姓名', '角色', '代碼'] },
   courses: { name: '課程', headers: ['學年', '課程名稱', '學期', '班別', '授課老師Email', '順序'] },
   students: { name: '學生', headers: ['學年', '班別', '姓名', '順序'] },
-  enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態'] },
+  enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態', '指導老師'] },
   comments: { name: '評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語', '狀態', '最後編輯者', 'Email', '更新時間'] },
   phrases: { name: '片語庫', headers: ['面向', '程度', '片語'] },
   history: { name: '歷年評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語'] }
@@ -201,7 +201,10 @@ function students_(y) {
     if (r['學年'] !== y || !r['姓名']) return;
     var id = sid_(y, r['班別'], r['姓名']);
     if (!map[id]) { map[id] = { id: id, year: y, grade: r['班別'], name: r['姓名'], order: 100000 + r._row, enroll: {} }; list.push(map[id]); }
-    map[id].enroll[cid_(y, r['課程名稱'], r['學期'])] = /未/.test(r['狀態']) ? '未修' : '已修';
+    var ec = cid_(y, r['課程名稱'], r['學期']);
+    map[id].enroll[ec] = /未/.test(r['狀態']) ? '未修' : '已修';
+    var adv = teacherKeys_(r['指導老師']);
+    if (adv.length) (map[id].adv = map[id].adv || {})[ec] = adv;     // 合開課程：這位學生由哪幾位老師帶（空白＝還沒分）
   });
   return list;
 }
@@ -363,7 +366,7 @@ function handle_(req, me) {
         var cid = cid_(y, r.course, r.semester), course = cids[cid];
         if (!course) throw new Error('還沒建立的課程：' + r.course + '（' + normSem_(r.semester) + '）');
         var st = /未/.test(r.status || '') ? '未修' : '已修', k = sid + '__' + cid;
-        var vals = [y, str_(r.grade), str_(r.name), course.name, course.semester, st];
+        var vals = [y, str_(r.grade), str_(r.name), course.name, course.semester, st, (en[k] && en[k]['指導老師']) || ''];
         if (en[k] && en[k]._row > 0) writeRow_('enroll', en[k]._row, vals);
         else if (!en[k]) { addE.push(vals); en[k] = { _row: -1 }; }
       });
@@ -464,18 +467,27 @@ function setEnroll_(req, me, y) {
     rows_('enroll').forEach(function (r) {
       if (r['學年'] === y && cid_(y, r['課程名稱'], r['學期']) === c.id) have[sid_(y, r['班別'], r['姓名'])] = r;
     });
-    var add = [], fix = [], del = [];
-    (req.add || []).forEach(function (sid) {
+    var add = [], upd = [], del = [], myKey = me.email || me.name.toLowerCase();
+    var mineOff = function (keys) { return keys.filter(function (k) { return me.keys.indexOf(k) < 0; }); };
+    (req.add || []).forEach(function (sid) {          // 勾選＝我帶這位學生
       var s = studs[sid];
       if (!s) return;
-      if (!have[sid]) { add.push([y, s.grade, s.name, c.name, c.semester, '已修']); have[sid] = { _row: -1 }; }
-      else if (have[sid]._row > 0 && /未/.test(have[sid]['狀態'])) fix.push(have[sid]._row);
+      if (!have[sid]) { add.push([y, s.grade, s.name, c.name, c.semester, '已修', myKey]); have[sid] = { _row: -1 }; return; }
+      if (have[sid]._row < 0) return;
+      var keys = mineOff(teacherKeys_(have[sid]['指導老師'])).concat([myKey]);
+      upd.push([have[sid]._row, keys]);
     });
-    fix.forEach(function (r) { sheet_('enroll').getRange(r, 6).setNumberFormat('@').setValue('已修'); });
-    (req.remove || []).forEach(function (sid) { if (have[sid] && have[sid]._row > 0) del.push(have[sid]._row); });
+    (req.remove || []).forEach(function (sid) {       // 取消＝我不帶；沒有老師帶了就從這門課移除
+      var r = have[sid];
+      if (!r || r._row < 0) return;
+      var keys = mineOff(teacherKeys_(r['指導老師']));
+      if (keys.length) upd.push([r._row, keys]); else del.push(r._row);
+    });
+    var sh = sheet_('enroll');
+    upd.forEach(function (u) { sh.getRange(u[0], 6, 1, 2).setNumberFormat('@').setValues([['已修', u[1].join(', ')]]); });
     deleteRows_('enroll', del);
     append_('enroll', add);
-    return { ok: true, added: add.length + fix.length, removed: del.length };
+    return { ok: true, added: add.length + upd.length, removed: del.length };
   } finally {
     lock.releaseLock();
   }
