@@ -175,6 +175,8 @@ const cidOf = (y, name, sem) => clean(y + "-" + name + "-" + normSem(sem));
 const sidOf = (y, grade, name) => clean(y + "-" + grade + "-" + name);
 const keyOf = (sid, cid) => sid + "__" + cid;
 const isSummary = name => /^綜合評述/.test(name || "");
+/* 「綜合評述」不是一門課，是資優班導師對學生的整體評語 */
+const cName = c => isSummary(c.name) ? "綜合評述（" + (c.grade || "") + "資優班導師整體評語）" : c.name;
 const app = $("app");
 
 const S = {
@@ -324,7 +326,7 @@ function draw() {
 function courseCard(c) {
   const s = stat(c, true);
   const pct = n => s.total ? (n / s.total * 100).toFixed(1) : 0;
-  return '<div class="card course" data-c="' + esc(c.id) + '"><div class="nm">' + esc(c.name) + '</div>' +
+  return '<div class="card course" data-c="' + esc(c.id) + '"><div class="nm">' + esc(cName(c)) + '</div>' +
     '<div class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "・" + s.total + " 位學生</div>" +
     '<div class="bar"><i class="d" style="width:' + pct(s.done) + '%"></i><i class="h" style="width:' + pct(s.draft) + '%"></i></div>' +
     '<div class="row" style="margin:0;justify-content:space-between"><span class="muted">完成 ' + s.done + "／" + s.total + (s.draft ? "・草稿 " + s.draft : "") + "</span>" +
@@ -349,10 +351,13 @@ function drawMine() {
   }
   const pick = S.courses.filter(semOk);
   if (pick.length) {
-    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（從課程清單勾選）</summary><div class="in"><p class="muted">勾選您這學期有上的課，就會出現在「我的課程」。一門課可以有好幾位老師一起認領。</p><table><tbody>' +
-      pick.map((c, i) => { const mine = isMine(c), others = (c.teachers || []).filter(k => !(S.keys || []).includes(String(k).toLowerCase())).map(nameOfEmail);
-        return '<tr><td><label><input type="checkbox" data-cl="' + i + '"' + (mine ? " checked" : "") + "> <b>" + esc(c.name) + '</b></label></td><td class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + '</td><td class="muted">' + (others.length ? "也在上：" + esc(others.join("、")) : "") + "</td></tr>"; }).join("") +
-      "</tbody></table></div></details>";
+    const row = (c, i, label) => { const mine = isMine(c), others = (c.teachers || []).filter(k => !(S.keys || []).includes(String(k).toLowerCase())).map(nameOfEmail);
+      return '<tr><td><label><input type="checkbox" data-cl="' + i + '"' + (mine ? " checked" : "") + "> <b>" + esc(label) + '</b></label></td><td class="muted">' + esc(c.semester) + (c.grade && !isSummary(c.name) ? "・" + esc(c.grade) : "") + '</td><td class="muted">' + (others.length ? (isSummary(c.name) ? "導師：" : "也在上：") + esc(others.join("、")) : "") + "</td></tr>"; };
+    const reg = pick.map((c, i) => isSummary(c.name) ? "" : row(c, i, c.name)).join("");
+    const sum = pick.map((c, i) => isSummary(c.name) ? row(c, i, "我是" + (c.grade || "") + "資優班導師") : "").join("");
+    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（從課程清單勾選）</summary><div class="in"><p class="muted">勾選您這學期有上的課，就會出現在「我的課程」。一門課可以有好幾位老師一起認領。</p><table><tbody>' + reg + "</tbody></table>" +
+      (sum ? '<p style="margin:16px 0 4px"><b>資優班導師</b></p><p class="muted">「綜合評述」不是一門課，是導師看過學生這學期各課程的評語後，寫的一段整體評語。擔任導師的請勾選，寫的時候畫面上會列出這位學生各課程的評語當依據。</p><table><tbody>' + sum + "</tbody></table>" : "") +
+      "</div></details>";
   }
   p.innerHTML = h;
   bindCards(p);
@@ -379,7 +384,7 @@ function drawProgress() {
   h += '<div class="card scroll"><table><thead><tr><th>課程</th><th>學期</th><th>班別</th><th>授課老師</th><th style="width:30%">進度</th><th></th></tr></thead><tbody>';
   list.forEach(c => {
     const s = stat(c);
-    h += "<tr><td><b>" + esc(c.name) + "</b></td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + "</td><td>" + esc((c.teachers || []).map(nameOfEmail).join("、")) +
+    h += "<tr><td><b>" + esc(cName(c)) + "</b></td><td>" + esc(c.semester) + "</td><td>" + esc(c.grade || "") + "</td><td>" + esc((c.teachers || []).map(nameOfEmail).join("、")) +
       '</td><td><div class="bar" style="margin:4px 0"><i class="d" style="width:' + (s.total ? s.done / s.total * 100 : 0) + '%"></i><i class="h" style="width:' + (s.total ? s.draft / s.total * 100 : 0) + '%"></i></div><span class="muted">完成 ' + s.done + "／" + s.total + (s.draft ? "・草稿 " + s.draft : "") +
       '</span></td><td><button class="sm" data-c="' + esc(c.id) + '">' + (canEdit(c) ? "開啟" : "檢視") + "</button></td></tr>";
   });
@@ -447,7 +452,7 @@ async function closeCourse() { await flush(); S.course = null; cur = null; draw(
 function drawEditor() {
   const c = S.course, list = listFor(c), edit = canEdit(c);
   const s = stat(c, true);
-  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(c.name) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
+  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(cName(c)) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") +
     '</span><span id="cTag" class="tag ' + (s.done === s.total && s.total ? "ok" : "in") + '" style="margin-left:auto">完成 ' + s.done + "／" + s.total + "</span></div>";
   if (!edit) h += '<div class="banner">您不是這門課的授課老師，只能檢視。</div>';
   if (edit) h += '<div class="row"><button class="sm" id="pickBtn">勾選我帶的學生（' + list.length + ' 位）</button>' +
@@ -469,7 +474,7 @@ async function drawPicker() {
   const grades = [...new Set(S.students.map(s => s.grade))];
   const inC = s => s.enroll && s.enroll[c.id] && s.enroll[c.id] !== "未修" && myStu(s, c);
   const others = s => s.enroll && s.enroll[c.id] ? advOf(s, c).filter(k => !(S.keys || []).includes(k)).map(nameOfEmail) : [];
-  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(c.name) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "</span></div>" +
+  let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(cName(c)) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "</span></div>" +
     '<div class="card"><b>勾選您帶的學生</b><p class="muted">去年資料推算的已經先勾好，請改成實際名單。' + (coTaught(c) ? "這門課是合開的：每位老師勾自己帶的學生，兩位都帶的學生兩位都勾；名字旁邊會顯示其他老師帶的。" : "") +
     "取消勾選＝您不帶這位學生，沒有任何老師帶就會從這門課移除，已寫的評語不會刪掉。名冊裡沒有的學生，請告訴召集人。</p>";
   grades.forEach(g => {
@@ -529,8 +534,14 @@ function drawMain() {
     h += '<div class="banner" id="restore">這台電腦有一份還沒存上去的內容（' + esc(local.at.slice(5, 16).replace("T", " ")) + '）。<button class="sm" id="useLocal">用這份</button> <button class="sm" id="dropLocal">不用</button></div>';
   }
   if (advOf(st, c).length > 1) h += '<p class="muted" style="margin:0 0 6px">共同指導：' + esc(advOf(st, c).map(nameOfEmail).join("、")) + "。這則評語大家寫同一份，有人同時在改會提醒您。</p>";
+  if (isSummary(c.name)) {
+    const cs = S.courses.filter(x => !isSummary(x.name) && x.semester === c.semester && st.enroll && st.enroll[x.id] && st.enroll[x.id] !== "未修");
+    h += '<div class="card" style="background:var(--indigo-soft)"><b>' + esc(st.name) + " 本學期各課程的評語（寫綜合評述的依據）</b>" +
+      (cs.length ? cs.map(x => { const m2 = S.comments[keyOf(st.id, x.id)] || {}; return '<div class="ref"><b>' + esc(x.name) + (m2.status === "完成" ? "" : m2.text ? "・草稿" : "") + "</b>" + (m2.text ? esc(m2.text) : '<span class="muted">（授課老師還沒寫）</span>') + "</div>"; }).join("")
+        : '<p class="muted">這位學生本學期還沒有修課紀錄。</p>') + "</div>";
+  }
   h += '<div id="remote"></div><div id="prevBox"></div>';
-  h += '<textarea id="txt" placeholder="' + (edit ? "寫下對這位學生的觀察與鼓勵…\n不知道從哪裡開始？用下面的「快速組句」點三下就有草稿，再改成您的話。" : "") + '"' + (edit ? "" : " readonly") + ">" + esc(m.text || "") + "</textarea>";
+  h += '<textarea id="txt" placeholder="' + (edit ? (isSummary(c.name) ? "綜合上面各課程的表現，寫一段對這位學生本學期的整體評語與期許…" : "寫下對這位學生的觀察與鼓勵…\n不知道從哪裡開始？用下面的「快速組句」點三下就有草稿，再改成您的話。") : "") + '"' + (edit ? "" : " readonly") + ">" + esc(m.text || "") + "</textarea>";
   h += '<div class="meta"><span id="cnt"></span><span id="saveSt"></span><span id="dup" class="warn"></span></div>';
   if (edit) {
     h += '<div class="actions"><button id="prev">← 上一位</button><button id="next">下一位 →</button><span class="sp"></span>' +
