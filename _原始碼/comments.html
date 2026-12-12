@@ -218,7 +218,7 @@ const HELP = [
   ["舊生：去年的評語當底稿", "舊生打開時，框框裡會先放這位學生去年最接近的評語，上方會註明出處。改一改就好；沒修改不會存，直接按「完成」就照這段存。不想用就按「清空，自己寫」。"],
   ["寫不出來的時候", "「快速組句」：每個面向點 優／良／加油，按「產生草稿」，再改成您的話。「片語庫」：點一下插入到游標位置。「參考」：看這位學生其他課程和歷年的評語。"],
   ["合開課程", "預設只列出您帶的學生，可以切到「全部」看整門課。共同帶的學生只有一則評語，兩位一起修改；如果同時在改，會提醒您選要用哪一版。"],
-  ["綜合評述（資優班導師）", "綜合評述不是一門課，是導師對學生本學期的整體評語。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
+  ["綜合評述（資優班導師，選填）", "綜合評述不是一門課，是導師對學生本學期的整體評語，選填，不寫不影響進度，列印時沒寫就不會出現。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
   ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找召集人。"]
 ];
 function helpText() { return "【課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
@@ -362,7 +362,7 @@ function courseCard(c) {
     '<div class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "・" + s.total + " 位學生</div>" +
     '<div class="bar"><i class="d" style="width:' + pct(s.done) + '%"></i><i class="h" style="width:' + pct(s.draft) + '%"></i></div>' +
     '<div class="row" style="margin:0;justify-content:space-between"><span class="muted">完成 ' + s.done + "／" + s.total + (s.draft ? "・草稿 " + s.draft : "") + "</span>" +
-    (s.total && s.done === s.total ? '<span class="tag ok">全部完成</span>' : s.total ? '<span class="tag in">還有 ' + s.left + " 位</span>" : '<span class="tag">尚無學生</span>') + "</div></div>";
+    (isSummary(c.name) ? '<span class="tag">選填</span>' : s.total && s.done === s.total ? '<span class="tag ok">全部完成</span>' : s.total ? '<span class="tag in">還有 ' + s.left + " 位</span>" : '<span class="tag">尚無學生</span>') + "</div></div>";
 }
 function bindCards(root) {
   root.querySelectorAll(".course").forEach(el => el.onclick = () => openCourse(el.dataset.c));
@@ -377,7 +377,7 @@ function drawMine() {
   if (!all.length) {
     h += '<div class="card"><p>您（' + esc(S.myName) + '）還沒有課程。</p><p class="muted">請在下面勾選您這學期有上的課，再到課程裡勾選修課的學生。</p></div>';
   } else {
-    const left = list.reduce((n, c) => n + stat(c, true).left, 0);
+    const left = list.filter(c => !isSummary(c.name)).reduce((n, c) => n + stat(c, true).left, 0);   // 綜合評述選填，不算待完成
     h += '<p>' + (left ? "這學期還有 <b>" + left + "</b> 則評語待完成。點課程開始寫，會自動存檔，可以分好幾次寫完。" : "這學期的評語都完成了，辛苦了！") + "</p>";
     h += '<div class="grid">' + (list.map(courseCard).join("") || '<p class="muted">這個學期沒有您的課程，切換上方的學期看看。</p>') + "</div>";
   }
@@ -392,10 +392,10 @@ function drawMine() {
       const items = pick.map((c, i) => ({ c, i })).filter(x => (x.c.grade || "") === g);
       if (!items.length) return "";
       const reg = items.filter(x => !isSummary(x.c.name)).map(x => chip(x.c, x.i, x.c.name)).join("");
-      const sum = items.filter(x => isSummary(x.c.name)).map(x => chip(x.c, x.i, "我是" + g + "資優班導師（寫綜合評述）")).join("");
+      const sum = items.filter(x => isSummary(x.c.name)).map(x => chip(x.c, x.i, "我是" + g + "資優班導師（綜合評述，選填）")).join("");
       return '<div class="gblock"><div class="gname">' + esc(g || "跨年級（獨立研究等）") + '</div><div class="picks">' + reg + sum + "</div></div>";
     }).join("");
-    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（依年段勾選）</summary><div class="in"><p class="muted">勾選您' + (S.sem ? "這學期（" + esc(S.sem) + "）" : "") + '有上的課，就會出現在「我的課程」。合開的課兩位老師都勾。「綜合評述」不是一門課，是資優班導師看過各課程評語後寫的整體評語，擔任導師的請勾「我是○年級資優班導師」。</p>' + blocks + "</div></details>";
+    h += '<details class="card" id="claimBox" style="padding:0"' + (all.length ? "" : " open") + '><summary>＋ 新增我有上的課程（依年段勾選）</summary><div class="in"><p class="muted">勾選您' + (S.sem ? "這學期（" + esc(S.sem) + "）" : "") + '有上的課，就會出現在「我的課程」。合開的課兩位老師都勾。「綜合評述」不是一門課，是資優班導師看過各課程評語後寫的整體評語，想寫的導師請勾「我是○年級資優班導師」，選填。</p>' + blocks + "</div></details>";
   }
   p.innerHTML = h;
   bindCards(p);
@@ -416,7 +416,7 @@ function drawMine() {
 function drawProgress() {
   const p = $("pane");
   const list = S.courses.filter(semOk);
-  const tot = list.reduce((a, c) => { const s = stat(c); a.t += s.total; a.d += s.done; return a; }, { t: 0, d: 0 });
+  const tot = list.filter(c => !isSummary(c.name)).reduce((a, c) => { const s = stat(c); a.t += s.total; a.d += s.done; return a; }, { t: 0, d: 0 });
   let h = '<div class="card"><b>整體完成 ' + tot.d + "／" + tot.t + "</b>" +
     '<div class="bar"><i class="d" style="width:' + (tot.t ? tot.d / tot.t * 100 : 0) + '%"></i></div></div>';
   h += '<div class="card scroll"><table><thead><tr><th>課程</th><th>學期</th><th>班別</th><th>授課老師</th><th style="width:30%">進度</th><th></th></tr></thead><tbody>';
@@ -429,7 +429,7 @@ function drawProgress() {
   h += "</tbody></table></div>";
   if (S.role === "admin") {
     const by = {};
-    list.forEach(c => { const s = stat(c); if (!s.left) return; (c.teachers || []).forEach(e => { (by[e] = by[e] || []).push(c.name + "（" + c.semester + "）還有 " + s.left + " 位"); }); });
+    list.forEach(c => { const s = stat(c); if (!s.left || isSummary(c.name)) return; (c.teachers || []).forEach(e => { (by[e] = by[e] || []).push(c.name + "（" + c.semester + "）還有 " + s.left + " 位"); }); });
     const lines = Object.keys(by).map(e => nameOfEmail(e) + "：" + by[e].join("；"));
     h += '<div class="card"><b>尚未完成的老師</b><p class="muted">可以複製下面這段，貼到 LINE 群組提醒。</p><textarea class="code" id="remind" readonly>' + esc(lines.length ? "【評語填寫提醒】\n" + lines.join("\n") + (S.cfg.deadline ? "\n請於 " + S.cfg.deadline + " 前完成，謝謝！" : "") : "全部完成了！") + '</textarea><button class="sm" id="cp">複製</button></div>';
   }
@@ -801,7 +801,7 @@ function wordHtml(forWord) {
   let body = "";
   data.forEach(({ s, rows }, i) => {
     const tbl = rows.filter(r => !isSummary(r.c.name));
-    const sum = rows.filter(r => isSummary(r.c.name));
+    const sum = rows.filter(r => isSummary(r.c.name) && String(r.text || "").trim());   // 綜合評述選填：沒寫就不印這段
     body += '<div style="' + (i ? "page-break-before:always;" : "") + '">' +
       '<p style="text-align:center;font-size:15pt;font-weight:bold;margin:0 0 4pt">' + esc(title(s.grade)) + "</p>" +
       '<p style="text-align:right;font-size:12pt;margin:0 0 8pt">姓名:' + esc(s.name) + "</p>" +
