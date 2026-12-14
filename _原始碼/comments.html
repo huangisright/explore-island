@@ -967,6 +967,70 @@ function copyText(t) {
   return Promise.resolve(fallbackCopy(t));
 }
 function fallbackCopy(t) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand("copy"); } catch (e) {} a.remove(); }
+/* ---------- 名單解析：欄位順序不拘，靠內容判斷每一格是什麼 ---------- */
+const z2h = t => String(t || "").replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, " ");
+const normName = t => z2h(t).replace(/[\s－—–_]/g, m => m === "_" || /\s/.test(m) ? "" : "-").toLowerCase();
+function normGrade(t) {
+  t = z2h(t).replace(/\s/g, "");
+  const D = { "7": "七", "8": "八", "9": "九", "七": "七", "八": "八", "九": "九", "1": "七", "2": "八", "3": "九", "一": "七", "二": "八", "三": "九" };
+  let m = t.match(/^(?:國中|國)?([七八九789])(?:年級|年|級)?(?:資優)?(?:班)?$/);
+  if (m) return D[m[1]] + "年級";
+  m = t.match(/^(?:國中|國)([一二三123])(?:年級)?$/) || t.match(/^([一二三])年級$/);
+  if (m) return D[m[1]] + "年級";
+  if (/^語(文)?資(優)?(班)?$/.test(t)) return "語資";
+  return (S.cfg.gradeOrder || []).includes(t) ? t : "";
+}
+function findCourse(cell, sem) {
+  const n = normName(cell); if (n.length < 2) return null;
+  const pool = S.courses.filter(c => !sem || c.semester === sem);
+  const ex = pool.filter(c => normName(c.name) === n);
+  if (ex.length) return ex;
+  const part = pool.filter(c => { const cn = normName(c.name); return cn.includes(n) || (n.includes(cn) && cn.length >= 2); });
+  const names = new Set(part.map(c => c.name));
+  return names.size === 1 ? part : null;
+}
+function parseRoster(text, def) {
+  const items = [], problems = [];
+  const lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+  lines.forEach((raw, li) => {
+    const line = raw.trim(); if (!line) return;
+    let rest = z2h(line), pre = [];
+    if (!raw.includes("\t")) {                                        // 沒有 Tab：先把含空白的完整課名抓出來，剩下的再用空白、逗號、頓號切
+      [...S.courses].sort((x, y) => y.name.length - x.name.length).forEach(c => { const cn = z2h(c.name); if (/\s/.test(cn) && rest.includes(cn)) { pre.push(cn); rest = rest.split(cn).join(" "); } });
+    }
+    let cells = raw.includes("\t") ? raw.split("\t") : pre.concat(rest.split(/\s*[,，、;；]\s*|\s+/));
+    cells = cells.map(c => z2h(c).trim().replace(/^"|"$/g, "")).filter(Boolean);
+    if (!cells.length) return;
+    if (cells.some(c => /^(姓名|學生姓名|班別|年級|課程名稱|課程|學期|狀態)$/.test(c))) return;   // 標題列
+    let grade = "", sem = "", status = "", courseCells = [], names = [];
+    cells.forEach(c => {
+      const g = normGrade(c);
+      if (g && !grade) { grade = g; return; }
+      if (/^(上|下)(學期)?$/.test(c) || /^(第[一二12])學期$/.test(c)) { sem = /上|一|1/.test(c) ? "上學期" : "下學期"; return; }
+      if (/^(已修|未修|修|不修)$/.test(c)) { status = /未|不/.test(c) ? "未修" : "已修"; return; }
+      if (/^\d+$/.test(c)) return;                                   // 座號、編號
+      if (findCourse(c, "")) { courseCells.push(c); return; }
+      if (/^[\u4e00-\u9fff·．.]{2,4}$/.test(c) || /^[A-Za-z][A-Za-z .'-]{1,30}$/.test(c)) { names.push(c); return; }
+      courseCells.push(c);                                         // 認不出來的長字串當作課名，下面會檢查
+    });
+    grade ||= def.grade;
+    if (!names.length) { problems.push({ line: li + 1, text: line, msg: "找不到學生姓名" }); return; }
+    if (courseCells.length > 1 && names.length > 1) { problems.push({ line: li + 1, text: line, msg: "一行裡有好幾位學生又有好幾門課，請一行寫一位" }); return; }
+    const sems = sem ? [sem] : def.sem === "both" ? ["上學期", "下學期"] : [def.sem];
+    names.forEach(name => {
+      if (!courseCells.length) { items.push({ grade, name }); return; }
+      courseCells.forEach(cc => {
+        let hits = [];
+        sems.forEach(se => { const f = findCourse(cc, se); if (f) hits = hits.concat(f); });
+        if (!hits.length) { const any = findCourse(cc, ""); if (any && sem) hits = []; else if (any) hits = any.filter(c => sems.includes(c.semester)); }
+        if (!hits.length) { problems.push({ line: li + 1, text: line, msg: "找不到課程「" + cc + "」" + (sem ? "（" + sem + "）" : "") + "，請先在「課程與授課老師」建立，或檢查名稱" }); items.push({ grade, name }); return; }
+        [...new Set(hits.map(c => c.id))].forEach(cid => items.push({ grade, name, cid, status }));
+      });
+    });
+  });
+  return { items, problems };
+}
+
 /* ---------- 從去年帶入（用「歷年評語」裡去年的資料推出來） ---------- */
 const PROMOTE = { "七年級": "八年級", "八年級": "九年級", "九年級": null };
 function carryCourses(prevY) {
@@ -1018,8 +1082,11 @@ function setupStudents() {
   const sp = $("sp");
   const courseOpts = S.courses.map((c, i) => '<option value="' + i + '">' + esc(c.name) + "（" + esc(c.semester) + "）</option>").join("");
   const grades = [...new Set(S.students.map(s => s.grade).concat(S.cfg.gradeOrder || []))];
-  let h = '<div class="card"><b>貼上修課名單</b><p class="muted">從試算表複製貼上：<b>班別、學生姓名、課程名稱、學期</b>，第五欄「狀態」可省略（預設已修，也可以填未修）。課程要先在「課程與授課老師」建立。<br>只有學生、還沒有課程時，可以只貼前兩欄（班別、學生姓名）。</p>' +
-    '<textarea class="code" id="sIn" placeholder="七年級\t王小明\t數學專題-七年級\t上學期\n七年級\t王小明\t情意\t下學期"></textarea><div class="row" style="margin-top:8px"><button class="p" id="sAdd">加入</button><span class="muted" id="sMsg"></span></div></div>';
+  let h = '<div class="card"><b>貼上學生／修課名單</b><p class="muted">從 Excel、Google 試算表或文件直接複製貼上都可以，<b>欄位順序不拘</b>，系統會自己認：班別（七年級、7、國一…）、姓名、課程名稱、學期、已修／未修。<br>' +
+    '只有姓名也行（一行一位，或用頓號、逗號隔開），班別和學期沒寫的就用下面選的。按「檢查」會先列出系統的理解，確認沒問題再加入。</p>' +
+    '<div class="row"><label>沒寫班別時當作 <select id="sDefG">' + grades.map(g => "<option>" + esc(g) + "</option>").join("") + '</select></label>' +
+    '<label>沒寫學期時 <select id="sDefS"><option value="both">上下學期都加</option><option>上學期</option><option>下學期</option></select></label></div>' +
+    '<textarea class="code" id="sIn" placeholder="例：\n七年級\t王小明\t數學專題-七年級\t上學期\n王小明、李小華、陳大同\n8年級 張小英 獨立研究-自然"></textarea><div class="row" style="margin-top:8px"><button class="p" id="sAdd">檢查</button><span class="muted" id="sMsg"></span></div><div id="sPrev"></div></div>';
   const prevY = String(Number(Y()) - 1), carry = carryStudents(prevY);
   if (carry.students) h += '<div class="card"><b>從 ' + esc(prevY) + ' 學年帶入舊生</b><p class="muted">去年的七年級升八年級、八年級升九年級（九年級畢業不帶），語資留在語資，共 ' + carry.students + ' 位。' +
     (S.courses.length ? "會一起排好今年的修課：去年大部分同學都修的課全班加入；其他課（例如獨立研究）去年有修同一門的才加入。" : "<b>今年還沒建立課程</b>，建議先到「課程與授課老師」帶入課程，這裡才能一起排修課。") +
@@ -1031,27 +1098,24 @@ function setupStudents() {
       '</td><td><button class="sm" data-sd="' + i + '">刪除</button></td></tr>').join("") + "</tbody></table></div>";
   sp.innerHTML = h;
   if ($("sCarry")) $("sCarry").onclick = () => { $("sIn").value = carry.rows.map(r => r.join("\t")).join("\n"); $("sIn").focus(); $("sIn").scrollIntoView({ block: "center" }); $("sMsg").textContent = "已放入 " + carry.students + " 位學生、" + carry.rows.filter(r => r.length > 2).length + " 筆修課，請確認後按「加入」。"; };
-  $("sAdd").onclick = async () => {
-    const rows = parseTable($("sIn").value).filter(r => !isHeader(r, "姓名"));
-    const per = {}, bad = [], missing = new Set();
-    rows.forEach((r, i) => {
-      const [grade, name, course, sem, status] = r;
-      if (!grade || !name) { bad.push(i + 1); return; }
-      const sid = sidOf(Y(), grade, name);
-      per[sid] = per[sid] || { grade: grade.trim(), name: name.trim(), enroll: {} };
-      if (course) {
-        const cid = cidOf(Y(), course, sem || "");
-        if (!S.courses.find(c => c.id === cid)) { missing.add(course + "（" + (normSem(sem) || "?") + "）"); return; }
-        per[sid].enroll[cid] = /未/.test(status || "") ? "未修" : "已修";
-      }
-    });
-    if (bad.length) { $("sMsg").textContent = "第 " + bad.join("、") + " 行缺班別或姓名。"; return; }
-    if (missing.size) { $("sMsg").textContent = "這些課程還沒建立：" + [...missing].join("、") + "。請先到「課程與授課老師」加入。"; return; }
-    const ops = [];
-    rows.forEach(r => { const [grade, name, course, sem, status] = r; ops.push({ grade, name, course: course || "", semester: sem || "", status: status || "" }); });
-    $("sMsg").textContent = "儲存中…";
-    try { await api("upsertEnroll", { rows: ops }); await loadAll2(); toast("已更新 " + Object.keys(per).length + " 位學生"); drawSetup(); } catch (e) { $("sMsg").textContent = "失敗：" + e.message; }
+  $("sAdd").onclick = () => {
+    const res = parseRoster($("sIn").value, { grade: $("sDefG").value, sem: $("sDefS").value });
+    const nStu = new Set(res.items.map(x => x.grade + "|" + x.name)).size, nEn = res.items.filter(x => x.cid).length;
+    if (!res.items.length) { $("sMsg").textContent = "沒有認出任何學生，請檢查貼上的內容。"; $("sPrev").innerHTML = probs(res.problems); return; }
+    const byStu = {};
+    res.items.forEach(x => { const k = x.grade + "|" + x.name; (byStu[k] ||= { grade: x.grade, name: x.name, cs: [] }); if (x.cid) { const c = S.courses.find(c => c.id === x.cid); byStu[k].cs.push(c.name + "・" + c.semester.slice(0, 1) + (x.status === "未修" ? "・未修" : "")); } });
+    $("sMsg").textContent = "";
+    $("sPrev").innerHTML = probs(res.problems) + '<div class="banner ok-msg">認出 <b>' + nStu + "</b> 位學生、<b>" + nEn + '</b> 筆修課，請確認：</div><div class="scroll" style="max-height:320px;overflow:auto"><table><thead><tr><th>班別</th><th>姓名</th><th>修課</th></tr></thead><tbody>' +
+      Object.values(byStu).map(x => "<tr><td>" + esc(x.grade) + "</td><td><b>" + esc(x.name) + "</b></td><td>" + (x.cs.map(esc).join("、") || '<span class="muted">（只加學生）</span>') + "</td></tr>").join("") +
+      '</tbody></table></div><div class="row" style="margin-top:8px"><button class="p" id="sGo">確認加入' + (res.problems.length ? "（略過有問題的行）" : "") + '</button><span class="muted" id="sMsg2"></span></div>';
+    $("sGo").onclick = async () => {
+      $("sGo").disabled = true; $("sMsg2").textContent = "儲存中…";
+      const ops = res.items.map(x => { const c = x.cid && S.courses.find(c => c.id === x.cid); return { grade: x.grade, name: x.name, course: c ? c.name : "", semester: c ? c.semester : "", status: x.status || "" }; });
+      try { for (let i = 0; i < ops.length; i += 300) await api("upsertEnroll", { rows: ops.slice(i, i + 300) }); await loadAll2(); toast("已加入 " + nStu + " 位學生、" + nEn + " 筆修課"); drawSetup(); }
+      catch (e) { $("sGo").disabled = false; $("sMsg2").textContent = "失敗：" + e.message; }
+    };
   };
+  const probs = ps => ps.length ? '<div class="banner"><b>' + ps.length + " 行沒辦法判讀，會略過：</b>" + ps.slice(0, 30).map(p => "<div>第 " + p.line + " 行「" + esc(p.text) + "」：" + esc(p.msg) + "</div>").join("") + (ps.length > 30 ? "<div>…</div>" : "") + "</div>" : "";
   if ($("bGo")) $("bGo").onclick = async () => {
     const c = S.courses[+$("bC").value], g = $("bG").value;
     if (!c) return;
