@@ -363,7 +363,9 @@ function handle_(req, me) {
       courses_(y).forEach(function (x) { cids[x.id] = x; });
       (req.rows || []).forEach(function (r) {
         var sid = sid_(y, r.grade, r.name);
-        if (!studs[sid]) { studs[sid] = { _row: -1 }; addS.push([y, str_(r.grade), str_(r.name), String(nS + addS.length + 1)]); }
+        var no = str_(r.no);                     // 班級座號（例如 70414），當作排序
+        if (!studs[sid]) { studs[sid] = { _row: -1 }; addS.push([y, str_(r.grade), str_(r.name), no || String(nS + addS.length + 1)]); }
+        else if (no && studs[sid]._row > 0 && studs[sid]['順序'] !== no) { sheet_('students').getRange(studs[sid]._row, 4).setNumberFormat('@').setValue(no); studs[sid]['順序'] = no; }
         if (!r.course) return;
         var cid = cid_(y, r.course, r.semester), course = cids[cid];
         if (!course) throw new Error('還沒建立的課程：' + r.course + '（' + normSem_(r.semester) + '）');
