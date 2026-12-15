@@ -577,6 +577,165 @@ def g9a1():
               [("exp", "兩個三角形，至少要哪些地方一樣，三組對應邊的比才一定相等？下面第 1 站調調看。")]))
     section("g9a-ch1-similar", "隔著海量一座島", P, "九上1〈兩個角就夠了〉劉徽 海島算經")
 
+# ───────── 七上1 一條數線，兩把尺（九章 正負術、劉徽注） ─────────
+def rods(x, y, n, col, gap=14, h=56, rot=0):
+    return "".join(f'<g transform="rotate({rot} {x+i*gap} {y+h/2})"><g filter="url(#cm-cut)"><rect x="{x+i*gap}" y="{y}" width="7" height="{h}" rx="2" fill="{col}"/></g></g>' for i in range(n))
+
+def g7a1():
+    lh = dict(SCHOLAR, coat="#3E5A6E")
+    RED, BLK = "#C23B33", "#2B2621"
+    board = '<g filter="url(#cm-cut)"><rect x="300" y="90" width="270" height="250" fill="#E9DAB8"/></g>' + "".join(f'<path d="M{300+i*54} 90V340" stroke="#B9A07A" stroke-width="1.2"/>' for i in range(1, 5))
+    P = []
+    P.append((bg("map") + slap(board, .05) + slap(rods(320, 130, 4, RED), .3) + slap(rods(440, 130, 3, BLK), .5)
+              + pup(80, 200, **lh, arm=-55, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一塊算板，左邊擺紅色算籌，右邊擺黑色算籌；劉徽紙偶指著它們",
+              [("nar", "西元 263 年，劉徽替《九章算術》寫注，寫到〈方程〉卷的「正負術」。"),
+               ("劉徽", "得到的記成正，失去的記成負。正的用紅籌，負的用黑籌。"),
+               ("exp", "那時候還沒有算盤，算數就是在桌上擺小棍子。")]))
+    P.append((bg("desk") + slap(rods(150, 140, 3, RED, 18, 70), .1) + slap(zh(170, 250, "正三", 22, RED), .2)
+              + slap(rods(400, 140, 3, BLK, 18, 70), .35) + slap(zh(420, 250, "負三", 22, BLK), .45)
+              + slap(label(310, 340, "數一樣，顏色相反", -2, "#F6E7B0"), .7) + expl("think", "flat"),
+              "方格紙上左邊三根紅籌寫「正三」，右邊三根黑籌寫「負三」",
+              [("劉徽", "數一樣多，意思卻相反，所以要用兩種顏色分開。"),
+               ("exp", "同一個 3，一個是賺、一個是虧。顏色就是那個「−」號。")]))
+    hand = '<g filter="url(#cm-cut)"><path d="M470 70 q30 -10 50 10 l-6 40 q-26 6 -44 -10 Z" fill="#E8BE96"/></g>'
+    P.append((bg("desk") + slap(rods(130, 160, 14, RED, 14, 60), .1) + slap(rods(400, 150, 3, BLK, 18, 60, -12), .35) + slap(label(430, 110, "拿走", -6, "#F6E7B0"), .5)
+              + pup(470, 230, s=.8, **lh, arm=-140, mouth="o") + expl("stop", "angry"),
+              "一排紅籌旁邊，有一隻手正要拿走三根黑籌",
+              [("劉徽", "桌上有十四根紅籌。現在要「減去負三」，也就是拿走三根黑籌……"),
+               ("exp", "先停。拿走一筆虧損，到底是多了還是少了？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **lh, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "14 −（−3）等於多少？在數線上，「減去 −3」是往左走還是往右走？下面第 1 站自己走走看。")]))
+    section("g7a-ch1-number-line", "紅棍子和黑棍子", P, "七上1〈一條數線，兩把尺〉九章正負術")
+
+# ───────── 七上2 拆開來看（埃拉托斯特尼篩法） ─────────
+def g7a2s():
+    era = dict(hat="laurel", coat="#EDE6D6", shirt="#3E6E9E", skin="#E3B48E")
+    def grid(cross=(), x0=250, y0=80, c=34, upto=40):
+        out = '<g filter="url(#cm-cut)"><rect x="%d" y="%d" width="%d" height="%d" fill="#FFFDF6"/></g>' % (x0-8, y0-8, c*8+16, c*5+16)
+        for n in range(1, upto + 1):
+            i = n - 1; x = x0 + (i % 8) * c + c / 2; y = y0 + (i // 8) * c + c * .7
+            out += zh(x, y, str(n), 15, "#5A4630", 600, serif=False)
+            if n in cross: out += line((x - 11, y - 12), (x + 11, y + 4), "#C23B33", 2.2)
+        return out
+    P = []
+    P.append((bg("map") + slap(doc(330, 70, 200, 230, "亞歷山卓圖書館", 4, 7), .2) + pup(90, 210, **era, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一份寫著「亞歷山卓圖書館」的文件，埃拉托斯特尼紙偶站在旁邊",
+              [("nar", "兩千兩百多年前，埃及的亞歷山卓。"),
+               ("埃拉托斯特尼", "我管圖書館，也研究地理、天文、詩……還有數。"),
+               ("exp", "古書說他什麼都會、什麼都排第二，外號就叫「Beta」。")]))
+    ev = [n for n in range(4, 41, 2)]
+    P.append((bg("desk") + slap(grid(), .05) + slap(grid(ev), .4) + expl("think", "flat"),
+              "方格紙上排著 1 到 40，2 以外的偶數都被紅筆劃掉",
+              [("埃拉托斯特尼", "先把 2 留下，2 的倍數全部劃掉。"),
+               ("exp", "劃掉的，都是「拆得開」的數。留下來的，有機會是質數。")]))
+    th = [n for n in range(4, 41, 2)] + [n for n in range(9, 41, 6)]
+    P.append((bg("desk") + grid(th) + pup(30, 250, s=.75, **era, arm=-30, mouth="o", sweat=True) + expl("stop", "angry"),
+              "1 到 40 裡，2 和 3 的倍數都被劃掉了",
+              [("埃拉托斯特尼", "再劃 3 的倍數，然後 5、7……要劃到什麼時候？"),
+               ("exp", "先停。他其實不用一直劃下去。劃到哪裡就夠了？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **era, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "要找出 100 以內所有的質數，劃掉哪一個數的倍數之後，就可以停手了？下面第 1 站篩篩看。"),
+               ("nar", "這個方法後來被叫做「篩法」，是尼科馬庫斯在書裡記下來的。")]))
+    section("g7a-ch2-skeleton", "什麼都排第二的人", P, "七上2〈拆開來看〉埃拉托斯特尼篩法")
+
+# ───────── 七上2 分母是單位（九章 約分術） ─────────
+def g7a2f():
+    ss = dict(SCHOLAR, coat="#7A4A3A")
+    def bar(x, y, w, parts, shade, col="#E9C46A", h=40):
+        out = f'<g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#FFFDF6"/></g>'
+        out += f'<rect x="{x}" y="{y}" width="{w*shade/parts:.1f}" height="{h}" fill="{col}"/>'
+        out += "".join(f'<path d="M{x+w*i/parts:.1f} {y}v{h}" stroke="#5A4630" stroke-width="1.6"/>' for i in range(1, parts))
+        return out + f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#5A4630" stroke-width="2"/>'
+    P = []
+    field = '<g filter="url(#cm-cut)"><rect x="330" y="90" width="230" height="230" fill="#A9BF7A"/></g>' + "".join(f'<path d="M{330+i*46} 90V320" stroke="#7E9A55" stroke-width="2"/>' for i in range(1, 5))
+    P.append((bg("map") + slap(field, .2) + slap(doc(390, 300, 160, 110, "方田", 3, 3), .45) + pup(90, 210, **ss, arm=-50) + expl("point", "smile"),
+              "紙地圖上一塊被分成好幾條的田，旁邊一份寫著「方田」的文件",
+              [("nar", "《九章算術》第一卷叫〈方田〉，量田、分田，到處都是分數。"),
+               ("算師", "書上寫：「可半者半之。」分子分母能對半，就一起對半。"),
+               ("exp", "這一招叫「約分術」，兩千年前就寫進書裡了。")]))
+    P.append((bg("desk") + slap(bar(120, 140, 360, 6, 2), .1) + slap(zh(300, 220, "6 份拿 2 份", 20), .3)
+              + slap(label(300, 300, "可半者半之", -3, "#F6E7B0"), .6) + expl("think", "flat"),
+              "方格紙上一條長條分成 6 格，塗了 2 格",
+              [("算師", "這塊地切成 6 份，分到 2 份。2 和 6 都能對半……"),
+               ("exp", "對半以後，數字變小了。")]))
+    P.append((bg("desk") + bar(120, 140, 360, 6, 2) + slap(zh(300, 250, "2/6 → 1/3", 30, "#C23B33", 800, serif=False), .3)
+              + pup(470, 230, s=.8, **ss, arm=-140, mouth="o", sweat=True) + expl("stop", "angry"),
+              "方格紙上那條長條下方寫著 2/6 變成 1/3",
+              [("算師", "等等，數字變小，我分到的地是不是也變小了？"),
+               ("exp", "先停。數字變小，那一塊地有沒有跟著變？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **ss, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "把 2/6 約成 1/3，塗色的那一段會變長、變短，還是一樣長？下面第 1 站切切看。")]))
+    section("g7a-ch2-fraction-unit", "可半者半之", P, "七上2〈分母是單位〉九章約分術")
+
+# ───────── 七上2 把數線捲起來（孫子算經 物不知數） ─────────
+def g7a2m():
+    ss = dict(SCHOLAR, coat="#4A5A7A")
+    def soldiers(x0, y0, n, per, c=26):
+        out = ""
+        for i in range(n):
+            x = x0 + (i % per) * c; y = y0 + (i // per) * c
+            out += f'<circle cx="{x}" cy="{y}" r="8" fill="#7A4A2E"/><rect x="{x-6}" y="{y+6}" width="12" height="10" rx="3" fill="#5A6A4A"/>'
+        return f'<g filter="url(#cm-cut)">{out}</g>'
+    P = []
+    P.append((bg("map") + slap(doc(360, 70, 190, 230, "孫子算經", 5, 7), .2) + pup(90, 210, **ss, arm=-55) + expl("point", "smile"),
+              "紙地圖上一本《孫子算經》，算師紙偶站在旁邊",
+              [("nar", "一千五百多年前的《孫子算經》，有一題叫「物不知數」。"),
+               ("算師", "有一堆東西，三個三個數剩二，五個五個數剩三，七個七個數剩二。一共多少？"),
+               ("exp", "這本書的作者不知道是誰，和寫兵法的孫子不是同一個人。")]))
+    P.append((bg("desk") + slap(soldiers(140, 120, 23, 5), .2) + slap(label(440, 330, "五個五個數，剩三", -3, "#F6E7B0"), .6) + expl("think", "flat"),
+              "方格紙上一群小兵排成每列五個，最後一列剩三個",
+              [("算師", "只看除完剩下多少，就能推回原來是多少。"),
+               ("exp", "後來有人把這題說成「韓信點兵」。那是後人編上去的，書裡沒有韓信。")]))
+    clock = '<g filter="url(#cm-cut)"><circle cx="300" cy="230" r="130" fill="#FFFDF6"/></g><circle cx="300" cy="230" r="130" fill="none" stroke="#2B2621" stroke-width="2.4"/>'
+    for k in range(5):
+        a = -math.pi / 2 + 2 * math.pi * k / 5
+        clock += dot((300 + 130 * math.cos(a), 230 + 130 * math.sin(a)), 6, "#3E6E9E") + zh(300 + 160 * math.cos(a), 236 + 160 * math.sin(a), str(k), 20, "#3E6E9E", 700, serif=False)
+    P.append((bg("desk") + slap(clock, .1) + pup(470, 230, s=.8, **ss, arm=-140, mouth="o", sweat=True) + expl("stop", "angry"),
+              "方格紙上一個圓圈，圈上平均標了 0、1、2、3、4 五個點",
+              [("算師", "如果往回數，數到負的那一邊，剩下的又是多少？"),
+               ("exp", "先停。把數線捲成一圈再想，先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **ss, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "−7 除以 5，餘數是多少？在 mod 5 的圈上，−7 會和哪些數落在同一個位置？下面第 1 站捲捲看。")]))
+    section("g7a-ch2-modular", "數不清的那一堆", P, "七上2〈把數線捲起來〉孫子算經 物不知數")
+
+# ───────── 八上1 把十換成 x（萊布尼茲二進位） ─────────
+def g8a1():
+    lei = dict(hat=None, wig=True, coat="#5A3A5A", hair="#3A2A22")
+    def hexa(x, y, bits, w=70):
+        out = ""
+        for i, b in enumerate(bits):
+            yy = y + i * 16
+            out += (f'<rect x="{x}" y="{yy}" width="{w}" height="9" fill="#2B2621"/>' if b else
+                    f'<rect x="{x}" y="{yy}" width="{w*.42:.0f}" height="9" fill="#2B2621"/><rect x="{x+w*.58:.0f}" y="{yy}" width="{w*.42:.0f}" height="9" fill="#2B2621"/>')
+        return out
+    P = []
+    P.append((bg("map") + slap(doc(340, 60, 220, 250, "二進位算術的說明", 4, 8), .2) + pup(90, 210, **lei, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一份標題為「二進位算術的說明」的論文，萊布尼茲紙偶站在旁邊",
+              [("nar", "1703 年，德國的萊布尼茲發表了一篇論文。"),
+               ("萊布尼茲", "所有的數，都只用 0 和 1 寫。"),
+               ("exp", "他也是發明微積分的兩個人之一。這一篇，講的卻是最簡單的數字。")]))
+    letter = doc(330, 70, 230, 260, "來自中國的信", -4, 0, "#EFE3C6", hexa(370, 120, [1, 1, 1, 0, 0, 0]) + hexa(470, 120, [0, 1, 0, 1, 1, 0]))
+    P.append((bg("map") + slap(letter, .2) + pup(80, 210, **lei, arm=-40, mouth="o") + expl("wow", "o"),
+              "一封來自中國的信，上面畫著由長短橫線組成的卦",
+              [("萊布尼茲", "在中國的傳教士寄給我伏羲的卦圖。長的一條像 1，斷開的像 0！"),
+               ("exp", "他把這件事也寫進了論文裡。")]))
+    digits = "".join(slap(f'<g filter="url(#cm-cut)"><rect x="{110+i*110}" y="120" width="90" height="110" rx="6" fill="#FFFDF6"/></g>' + zh(155 + i * 110, 200, d, 64, "#2B2621", 800, serif=False), .1 + i * .1) for i, d in enumerate("3742"))
+    places = "".join(zh(155 + i * 110, 270, t, 18, "#3E6E9E", 700, serif=False) for i, t in enumerate(["×1000", "×100", "×10", "×1"]))
+    P.append((bg("desk") + digits + slap(places, .5) + pup(500, 230, s=.75, **lei, arm=-140, mouth="smile") + expl("stop", "angry"),
+              "方格紙上四張卡片寫著 3、7、4、2，下面標著每一位乘多少",
+              [("萊布尼茲", "每一格的數字不動，只是把「十」換成「二」……"),
+               ("exp", "先停。換掉以後，這串數字變成多少？先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **lei, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "3742 的係數 3、7、4、2 都不動，只把 10 換成 2，會變成哪個數？下面第 1 站換換看。")]))
+    section("g8a-ch1-polynomial", "只用 0 和 1", P, "八上1〈把十換成 x〉萊布尼茲二進位")
+
 if __name__ == "__main__":
     gp13(); gp42(); gp52(); gp62(); gp82(); gp84()
     g7b1(); g9a2(); g8a5(); g9a1()
+    g7a1(); g7a2s(); g7a2f(); g7a2m(); g8a1()
