@@ -452,7 +452,7 @@ function drawProgress() {
     const by = {};
     list.forEach(c => { const s = stat(c); if (!s.left || isSummary(c.name)) return; (c.teachers || []).forEach(e => { (by[e] = by[e] || []).push(c.name + "（" + c.semester + "）還有 " + s.left + " 位"); }); });
     const lines = Object.keys(by).map(e => nameOfEmail(e) + "：" + by[e].join("；"));
-    h += '<div class="card"><b>尚未完成的老師</b><p class="muted">可以複製下面這段，貼到 LINE 群組提醒。</p><textarea class="code" id="remind" readonly>' + esc(lines.length ? "【評語填寫提醒】\n" + lines.join("\n") + (S.cfg.deadline ? "\n請於 " + S.cfg.deadline + " 前完成，謝謝！" : "") : "全部完成了！") + '</textarea><button class="sm" id="cp">複製</button></div>';
+    h += '<div class="card"><b>尚未完成的老師</b><p class="muted">系統會在期限前自動寄 email 提醒（「設定 → 自動提醒」）。這段只是給您參考，需要時也可以複製貼到群組。</p><textarea class="code" id="remind" readonly>' + esc(lines.length ? "【評語填寫提醒】\n" + lines.join("\n") + (S.cfg.deadline ? "\n請於 " + S.cfg.deadline + " 前完成，謝謝！" : "") : "全部完成了！") + '</textarea><button class="sm" id="cp">複製</button></div>';
   }
   p.innerHTML = h;
   p.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => openCourse(b.dataset.c));
@@ -853,10 +853,10 @@ let setupTab = "courses";
 function drawSetup() {
   const p = $("pane");
   if (!S.history) { p.innerHTML = '<p class="muted">讀取中…</p>'; loadHistory().then(() => { if (S.tab === "setup" && !S.course) drawSetup(); }); return; }
-  const t = [["teachers", "老師帳號"], ["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"]];
+  const t = [["teachers", "老師帳號"], ["courses", "課程與授課老師"], ["students", "學生與修課"], ["phrases", "片語庫"], ["history", "歷年評語"], ["year", "學年設定"], ["remind", "自動提醒"]];
   p.innerHTML = '<div class="seg" id="stSeg" style="margin:0 0 14px;flex-wrap:wrap">' + t.map(x => '<button data-t="' + x[0] + '" class="' + (x[0] === setupTab ? "on" : "") + '">' + x[1] + "</button>").join("") + '</div><div id="sp"></div>';
   $("stSeg").querySelectorAll("button").forEach(b => b.onclick = () => { setupTab = b.dataset.t; drawSetup(); });
-  ({ teachers: setupTeachers, courses: setupCourses, students: setupStudents, phrases: setupPhrases, history: setupHistory, year: setupYear })[setupTab]();
+  ({ teachers: setupTeachers, courses: setupCourses, students: setupStudents, phrases: setupPhrases, history: setupHistory, year: setupYear, remind: setupRemind })[setupTab]();
 }
 const Y = () => String(S.cfg.year);
 
@@ -1181,6 +1181,32 @@ function setupHistory() {
   };
 }
 
+/* 自動提醒：系統在期限前幾天自己寄 email 給還沒寫完的老師，不用召集人催 */
+async function setupRemind() {
+  const sp = $("sp"), c = S.cfg;
+  sp.innerHTML = '<p class="muted">讀取中…</p>';
+  let pv;
+  try { pv = await api("remindPreview"); } catch (e) { sp.innerHTML = ""; errBox("讀取失敗：" + e.message); return; }
+  const dl = pv.deadline ? new Date(pv.deadline) : null;
+  let h = '<div class="card"><b>自動提醒</b><p class="muted">開啟後，系統每天早上 8 點檢查一次；在「繳交期限」前的指定天數，自動寄 email 給還沒寫完的老師，信裡列出哪幾門課還差幾位，並附上網址。已經寫完（按了「完成」）的老師不會收到。綜合評述是選填，不會提醒。只用代碼登入、沒有 Email 的老師收不到信。</p>' +
+    (pv.trigger ? '<div class="banner ok-msg">自動提醒已啟用（每天早上 8 點檢查）。</div>'
+      : '<div class="banner"><b>還差一步：</b>第一次要由試算表擁有者在 Apps Script 編輯器選函式 <code>enableReminders</code> → 執行，並同意「寄送電子郵件」的授權。之後就會自動運作。</div>') +
+    '<div class="qc" style="max-width:720px;margin-top:10px">' +
+    '<span>自動提醒</span><span class="seg" id="rOn"><button data-v="1" class="' + (pv.enabled ? "on" : "") + '">開</button><button data-v="0" class="' + (pv.enabled ? "" : "on") + '">關</button></span>' +
+    '<span>繳交期限</span><span><input id="rD" value="' + esc(c.deadline) + '" placeholder="例如 1/15（五）" style="width:160px"> <span class="muted">' + (dl ? "系統讀成 " + (dl.getMonth() + 1) + "/" + dl.getDate() : c.deadline ? "看不懂這個日期，請寫成 1/15" : "還沒設定，不會寄") + "</span></span>" +
+    '<span>期限前幾天寄</span><span><input id="rN" value="' + esc(pv.days) + '" style="width:120px"> <span class="muted">天，用逗號分開，例如 7,3,1</span></span>' +
+    '</div><div class="row" style="margin-top:10px"><button class="p" id="rSave">儲存</button><span class="muted" id="rMsg"></span></div></div>';
+  h += '<div class="card"><b>如果今天寄，會寄給這些老師（' + pv.list.length + " 位）</b>" +
+    (pv.list.length ? "<table><tbody>" + pv.list.map(x => "<tr><td><b>" + esc(x.name) + '</b><div class="muted">' + esc(x.email) + "</div></td><td>" + x.items.map(esc).join("<br>") + "</td></tr>").join("") + "</tbody></table>" : '<p class="muted">目前沒有人需要提醒。</p>') + "</div>";
+  sp.innerHTML = h;
+  let on = pv.enabled;
+  $("rOn").querySelectorAll("button").forEach(b => b.onclick = () => { on = b.dataset.v === "1"; $("rOn").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("rSave").onclick = async () => {
+    $("rMsg").textContent = "儲存中…";
+    try { await api("saveConfig", { cfg: { deadline: $("rD").value.trim(), remind: on, remindDays: $("rN").value.trim() } }); await loadAll2(); toast("已儲存"); setupRemind(); }
+    catch (e) { $("rMsg").textContent = "失敗：" + e.message; }
+  };
+}
 function setupYear() {
   const c = S.cfg;
   const titles = Object.entries(c.titles || {}).map(([g, t]) => g + "=" + t).join("\n");

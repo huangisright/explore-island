@@ -41,7 +41,10 @@ var DEFAULT_SETTINGS = [
   ['建議字數上限', '150', '高於時提醒（不會擋）'],
   ['班別順序', '七年級,八年級,九年級,語資', ''],
   ['文件標題', '{學年}金城國中 數理資優班 特殊需求課程學習評量紀錄', '匯出 Word 檔每位學生的標題'],
-  ['文件標題:語資', '{學年}金城國中 語文資優生 校本資優課程學習評量紀錄', '個別班別的標題：項目寫「文件標題:班別」']
+  ['文件標題:語資', '{學年}金城國中 語文資優生 校本資優課程學習評量紀錄', '個別班別的標題：項目寫「文件標題:班別」'],
+  ['自動提醒', '開', '開／關。開了之後，系統會在期限前幾天寄 email 給還沒寫完的老師（要先在 Apps Script 執行一次 enableReminders）'],
+  ['提醒天數', '7,3,1', '期限前幾天寄提醒，用逗號分開'],
+  ['網頁網址', 'https://huangisright.github.io/explore-island/comments.html', '提醒信裡的連結']
 ];
 
 // ---------- 小工具 ----------
@@ -114,7 +117,8 @@ function cfg_() {
     year: str_(s['學年']), semester: normSem_(s['預設學期']), deadline: str_(s['繳交期限']),
     minLen: Number(s['建議字數下限']) || 0, maxLen: Number(s['建議字數上限']) || 0,
     gradeOrder: str_(s['班別順序']).split(/[,，]/).map(str_).filter(String),
-    title: str_(s['文件標題']), titles: titles
+    title: str_(s['文件標題']), titles: titles,
+    remind: !/關|off|否/i.test(str_(s['自動提醒'])), remindDays: str_(s['提醒天數'] || '7,3,1'), url: str_(s['網頁網址'])
   };
 }
 
@@ -277,6 +281,7 @@ function handle_(req, me) {
   if (a === 'claimCourse') return claim_(req, me, y);
   if (a === 'claimMentor') return mentor_(req, me, y);
   if (a === 'renameCourse') return rename_(req, me, y);
+  if (a === 'remindPreview') { if (me.role !== 'admin') throw new Error('只有管理者可以看'); return remindPreview_(cfg); }
   if (a === 'setEnroll') return setEnroll_(req, me, y);
 
   var lock = LockService.getScriptLock();
@@ -285,7 +290,8 @@ function handle_(req, me) {
     if (a === 'saveConfig') {
       var c = req.cfg || {}, set = {
         '學年': c.year, '預設學期': c.semester, '繳交期限': c.deadline, '建議字數下限': c.minLen, '建議字數上限': c.maxLen,
-        '班別順序': (c.gradeOrder || []).join(','), '文件標題': c.title
+        '班別順序': c.gradeOrder ? c.gradeOrder.join(',') : undefined, '文件標題': c.title,
+        '自動提醒': c.remind === undefined ? undefined : (c.remind ? '開' : '關'), '提醒天數': c.remindDays
       };
       Object.keys(c.titles || {}).forEach(function (g) { set['文件標題:' + g] = c.titles[g]; });
       var have = {};
@@ -545,6 +551,95 @@ function setEnroll_(req, me, y) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------- 自動提醒：期限前寄 email 給還沒寫完的老師 ----------
+
+/** 「繳交期限」寫成 1/15、1/15（五）、2027/1/15 都可以；沒寫年份就取今天之後最近的那一天 */
+function deadlineDate_(text, now) {
+  var t = str_(text).replace(/[（(].*$/, ''), m = t.match(/(?:(\d{4})[\/.-])?(\d{1,2})[\/.-月](\d{1,2})/);
+  if (!m) return null;
+  var d = new Date(m[1] ? Number(m[1]) : now.getFullYear(), Number(m[2]) - 1, Number(m[3]));
+  if (!m[1] && d < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30)) d.setFullYear(d.getFullYear() + 1);
+  return d;
+}
+
+/** 每位老師還沒完成的評語（綜合評述選填，不算；合開課只算自己帶的與還沒分的學生） */
+function pending_(y, sem) {
+  var cs = courses_(y).filter(function (c) { return (!sem || c.semester === sem) && !/^綜合評述/.test(c.name); });
+  var studs = students_(y), cm = comments_(y), teachers = rows_('teachers'), out = {};
+  var emailOf = function (k) {
+    if (k.indexOf('@') > 0) return k;
+    var t = teachers.filter(function (r) { return r['姓名'].toLowerCase() === k && r['Email']; })[0];
+    return t ? t['Email'].toLowerCase() : '';
+  };
+  cs.forEach(function (c) {
+    c.teachers.forEach(function (k) {
+      var em = emailOf(k);
+      if (!em) return;
+      var t = teachers.filter(function (r) { return r['Email'].toLowerCase() === em; })[0];
+      var keys = [em, String((t && t['姓名']) || '').toLowerCase()];
+      var left = studs.filter(function (s) {
+        if (!s.enroll[c.id] || s.enroll[c.id] === '未修') return false;
+        var adv = (s.adv || {})[c.id] || [];
+        if (adv.length && !adv.some(function (a) { return keys.indexOf(a) >= 0; })) return false;
+        var m = cm[s.id + '__' + c.id];
+        return !(m && m.status === '完成');
+      }).length;
+      if (!left) return;
+      (out[em] = out[em] || { name: (t && t['姓名']) || em.replace(/@.*/, ''), items: [] }).items.push(c.name + '（' + c.semester + '）還有 ' + left + ' 位');
+    });
+  });
+  return out;
+}
+
+/** 每天早上由時間觸發器呼叫：今天剛好是期限前 N 天（設定「提醒天數」）就寄 */
+function dailyReminder() {
+  var cfg = cfg_(), now = new Date();
+  if (!cfg.remind) return;
+  var dl = deadlineDate_(cfg.deadline, now);
+  if (!dl) return;
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var days = Math.round((dl - today) / 86400000);
+  var list = cfg.remindDays.split(/[,，\s]+/).map(Number).filter(function (n) { return n >= 0; });
+  if (list.indexOf(days) < 0) return;
+  sendReminders_(cfg, days, null);
+}
+
+function sendReminders_(cfg, days, onlyTo) {
+  var p = pending_(cfg.year, cfg.semester), sent = [];
+  Object.keys(p).forEach(function (em) {
+    if (onlyTo && em !== onlyTo) return;
+    var x = p[em];
+    var body = x.name + ' 老師您好：\n\n' + '金城國中數理資優班 ' + cfg.year + ' 學年' + cfg.semester + '的課程評語' +
+      (cfg.deadline ? '，繳交期限是 ' + cfg.deadline + (days > 0 ? '（還有 ' + days + ' 天）' : days === 0 ? '（就是今天）' : '') : '') + '。\n' +
+      '您目前還有：\n・' + x.items.join('\n・') + '\n\n請到課程評語系統填寫：\n' + cfg.url + '\n\n' +
+      '舊生會自動帶出去年的評語當底稿，改一改就好；草稿會自動存檔，可以分好幾次寫完。\n已經寫完的話，記得按「✓ 完成」，系統才不會再提醒您。\n\n（這封信由課程評語系統自動寄出）';
+    var opt = { name: '金城國中數理資優班 課程評語系統' };
+    var subj = '【資優班課程評語】' + cfg.semester + '評語提醒' + (cfg.deadline ? '（期限 ' + cfg.deadline + '）' : '');
+    try { MailApp.sendEmail(em, subj, body, { name: opt.name, noReply: true }); }
+    catch (e) { MailApp.sendEmail(em, subj, body, opt); }   // 個人帳號不支援 noReply
+    sent.push(em);
+  });
+  return sent;
+}
+
+/** 在 Apps Script 編輯器執行一次：授權寄信，並建立「每天早上 8 點」的觸發器 */
+function enableReminders() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyReminder') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('dailyReminder').timeBased().everyDays(1).atHour(8).inTimezone('Asia/Taipei').create();
+  var me = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(me, '【資優班課程評語】自動提醒已啟用', '每天早上 8 點檢查一次，期限前「提醒天數」那幾天會寄信給還沒寫完的老師。\n要停掉：把試算表「設定」的「自動提醒」改成「關」。');
+  try { SpreadsheetApp.getUi().alert('自動提醒已啟用，剛寄了一封確認信給您。'); } catch (e) {}
+}
+
+/** 管理者在網頁上看「目前會提醒誰」（不寄信） */
+function remindPreview_(cfg) {
+  var dl = deadlineDate_(cfg.deadline, new Date()), p = pending_(cfg.year, cfg.semester);
+  var trig = false;
+  try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminder'; }); } catch (e) {}
+  return { enabled: cfg.remind, trigger: trig, days: cfg.remindDays, deadline: dl ? dl.toISOString() : '',
+    list: Object.keys(p).map(function (em) { return { email: em, name: p[em].name, items: p[em].items }; }) };
 }
 
 // ---------- 試算表選單與初始化 ----------
