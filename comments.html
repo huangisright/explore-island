@@ -373,17 +373,44 @@ function bindCards(root) {
   root.querySelectorAll(".course").forEach(el => el.onclick = () => openCourse(el.dataset.c));
 }
 
+/* 期限：1/15、1/15（五）、2027/1/15 都可以；回傳還有幾天（沒設定或看不懂回傳 null） */
+function daysLeft(text) {
+  const m = String(text || "").replace(/[（(].*$/, "").match(/(?:(\d{4})[\/.-])?(\d{1,2})[\/.-月](\d{1,2})/);
+  if (!m) return null;
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const d = new Date(m[1] ? +m[1] : now.getFullYear(), +m[2] - 1, +m[3]);
+  if (!m[1] && d < new Date(today - 30 * 86400000)) d.setFullYear(d.getFullYear() + 1);
+  return Math.round((d - today) / 86400000);
+}
+/* 「我的課程」最上面的待辦：還沒寫完的課、還沒勾學生的課、期限倒數 */
+function todoBox(list) {
+  const items = [];
+  list.forEach(c => {
+    const s = stat(c, true);
+    if (!s.total) { if (!isSummary(c.name)) items.push({ c, go: "去勾選學生", html: "<b>" + esc(c.name) + "</b>：還沒勾選修課學生" }); return; }
+    if (isSummary(c.name) || !s.left) return;
+    const names = listFor(c).filter(st => (S.comments[keyOf(st.id, c.id)] || {}).status !== "完成");
+    const draft = names.filter(st => (S.comments[keyOf(st.id, c.id)] || {}).text).length;
+    items.push({ c, html: "<b>" + esc(c.name) + "</b>（" + esc(c.semester) + "）：還有 <b>" + s.left + "</b> 位" + (draft ? "（其中 " + draft + " 位是草稿，還沒按完成）" : "") +
+      '<span class="muted">　' + esc(names.slice(0, 6).map(x => x.name).join("、")) + (names.length > 6 ? "…" : "") + "</span>" });
+  });
+  const dl = daysLeft(S.cfg.deadline);
+  const when = S.cfg.deadline ? "繳交期限 <b>" + esc(S.cfg.deadline) + "</b>" + (dl === null ? "" : dl > 0 ? "，還有 <b>" + dl + "</b> 天" : dl === 0 ? "，<b>就是今天</b>" : "，<b>已經過了 " + (-dl) + " 天</b>") : "";
+  if (!items.length) return '<div class="banner ok-msg">這學期您的評語都完成了，辛苦了！' + (when ? "（" + when + "）" : "") + "</div>";
+  const urgent = dl !== null && dl <= 3;
+  return '<div class="banner' + (urgent ? "" : " ok-msg") + '" id="todo" style="' + (urgent ? "" : "background:var(--indigo-soft);border-color:var(--indigo)") + '"><b>還沒完成的評語</b>' + (when ? "　" + when : "") +
+    items.map((x, i) => '<div style="margin-top:6px">・' + x.html + ' <button class="link sm" data-todo="' + i + '">' + (x.go || "去寫") + ' →</button></div>').join("") +
+    '<div class="muted" style="margin-top:6px">草稿會自動存檔；寫好記得按「✓ 完成」，才算完成。</div></div>';
+}
 function drawMine() {
   const p = $("pane");
   const list = myCourses().filter(semOk);
   const all = myCourses();
   let h = "";
-  if (S.cfg.deadline) h += '<p class="muted">繳交期限：<b style="color:var(--orange)">' + esc(S.cfg.deadline) + "</b></p>";
   if (!all.length) {
     h += '<div class="card"><p>您（' + esc(S.myName) + '）還沒有課程。</p><p class="muted">請在下面勾選您這學期有上的課，再到課程裡勾選修課的學生。</p></div>';
   } else {
-    const left = list.filter(c => !isSummary(c.name)).reduce((n, c) => n + stat(c, true).left, 0);   // 綜合評述選填，不算待完成
-    h += '<p>' + (left ? "這學期還有 <b>" + left + "</b> 則評語待完成。點課程開始寫，會自動存檔，可以分好幾次寫完。" : "這學期的評語都完成了，辛苦了！") + "</p>";
+    h += todoBox(list);
     h += '<div class="grid">' + (list.map(courseCard).join("") || '<p class="muted">這個學期沒有您的課程，切換上方的學期看看。</p>') + "</div>";
   }
   const pick = S.courses.filter(semOk);
@@ -411,6 +438,7 @@ function drawMine() {
   }
   p.innerHTML = h;
   bindCards(p);
+  if ($("todo")) { const tl = list; const ids = []; tl.forEach(c => { const st = stat(c, true); if ((!st.total && !isSummary(c.name)) || (!isSummary(c.name) && st.total && st.left)) ids.push(c.id); }); p.querySelectorAll("[data-todo]").forEach(b => b.onclick = () => openCourse(ids[+b.dataset.todo])); }
   p.querySelectorAll("input[data-mentor]").forEach(cb => cb.onchange = async () => {
     const [grade, semester] = cb.dataset.mentor.split("|");
     cb.disabled = true;
