@@ -418,5 +418,165 @@ def gp84():
               [("exp", "翻譯過來的句子，還對嗎？下面第 1 站先猜，再動手。")]))
     section("gp-u8-4", "一句話的翻譯", P, "幾何拾光 8-4〈翻譯過來的句子〉帕斯卡與布里昂雄")
 
+# ═════════ 課本各章（2026-12-15 起，對照表：專案文件 一線數光_開場故事對照表） ═════════
+SCHOLAR = dict(hat="guan", coat="#5B6B4A", shirt="#EFE6CF", skin="#E8BE96")
+
+def coin(x, y, r=11):
+    return (f'<g filter="url(#cm-cut)"><circle cx="{x}" cy="{y}" r="{r}" fill="#C9A24A"/></g>'
+            f'<rect x="{x-3.2}" y="{y-3.2}" width="6.4" height="6.4" fill="#8A6A20"/>')
+
+def bird(x, y, s=1.0, col="#C8553D", comb=True):
+    out = (f'<g transform="translate({x} {y}) scale({s})"><g filter="url(#cm-cut)">'
+           f'<ellipse cx="0" cy="0" rx="26" ry="20" fill="{col}"/><circle cx="20" cy="-18" r="11" fill="{col}"/>'
+           f'<path d="M30 -19 l10 3 l-10 3 Z" fill="#D6A43C"/></g><circle cx="23" cy="-20" r="1.8" fill="#2A2420"/>')
+    if comb: out += '<path d="M14 -28 q3 -8 6 0 q3 -8 6 0" fill="#C23B33"/>'
+    return out + '<path d="M-6 18 v12 M6 18 v12" stroke="#8A6A20" stroke-width="2.4"/></g>'
+
+# ───────── 七下1 一條不夠（張丘建百雞） ─────────
+def g7b1():
+    zq = dict(SCHOLAR, coat="#6A4E7A")
+    P = []
+    book = doc(380, 70, 190, 230, "張丘建算經", 5, 7, "#EFE3C6")
+    P.append((bg("map") + slap(book, .2) + pup(110, 200, **zq, arm=-60, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，張丘建紙偶指著一本古書",
+              [("nar", "大約一千五百年前，中國北方。"),
+               ("張丘建", "公雞一隻五個錢，母雞一隻三個錢，小雞三隻一個錢。"),
+               ("exp", "這是《張丘建算經》裡最有名的一題，後來叫「百雞問題」。")]))
+    cards = (slap(label(150, 110, "公雞 一隻5錢", -4, "#F6E7B0", size=16), .1) + slap(bird(160, 190, 1.1, "#C8553D"), .2)
+             + slap(label(330, 110, "母雞 一隻3錢", 3, "#F6E7B0", size=16), .3) + slap(bird(330, 190, 1.0, "#B88A5A"), .4)
+             + slap(label(505, 110, "小雞 三隻1錢", -2, "#F6E7B0", size=16), .5)
+             + slap(bird(470, 196, .5, "#E9C46A", False) + bird(505, 186, .5, "#E9C46A", False) + bird(540, 198, .5, "#E9C46A", False), .6)
+             + slap(stamp(330, 330, "一百個錢　買一百隻"), .9))
+    P.append((bg("desk") + cards + expl("think", "flat"),
+              "方格紙上排著公雞、母雞、小雞三張價目卡，下面蓋著「一百個錢買一百隻」的章",
+              [("張丘建", "一百個錢，剛好買一百隻雞。公雞、母雞、小雞各幾隻？"),
+               ("exp", "等一下。三種雞，卻只有兩個條件：錢是一百，隻數也是一百。")]))
+    coins = "".join(coin(330 + (i % 6) * 26, 300 + (i // 6) * 24, 10) for i in range(12))
+    P.append((bg("map") + slap(doc(330, 60, 200, 200, "答曰", -3, 6, "#EFE3C6"), .15) + slap(coins, .4)
+              + pup(90, 210, **zq, arm=-20, mouth="smile", sweat=True) + expl("stop", "angry"),
+              "張丘建把答案寫在書上，旁邊一疊銅錢",
+              [("張丘建", "答案我寫在書裡了。"),
+               ("exp", "先別翻。條件比要找的東西少，答案還會只有一個嗎？")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **zq, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "只有一條式子 x ＋ 2y ＝ 7，正整數解有幾組？把它們畫出來會排成什麼樣子？下面第 1 站自己找找看。")]))
+    section("g7b-ch1-simultaneous", "一百個錢，一百隻雞", P, "七下1〈一條不夠〉張丘建百雞問題")
+
+# ───────── 九上2 怎麼看都一樣（九章 圓材埋壁） ─────────
+def g9a2():
+    mj = dict(hat="cap", coat="#7A5A3A", shirt="#EFE6CF", skin="#E3B48E")
+    wall = ('<g filter="url(#cm-cut)"><rect x="300" y="60" width="260" height="300" fill="#C9B79A"/></g>'
+            + "".join(f'<path d="M300 {80+i*40}H560" stroke="#A8957A" stroke-width="1.4"/>' for i in range(7)))
+    log = '<g filter="url(#cm-cut)"><circle cx="430" cy="300" r="110" fill="#B07A45"/></g><circle cx="430" cy="300" r="70" fill="none" stroke="#8A5A30" stroke-width="2"/><circle cx="430" cy="300" r="35" fill="none" stroke="#8A5A30" stroke-width="2"/>'
+    clip = '<clipPath id="cm-wall"><rect x="300" y="60" width="260" height="210"/></clipPath>'
+    P = []
+    P.append((bg("map") + slap(wall, .05) + slap(f'{clip}<g clip-path="url(#cm-wall)">{log}</g>', .3)
+              + pup(90, 210, **mj, arm=-55, mouth="o") + expl("point", "o"),
+              "一面牆，牆裡露出一截圓木頭的邊",
+              [("nar", "大約兩千年前，《九章算術》第九卷〈勾股〉。"),
+               ("木匠", "牆裡埋了一根圓木頭，只露出一點邊，看不出有多粗。"),
+               ("exp", "古人的數學書，題目常常就是工地裡的事。")]))
+    C, R = (330, 300), 160
+    yc = 160
+    half = math.sqrt(R * R - (yc - C[1]) ** 2)
+    A, B = (C[0] - half, yc), (C[0] + half, yc)
+    top = (C[0], C[1] - R)
+    fig = (f'<g filter="url(#cm-cut)"><rect x="60" y="60" width="520" height="{yc-60}" fill="#D9CBB0"/></g>'
+           f'<path d="M{A[0]:.1f} {yc} A{R} {R} 0 0 1 {B[0]:.1f} {yc}" fill="#C98A50" stroke="#8A5A30" stroke-width="2"/>')
+    saw = line(A, B, "#C23B33", 3.4) + line(top, (C[0], yc), "#3E6E9E", 3)
+    labs = (zh(C[0], yc + 30, "鋸道長一尺", 18, "#C23B33") + zh(C[0] + 60, yc - 34, "深一寸", 17, "#3E6E9E"))
+    P.append((bg("desk") + slap(fig, .05) + slap(saw, .4) + slap(labs, .7) + expl("think", "flat"),
+              "牆的剖面圖：圓木頭露出一個弧，紅線是鋸道，藍線是鋸進去的深度",
+              [("木匠", "我拿鋸子鋸下去：鋸道長一尺，最深的地方一寸。"),
+               ("exp", "就靠這兩個數，想知道整根木頭的直徑。")]))
+    C2, R2 = (300, 250), 150
+    y2 = 340
+    h2 = math.sqrt(R2 * R2 - (y2 - C2[1]) ** 2)
+    A2, B2 = (C2[0] - h2, y2), (C2[0] + h2, y2)
+    circle = f'<g filter="url(#cm-cut)"><circle cx="{C2[0]}" cy="{C2[1]}" r="{R2}" fill="#FBF8EE"/></g><circle cx="{C2[0]}" cy="{C2[1]}" r="{R2}" fill="none" stroke="#2B2621" stroke-width="2.4"/>'
+    stuff = line(A2, B2, "#C23B33", 3.4) + line(C2, (C2[0], y2), "#3E6E9E", 2.6, "6 5") + dot(C2, 5) + dot(A2, 4, "#C23B33") + dot(B2, 4, "#C23B33")
+    P.append((bg("desk") + slap(circle, .05) + slap(stuff, .4) + pup(470, 230, s=.8, **mj, arm=-130, mouth="o") + expl("stop", "angry"),
+              "方格紙上一個圓，一條紅色的弦，圓心到弦畫了一條藍色虛線",
+              [("木匠", "從圓心連到鋸道……"),
+               ("exp", "先停。圓心離鋸道多遠，和鋸道多長，兩個綁在一起嗎？先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **mj, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "半徑 5 的圓，圓心到直線的距離是 3，截出的弦有多長？下面第 1 站把直線推推看。")]))
+    section("g9a-ch2-circle", "牆裡的木頭", P, "九上2〈怎麼看都一樣〉九章算術 圓材埋壁")
+
+# ───────── 八上5 中間的那個人在哪裡（高爾頓猜牛重） ─────────
+def g8a5():
+    gal = dict(hat="top", coat="#3A3A42", shirt="#F4EFE2", hair="#D8D2C4")
+    ox = ('<g filter="url(#cm-cut)"><ellipse cx="430" cy="250" rx="110" ry="62" fill="#8A5A3A"/>'
+          '<ellipse cx="548" cy="218" rx="34" ry="28" fill="#8A5A3A"/>'
+          '<rect x="350" y="290" width="18" height="70" fill="#7A4A2E"/><rect x="390" y="296" width="18" height="66" fill="#7A4A2E"/>'
+          '<rect x="460" y="296" width="18" height="66" fill="#7A4A2E"/><rect x="500" y="290" width="18" height="70" fill="#7A4A2E"/></g>'
+          '<path d="M560 194 q14 -16 22 -8 M536 194 q-8 -18 -18 -12" stroke="#EFE6CF" stroke-width="5" fill="none" stroke-linecap="round"/>'
+          '<circle cx="556" cy="214" r="3" fill="#2A2420"/>')
+    P = []
+    P.append((bg("map") + slap(ox, .2) + slap(label(430, 120, "猜重量　有獎", -3, "#F6E7B0"), .5)
+              + pup(70, 220, **gal, arm=-45, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一頭紙牛，旁邊一塊「猜重量，有獎」的牌子；高爾頓紙偶站在一旁",
+              [("nar", "1906 年，英國普利茅斯的牲畜市集。"),
+               ("高爾頓", "買一張票，猜這頭牛宰好以後有多重，猜得最近的有獎。"),
+               ("exp", "高爾頓沒有要猜。他想要的，是大家交上來的那一疊票。")]))
+    tick = "".join(slap(f'<g transform="rotate({(-8,5,-3,9,-6,4,-10,7)[i]} {150+i*52} {200+(i%3)*30})">'
+                        f'<g filter="url(#cm-cut)"><rect x="{120+i*52}" y="{170+(i%3)*30}" width="60" height="40" fill="#FFFDF6"/></g>'
+                        f'<path d="M{128+i*52} {186+(i%3)*30}h40M{128+i*52} {198+(i%3)*30}h28" stroke="#B9A988" stroke-width="2"/></g>', .1 + i * .08)
+                   for i in range(8))
+    P.append((bg("desk") + tick + pup(470, 230, s=.8, **gal, arm=-120, mouth="o") + expl("think", "flat"),
+              "方格紙上散著一張張猜重量的票",
+              [("高爾頓", "將近八百張票。有屠夫、有農夫，也有完全不懂牛的人。"),
+               ("exp", "他想知道：這麼多人的答案合起來，能不能代表「大家」？")]))
+    axis = line((190, 300), (575, 300), "#2B2621", 2.4)
+    pts = "".join(dot((320 + d, 300 - 14 * (k + 1)), 5.5, "#3E6E9E") for d, n in ((-60, 1), (-30, 2), (0, 4), (30, 3), (60, 1)) for k in range(n))
+    far = dot((550, 286), 6.5, "#C23B33") + zh(550, 262, "?!", 22, "#C23B33", 800, serif=False)
+    P.append((bg("desk") + slap(axis, .05) + slap(pts, .3) + slap(far, .7)
+              + pup(40, 236, s=.8, **gal, arm=-20, mouth="smile") + expl("stop", "angry"),
+              "數線上的點大多擠在中間，最右邊有一個離很遠的紅點",
+              [("高爾頓", "要代表大家，我用排在正中間的那一張，不用平均。"),
+               ("exp", "先停。他為什麼不用平均？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **gal, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "如果有人亂猜一個超大的數，平均數和中位數各會怎樣？下面第 1 站把尾巴拉拉看。")]))
+    section("g8a-ch5-statistics", "猜一頭牛有多重", P, "八上5〈中間的那個人在哪裡〉高爾頓猜牛重")
+
+# ───────── 九上1 兩個角就夠了（劉徽 海島算經） ─────────
+def g9a1():
+    lh = dict(SCHOLAR, coat="#3E5A6E")
+    sea = '<rect x="10" y="250" width="600" height="200" fill="#9FB8C0"/><g stroke="#E9F0EE" stroke-width="2" fill="none" opacity=".7"><path d="M40 290 q20 -8 40 0 t40 0"/><path d="M260 330 q20 -8 40 0 t40 0"/><path d="M420 300 q20 -8 40 0 t40 0"/></g>'
+    isl = '<g filter="url(#cm-cut)"><path d="M380 256 L470 120 L520 170 L560 256 Z" fill="#6E8A5A"/></g>'
+    shore = '<g filter="url(#cm-cut)"><rect x="10" y="300" width="250" height="150" fill="#E3D3AE"/></g>'
+    P = []
+    P.append((bg("map") + slap(sea, .05) + slap(isl, .25) + slap(shore, .1)
+              + pup(70, 150, **lh, arm=-30, mouth="o") + expl("point", "smile"),
+              "海邊的沙灘，遠處海上有一座尖尖的島，劉徽紙偶站在岸上望著",
+              [("nar", "西元 263 年，魏國。劉徽替《九章算術》寫注，最後又多寫了一卷。"),
+               ("劉徽", "海上那座島，我過不去，可是我想知道它有多高、離我多遠。"),
+               ("exp", "這一卷後來單獨流傳，叫《海島算經》。")]))
+    P1, P2 = (130, 300), (215, 300)
+    poles = line(P1, (P1[0], 230), "#5A4630", 5) + line(P2, (P2[0], 230), "#5A4630", 5)
+    eye = (40, 300)
+    sight = line(eye, (470, 120), "#C23B33", 2, "7 6")
+    P.append((bg("map") + sea + isl + shore + slap(poles, .2) + slap(sight, .6)
+              + slap(f'<g transform="translate(30 288)"><g filter="url(#cm-cut)"><ellipse cx="0" cy="0" rx="12" ry="9" fill="#E8BE96"/></g></g>', .4)
+              + expl("wow", "o"),
+              "岸上立了兩根竿子，一條紅色虛線從趴在地上的眼睛，經過竿頂，連到島頂",
+              [("劉徽", "立兩根一樣高的竿子，一前一後。我趴在地上，讓竿頂和島頂對成一直線。"),
+               ("exp", "沒有船，也沒有梯子。只有竿子、繩子，和眼睛。")]))
+    E, T0, T1, I0, I1 = (60, 360), (200, 360), (200, 300), (540, 360), (540, 100)
+    small = scrap([E, T0, T1], "#F6E7B0")
+    big = f'<polygon points="{E[0]},{E[1]} {I0[0]},{I0[1]} {I1[0]},{I1[1]}" fill="none" stroke="#3E6E9E" stroke-width="2.6" stroke-dasharray="8 6"/>'
+    P.append((bg("desk") + slap(big, .05) + slap(small, .35) + slap(line(E, I1, "#C23B33", 2.4), .55)
+              + expl("stop", "angry"),
+              "方格紙上一個小三角形（眼睛、竿腳、竿頂）疊在一個大三角形（眼睛、島腳、島頂）裡",
+              [("劉徽", "小三角形量得到，大三角形量不到……"),
+               ("exp", "先停。小的要怎麼「借」給大的？兩個三角形要哪裡一樣才行？")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **lh, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "兩個三角形，至少要哪些地方一樣，三組對應邊的比才一定相等？下面第 1 站調調看。")]))
+    section("g9a-ch1-similar", "隔著海量一座島", P, "九上1〈兩個角就夠了〉劉徽 海島算經")
+
 if __name__ == "__main__":
     gp13(); gp42(); gp52(); gp62(); gp82(); gp84()
+    g7b1(); g9a2(); g8a5(); g9a1()
