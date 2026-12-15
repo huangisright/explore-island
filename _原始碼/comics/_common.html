@@ -198,7 +198,7 @@
   var prev = root.querySelector('[data-go="-1"]'), next = root.querySelector('[data-go="1"]');
   var i = 0;
   panels.forEach(function(){ dots.appendChild(document.createElement("i")); });
-  function toLab(){ var t = document.getElementById("lab1"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); }
+  function toLab(){ var t = document.querySelector(".lab"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); }
   function show(n){
     i = Math.max(0, Math.min(panels.length - 1, n));
     panels.forEach(function(p, k){ p.hidden = k !== i; p.classList.remove("on"); });

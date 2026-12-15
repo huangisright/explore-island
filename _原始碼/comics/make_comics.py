@@ -128,10 +128,10 @@ NAV = ('<div class="cm-nav">\n <button type="button" class="cm-btn" data-go="-1"
        ' <button type="button" class="cm-btn go" data-go="1">下一格 ›</button>\n <div class="cm-dots" aria-hidden="true"></div>\n'
        ' <span class="cm-count" aria-live="polite" style="position:absolute;left:-9999px"></span>\n</div>\n')
 
-def section(slug, sub, panels, note):
+def section(slug, sub, panels, note, first="lab1"):
     head = (f'<!-- 開場翻格漫畫：{note}。由 make_comics.py 產生，不要手改。 -->\n'
             '<section class="cm" id="comic" aria-roledescription="漫畫" aria-label="開場漫畫">\n'
-            f'<div class="cm-top"><span><b>開場</b>　{sub}</span><a class="cm-skip" href="#lab1">跳過，直接到第 1 站 ↓</a></div>\n')
+            f'<div class="cm-top"><span><b>開場</b>　{sub}</span><a class="cm-skip" href="#{first}">跳過，直接到第 1 站 ↓</a></div>\n')
     body = "".join(panel(i + 1, *p, last=(i == len(panels) - 1)) for i, p in enumerate(panels))
     with open(os.path.join(HERE, slug + ".html"), "w", encoding="utf8") as f:
         f.write(head + body + NAV + '</section>\n')
@@ -882,8 +882,181 @@ def g7b6():
               [("exp", "從 P 走到直線 L 上，走哪一條路最短？下面第 1 站拉拉看。")]))
     section("g7b-ch6-geometry", "走到海邊最近的路", P, "七下6〈正對著看〉從水頭聚落走到海邊（在地）")
 
+def tablet(x, y, w=200, h=150, rot=-3, rows=5):
+    marks = ""
+    for r in range(rows):
+        for c in range(7):
+            if (r * 7 + c) % 3 == 2: continue
+            xx, yy = x + 22 + c * (w - 40) / 6, y + 26 + r * (h - 40) / max(rows - 1, 1)
+            marks += f'<path d="M{xx-6:.0f} {yy-5:.0f} l6 5 l-6 5 M{xx:.0f} {yy:.0f} h8" stroke="#7A5A3A" stroke-width="2.2" fill="none"/>'
+    return (f'<g transform="rotate({rot} {x+w/2} {y+h/2})"><g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="#C9A77A"/></g>{marks}</g>')
+
+# ───────── 八上1-1 不要乘，用數的（賈憲三角） ─────────
+def g8a11():
+    yh = dict(SCHOLAR, coat="#5A4A7A")
+    rows = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]
+    tri = ""
+    for r, row in enumerate(rows):
+        for c, v in enumerate(row):
+            x = 310 + (c - r / 2) * 56; y = 100 + r * 56
+            tri += f'<g filter="url(#cm-cut)"><circle cx="{x:.0f}" cy="{y}" r="21" fill="#FFFDF6"/></g>' + zh(x, y + 8, str(v), 22, "#2B2621", 700, serif=False)
+    for c in range(5):
+        x = 310 + (c - 2) * 56; y = 100 + 4 * 56
+        tri += f'<g filter="url(#cm-cut)"><circle cx="{x:.0f}" cy="{y}" r="21" fill="#F6E7B0"/></g>' + zh(x, y + 8, "?", 22, "#C23B33", 800, serif=False)
+    P = []
+    P.append((bg("map") + slap(doc(350, 70, 200, 230, "詳解九章算法", 4, 7), .2) + pup(90, 210, **yh, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一本《詳解九章算法》，楊輝紙偶站在旁邊",
+              [("nar", "1261 年，南宋的楊輝寫了《詳解九章算法》。"),
+               ("楊輝", "書裡有一張圖，是兩百年前北宋的賈憲畫的，我把它收進來了。"),
+               ("exp", "歐洲的巴斯卡也畫過同一張圖，但比賈憲晚了大約六百年。")]))
+    P.append((bg("desk") + slap(tri, .2) + expl("wow", "o"),
+              "方格紙上排成三角形的數字 1、1 1、1 2 1、1 3 3 1，最下面一排全是問號",
+              [("楊輝", "每一個數，都是上面兩個數加起來。"),
+               ("exp", "最下面那一排先蓋起來。")]))
+    P.append((bg("desk") + tri + pup(470, 230, s=.75, **yh, arm=-140, mouth="o") + expl("stop", "angry"),
+              "同一個數字三角形，楊輝紙偶指著它",
+              [("楊輝", "賈憲拿它來開方。可是這些數，到底在數什麼？"),
+               ("exp", "先停。不要背規則，想想它在「數」什麼東西。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **yh, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "(a＋b)⁴ 乘開但不合併，一共有幾項？寫成兩個 a、兩個 b 的有幾項？下面第 1 站數數看。")]))
+    section("g8a-s1-1-binomial", "比巴斯卡早六百年的三角形", P, "八上1-1〈不要乘，用數的〉賈憲三角")
+
+# ───────── 八上2 把面積翻回邊長（九章 開方術） ─────────
+def g8a2():
+    ss = dict(SCHOLAR, coat="#6A5A3A")
+    field = '<g filter="url(#cm-cut)"><rect x="330" y="90" width="220" height="220" fill="#A9BF7A"/></g>' + zh(440, 210, "面積", 28, "#3E4A2A", 800, serif=False)
+    P = []
+    P.append((bg("map") + slap(field, .2) + pup(90, 210, **ss, arm=-50) + expl("point", "smile"),
+              "紙地圖上一塊正方形的田，中間寫著「面積」",
+              [("nar", "《九章算術》第四卷〈少廣〉，教的是「開方術」。"),
+               ("算師", "有一塊正方形的田，面積五萬五千二百二十五步。邊長多少？"),
+               ("exp", "知道邊長求面積很簡單；倒過來，從面積找回邊長，就叫「開方」。")]))
+    sq = '<g filter="url(#cm-cut)"><rect x="150" y="110" width="170" height="170" fill="#E9C46A"/></g>' + zh(235, 205, "？²", 30, "#5A4630", 800, serif=False)
+    arrow = zh(390, 205, "→", 48, "#3E6E9E", 800, serif=False) + slap(label(500, 200, "邊長是多少？", 3, "#F6E7B0", size=18), .5)
+    P.append((bg("desk") + slap(sq, .1) + slap(arrow, .3) + expl("think", "flat"),
+              "方格紙上一個正方形，旁邊箭頭指向「邊長是多少？」",
+              [("算師", "平方是把邊長變成面積；開方是把面積翻回邊長。"),
+               ("exp", "一去一回，聽起來會回到原點。")]))
+    neg = slap(label(180, 150, "−35", -4, "#F6E7B0", size=30), .1) + slap(zh(300, 160, "→ 平方 →", 22, "#3E6E9E", 700, serif=False), .3) + slap(zh(420, 160, "→ 開方 →", 22, "#3E6E9E", 700, serif=False), .5) + slap(zh(530, 165, "？", 40, "#C23B33", 800, serif=False), .7)
+    P.append((bg("desk") + neg + pup(40, 236, s=.8, **ss, arm=-20, mouth="o", sweat=True) + expl("stop", "angry"),
+              "紙條寫著 −35，箭頭經過「平方」「開方」，最後是一個問號",
+              [("算師", "可是田的邊長都是正的。如果一開始那個數是負的呢？"),
+               ("exp", "先停。先平方、再開方，一定回得去嗎？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **ss, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "a ＝ −35 時，先平方、再開方，會回到 −35 嗎？下面第 1 站試試看。")]))
+    section("g8a-ch2-sqrt-pythagoras", "從面積走回邊長", P, "八上2〈把面積翻回邊長〉九章開方術", first="lab-abs")
+
+# ───────── 八上3 拆成乘法才看得見（巴比倫泥板：已知和與積） ─────────
+def g8a3():
+    scr = dict(hat="turban", coat="#8A6A3A", shirt="#EFE6CF", skin="#C99A6E")
+    P = []
+    P.append((bg("map") + slap(tablet(340, 90, 220, 170), .2) + pup(90, 210, **scr, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一塊刻滿楔形記號的泥板，書吏紙偶站在旁邊",
+              [("nar", "將近四千年前，美索不達米亞。學寫字的書吏，在泥板上練習算數。"),
+               ("書吏", "老師出題：一塊長方形的地，長加寬是多少，長乘寬又是多少。長和寬各是多少？"),
+               ("exp", "這種題目在古巴比倫的泥板上出現過好多次。")]))
+    rect = ('<g filter="url(#cm-cut)"><rect x="150" y="120" width="280" height="160" fill="#E9C46A"/></g>'
+            + zh(290, 310, "長 ？", 20, "#5A4630", 700, serif=False) + zh(460, 210, "寬 ？", 20, "#5A4630", 700, serif=False)
+            + zh(290, 210, "長 × 寬 ＝ 知道", 18, "#5A4630", 700, serif=False))
+    P.append((bg("desk") + slap(rect, .2) + slap(label(300, 370, "長 ＋ 寬 ＝ 知道", -2, "#F6E7B0", size=18), .5) + expl("think", "flat"),
+              "方格紙上一個長方形，長和寬都是問號，旁邊寫著「長加寬知道、長乘寬知道」",
+              [("書吏", "只知道兩個數的「和」跟「積」……"),
+               ("exp", "不知道兩個數是什麼，卻知道它們加起來、乘起來是多少。")]))
+    P.append((bg("desk") + slap(tablet(200, 110, 240, 180, 4), .1) + pup(480, 230, s=.75, **scr, arm=-140, mouth="o", sweat=True) + expl("stop", "angry"),
+              "書吏對著泥板發愁",
+              [("書吏", "和跟積知道了，那兩個數就決定了嗎？"),
+               ("exp", "先停。要怎麼從和跟積，把兩個數找出來？先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **scr, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "x² ＋ 7x ＋ 12 要拆成 (x ＋ p)(x ＋ q)：p 和 q 要滿足哪兩個條件？是哪兩個數？下面第 1 站拆拆看。")]))
+    section("g8a-ch3-factoring", "泥板上的長和寬", P, "八上3〈拆成乘法才看得見〉巴比倫泥板")
+
+# ───────── 八上3 係數才是主角（伽利略與三顆骰子） ─────────
+def g8a3g1():
+    gal = dict(hat=None, coat="#5A3A2E", shirt="#EFE6CF", hair="#8A6A4A")
+    def die(x, y, n, rot=0, s=46):
+        pip = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)],
+               5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]}[n]
+        d = "".join(f'<circle cx="{x+px*s*.28:.0f}" cy="{y+py*s*.28:.0f}" r="{s*.08:.1f}" fill="#2B2621"/>' for px, py in pip)
+        return f'<g transform="rotate({rot} {x} {y})"><g filter="url(#cm-cut)"><rect x="{x-s/2}" y="{y-s/2}" width="{s}" height="{s}" rx="8" fill="#FFFDF6"/></g>{d}</g>'
+    P = []
+    P.append((bg("map") + slap(die(380, 150, 3, -10) + die(450, 170, 3, 8) + die(410, 230, 4, 4), .2) + pup(90, 210, **gal, arm=-50, mouth="o") + expl("point", "smile"),
+              "紙地圖上三顆骰子，伽利略紙偶看著它們",
+              [("nar", "四百多年前的義大利，有人拿一個問題去問伽利略。"),
+               ("伽利略", "三顆骰子，點數加起來是 9 和 10，湊法一樣多。為什麼賭徒說 10 比較常出現？"),
+               ("exp", "伽利略後來寫了一篇短文回答這件事。")]))
+    combos = slap(label(200, 120, "9 ＝ 3＋3＋3", -3, "#F6E7B0", size=18), .1) + slap(label(200, 180, "9 ＝ 1＋4＋4", 2, "#F6E7B0", size=18), .2) + slap(label(200, 240, "……", -1, "#F6E7B0", size=18), .3) \
+        + slap(label(440, 120, "10 ＝ 3＋3＋4", 3, "#F6E7B0", size=18), .4) + slap(label(440, 180, "10 ＝ 2＋4＋4", -2, "#F6E7B0", size=18), .5) + slap(label(440, 240, "……", 1, "#F6E7B0", size=18), .6)
+    P.append((bg("desk") + combos + expl("think", "flat"),
+              "兩欄紙條列出點數湊成 9 和湊成 10 的方法",
+              [("伽利略", "只看「哪幾個點數」不夠。三顆骰子是三顆不同的骰子，順序也要算。"),
+               ("exp", "一個一個列，很快就列到頭昏。")]))
+    P.append((bg("desk") + slap(zh(310, 200, "(1 ＋ x ＋ x²)²", 38, "#3E6E9E", 800, serif=False), .2) + pup(40, 236, s=.8, **gal, arm=-20, mouth="o", sweat=True) + expl("stop", "angry"),
+              "方格紙上寫著 (1 ＋ x ＋ x²)²",
+              [("伽利略", "如果不一個一個列，有沒有辦法一次數完？"),
+               ("exp", "先停。乘法也可以拿來「數」東西。先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **gal, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "(1 ＋ x ＋ x²)² 乘開之後，x² 的係數是多少？它在數什麼？下面第 1 站乘乘看。")]))
+    section("g8a-ch3-genfunc-1", "賭徒的骰子問題", P, "八上3〈係數才是主角〉伽利略與三顆骰子")
+
+# ───────── 八上3 一直加下去（芝諾：阿基里斯追烏龜） ─────────
+def g8a3g2():
+    zen = dict(hat="laurel", coat="#EDE6D6", shirt="#7A4A3A", skin="#E3B48E")
+    turtle = lambda x, y, s=1: f'<g transform="translate({x} {y}) scale({s})"><g filter="url(#cm-cut)"><ellipse cx="0" cy="0" rx="34" ry="20" fill="#6E8A5A"/><circle cx="38" cy="2" r="10" fill="#8AA070"/></g><circle cx="41" cy="0" r="2" fill="#2B2621"/></g>'
+    track = line((60, 300), (580, 300), "#8A6A40", 3) + "".join(f'<path d="M{x} 292v16" stroke="#8A6A40" stroke-width="2"/>' for x in (100, 340, 460, 520, 550))
+    P = []
+    P.append((bg("map") + slap(track, .1) + slap(turtle(360, 270, .9), .3) + pup(60, 150, **zen, arm=-40, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一條跑道，烏龜在前面，芝諾紙偶站在起點",
+              [("nar", "兩千四百多年前的希臘，芝諾出了一個怪題目，亞里斯多德把它記了下來。"),
+               ("芝諾", "飛毛腿阿基里斯追一隻烏龜。烏龜先跑一段，阿基里斯永遠追不上。"),
+               ("exp", "大家都知道追得上，可是芝諾的說法很難反駁。")]))
+    hops = "".join(slap(f'<path d="M{a} 290 Q{(a+b)/2} {250-(b-a)/6:.0f} {b} 290" stroke="#C23B33" stroke-width="2.4" fill="none" stroke-dasharray="6 5"/>', .2 + i * .15) for i, (a, b) in enumerate(((100, 340), (340, 460), (460, 520), (520, 550))))
+    P.append((bg("map") + track + turtle(560, 270, .7) + hops + expl("think", "flat"),
+              "跑道上紅色虛線一段比一段短，越來越靠近烏龜",
+              [("芝諾", "他跑到烏龜剛才的位置，烏龜又往前了一點；再跑過去，烏龜又往前一點……"),
+               ("exp", "一段比一段短，可是有無限多段。加起來會不會無限大？")]))
+    P.append((bg("desk") + slap(zh(310, 200, "1 ＋ ½ ＋ ¼ ＋ ⅛ ＋ ……", 34, "#3E6E9E", 800, serif=False), .2) + pup(40, 236, s=.8, **zen, arm=-20, mouth="o") + expl("stop", "angry"),
+              "方格紙上寫著 1 ＋ ½ ＋ ¼ ＋ ⅛ ＋ ……",
+              [("芝諾", "無限多段加起來……"),
+               ("exp", "先停。先看一個有限的版本：乘開以後，中間那些項會怎樣？先別算。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **zen, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "(1 − x)(1 ＋ x ＋ x² ＋ x³ ＋ x⁴) 乘開之後，中間那些格子會剩下什麼？下面第 1 站乘乘看。")]))
+    section("g8a-ch3-genfunc-2", "追不上的烏龜", P, "八上3〈一直加下去〉芝諾悖論")
+
+# ───────── 八上4 變回你會解的樣子（花拉子米 補成正方形） ─────────
+def g8a4():
+    kh = dict(hat="turban", coat="#2E5A5A", shirt="#EFE6CF", skin="#C99A6E")
+    P = []
+    P.append((bg("map") + slap(doc(350, 70, 200, 230, "還原與對消", 4, 7), .2) + pup(90, 210, **kh, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一本書《還原與對消》，花拉子米紙偶站在旁邊",
+              [("nar", "西元 820 年前後，巴格達的「智慧宮」。"),
+               ("花拉子米", "我寫了一本書，教大家用「還原」和「對消」解方程式。"),
+               ("exp", "書名裡的 al-jabr（還原），後來變成英文的 algebra，代數。")]))
+    sq = ('<g filter="url(#cm-cut)"><rect x="200" y="110" width="150" height="150" fill="#E9C46A"/></g>' + zh(275, 195, "x²", 30, "#5A4630", 800, serif=False)
+          + '<g filter="url(#cm-cut)"><rect x="350" y="110" width="75" height="150" fill="#9FB8C0"/></g>' + zh(388, 195, "5x", 20, "#2B4A5A", 800, serif=False)
+          + '<g filter="url(#cm-cut)"><rect x="200" y="260" width="150" height="75" fill="#9FB8C0"/></g>' + zh(275, 305, "5x", 20, "#2B4A5A", 800, serif=False)
+          + '<rect x="350" y="260" width="75" height="75" fill="none" stroke="#C23B33" stroke-width="3" stroke-dasharray="7 5"/>' + zh(388, 305, "？", 26, "#C23B33", 800, serif=False))
+    P.append((bg("desk") + slap(sq, .2) + expl("wow", "o"),
+              "一個正方形 x² 加上兩條 5x 的長方形，右下角缺一塊虛線小正方形",
+              [("花拉子米", "x² ＋ 10x ＝ 39。把 10x 切成兩條貼在正方形旁邊，缺一角，補起來就是大正方形。"),
+               ("exp", "這招叫「配方」：把方程式變回會解的樣子。")]))
+    wrong = slap(label(300, 140, "(x − 1)(x − 4) ＝ 4", -2, "#F6E7B0", size=24), .1) + slap(zh(300, 220, "↓", 40, "#2B2621", 800, serif=False), .2) + slap(label(300, 290, "x − 1 ＝ 4　或　x − 4 ＝ 4", 3, "#F6E7B0", size=20), .4)
+    P.append((bg("desk") + wrong + expl("stop", "angry"),
+              "紙條寫著 (x − 1)(x − 4) ＝ 4，箭頭往下變成「x − 1 ＝ 4 或 x − 4 ＝ 4」",
+              [("花拉子米", "有個學生說，兩個東西乘起來是 4，就拆成其中一個是 4……"),
+               ("exp", "先停。這樣拆，對嗎？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **kh, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "(x − 1)(x − 4) ＝ 4，得到 x ＝ 5 或 x ＝ 8，這兩個答案對嗎？下面第 1 站代代看。")]))
+    section("g8a-ch4-quadratic", "補上缺的那一角", P, "八上4〈變回你會解的樣子〉花拉子米")
+
 if __name__ == "__main__":
     gp13(); gp42(); gp52(); gp62(); gp82(); gp84()
     g7b1(); g9a2(); g8a5(); g9a1()
     g7a1(); g7a2s(); g7a2f(); g7a2m(); g8a1()
     g7b2(); g7b3(); g7b4(); g7b5(); g7b6()
+    g8a11(); g8a2(); g8a3(); g8a3g1(); g8a3g2(); g8a4()

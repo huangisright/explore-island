@@ -7,12 +7,13 @@ common = open(os.path.join(HERE, "_common.html"), encoding="utf8").read()
 for slug in sys.argv[2:]:
     p = os.path.join(root, slug + ".html")
     s = open(p, encoding="utf8").read()
-    k = '<div class="lab" id="lab1"'
-    assert s.count(k) == 1, slug
+    k = '<div class="lab" id="'          # 第 1 站（不一定叫 lab1，取頁面上第一個 .lab）
+    assert k in s, slug
     i = s.find('<!-- 開場翻格漫畫')
     if i >= 0:                       # 換掉舊的（片段＋共用，一路到第 1 站前）
-        s = s[:i] + s[s.find(k):]
+        s = s[:i] + s[s.find(k, i):]
     frag = open(os.path.join(HERE, slug + ".html"), encoding="utf8").read()
-    s = s.replace(k, frag + common + k)
+    j = s.find(k)
+    s = s[:j] + frag + common + s[j:]
     open(p, "w", encoding="utf8").write(s)
     print("ok", slug)

@@ -147,9 +147,10 @@ def build_unit(src_site, out, cfg, content_dir=None):
     # 開場翻格漫畫（有 comics/<slug>.html 才放）：插在第 1 站前面
     comic = os.path.join(HERE, "comics", cfg["slug"] + ".html")
     if os.path.exists(comic):
-        k = '<div class="lab" id="lab1"'
-        assert s.count(k) == 1, ("漫畫找不到第 1 站", cfg["slug"])
-        s = s.replace(k, read(comic) + read(os.path.join(HERE, "comics", "_common.html")) + k)
+        k = '<div class="lab" id="'      # 第 1 站：頁面上第一個 .lab（不一定叫 lab1）
+        j = s.find(k)
+        assert j >= 0, ("漫畫找不到第 1 站", cfg["slug"])
+        s = s[:j] + read(comic) + read(os.path.join(HERE, "comics", "_common.html")) + s[j:]
     css = read(os.path.join(HERE, "island.css"))
     js = read(os.path.join(HERE, "island.js"))
     data = json.dumps({k: v for k, v in cfg.items() if k not in NOCFG}, ensure_ascii=False)
