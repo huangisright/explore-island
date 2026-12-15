@@ -735,7 +735,155 @@ def g8a1():
               [("exp", "3742 的係數 3、7、4、2 都不動，只把 10 換成 2，會變成哪個數？下面第 1 站換換看。")]))
     section("g8a-ch1-polynomial", "只用 0 和 1", P, "八上1〈把十換成 x〉萊布尼茲二進位")
 
+# ───────── 七下2 一個數不夠（笛卡兒與蒼蠅，傳說） ─────────
+def g7b2():
+    des = dict(hat=None, wig=True, coat="#2E2E36", hair="#2A2420")
+    fly = lambda x, y, s=1: (f'<g transform="translate({x} {y}) scale({s})"><ellipse cx="0" cy="0" rx="9" ry="6" fill="#2B2621"/>'
+                            f'<ellipse cx="-6" cy="-7" rx="7" ry="4" fill="#BFD3DA" opacity=".8"/><ellipse cx="6" cy="-7" rx="7" ry="4" fill="#BFD3DA" opacity=".8"/></g>')
+    ceil = '<g filter="url(#cm-cut)"><rect x="60" y="60" width="500" height="300" fill="#F4EEE0"/></g>' + "".join(f'<path d="M{60+i*50} 60V360" stroke="#D8CDB4" stroke-width="2"/>' for i in range(1, 10)) + "".join(f'<path d="M60 {60+j*50}H560" stroke="#D8CDB4" stroke-width="2"/>' for j in range(1, 6))
+    bed = '<g filter="url(#cm-cut)"><rect x="300" y="300" width="270" height="70" rx="10" fill="#B07A45"/><rect x="320" y="270" width="230" height="40" rx="12" fill="#EFE6CF"/></g>'
+    P = []
+    P.append((bg("map") + slap(bed, .15) + slap(fly(440, 140), .4) + pup(90, 210, **des, arm=-40, mouth="o") + expl("point", "smile"),
+              "紙地圖上一張床，床上方有一隻蒼蠅，笛卡兒紙偶站在旁邊看著",
+              [("nar", "1630 年代，法國人笛卡兒寫了一本《幾何學》。"),
+               ("笛卡兒", "據說我喜歡賴床。躺著躺著，看見天花板上有一隻蒼蠅……"),
+               ("exp", "這個「蒼蠅故事」流傳很廣，可是找不到可靠的出處，大概是後人編的。")]))
+    P.append((bg("desk") + slap(ceil, .05) + slap(fly(310, 210), .4) + expl("think", "flat"),
+              "天花板被畫成一格一格，蒼蠅停在其中一格",
+              [("笛卡兒", "要告訴別人蒼蠅停在哪裡，說「離牆 5 格」夠不夠？"),
+               ("exp", "天花板是一整片平面，只報一個數，對方找得到嗎？")]))
+    pair = slap(label(200, 160, "（3, 5）", -4, "#F6E7B0", size=26), .2) + slap(label(420, 160, "（5, 3）", 5, "#F6E7B0", size=26), .4) + slap(zh(310, 260, "＝？", 44, "#C23B33", 800, serif=False), .6)
+    P.append((bg("desk") + pair + pup(60, 236, s=.8, **des, arm=-20, mouth="o", sweat=True) + expl("stop", "angry"),
+              "兩張紙條分別寫著 (3, 5) 和 (5, 3)，中間一個大大的等號問號",
+              [("笛卡兒", "那就報兩個數。可是兩個數換個順序呢？"),
+               ("exp", "先停。換了順序，是同一隻蒼蠅嗎？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **des, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "(3, 5) 和 (5, 3) 是同一格嗎？下面第 1 站點點看。")]))
+    section("g7b-ch2-coordinates", "天花板上的蒼蠅", P, "七下2〈一個數不夠〉笛卡兒與蒼蠅（傳說）")
+
+# ───────── 七下3 換一個基準看（南丁格爾） ─────────
+def g7b3():
+    nig = dict(hat="nurse", coat="#2E3A4E", shirt="#FBF8F0")
+    lamp = '<g filter="url(#cm-cut)"><path d="M0 0 l-10 26 h20 Z" fill="#C9A24A"/><circle cx="0" cy="12" r="7" fill="#F6E7B0"/></g>'
+    beds = "".join(f'<g filter="url(#cm-cut)"><rect x="{300+(i%3)*90}" y="{120+(i//3)*110}" width="70" height="36" rx="6" fill="#EFE6CF"/><rect x="{300+(i%3)*90}" y="{150+(i//3)*110}" width="70" height="10" fill="#8A6A40"/></g>' for i in range(6))
+    P = []
+    P.append((bg("map") + slap(beds, .15) + pup(90, 210, **nig, arm=-35, mouth="flat", hold=f'<g transform="translate(36 -6)">{lamp}</g>') + expl("point", "flat"),
+              "紙地圖上一排排病床，南丁格爾紙偶手上提著一盞燈",
+              [("nar", "1850 年代，英國護理師南丁格爾在戰地醫院照顧傷兵。"),
+               ("南丁格爾", "每天晚上我提著燈巡病房。死在這裡的人，很多不是因為受傷，而是生病。"),
+               ("exp", "大家記得她是「提燈天使」，卻常忘了她也很會算數。")]))
+    book = doc(330, 70, 220, 250, "死亡人數紀錄", 3, 7)
+    P.append((bg("desk") + slap(book, .1) + pup(80, 220, s=.85, **nig, arm=-60, mouth="o") + expl("think", "flat"),
+              "方格紙上一本死亡人數紀錄簿",
+              [("南丁格爾", "我把每個月死了多少人、住了多少人，一筆一筆記下來。"),
+               ("exp", "她後來把這些數字畫成一張圖，說服了政府改善醫院的衛生。")]))
+    up = slap(label(200, 150, "這個月死的人：變少了", -3, "#F6E7B0", size=18), .2) + slap(zh(200, 260, "↓", 60, "#3E6E9E", 800, serif=False), .3)
+    q = slap(label(440, 150, "比例呢？", 4, "#F6E7B0", size=20), .5) + slap(zh(440, 260, "？", 60, "#C23B33", 800, serif=False), .6)
+    P.append((bg("desk") + up + q + expl("stop", "angry"),
+              "左邊寫著「這個月死的人變少了」和向下箭頭，右邊寫著「比例呢？」和一個問號",
+              [("南丁格爾", "有人說：這個月死的人變少了，醫院比較安全了。"),
+               ("exp", "先停。人數變少，比例就一定變低嗎？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **nig, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "某所國中拿 C 的人數變多了，拿 C 的比例一定也變高嗎？下面第 1 站算算看。")]))
+    section("g7b-ch3-ratio", "提燈的人也會算數", P, "七下3〈換一個基準看〉南丁格爾")
+
+# ───────── 七下4 答案是一整段（金門市場的桿秤） ─────────
+def g7b4():
+    ama = dict(hat="bun", coat="#7A3A4A", shirt="#F4EFE2", skin="#E3B48E")
+    def steelyard(tilt):
+        return (f'<g transform="rotate({tilt} 420 140)"><g filter="url(#cm-cut)"><rect x="300" y="134" width="260" height="10" rx="4" fill="#8A5A30"/></g>'
+                '<path d="M340 144 v60" stroke="#5A4630" stroke-width="2"/><path d="M310 204 h60 l-8 14 h-44 Z" fill="#C9A24A"/>'
+                '<path d="M500 144 v40" stroke="#5A4630" stroke-width="2"/><g filter="url(#cm-cut)"><rect x="488" y="184" width="24" height="26" rx="4" fill="#3B3B40"/></g></g>'
+                '<path d="M420 140 v-40" stroke="#5A4630" stroke-width="2"/>')
+    candy = '<g filter="url(#cm-cut)">' + "".join(f'<rect x="{318+i*12}" y="196" width="10" height="10" rx="2" fill="#D6B97A"/>' for i in range(3)) + '</g>'
+    P = []
+    P.append((bg("map") + slap(steelyard(0), .15) + slap(candy, .3) + slap(label(430, 300, "貢糖　秤斤賣", -3, "#F6E7B0"), .5)
+              + pup(90, 210, **ama, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一支傳統桿秤，秤盤裡放著貢糖；阿嬤紙偶站在旁邊",
+              [("nar", "金門的傳統市場，有些攤子還在用桿秤。"),
+               ("阿嬤", "貢糖放這邊的盤子，秤砣往那邊推，秤桿平了，就知道多重。"),
+               ("exp", "這種秤用了幾百年，靠的就是一根棍子平不平。")]))
+    P.append((bg("desk") + slap(steelyard(-8), .1) + slap(candy, .2) + pup(80, 220, s=.85, **ama, arm=-60, mouth="o") + expl("think", "flat"),
+              "桿秤往放貢糖的那一邊翹起來",
+              [("阿嬤", "糖放得多，這邊就沉下去；放得少，那邊就翹起來。"),
+               ("exp", "秤桿只有三種樣子：這邊沉、那邊沉、剛好平。")]))
+    pan = ('<g filter="url(#cm-cut)"><rect x="150" y="260" width="320" height="12" fill="#8A5A30"/><path d="M310 272 l-20 60 h40 Z" fill="#5A4630"/></g>'
+           + "".join(f'<circle cx="{190+i*36}" cy="244" r="16" fill="#3E6E9E"/>' for i in range(3)) + zh(300, 236, "+20 g", 16, "#3E6E9E", 700, serif=False)
+           + '<g filter="url(#cm-cut)"><rect x="400" y="222" width="50" height="38" fill="#3B3B40"/></g>' + zh(425, 248, "100 g", 14, "#FBF8F0", 700, serif=False))
+    P.append((bg("desk") + slap(pan, .1) + pup(500, 230, s=.75, **ama, arm=-140, mouth="o", sweat=True) + expl("stop", "angry"),
+              "天平左邊三顆藍球加 20 公克，右邊是 100 公克砝碼",
+              [("阿嬤", "那一顆球要多重，這支秤才會往右邊沉？"),
+               ("exp", "先停。答案是一個數，還是好多個數？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **ama, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "一顆球多重時，天平會往右邊沉？答案是一個數，還是一整段？下面第 1 站秤秤看。")]))
+    section("g7b-ch4-inequality", "阿嬤的桿秤", P, "七下4〈答案是一整段〉金門市場的桿秤（在地）")
+
+# ───────── 七下5 誰能代表大家（普萊費爾發明圓形圖） ─────────
+def g7b5():
+    pla = dict(hat="top", coat="#4A3A2E", shirt="#F4EFE2", hair="#8A6A40")
+    def pie(cx, cy, r, fr, cols):
+        out, a0 = "", -math.pi / 2
+        for f, c in zip(fr, cols):
+            a1 = a0 + 2 * math.pi * f
+            x0, y0, x1, y1 = cx + r * math.cos(a0), cy + r * math.sin(a0), cx + r * math.cos(a1), cy + r * math.sin(a1)
+            out += f'<path d="M{cx} {cy} L{x0:.1f} {y0:.1f} A{r} {r} 0 {1 if f > .5 else 0} 1 {x1:.1f} {y1:.1f} Z" fill="{c}" stroke="#FBF8F0" stroke-width="2"/>'
+            a0 = a1
+        return f'<g filter="url(#cm-cut)">{out}</g>'
+    P = []
+    P.append((bg("map") + slap(doc(340, 70, 210, 240, "統計概要", 4, 7), .2) + pup(90, 210, **pla, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一份寫著「統計概要」的文件，普萊費爾紙偶站在旁邊",
+              [("nar", "1801 年，英國的普萊費爾出了一本《統計概要》。"),
+               ("普萊費爾", "一大堆數字，讀的人記不住。我把它們畫成圖！"),
+               ("exp", "長條圖和折線圖，也是他早十幾年先畫出來的。")]))
+    P.append((bg("desk") + slap(pie(320, 220, 140, [.45, .3, .25], ["#C8553D", "#3E6E9E", "#E9C46A"]), .2) + expl("wow", "o"),
+              "方格紙上一個切成三塊的圓",
+              [("普萊費爾", "把一個圓切開，每一塊就是「占多少」。三塊拼起來，剛好一整圈。"),
+               ("exp", "這是目前知道最早的圓形圖之一。")]))
+    votes = slap(label(330, 110, "喜歡的運動（可以複選）", -2, "#F6E7B0", size=18), .1) + slap(pie(330, 260, 110, [.4, .35, .25], ["#C8553D", "#3E6E9E", "#E9C46A"]), .3) + slap(zh(330, 270, "？", 70, "#FBF8F0", 800, serif=False), .5)
+    P.append((bg("desk") + votes + pup(40, 236, s=.8, **pla, arm=-20, mouth="o", sweat=True) + expl("stop", "angry"),
+              "一張寫著「喜歡的運動（可以複選）」的紙條，下面的圓形圖中間打了一個問號",
+              [("普萊費爾", "如果一個人可以選好幾樣呢？"),
+               ("exp", "先停。每一塊還拼得回剛好一整圈嗎？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **pla, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "「喜歡的運動」可以複選，這種資料能畫成圓形圖嗎？下面第 1 站畫畫看。")]))
+    section("g7b-ch5-statistics", "把數字切成一個圓", P, "七下5〈誰能代表大家〉普萊費爾發明圓形圖")
+
+# ───────── 七下6 正對著看（從水頭聚落走到海邊） ─────────
+def g7b6():
+    kid = dict(hat="cap", coat="#3E6E9E", shirt="#F4EFE2")
+    house = lambda x, y: (f'<g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="44" height="30" fill="#C8553D"/>'
+                          f'<path d="M{x-6} {y} Q{x+22} {y-18} {x+50} {y} Z" fill="#8A3A2E"/></g>'
+                          f'<path d="M{x-6} {y} q-6 -10 -2 -14 M{x+50} {y} q6 -10 2 -14" stroke="#8A3A2E" stroke-width="3" fill="none"/>')
+    sea = '<g filter="url(#cm-cut)"><path d="M10 330 Q160 316 310 330 T610 326 V450 H10 Z" fill="#9FB8C0"/></g>'
+    village = house(200, 130) + house(260, 150) + house(320, 126)
+    P = []
+    P.append((bg("map") + slap(sea, .05) + slap(village, .25) + pup(70, 150, **kid, arm=-40, mouth="smile") + expl("point", "smile"),
+              "紙地圖上方是紅磚燕尾的古厝聚落，下方是一整條海岸線",
+              [("nar", "金門的水頭聚落，紅磚古厝離海很近。"),
+               ("小明", "放學了，我要從家裡走到海邊看夕陽，越快越好。"),
+               ("exp", "海岸線長長一整條，走到哪一點都算到海邊。")]))
+    P0 = (290, 170)
+    paths = "".join(line(P0, (x, 330), c, 2.6, "7 6") for x, c in ((120, "#C23B33"), (210, "#C8553D"), (420, "#3E6E9E"), (520, "#7A4A2E")))
+    P.append((bg("map") + sea + village + slap(paths, .3) + slap(dot(P0, 7, "#2B2621"), .1) + expl("think", "flat"),
+              "從古厝畫出好幾條虛線，分別通到海岸線上不同的點",
+              [("小明", "往左斜、往右斜、直直走……每一條都能到海邊。"),
+               ("exp", "路有無限多條，到底哪一條最短？")]))
+    figure = line((60, 340), (580, 340), "#2B2621", 3) + dot((300, 140), 7) + zh(300, 120, "P", 22, "#2B2621", 800, serif=False) + zh(560, 370, "L", 22, "#2B2621", 800, serif=False)
+    P.append((bg("desk") + slap(figure, .1) + pup(40, 90, s=.75, **kid, arm=-20, mouth="o") + expl("stop", "angry"),
+              "方格紙上把古厝畫成點 P，海岸線畫成直線 L",
+              [("小明", "把家當成一個點 P，海岸線當成一條直線 L……"),
+               ("exp", "先停。用看的很容易猜，但為什麼是那一條？先別說。")]))
+    P.append((bg("desk") + qcard() + pup(60, 236, s=.9, **kid, arm=-30) + expl("down", "grin"),
+              "一張寫著大問號的紙卡；解說員指向下方",
+              [("exp", "從 P 走到直線 L 上，走哪一條路最短？下面第 1 站拉拉看。")]))
+    section("g7b-ch6-geometry", "走到海邊最近的路", P, "七下6〈正對著看〉從水頭聚落走到海邊（在地）")
+
 if __name__ == "__main__":
     gp13(); gp42(); gp52(); gp62(); gp82(); gp84()
     g7b1(); g9a2(); g8a5(); g9a1()
     g7a1(); g7a2s(); g7a2f(); g7a2m(); g8a1()
+    g7b2(); g7b3(); g7b4(); g7b5(); g7b6()
