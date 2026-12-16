@@ -58,7 +58,7 @@ service cloud.firestore {
     //   列出全部：只有老師帳號（上傳頁要看哪幾章已經放上去）
     //   寫入、刪除：只有管理者
     match /content/{slug} {
-      allow get: if rostered() || canView();
+      allow get: if canView() || (slug != "teacher" && rostered());
       allow list: if canView();
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['slug', 'title', 'head', 'body', 'updated'])
