@@ -163,5 +163,48 @@ service cloud.firestore {
         allow delete: if isOwner(uid);
       }
     }
+
+    // ===== 方塊摺學（小學 STEAM 課「用STEAM玩創意」）課堂紀錄牆 =====
+    //   網頁在 huangisright.github.io/origami/（board.html 老師、live.html 學生）
+    //   origami/{room}             場次 { title, groups:[組名], open, created, updated }：老師開、老師改
+    //   origami/{room}/subs/{sid}  各組送出的紀錄。學生不登入，知道 6 碼場次碼才寫得進去；只記組名，不記學生名字
+    //     sid：tower_<組>、vef_<組>_<立體>、card_<組>_<1~3>
+    function origamiRoom(room) { return get(/databases/$(db)/documents/origami/$(room)).data; }
+    function okStr(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    function okInt(d, k, n) { return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= n); }
+    function okRoom(d) {
+      return d.keys().hasOnly(['title', 'groups', 'open', 'created', 'updated'])
+        && d.title is string && d.title.size() <= 40
+        && d.groups is list && d.groups.size() >= 1 && d.groups.size() <= 12
+        && d.open is bool;
+    }
+
+    match /origami/{room} {
+      allow get: if true;
+      allow list: if canView();
+      allow create: if isTeacher() && room.matches('[A-HJ-NP-Z2-9]{6}') && okRoom(request.resource.data);
+      allow update: if isTeacher() && okRoom(request.resource.data);
+      allow delete: if isTeacher();
+
+      match /subs/{sid} {
+        allow read: if true;
+        allow create, update: if origamiRoom(room).open == true
+          && sid.matches('(tower_[0-9]{1,2}|vef_[0-9]{1,2}_[a-z0-9]{1,12}|card_[0-9]{1,2}_[1-3])')
+          && request.resource.data.keys().hasOnly(['kind', 'g', 'n', 'note', 'm', 'v', 'e', 'f', 'idea', 'how', 't'])
+          && request.resource.data.kind in ['tower', 'vef', 'card']
+          && sid.split('_')[0] == request.resource.data.kind
+          && request.resource.data.g in origamiRoom(room).groups
+          && request.resource.data.t == request.time
+          && okInt(request.resource.data, 'n', 99)
+          && okInt(request.resource.data, 'v', 999)
+          && okInt(request.resource.data, 'e', 999)
+          && okInt(request.resource.data, 'f', 999)
+          && okStr(request.resource.data, 'm', 20)
+          && okStr(request.resource.data, 'note', 150)
+          && okStr(request.resource.data, 'idea', 150)
+          && okStr(request.resource.data, 'how', 150);
+        allow delete: if isTeacher();
+      }
+    }
   }
 }
