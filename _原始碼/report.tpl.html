@@ -19,7 +19,7 @@
 <div class="steps">
   <div><b>1. 選題</b><p>先選章，再從六題裡挑一題。同一題可以好幾個人選。</p></div>
   <div><b>2. 做海報</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></div>
-  <div><b>3. 交上來</b><p>拍照或上傳圖檔（最多 3 張），也可以附 Canva／雲端連結；交之前先用五件事替自己打分數。截止前都能改。</p></div>
+  <div><b>3. 交上來</b><p>拍一張海報照片或上傳圖檔，也可以附 Canva／雲端連結；交之前先用五件事替自己打分數。截止前都能改。</p></div>
   <div><b>4. 上台</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
 </div>
 <section class="sketch guide" id="guide"></section>
@@ -29,7 +29,7 @@
 <div id="ch"></div>
 <footer>黃士祐 老師（IsRight）</footer>
 </div>
-<input type="file" id="pick" accept="image/*" multiple hidden>
+<input type="file" id="pick" accept="image/*" hidden>
 <script>window.REPORT_DATA = /*DATA*/[];</script>
 <script src="firebase-config.js"></script>
 <script type="module">
@@ -183,9 +183,9 @@ function mineCard(c, m, lock) {
     return h + "</div>";
   }
   h += '<div class="field"><label for="fc">一句話的結論 <span class="muted">（海報上最顯眼的那一句，120 字以內）</span></label><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
-    '<div class="field"><label>海報照片 <span class="muted">（拍清楚、整張入鏡，最多 3 張；第 1 張當封面）</span></label><div class="imgs" id="imgs">' +
+    '<div class="field"><label>海報照片 <span class="muted">（一張就好：拍清楚、整張海報入鏡）</span></label><div class="imgs" id="imgs">' +
     draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="第 ' + (i + 1) + ' 張"><button data-del="' + i + '" title="拿掉這張">✕</button></figure>').join("") +
-    (draft.imgs.length < 3 ? '<div class="add" id="add">＋ 拍照或選圖檔</div>' : "") + "</div></div>" +
+    (draft.imgs.length < 1 ? '<div class="add" id="add">＋ 拍照或選圖檔</div>' : "") + "</div></div>" +
     '<div class="field"><label for="fl">海報連結 <span class="muted">（選填：Canva、Google 簡報、雲端硬碟的分享連結）</span></label><input type="url" id="fl" placeholder="https://" value="' + esc(draft.link) + '"></div>' +
     selfForm() +
     '<details class="more chk"><summary>送出前，自己對一次</summary><ul>' +
@@ -217,7 +217,7 @@ $("pick").onchange = async e => {
   const files = [...e.target.files]; e.target.value = "";
   if (!draft) return;
   for (const f of files) {
-    if (draft.imgs.length >= 3) { setMsg("最多 3 張"); break; }
+    if (draft.imgs.length >= 1) { setMsg("只能放一張；要換照片，先按 ✕ 拿掉原本那張"); break; }
     setMsg("處理照片中…");
     try { const p = await prepImage(f, true); draft.imgs.push({ show: p.show, thumb: p.thumb, full: p.full, fresh: true }); draft.dirty = true; setMsg(""); }
     catch (err) { setMsg(err.message); }
