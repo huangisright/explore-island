@@ -17,10 +17,10 @@
   <p class="say">一章上完，從那一章的六題裡選一題，做一頁海報，上台說給大家聽。</p>
 </header>
 <div class="steps">
-  <div><b>1. 選題</b><p>先選章，再從六題裡挑一題。同一題可以好幾個人選。</p></div>
-  <div><b>2. 做海報</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。可以用 AI，但要照下面的三條規矩。</p></div>
-  <div><b>3. 交上來</b><p>拍一張海報照片或上傳圖檔，也可以附 Canva／雲端連結；交之前先用五件事替自己打分數，也說明 AI 用在哪裡。截止前都能改。</p></div>
-  <div><b>4. 上台</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
+  <div><b>1. 選題、動手（第一節）</b><p>先選章，再挑一題，照延伸任務開始算、查、試。下課前交「出場單」：目前猜的結論，加一樣自己做出來的東西。</p></div>
+  <div><b>2. 做海報（第二節）</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。可以用 AI，但要照下面的三條規矩。</p></div>
+  <div><b>3. 交上來（第二節）</b><p>拍一張海報照片或上傳圖檔，也可以附 Canva／雲端連結；交之前用五件事替自己打分數，也說明 AI 用在哪裡。截止前都能改。</p></div>
+  <div><b>4. 上台（第三節）</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
 </div>
 <section class="sketch guide" id="guide"></section>
 <div id="main"></div>
@@ -34,7 +34,7 @@
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, emailOf, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
-import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload } from "./report-lib.js";
+import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, needsOutside, fmtDue, pastDue, hasSelf, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload } from "./report-lib.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -134,10 +134,10 @@ async function openChap(id, keep) {
 
 async function loadDraft() {
   const m = mine[chap];
-  draft = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, ai: { use: [], q: "", judge: "" } }, dirty: false };
+  draft = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, hi: "", lo: "", ai: { use: [], q: "", judge: "" } }, dirty: false };
   selfEv = null;
   if (m) { try { const d = await getDoc(selfRef()); if (d.exists()) selfEv = d.data(); } catch (e) {} }
-  if (selfEv) draft.self = { s: { ...(selfEv.s || {}) }, why: { ...(selfEv.why || {}) }, ai: { use: [...((selfEv.ai && selfEv.ai.use) || [])], q: (selfEv.ai && selfEv.ai.q) || "", judge: (selfEv.ai && selfEv.ai.judge) || "" } };
+  if (selfEv) draft.self = { s: { ...(selfEv.s || {}) }, why: { ...(selfEv.why || {}) }, hi: selfEv.hi || "", lo: selfEv.lo || "", ai: { use: [...((selfEv.ai && selfEv.ai.use) || [])], q: (selfEv.ai && selfEv.ai.q) || "", judge: (selfEv.ai && selfEv.ai.judge) || "" } };
   if (m && m.n) {
     for (let i = 0; i < m.n; i++) {
       try { const d = await getDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))); if (d.exists()) draft.imgs.push({ show: d.data().data, thumb: i === 0 ? m.thumb : "", fresh: false }); }
@@ -155,12 +155,14 @@ function drawChap() {
     if (!me || ext.now !== user.uid) h += '<div class="banner"><b>報告進行中</b><span>現在台上：' + esc(who) + '</span><a href="report-show.html#' + chap + '"><button class="p">去展示廳給星星 →</button></a></div>';
     else h += '<div class="banner"><b>輪到你上台了！</b><span>同學正在展示廳看你的海報。</span></div>';
   }
+  if (ext.due && !lock) h += '<p class="due' + (pastDue(ext.due) ? " late" : "") + '">這一章 <b>' + esc(fmtDue(ext.due)) + "</b> 截止收件" + (pastDue(ext.due) ? "（已經過了，趕快交）" : "") + "</p>";
   if (me) h += draft ? mineCard(c, m, lock) : '<div class="sketch2 muted">載入中…</div>';
-  if (grade) h += gradeCard(grade, selfEv);
+  if (grade) h += gradeCard(grade, hasSelf(selfEv) ? selfEv : null);
   h += '<div class="qs">' + c.qs.map((x, i) => {
     const pickBtn = me && !lock ? (m && m.q === i ? '<span class="pill ok">✓ 我選的題</span>' : '<button class="ghost" data-q="' + i + '">選這題</button>') : "";
     const n = counts ? counts[i] || 0 : null;
-    return '<article class="q' + (m && m.q === i ? " mine" : "") + '"><span class="dir" title="' + esc(DIR_NOTE[x.k]) + '">' + esc(x.k) + "</span><h3>" + rich(x.t) + "</h3>" +
+    return '<article class="q' + (m && m.q === i ? " mine" : "") + '"><span class="dir" title="' + esc(DIR_NOTE[x.k]) + '">' + esc(x.k) + "</span>" +
+      (needsOutside(x) ? '<span class="outside" title="延伸任務裡有要在課外做的步驟（訪問、試教、找人試玩、回家量測……），三節課內做不完">需要課外時間</span>' : "") + "<h3>" + rich(x.t) + "</h3>" +
       '<div class="lbl">從這一章出發</div><p>' + rich(x.c) + "</p>" +
       '<details class="more"><summary>延伸任務與報告裡要有</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + '</ol><div class="need"><b>報告裡要有</b>　' + rich(x.show) + "</div></details>" +
       '<div class="act">' + pickBtn + (n !== null ? '<span class="cnt">' + (n ? "已有 " + n + " 人選" : "還沒有人選") + "</span>" : "") + "</div></article>";
@@ -172,7 +174,8 @@ function drawChap() {
 
 /* ---------- 我的報告 ---------- */
 function mineCard(c, m, lock) {
-  if (!m) return '<div class="sketch2"><b>我的報告</b>　<span class="muted">' + (lock ? "老師已經截止收件。" : "從下面六題選一題，按「選這題」。") + "</span></div>";
+  if (!m) return '<div class="sketch2"><b>我的報告</b>　<span class="muted">' + (lock ? "老師已經截止收件。" : "從下面六題選一題，按「選這題」。") + "</span>" +
+    (lock ? "" : '<div class="preview"><span>選了題以後，這裡要交：</span><ol><li>出場單（第一節下課前）：目前猜的結論＋一樣自己做出來的東西</li><li>一句話的結論</li><li>海報照片一張（或附連結）</li><li>五件事自評，加最有把握、最沒把握各一句理由</li><li>AI 用在哪裡</li></ol></div>') + "</div>";
   const x = c.qs[m.q];
   let h = '<div class="sketch2" id="mine"><div class="row" style="justify-content:space-between"><b style="font-size:18px">我的報告</b>' +
     (m.done ? '<span class="pill ok">✓ 已交　' + esc(fmtTime(m.doneAt)) + "</span>" : '<span class="pill no">還沒交</span>') + "</div>" +
@@ -185,9 +188,10 @@ function mineCard(c, m, lock) {
     if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
     h += '<div class="imgs">' + draft.imgs.map(im => '<figure><img src="' + im.show + '" alt=""></figure>').join("") + "</div>";
     if (m.link) h += '<p><a href="' + esc(m.link) + '" target="_blank" rel="noopener">海報連結 →</a></p>';
-    if (selfEv && !grade) h += selfTable(selfEv);
+    if (hasSelf(selfEv) && !grade) h += selfTable(selfEv);
     return h + "</div>";
   }
+  h += progForm(m);
   h += '<div class="field"><label for="fc">一句話的結論 <span class="muted">（海報上最顯眼的那一句，120 字以內）</span></label><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
     '<div class="field"><label>海報照片 <span class="muted">（一張就好：拍清楚、整張海報入鏡）</span></label><div class="imgs" id="imgs">' +
     draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="第 ' + (i + 1) + ' 張"><button data-del="' + i + '" title="拿掉這張">✕</button></figure>').join("") +
@@ -214,8 +218,28 @@ function wireMine(c, m, lock) {
       se.querySelectorAll(".lv button").forEach(x => x.classList.toggle("on", draft.self.s[k] === +x.dataset.n));
       se.classList.remove("miss"); draft.dirty = true;
     });
-    se.querySelector(".why").oninput = e => { draft.self.why[k] = e.target.value; se.classList.remove("miss"); draft.dirty = true; };
   });
+  const hl = $("hilo");
+  if (hl) {
+    const sv = draft.self;
+    const pick = (key, inCls) => {
+      const selEl = hl.querySelector("." + key), inp = hl.querySelector("." + inCls);
+      selEl.onchange = () => {
+        const old = sv[key]; const txt = old ? sv.why[old] || "" : inp.value;
+        if (old) delete sv.why[old];
+        sv[key] = selEl.value; if (sv[key]) sv.why[sv[key]] = txt;
+        hl.classList.remove("miss"); draft.dirty = true;
+      };
+      inp.oninput = e => { if (sv[key]) sv.why[sv[key]] = e.target.value; else sv["_" + key] = e.target.value; hl.classList.remove("miss"); draft.dirty = true; };
+    };
+    pick("hi", "whyhi"); pick("lo", "whylo");
+  }
+  const pgb = $("pgsend");
+  if (pgb) {
+    pgb.onclick = sendProg;
+    $("prog").querySelector(".pgg").oninput = e => { draft.pgg = e.target.value; };
+    $("prog").querySelector(".pgm").oninput = e => { draft.pgm = e.target.value; };
+  }
   const box = $("aiuse");
   if (box) {
     const ai = draft.self.ai, more = box.querySelector(".aimore");
@@ -258,25 +282,38 @@ function gradeCard(g, se) {
   let nd = 0;
   const rows = RUBRIC.map((r, i) => {
     const a = ss["r" + i] || 0, b = s["r" + i] || 0, diff = a && b && a !== b; if (diff) nd++;
-    return '<tr class="' + (diff ? "diff" : "") + '"><th>' + esc(r) + '</th><td class="lvl">' + esc(LEVEL[a] || "—") + '</td><td class="lvl">' + esc(LEVEL[b] || "—") + '</td><td class="why">' + esc(why["r" + i] || "") + "</td></tr>";
+    return '<tr class="' + (diff ? "diff" : "") + '"><th>' + esc(r) + '</th><td class="lvl">' + esc(LEVEL[a] || "—") + '</td><td class="lvl">' + esc(LEVEL[b] || "—") + '</td><td class="why">' + whyTag(se, i) + esc(why["r" + i] || "") + "</td></tr>";
   }).join("");
   return '<div class="sketch gradebox"><b style="font-size:18px">老師的回饋，對照你的自評</b>' +
     '<table class="cmp"><thead><tr><th></th><th>我的自評</th><th>老師</th><th>我當時的理由</th></tr></thead><tbody>' + rows + "</tbody></table>" +
     '<p class="muted" style="margin:2px 0 6px">' + (nd ? "有 " + nd + " 項你和老師看的不一樣（橘色）。想一想：是誰看到了對方沒看到的地方？" : "五項你和老師看的都一樣。") + "</p>" + aiLine(se) +
     (g.comment ? '<p style="margin:4px 0;white-space:pre-wrap">' + esc(g.comment) + "</p>" : "") + "</div>";
 }
-/* 自評表單：跟老師同一套五件事，每項選一格＋一句理由 */
+/* 自評表單：跟老師同一套五件事，每項選一格；理由只寫「最有把握」「最沒把握」各一項 */
 function selfForm() {
   const sv = draft.self;
+  const opt = sel => '<option value="">選一項</option>' + RUBRIC.map((r, i) => '<option value="r' + i + '"' + (sel === "r" + i ? " selected" : "") + ">" + esc(r) + "</option>").join("");
   return '<div class="selfev"><b style="font-size:17px">交之前，先替自己打分數</b>' +
-    '<p class="muted" style="margin:2px 0 4px">跟老師評分同一套五件事。每一項選一格，再寫一句「為什麼」：指出海報上哪裡讓你這樣判斷。只有你和老師看得到。</p>' +
+    '<p class="muted" style="margin:2px 0 4px">跟老師評分同一套五件事，每一項選一格。只有你和老師看得到。</p>' +
     RUBRIC.map((r, i) => {
       const k = "r" + i;
       return '<div class="se" data-i="' + i + '"><div class="se-h"><b>' + esc(r) + '</b><span class="lv">' +
         [1, 2, 3].map(n => '<button type="button" data-n="' + n + '"' + (sv.s[k] === n ? ' class="on"' : "") + ">" + LEVEL[n] + "</button>").join("") + "</span></div>" +
-        '<div class="se-d">做到：' + esc(RUBRIC_DESC[i][0]) + "　很好：" + esc(RUBRIC_DESC[i][1]) + "</div>" +
-        '<input class="why" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.why[k] || "") + '"></div>';
-    }).join("") + aiForm(sv.ai) + "</div>";
+        '<div class="se-d">做到：' + esc(RUBRIC_DESC[i][0]) + "　很好：" + esc(RUBRIC_DESC[i][1]) + "</div></div>";
+    }).join("") +
+    '<div class="hilo" id="hilo"><p class="muted" style="margin:6px 0 4px">再挑兩項說理由：指出海報上哪裡讓你這樣判斷。</p>' +
+    '<div class="hl"><b>最有把握</b><select class="hi">' + opt(sv.hi) + '</select><input class="whyhi" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.hi ? sv.why[sv.hi] || "" : "") + '"></div>' +
+    '<div class="hl"><b>最沒把握</b><select class="lo">' + opt(sv.lo) + '</select><input class="whylo" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.lo ? sv.why[sv.lo] || "" : "") + '"></div>' +
+    "</div>" + aiForm(sv.ai) + "</div>";
+}
+/* 出場單：第一節下課前交，目前猜的結論＋一樣自己做出來的東西 */
+function progForm(m) {
+  const pg = selfEv && selfEv.prog;
+  if (m.done && pg) return '<details class="more prog"><summary>我的出場單（' + esc(fmtTime(pg.at)) + "）</summary><p><b>當時猜的結論：</b>" + esc(pg.guess) + "</p><p><b>自己做出來的：</b>" + esc(pg.made) + "</p></details>";
+  return '<div class="prog" id="prog"><b>出場單</b>　<span class="muted">' + (pg ? "✓ 交了（" + esc(fmtTime(pg.at)) + "），還能再改" : "第一節下課前交，還不確定也沒關係") + "</span>" +
+    '<label>目前猜的結論</label><textarea class="pgg" maxlength="120">' + esc(draft.pgg ?? (pg ? pg.guess : "")) + "</textarea>" +
+    '<label>一樣你自己做出來的東西（算式、表格、試的結果、查到的資料……用打的）</label><textarea class="pgm" maxlength="300">' + esc(draft.pgm ?? (pg ? pg.made : "")) + "</textarea>" +
+    '<div class="row"><button class="ghost" id="pgsend">' + (pg ? "更新出場單" : "交出場單") + '</button><span class="muted" id="pgmsg"></span></div></div>';
 }
 /* AI 用在哪裡：可以用，但要說清楚用在哪、自己怎麼判斷它對不對 */
 function aiForm(ai) {
@@ -295,7 +332,10 @@ function aiLine(se) {
 }
 function selfTable(se) {
   const ss = se.s || {}, why = se.why || {};
-  return '<div class="selfev"><b>我的自評</b><table class="cmp"><tbody>' + RUBRIC.map((r, i) => "<tr><th>" + esc(r) + '</th><td class="lvl">' + esc(LEVEL[ss["r" + i]] || "—") + '</td><td class="why">' + esc(why["r" + i] || "") + "</td></tr>").join("") + "</tbody></table>" + aiLine(se) + "</div>";
+  return '<div class="selfev"><b>我的自評</b><table class="cmp"><tbody>' + RUBRIC.map((r, i) => "<tr><th>" + esc(r) + '</th><td class="lvl">' + esc(LEVEL[ss["r" + i]] || "—") + '</td><td class="why">' + whyTag(se, i) + esc(why["r" + i] || "") + "</td></tr>").join("") + "</tbody></table>" + aiLine(se) + "</div>";
+}
+function whyTag(se, i) {
+  return se.hi === "r" + i ? '<span class="tag">最有把握</span>' : se.lo === "r" + i ? '<span class="tag lo">最沒把握</span>' : "";
 }
 
 /* ---------- 寫入 ---------- */
@@ -325,15 +365,30 @@ async function dropPick() {
   } catch (e) { alert("沒有刪成功：" + e.message); }
 }
 
+async function sendProg() {
+  const box = $("prog"), msgEl = $("pgmsg");
+  const guess = box.querySelector(".pgg").value.trim(), made = box.querySelector(".pgm").value.trim();
+  if (!guess || !made) { msgEl.textContent = "兩格都要寫"; box.classList.add("miss"); return; }
+  const now = new Date().toISOString(), se = selfEv || {};
+  const d = { s: se.s || {}, why: se.why || {}, prog: { guess: guess.slice(0, 120), made: made.slice(0, 300), at: now }, updated: now };
+  ["ai", "hi", "lo"].forEach(k => { if (se[k] !== undefined) d[k] = se[k]; });
+  msgEl.textContent = "存檔中…";
+  try { await setDoc(selfRef(), d); selfEv = d; delete draft.pgg; delete draft.pgm; drawChap(); setTimeout(() => { const el = $("pgmsg"); if (el) el.textContent = "✓ 出場單交好了"; }, 0); }
+  catch (e) { msgEl.textContent = "沒有存成功：" + (e.code === "permission-denied" ? "可能已經截止收件，請找老師" : e.message); }
+}
 async function submit() {
   const m = mine[chap];
   draft.concl = $("fc").value.trim(); draft.link = $("fl").value.trim();
   if (!draft.concl) { setMsg("請寫一句話的結論", "warn"); return; }
   if (draft.link && !/^https:\/\/\S+$/.test(draft.link)) { setMsg("連結要以 https:// 開頭", "warn"); return; }
   if (!draft.imgs.length && !draft.link) { setMsg("至少要上傳一張海報照片，或附一個連結", "warn"); return; }
-  const miss = RUBRIC.map((r, i) => i).filter(i => !draft.self.s["r" + i] || !String(draft.self.why["r" + i] || "").trim());
+  const sv = draft.self;
+  const miss = RUBRIC.map((r, i) => i).filter(i => !sv.s["r" + i]);
   $("mine").querySelectorAll(".se").forEach(se => se.classList.toggle("miss", miss.includes(+se.dataset.i)));
-  if (miss.length) { setMsg("自評還有 " + miss.length + " 項沒選，或沒寫理由（橘框）", "warn"); $("mine").querySelector(".se.miss")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (miss.length) { setMsg("自評還有 " + miss.length + " 項沒選（橘框）", "warn"); $("mine").querySelector(".se.miss")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  const hlMiss = !sv.hi || !sv.lo ? "「最有把握」「最沒把握」各要選一項" : sv.hi === sv.lo ? "「最有把握」和「最沒把握」要選不同的兩項" :
+    !String(sv.why[sv.hi] || "").trim() || !String(sv.why[sv.lo] || "").trim() ? "「最有把握」「最沒把握」各要寫一句為什麼" : "";
+  if (hlMiss) { $("hilo").classList.add("miss"); setMsg(hlMiss, "warn"); $("hilo").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   const ai = draft.self.ai, aiUsed = ai.use.length && !ai.use.includes("no");
   const aiMiss = !ai.use.length ? "「AI 用在哪裡」還沒勾（沒用也要勾「沒有用 AI」）" : (aiUsed && (!ai.q.trim() || !ai.judge.trim()) ? "用了 AI 的話，要貼上你問的問題，並寫你怎麼判斷它對不對" : "");
   if (aiMiss) { $("aiuse").classList.add("miss"); setMsg(aiMiss, "warn"); $("aiuse").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
@@ -341,12 +396,15 @@ async function submit() {
   try {
     const now = new Date().toISOString();
     const sd = { s: {}, why: {}, ai: { use: ai.use.slice(0, 7), q: aiUsed ? ai.q.trim().slice(0, 200) : "", judge: aiUsed ? ai.judge.trim().slice(0, 120) : "" }, updated: now };
-    RUBRIC.forEach((r, i) => { sd.s["r" + i] = draft.self.s["r" + i]; sd.why["r" + i] = String(draft.self.why["r" + i]).trim().slice(0, 80); });
+    RUBRIC.forEach((r, i) => { sd.s["r" + i] = sv.s["r" + i]; });
+    sd.hi = sv.hi; sd.lo = sv.lo;
+    sd.why[sv.hi] = String(sv.why[sv.hi]).trim().slice(0, 80); sd.why[sv.lo] = String(sv.why[sv.lo]).trim().slice(0, 80);
+    if (selfEv && selfEv.prog) sd.prog = selfEv.prog;
     let selfOk = true, aiLost = false;
     try { await setDoc(selfRef(), sd); selfEv = sd; }
     catch (e) {
       /* 雲端規則還沒加上 ai 欄位時，先把五項自評存起來，AI 申報另外提示 */
-      const { ai: _ai, ...rest } = sd;
+      const { ai: _ai, hi: _hi, lo: _lo, prog: _pg, ...rest } = sd;
       try { await setDoc(selfRef(), rest); selfEv = rest; aiLost = true; } catch (e2) { selfOk = false; }
     }
     for (let i = 0; i < draft.imgs.length; i++) await setDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i)), { data: draft.imgs[i].show, updated: now });

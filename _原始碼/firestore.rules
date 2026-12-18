@@ -69,12 +69,12 @@ service cloud.firestore {
     }
 
     // ===== 報告島：章後延伸報告 =====
-    //   ext/{chap}                         這一章的報告場次 { order:{班級:[uid…]}, now: 正在報告的 uid, nowCls, lock: 截止收件 }，老師寫
+    //   ext/{chap}                         這一章的報告場次 { order:{班級:[uid…]}, now: 正在報告的 uid, nowCls, lock: 截止收件, due: 截止日 YYYY-MM-DD }，老師寫
     //   ext/{chap}/subs/{uid}              學生的選題與繳交（名單上的人都看得到，方便看展示）
     //   ext/{chap}/subs/{uid}/img/{0|1|2}  海報照片（壓縮過的 JPEG，base64）
     //   ext/{chap}/grades/{uid}            老師評分與評語；show == true 之後學生本人才看得到
     //   ext/{chap}/peer/{target}_{rater}   同學互評；只有台上那一位正在報告時才能寫；老師與寫的人看得到
-    //   ext/{chap}/self/{uid}              交海報時的自評（五件事各 1～3＋一句理由）＋ AI 用在哪裡 ai:{use,q,judge}；只有本人和老師看得到
+    //   ext/{chap}/self/{uid}              交海報時的自評（五件事各 1～3＋一句理由）＋ AI 用在哪裡 ai:{use,q,judge}＋最有／最沒把握 hi、lo＋出場單 prog:{guess,made,at}；只有本人和老師看得到
     function extDoc(chap) { return /databases/$(db)/documents/ext/$(chap); }
     function extOpen(chap) { return !exists(extDoc(chap)) || get(extDoc(chap)).data.get('lock', false) != true; }
     function myRoster() { return get(/databases/$(db)/documents/roster/$(myEmail())).data; }
@@ -82,7 +82,7 @@ service cloud.firestore {
     match /ext/{chap} {
       allow read: if rostered() || canView();
       allow create, update: if isTeacher() && chap.matches('g[789][ab]-[0-9]+')
-        && request.resource.data.keys().hasOnly(['order', 'now', 'nowCls', 'lock', 'updated']);
+        && request.resource.data.keys().hasOnly(['order', 'now', 'nowCls', 'lock', 'due', 'updated']);
       allow delete: if isTeacher();
 
       match /subs/{uid} {
@@ -125,14 +125,21 @@ service cloud.firestore {
       match /self/{uid} {
         allow read: if canView() || isOwner(uid);
         allow create, update: if isOwner(uid) && rostered() && extOpen(chap)
-          && request.resource.data.keys().hasOnly(['s', 'why', 'ai', 'updated'])
+          && request.resource.data.keys().hasOnly(['s', 'why', 'ai', 'hi', 'lo', 'prog', 'updated'])
           && request.resource.data.s is map && request.resource.data.s.keys().hasOnly(['r0', 'r1', 'r2', 'r3', 'r4'])
           && request.resource.data.why is map && request.resource.data.why.keys().hasOnly(['r0', 'r1', 'r2', 'r3', 'r4'])
           && (!('ai' in request.resource.data) || (
                request.resource.data.ai is map && request.resource.data.ai.keys().hasOnly(['use', 'q', 'judge'])
                && request.resource.data.ai.use is list && request.resource.data.ai.use.size() <= 7
                && request.resource.data.ai.q is string && request.resource.data.ai.q.size() <= 200
-               && request.resource.data.ai.judge is string && request.resource.data.ai.judge.size() <= 120));
+               && request.resource.data.ai.judge is string && request.resource.data.ai.judge.size() <= 120))
+          && (!('hi' in request.resource.data) || (request.resource.data.hi is string && request.resource.data.hi.size() <= 3))
+          && (!('lo' in request.resource.data) || (request.resource.data.lo is string && request.resource.data.lo.size() <= 3))
+          && (!('prog' in request.resource.data) || (
+               request.resource.data.prog is map && request.resource.data.prog.keys().hasOnly(['guess', 'made', 'at'])
+               && request.resource.data.prog.guess is string && request.resource.data.prog.guess.size() <= 120
+               && request.resource.data.prog.made is string && request.resource.data.prog.made.size() <= 300
+               && request.resource.data.prog.at is string && request.resource.data.prog.at.size() <= 40));
         allow delete: if (isOwner(uid) && extOpen(chap)) || isTeacher();
       }
 

@@ -24,6 +24,18 @@ export const AI_USE = [
   ["other", "其他"],
 ];
 export const AI_LABEL = Object.fromEntries(AI_USE);
+/* 延伸任務裡有要在課外做的步驟（訪問、試教、找人試玩、回家量測、實際做一次……） */
+const OUTSIDE_RE = /試教|試玩|試做|訪問|找一位|找五位|請同學|家人|家裡|實際做|實測|推推看|調音|實地/;
+export function needsOutside(q) { return OUTSIDE_RE.test((q.s || []).join(" ") + " " + (q.show || "")); }
+/* 截止日 "2026-12-30" → "12/30（三）" */
+export function fmtDue(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return "";
+  const t = new Date(+m[1], +m[2] - 1, +m[3]);
+  return (+m[2]) + "/" + (+m[3]) + "（" + "日一二三四五六"[t.getDay()] + "）";
+}
+export function pastDue(d) { return !!d && new Date().toISOString().slice(0, 10) > d; }
+/* 自評文件裡真的有五項打分（只交了出場單的不算） */
+export function hasSelf(se) { return !!(se && se.s && Object.keys(se.s).length); }
 /* 一段文字說明這份自評裡的 AI 申報；沒有申報（舊資料）回傳空字串 */
 export function aiText(ai) {
   if (!ai || !Array.isArray(ai.use) || !ai.use.length) return "";

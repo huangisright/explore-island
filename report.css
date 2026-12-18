@@ -121,3 +121,21 @@ table.cmp th,table.cmp td.lvl{white-space:nowrap}
 .guide .aiguide{border-top:1.5px dashed var(--edge);margin-top:12px;padding-top:8px}
 .guide .aiguide ol{margin:4px 0 6px;padding-left:1.4em}
 .guide .aiguide li{margin:3px 0}
+
+.due{margin:0 0 10px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--sand);display:inline-block}
+.due.late{border-color:var(--orange)}
+.q .outside{display:inline-block;margin-left:6px;font-size:12.5px;padding:1px 8px;border:1.5px dashed var(--orange);border-radius:999px;color:var(--ink-2);vertical-align:2px}
+.sketch2 .preview{margin-top:8px;font-size:14.5px;color:var(--ink-2)}
+.sketch2 .preview ol{margin:4px 0 0;padding-left:1.4em}
+.prog{margin:12px 0 4px;padding:10px 12px;border:1.5px dashed var(--edge);border-radius:8px}
+.prog.miss{border-color:var(--orange)}
+.prog label{display:block;font-size:14px;margin:8px 0 2px;color:var(--ink-2)}
+.prog textarea{width:100%;font-size:15px;padding:6px 9px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;min-height:3.2em}
+details.prog p{margin:4px 0}
+.selfev .hilo{margin:8px 0 4px}
+.selfev .hilo.miss .hl select,.selfev .hilo.miss .hl input{border-color:var(--orange)}
+.selfev .hl{display:grid;grid-template-columns:5.5em minmax(8em,12em) 1fr;gap:6px;align-items:center;margin:5px 0}
+@media (max-width:620px){.selfev .hl{grid-template-columns:5.5em 1fr}.selfev .hl input{grid-column:1/-1}}
+.selfev .hl select,.selfev .hl input{font-size:15px;padding:5px 8px;border:1.5px solid var(--edge);border-radius:6px;background:#fff}
+.tag{display:inline-block;font-size:12px;padding:0 6px;margin-right:5px;border-radius:4px;background:#dfeedd;color:var(--ink)}
+.tag.lo{background:#f9e0c8}
