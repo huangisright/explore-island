@@ -34,7 +34,9 @@ export function fmtDue(d) {
   return (+m[2]) + "/" + (+m[3]) + "（" + "日一二三四五六"[t.getDay()] + "）";
 }
 export function pastDue(d) { return !!d && new Date().toISOString().slice(0, 10) > d; }
-/* 自評文件裡真的有五項打分（只交了出場單的不算） */
+/* 進度紀錄：每交一次就多一筆 { guess, made, at } */
+export function progList(se) { return se && Array.isArray(se.progs) ? se.progs : []; }
+/* 自評文件裡真的有五項打分（只交了進度紀錄的不算） */
 export function hasSelf(se) { return !!(se && se.s && Object.keys(se.s).length); }
 /* 一段文字說明這份自評裡的 AI 申報；沒有申報（舊資料）回傳空字串 */
 export function aiText(ai) {
