@@ -117,3 +117,7 @@ table.cmp th,table.cmp td.lvl{white-space:nowrap}
 .selfev .aiopts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
 .selfev .aimore label{display:block;font-size:14px;margin:8px 0 2px;color:var(--ink-2)}
 .selfev .aimore input{font-size:15px;padding:5px 9px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;width:100%}
+
+.guide .aiguide{border-top:1.5px dashed var(--edge);margin-top:12px;padding-top:8px}
+.guide .aiguide ol{margin:4px 0 6px;padding-left:1.4em}
+.guide .aiguide li{margin:3px 0}

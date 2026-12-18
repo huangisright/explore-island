@@ -18,7 +18,7 @@
 </header>
 <div class="steps">
   <div><b>1. 選題</b><p>先選章，再從六題裡挑一題。同一題可以好幾個人選。</p></div>
-  <div><b>2. 做海報</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></div>
+  <div><b>2. 做海報</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。可以用 AI，但要照下面的三條規矩。</p></div>
   <div><b>3. 交上來</b><p>拍一張海報照片或上傳圖檔，也可以附 Canva／雲端連結；交之前先用五件事替自己打分數，也說明 AI 用在哪裡。截止前都能改。</p></div>
   <div><b>4. 上台</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
 </div>
@@ -86,7 +86,12 @@ $("guide").innerHTML = '<div class="gcols"><div><h3>一頁海報一定要有</h3
   '</ol><p class="muted">另外，每一題都有自己的「報告裡要有」，選題之後會列在「我的報告」裡。</p></div>' +
   '<div><h3>老師評分看五件事 <span class="muted">（每項 1～3：待加強／做到／很好）</span></h3><table class="rub"><thead><tr><th></th><th>做到</th><th>很好</th></tr></thead><tbody>' +
   RUBRIC.map((r, i) => "<tr><th>" + esc(r) + "</th><td>" + esc(RUBRIC_DESC[i][0]) + "</td><td>" + esc(RUBRIC_DESC[i][1]) + "</td></tr>").join("") +
-  '</tbody></table><p class="muted">上台時，台下同學會給 1～3 顆星：聽得懂／有說服力／讓我學到新東西。</p></div></div>';
+  '</tbody></table><p class="muted">上台時，台下同學會給 1～3 顆星：聽得懂／有說服力／讓我學到新東西。</p></div></div>' +
+  '<div class="aiguide"><h3>可以用 AI，照這三條規矩</h3><ol>' +
+  '<li><b>先自己做，再問 AI。</b>延伸任務的計算、實驗、查資料，自己先做過一遍；卡住了再問。</li>' +
+  '<li><b>拿它來挑錯，不拿它要答案。</b>好的問法：「我的結論是……，幫我找反例」「這一步哪裡不對？」。不好的問法：「這題的答案是什麼」「幫我寫一張海報」。AI 也會說錯，抓到它說錯或說得太滿的地方，可以寫進海報。</li>' +
+  '<li><b>邊用邊留紀錄。</b>交件時要勾「AI 用在哪裡」；用了的話，要貼上你問它最關鍵的一個問題，並寫你怎麼判斷它的回答對不對。所以問的時候就把問題存下來。</li>' +
+  '</ol><p class="muted">上台時老師會請你換一組數字現場算，或蓋起海報講最關鍵的那一步。看過 AI 的解釋不等於自己會了，這時候就看得出來。</p></div>';
 
 /* ---------- 章 ---------- */
 function drawSems() {
@@ -173,7 +178,8 @@ function mineCard(c, m, lock) {
     (m.done ? '<span class="pill ok">✓ 已交　' + esc(fmtTime(m.doneAt)) + "</span>" : '<span class="pill no">還沒交</span>') + "</div>" +
     '<p style="margin:6px 0"><span class="dir pill b">' + esc(x.k) + "</span>　" + rich(x.t) + "</p>" +
     '<div class="need" style="margin:6px 0 4px"><b>這一題的報告裡要有</b>　' + rich(x.show) + "</div>" +
-    '<details class="more"><summary>延伸任務（可以照這幾步做）</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + "</ol></details>";
+    '<details class="more"><summary>延伸任務（可以照這幾步做）</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + "</ol></details>" +
+    (m.done || lock ? "" : '<p class="muted" style="margin:6px 0 0">要用 AI 的話：先自己做過再問、拿它來挑錯，並把你問的問題存下來，交件時要貼上（規矩見上方）。</p>');
   if (lock) {
     h += '<p class="warn">老師已經截止收件，內容不能再改。</p>';
     if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
@@ -276,7 +282,7 @@ function selfForm() {
 function aiForm(ai) {
   const used = ai.use.length && !ai.use.includes("no");
   return '<div class="aiuse" id="aiuse"><b>AI 用在哪裡</b>' +
-    '<p class="muted" style="margin:2px 0 6px">可以用 AI，但先把延伸任務自己做過一遍再問；最好拿它來挑錯、找反例，而不是要答案。上台時老師會請你換一組數字現場算，或蓋起海報講最關鍵的一步。只有你和老師看得到。</p>' +
+    '<p class="muted" style="margin:2px 0 6px">照實勾就好：誠實說清楚怎麼用，比用不用更重要。只有你和老師看得到。</p>' +
     '<div class="aiopts">' + AI_USE.map(([k, t]) => '<label><input type="checkbox" data-k="' + k + '"' + (ai.use.includes(k) ? " checked" : "") + "> " + esc(t) + "</label>").join("") + "</div>" +
     '<div class="aimore"' + (used ? "" : " hidden") + '>' +
     '<label>你問 AI 最關鍵的一個問題（照你打的貼上）</label><input class="aiq" maxlength="200" value="' + esc(ai.q || "") + '">' +
