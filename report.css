@@ -111,3 +111,9 @@ table.cmp thead th{font-size:13px;color:var(--ink-3);font-weight:600}
 table.cmp td.why{font-size:13.5px;color:var(--ink-2)}
 table.cmp tr.diff td.lvl{color:var(--orange);font-weight:700}
 table.cmp th,table.cmp td.lvl{white-space:nowrap}
+
+.selfev .aiuse{margin:14px 0 4px;padding:10px 12px;border:1.5px dashed var(--edge);border-radius:8px}
+.selfev .aiuse.miss{border-color:var(--orange)}
+.selfev .aiopts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
+.selfev .aimore label{display:block;font-size:14px;margin:8px 0 2px;color:var(--ink-2)}
+.selfev .aimore input{font-size:15px;padding:5px 9px;border:1.5px solid var(--edge);border-radius:6px;background:#fff;width:100%}

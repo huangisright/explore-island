@@ -13,6 +13,23 @@ export const DIR_NOTE = {
 /* 老師評分：批改看五件事，每項 1～3 */
 export const RUBRIC = ["接得回這一章", "推得比這一章遠", "推理站得住", "結論有界線", "別人看得懂"];
 export const LEVEL = { 1: "待加強", 2: "做到", 3: "很好" };
+/* 交海報時的「AI 用在哪裡」：no 跟其他選項互斥 */
+export const AI_USE = [
+  ["no", "沒有用 AI"],
+  ["find", "查資料、找背景"],
+  ["explain", "看不懂時請它解釋"],
+  ["critic", "請它挑錯、找反例"],
+  ["check", "請它檢查我的計算"],
+  ["write", "請它幫忙寫或改海報上的字"],
+  ["other", "其他"],
+];
+export const AI_LABEL = Object.fromEntries(AI_USE);
+/* 一段文字說明這份自評裡的 AI 申報；沒有申報（舊資料）回傳空字串 */
+export function aiText(ai) {
+  if (!ai || !Array.isArray(ai.use) || !ai.use.length) return "";
+  if (ai.use.includes("no")) return "沒有用 AI";
+  return ai.use.map(k => AI_LABEL[k] || k).join("、") + (ai.q ? "｜問了：" + ai.q : "") + (ai.judge ? "｜怎麼判斷：" + ai.judge : "");
+}
 /* 每一項「做到」與「很好」長什麼樣子（學生在一線之外看得到，老師評分時也看得到） */
 export const RUBRIC_DESC = [
   ["說得出這題用到這一章的哪個觀念", "把這一章的觀念當工具，一路用到結論"],
