@@ -34,10 +34,10 @@ export function fmtDue(d) {
   return (+m[2]) + "/" + (+m[3]) + "（" + "日一二三四五六"[t.getDay()] + "）";
 }
 export function pastDue(d) { return !!d && new Date().toISOString().slice(0, 10) > d; }
-/* 進度紀錄：每交一次就多一筆 { guess, made, at } */
-export function progList(se) { return se && Array.isArray(se.progs) ? se.progs : []; }
-/* 自評文件裡真的有五項打分（只交了進度紀錄的不算） */
-export function hasSelf(se) { return !!(se && se.s && Object.keys(se.s).length); }
+/* 進度紀錄：每交一次就多一筆 { guess, made, at }；draft:true 是寫到一半自動存的，不算交 */
+export function progList(se) { return se && Array.isArray(se.progs) ? se.progs.filter(p => !p.draft) : []; }
+/* 自評文件裡真的有五項打分（只交了進度紀錄、或自評填到一半自動存的，都不算） */
+export function hasSelf(se) { return !!(se && se.s && RUBRIC.every((r, i) => se.s["r" + i])); }
 /* 一段文字說明這份自評裡的 AI 申報；沒有申報（舊資料）回傳空字串 */
 export function aiText(ai) {
   if (!ai || !Array.isArray(ai.use) || !ai.use.length) return "";

@@ -7,23 +7,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="report.css?v=20261218d">
+<link rel="stylesheet" href="report-page.css?v=20261221a">
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="back" href="index.html">← 回地圖</a>
-  <a class="navr" href="report-show.html">展示廳 →</a>
+  <nav><a href="index.html">← 回地圖</a><a href="report-show.html">展示廳 →</a></nav>
   <h1>一線之外</h1>
   <p class="say">一章上完，從那一章的六題裡選一題，做一頁海報，上台說給大家聽。</p>
 </header>
-<div class="steps">
-  <div><b>1. 選題、動手（第一節）</b><p>先選章，再挑一題，照延伸任務開始算、查、試。下課前交「今天的進度」：目前猜的結論，加一樣自己做出來的東西。之後每節下課前都交一次，每次都會留下來。</p></div>
-  <div><b>2. 做海報（第二節）</b><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。可以用 AI，但要照下面的三條規矩。</p></div>
-  <div><b>3. 交上來（第二節）</b><p>拍一張海報照片或上傳圖檔，也可以附 Canva／雲端連結；交之前用五件事替自己打分數，也說明 AI 用在哪裡。截止前都能改。</p></div>
-  <div><b>4. 上台（第三節）</b><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></div>
-</div>
-<section class="sketch guide" id="guide"></section>
 <div id="main"></div>
+<div id="resume"></div>
+<ol class="line">
+  <li><i></i><b>選題、動手</b><em>第一節</em><p>先選章，再挑一題，照延伸任務開始算、查、試。每節下課前交一次「今天的進度」。</p></li>
+  <li><i></i><b>做海報</b><em>第二節</em><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></li>
+  <li><i></i><b>交出去</b><em>第二節</em><p>拍照上傳或附連結，替自己打分數，說明 AI 用在哪裡。寫到一半會自動存檔，截止前都能改。</p></li>
+  <li class="sun"><i></i><b>上台</b><em>第三節</em><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></li>
+</ol>
+<section class="guide" id="guide"></section>
 <div class="semtabs" id="sems"></div>
 <div class="chaps" id="chaps"></div>
 <div id="ch"></div>
@@ -34,16 +35,18 @@
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, emailOf, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
-import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, needsOutside, fmtDue, pastDue, hasSelf, progList, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload } from "./report-lib.js?v=20261218d";
+import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, needsOutside, fmtDue, pastDue, hasSelf, progList, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload } from "./report-lib.js?v=20261221a";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const bar = authBar($("main"));
 let user = null, me = null, staff = "", mine = {}, sem = "", chap = "", counts = null, names = {}, ext = {}, grade = null, unsub = null;
+let badLoad = {};          // 讀取失敗的章：不准寫，免得把雲端的內容蓋成空白
 let selfEv = null;        // 這一章存好的自評 { s:{r0..r4}, why:{r0..r4} }
 let draft = null;          // 這一章正在編輯的內容 { concl, link, imgs:[{show, thumb, full, fresh}], self:{s, why}, dirty }
-let busy = false, msg = "";
+let busy = false, missOpen = false, note = "";
+let save = "idle", saveAt = "", timer = null, chain = Promise.resolve();   // 存檔狀態與排隊（同一時間只寫一次雲端）
 
 /* ---------- 登入 ---------- */
 function paintBar() {
@@ -58,11 +61,11 @@ function paintBar() {
     bar.querySelector("button").onclick = () => logout();
   } else {
     bar.innerHTML = '<span><b>' + esc(me.name) + '</b>（' + esc(me.cls) + ' 班 ' + esc(me.seat) + ' 號）</span><button>登出</button>';
-    bar.querySelector("button").onclick = () => logout();
+    bar.querySelector("button").onclick = async () => { await settle(); logout(); };
   }
 }
 onAuthStateChanged(auth, async u => {
-  user = u; me = null; staff = ""; mine = {}; draft = null; grade = null;
+  user = u; me = null; staff = ""; mine = {}; badLoad = {}; draft = null; grade = null; drawResume();
   if (!u) { paintBar(); drawChaps(); openChap(chap, true); return; }
   bar.innerHTML = "<span>確認名單中…</span>";
   let r = await rosterOf(u);
@@ -75,23 +78,31 @@ onAuthStateChanged(auth, async u => {
   me = r;
   paintBar();
   if (me) {
-    const got = await Promise.all(CH.map(c => getDoc(doc(db, "ext", c.id, "subs", u.uid)).then(d => d.exists() ? d.data() : null).catch(() => null)));
+    const got = await Promise.all(CH.map(c => getDoc(doc(db, "ext", c.id, "subs", u.uid)).then(d => d.exists() ? d.data() : null).catch(() => { badLoad[c.id] = true; return null; })));
     CH.forEach((c, i) => { if (got[i]) mine[c.id] = got[i]; });
   }
-  drawChaps(); openChap(chap, true);
+  drawChaps(); drawResume(); openChap(chap, true);
 });
 
 /* ---------- 海報要有什麼、老師看什麼 ---------- */
-$("guide").innerHTML = '<div class="gcols"><div><h3>一頁海報一定要有</h3><ol>' + POSTER_MUST.map(t => "<li>" + esc(t) + "</li>").join("") +
-  '</ol><p class="muted">另外，每一題都有自己的「報告裡要有」，選題之後會列在「我的報告」裡。</p></div>' +
-  '<div><h3>老師評分看五件事 <span class="muted">（每項 1～3：待加強／做到／很好）</span></h3><table class="rub"><thead><tr><th></th><th>做到</th><th>很好</th></tr></thead><tbody>' +
-  RUBRIC.map((r, i) => "<tr><th>" + esc(r) + "</th><td>" + esc(RUBRIC_DESC[i][0]) + "</td><td>" + esc(RUBRIC_DESC[i][1]) + "</td></tr>").join("") +
-  '</tbody></table><p class="muted">上台時，台下同學會給 1～3 顆星：聽得懂／有說服力／讓我學到新東西。</p></div></div>' +
-  '<div class="aiguide"><h3>可以用 AI，照這三條規矩</h3><ol>' +
-  '<li><b>先自己做，再問 AI。</b>延伸任務的計算、實驗、查資料，自己先做過一遍；卡住了再問。</li>' +
-  '<li><b>拿它來挑錯，不拿它要答案。</b>好的問法：「我的結論是……，幫我找反例」「這一步哪裡不對？」。不好的問法：「這題的答案是什麼」「幫我寫一張海報」。AI 也會說錯，抓到它說錯或說得太滿的地方，可以寫進海報。</li>' +
-  '<li><b>邊用邊留紀錄。</b>交件時要勾「AI 用在哪裡」；用了的話，要貼上你問它最關鍵的一個問題，並寫你怎麼判斷它的回答對不對。所以問的時候就把問題存下來。</li>' +
-  '</ol><p class="muted">上台時老師會請你換一組數字現場算，或蓋起海報講最關鍵的那一步。看過 AI 的解釋不等於自己會了，這時候就看得出來。</p></div>';
+$("guide").innerHTML = '<div><h3>一頁海報一定要有</h3><ol>' + POSTER_MUST.map(t => "<li>" + esc(t) + "</li>").join("") +
+  '</ol><p class="muted">每一題另外有自己的「報告裡要有」，選題之後會列出來。</p></div>' +
+  '<div><h3>老師評分看五件事</h3><ul class="five">' + RUBRIC.map(r => "<li>" + esc(r) + "</li>").join("") + '</ul><p class="muted">每項 1～3：待加強／做到／很好</p>' +
+  '<details class="more"><summary>怎樣算「做到」、怎樣算「很好」</summary><dl>' +
+  RUBRIC.map((r, i) => "<dt>" + esc(r) + "</dt><dd><b>做到</b>　" + esc(RUBRIC_DESC[i][0]) + "</dd><dd><b>很好</b>　" + esc(RUBRIC_DESC[i][1]) + "</dd>").join("") +
+  '</dl><p class="muted">上台時，台下同學會給 1～3 顆星：聽得懂／有說服力／讓我學到新東西。</p></details></div>' +
+  '<div><h3>可以用 AI，照這三條規矩</h3><ol>' +
+  '<li><b>先自己做，再問 AI。</b>計算、實驗、查資料先做過一遍，卡住了再問。</li>' +
+  '<li><b>拿它來挑錯，不拿它要答案。</b></li>' +
+  '<li><b>邊用邊留紀錄。</b>交件時要貼上問它最關鍵的一個問題，並寫怎麼判斷它對不對。</li></ol>' +
+  '<details class="more"><summary>怎麼問才是好問法、上台會怎麼問</summary><p>好的問法：「我的結論是……，幫我找反例」「這一步哪裡不對？」。不好的問法：「這題的答案是什麼」「幫我寫一張海報」。AI 也會說錯，抓到它說錯或說得太滿的地方，可以寫進海報。</p>' +
+  '<p>上台時老師會請你換一組數字現場算，或蓋起海報講最關鍵的那一步。看過 AI 的解釋不等於自己會了，這時候就看得出來。</p></details></div>';
+
+/* ---------- 還沒交的，一進來就看得到 ---------- */
+function drawResume() {
+  const l = me ? CH.filter(c => mine[c.id] && !mine[c.id].done && c.id !== chap) : [];
+  $("resume").innerHTML = l.map(c => '<a class="resume" href="#' + c.id + '"><span><b>還沒交：' + esc(c.code) + "《" + esc(c.title) + "》</b><small>" + esc(mine[c.id].title) + '</small></span><span class="go">繼續寫 →</span></a>').join("");
+}
 
 /* ---------- 章 ---------- */
 function drawSems() {
@@ -102,50 +113,78 @@ function drawSems() {
 function drawChaps() {
   $("chaps").innerHTML = CH.filter(c => c.sem === sem).map(c => {
     const m = mine[c.id];
-    const st = !m ? "" : m.done ? '<span class="st done">✓ 已交</span>' : '<span class="st pick">已選題，還沒交</span>';
+    const st = !m ? "" : m.done ? '<span class="st done">✓ 已交</span>' : '<span class="st pick">寫到一半，還沒交</span>';
     return '<button data-c="' + c.id + '"' + (c.id === chap ? ' class="on"' : "") + '><span class="muted">' + esc(c.code) + "　" + esc(c.name) + "</span><b>《" + esc(c.title) + "》</b>" + st + "</button>";
   }).join("");
   $("chaps").querySelectorAll("button").forEach(b => b.onclick = () => { location.hash = b.dataset.c; });
 }
-window.addEventListener("hashchange", () => openChap(location.hash.slice(1)));
+window.addEventListener("hashchange", async () => { await openChap(location.hash.slice(1)); if (mine[chap]) $("mine")?.scrollIntoView({ block: "start" }); });
 
 async function openChap(id, keep) {
   const c = chapById(id);
   if (!c) { chap = ""; $("ch").innerHTML = '<p class="muted" style="text-align:center">選一章，就會看到這一章的六題。</p>'; return; }
-  if (draft && draft.dirty && chap !== id && !confirm("這一章還有沒送出的修改，確定要離開嗎？")) { location.hash = chap; return; }
+  if (draft && draft.dirty && chap !== id) {
+    if (mine[chap] && mine[chap].done && draft.imgs.some(im => !im.cloud) && !confirm("新換的照片還沒更新上去，離開的話要重選照片。確定要離開嗎？")) { location.hash = chap; return; }
+    flush();
+  }
   const changed = chap !== id;
   chap = id; if (c.sem !== sem) { sem = c.sem; drawSems(); }
-  drawChaps();
-  if (changed || !keep) { draft = null; grade = null; counts = null; selfEv = null; }
+  drawChaps(); drawResume();
+  if (changed || !keep) { save = "idle"; note = ""; missOpen = false; draft = null; grade = null; counts = null; selfEv = null; }
   if (unsub) { unsub(); unsub = null; }
   ext = {};
   if (me || staff) {
-    unsub = onSnapshot(doc(db, "ext", id), d => { ext = d.exists() ? d.data() : {}; drawChap(); }, () => {});
+    unsub = onSnapshot(doc(db, "ext", id), d => {
+      const was = JSON.stringify(ext); ext = d.exists() ? d.data() : {};
+      if (JSON.stringify(ext) !== was || !$("ch").firstChild) drawChap();   // 沒變就不重畫，免得打字打到一半游標跳掉
+    }, () => {});
     try {
       const s = await getDocs(collection(db, "ext", id, "subs"));
       counts = [0, 0, 0, 0, 0, 0]; names = {};
       s.forEach(d => { const x = d.data(); counts[x.q] = (counts[x.q] || 0) + 1; names[d.id] = x.name; });
     } catch (e) { counts = null; }
   }
-  if (me && !draft) await loadDraft();
+  if (me && !draft) await loadDraft(id);
+  if (chap !== id) return;
   if (me && mine[id]) { try { const g = await getDoc(doc(db, "ext", id, "grades", user.uid)); grade = g.exists() ? g.data() : null; } catch (e) { grade = null; } }
   if (chap === id) drawChap();
 }
 
-async function loadDraft() {
-  const m = mine[chap];
-  draft = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, hi: "", lo: "", ai: { use: [], q: "", judge: "" } }, dirty: false };
-  selfEv = null;
-  if (m) { try { const d = await getDoc(selfRef()); if (d.exists()) selfEv = d.data(); } catch (e) {} }
-  if (selfEv) draft.self = { s: { ...(selfEv.s || {}) }, why: { ...(selfEv.why || {}) }, hi: selfEv.hi || "", lo: selfEv.lo || "", ai: { use: [...((selfEv.ai && selfEv.ai.use) || [])], q: (selfEv.ai && selfEv.ai.q) || "", judge: (selfEv.ai && selfEv.ai.judge) || "" } };
+const LK = (id, u) => "ext-draft:" + u.uid + ":" + id;
+const readLocal = id => { try { return JSON.parse(localStorage.getItem(LK(id, user))); } catch (e) { return null; } };
+const dropLocal = (id, u) => { try { localStorage.removeItem(LK(id, u)); } catch (e) {} };
+async function loadDraft(id) {
+  const u = user, m = mine[id];
+  await Promise.race([chain, new Promise(r => setTimeout(r, 3000))]);
+  const D = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, hi: "", lo: "", ai: { use: [], q: "", judge: "" } }, progs: [], pgg: null, pgm: "", dirty: false, rev: 0, bad: !!badLoad[id] };
+  let se = null;
+  if (m) { try { const d = await getDoc(selfRef(id, u)); if (d.exists()) se = d.data(); } catch (e) { D.bad = true; } }
+  if (se) {
+    const ai = se.ai || {};
+    D.self = { s: { ...(se.s || {}) }, why: { ...(se.why || {}) }, hi: se.hi || "", lo: se.lo || "", ai: { use: [...(ai.use || [])], q: ai.q || "", judge: ai.judge || "" } };
+    D.progs = progList(se);
+    const pd = (se.progs || []).find(p => p.draft); if (pd) { D.pgg = pd.guess; D.pgm = pd.made; }
+  }
   if (m && m.n) {
     for (let i = 0; i < m.n; i++) {
-      try { const d = await getDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))); if (d.exists()) draft.imgs.push({ show: d.data().data, thumb: i === 0 ? m.thumb : "", fresh: false }); }
-      catch (e) {}
+      try { const d = await getDoc(doc(db, "ext", id, "subs", u.uid, "img", String(i))); if (d.exists()) D.imgs.push({ show: d.data().data, thumb: i === 0 ? m.thumb : "", cloud: true }); }
+      catch (e) { D.bad = true; }
     }
   }
+  if (chap !== id || user !== u) return;
+  /* 這台裝置上有比雲端新的內容（上次沒存完就關掉）：拿回來 */
+  const L = m && !D.bad ? readLocal(id) : null;
+  if (L && L.at > [m.updated || "", (se && se.updated) || ""].sort()[1]) {
+    Object.assign(D, { concl: L.concl, link: L.link, self: L.self, pgg: L.pgg, pgm: L.pgm });
+    note = "上次沒存完的內容已經拿回來了";
+    D.dirty = true;
+  }
+  selfEv = se; draft = D;
+  if (D.dirty) { if (m.done) save = "edited"; else { save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 400); } }
+  else if (m && !m.done) { save = "saved"; saveAt = m.updated; }
 }
 
+let othersOpen = false;
 function drawChap() {
   const c = chapById(chap); if (!c) return;
   const m = me ? mine[chap] : null, lock = !!ext.lock;
@@ -158,6 +197,7 @@ function drawChap() {
   if (ext.due && !lock) h += '<p class="due' + (pastDue(ext.due) ? " late" : "") + '">這一章 <b>' + esc(fmtDue(ext.due)) + "</b> 截止收件" + (pastDue(ext.due) ? "（已經過了，趕快交）" : "") + "</p>";
   if (me) h += draft ? mineCard(c, m, lock) : '<div class="sketch2 muted">載入中…</div>';
   if (grade) h += gradeCard(grade, hasSelf(selfEv) ? selfEv : null);
+  if (m) h += '<details class="others"' + (othersOpen ? " open" : "") + '><summary>看這一章的六題，或改選別題</summary>';
   h += '<div class="qs">' + c.qs.map((x, i) => {
     const pickBtn = me && !lock ? (m && m.q === i ? '<span class="pill ok">✓ 我選的題</span>' : '<button class="ghost" data-q="' + i + '">選這題</button>') : "";
     const n = counts ? counts[i] || 0 : null;
@@ -166,110 +206,175 @@ function drawChap() {
       '<div class="lbl">從這一章出發</div><p>' + rich(x.c) + "</p>" +
       '<details class="more"><summary>延伸任務與報告裡要有</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + '</ol><div class="need"><b>報告裡要有</b>　' + rich(x.show) + "</div></details>" +
       '<div class="act">' + pickBtn + (n !== null ? '<span class="cnt">' + (n ? "已有 " + n + " 人選" : "還沒有人選") + "</span>" : "") + "</div></article>";
-  }).join("") + "</div>";
+  }).join("") + "</div>" + (m ? "</details>" : "");
+  const f = document.activeElement, fid = f && f.id && $("ch").contains(f) ? f.id : "", sel = fid ? [f.selectionStart, f.selectionEnd] : null;
   $("ch").innerHTML = h;
+  if (fid && $(fid)) { $(fid).focus({ preventScroll: true }); try { $(fid).setSelectionRange(sel[0], sel[1]); } catch (e) {} }
   $("ch").querySelectorAll("button[data-q]").forEach(b => b.onclick = () => pickQ(+b.dataset.q));
+  const ot = $("ch").querySelector(".others"); if (ot) ot.ontoggle = () => { othersOpen = ot.open; };
   if (draft) wireMine(c, m, lock);
 }
 
 /* ---------- 我的報告 ---------- */
-function mineCard(c, m, lock) {
-  if (!m) return '<div class="sketch2"><b>我的報告</b>　<span class="muted">' + (lock ? "老師已經截止收件。" : "從下面六題選一題，按「選這題」。") + "</span>" +
-    (lock ? "" : '<div class="preview"><span>選了題以後，這裡要交：</span><ol><li>今天的進度（每節下課前）：目前猜的結論＋這節課自己做出來的東西</li><li>一句話的結論</li><li>海報照片一張（或附連結）</li><li>五件事自評，加最有把握、最沒把握各一句理由</li><li>AI 用在哪裡</li></ol></div>') + "</div>";
-  const x = c.qs[m.q];
-  let h = '<div class="sketch2" id="mine"><div class="row" style="justify-content:space-between"><b style="font-size:18px">我的報告</b>' +
-    (m.done ? '<span class="pill ok">✓ 已交　' + esc(fmtTime(m.doneAt)) + "</span>" : '<span class="pill no">還沒交</span>') + "</div>" +
-    '<p style="margin:6px 0"><span class="dir pill b">' + esc(x.k) + "</span>　" + rich(x.t) + "</p>" +
-    '<div class="need" style="margin:6px 0 4px"><b>這一題的報告裡要有</b>　' + rich(x.show) + "</div>" +
-    '<details class="more"><summary>延伸任務（可以照這幾步做）</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + "</ol></details>" +
-    (m.done || lock ? "" : '<p class="muted" style="margin:6px 0 0">要用 AI 的話：先自己做過再問、拿它來挑錯，並把你問的問題存下來，交件時要貼上（規矩見上方）。</p>');
-  if (lock) {
-    h += '<p class="warn">老師已經截止收件，內容不能再改。</p>';
-    if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
-    h += '<div class="imgs">' + draft.imgs.map(im => '<figure><img src="' + im.show + '" alt=""></figure>').join("") + "</div>";
-    if (m.link) h += '<p><a href="' + esc(m.link) + '" target="_blank" rel="noopener">海報連結 →</a></p>';
-    if (hasSelf(selfEv) && !grade) h += selfTable(selfEv);
-    return h + "</div>";
+const httpsOk = t => /^https:\/\/\S+$/.test(t);
+/* 還差什麼才能交：[區塊, 說明] */
+function missing() {
+  const D = draft, sv = D.self, ai = sv.ai, out = [];
+  if (!D.concl.trim()) out.push(["poster", "一句話的結論"]);
+  if (D.link.trim() && !httpsOk(D.link.trim())) out.push(["poster", "海報連結要以 https:// 開頭"]);
+  else if (!D.imgs.length && !D.link.trim()) out.push(["poster", "海報：照片一張，或附一個連結"]);
+  const n = RUBRIC.filter((r, i) => !sv.s["r" + i]).length;
+  if (n) out.push(["self", "自評還有 " + n + " 項沒選"]);
+  if (!sv.hi || !String(sv.why[sv.hi] || "").trim()) out.push(["self", "「最有把握」選一項，寫一句為什麼"]);
+  if (!sv.lo || !String(sv.why[sv.lo] || "").trim()) out.push(["self", "「最沒把握」選一項，寫一句為什麼"]);
+  if (sv.hi && sv.hi === sv.lo) out.push(["self", "「最有把握」和「最沒把握」要選不同的兩項"]);
+  if (!ai.use.length) out.push(["ai", "「AI 用在哪裡」要勾（沒用也要勾「沒有用 AI」）"]);
+  else if (!ai.use.includes("no")) {
+    if (!ai.q.trim()) out.push(["ai", "貼上問 AI 最關鍵的一個問題"]);
+    if (!ai.judge.trim()) out.push(["ai", "寫怎麼判斷 AI 的回答對不對"]);
   }
-  h += progForm(m);
-  h += '<div class="field"><label for="fc">一句話的結論 <span class="muted">（海報上最顯眼的那一句，120 字以內）</span></label><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
-    '<div class="field"><label>海報照片 <span class="muted">（一張就好：拍清楚、整張海報入鏡）</span></label><div class="imgs" id="imgs">' +
-    draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="第 ' + (i + 1) + ' 張"><button data-del="' + i + '" title="拿掉這張">✕</button></figure>').join("") +
-    (draft.imgs.length < 1 ? '<div class="add" id="add">＋ 拍照或選圖檔</div>' : "") + "</div></div>" +
-    '<div class="field"><label for="fl">海報連結 <span class="muted">（選填：Canva、Google 簡報、雲端硬碟的分享連結）</span></label><input type="url" id="fl" placeholder="https://" value="' + esc(draft.link) + '"></div>' +
-    selfForm() +
-    '<details class="more chk"><summary>送出前，自己對一次</summary><ul>' +
-      POSTER_MUST.map(t => "<li><label><input type=\"checkbox\"> " + esc(t) + "</label></li>").join("") +
-      '<li><label><input type="checkbox"> 這一題的「報告裡要有」都放進去了</label></li></ul></details>' +
-    '<div class="row"><button class="p" id="send"' + (busy ? " disabled" : "") + ">" + (m.done ? "更新繳交內容" : "送出") + '</button><button class="ghost" id="drop">取消選題</button><span id="msg" class="muted">' + esc(msg) + "</span></div>";
-  return h + "</div>";
+  return out;
 }
+function mineCard(c, m, lock) {
+  if (!m) return lock ? '<p class="note">老師已經截止收件。</p>' : '<p class="note"><b>從下面六題選一題，按「選這題」。</b>選好之後會出現一張可以慢慢寫的報告單，寫到一半會自動存檔。</p>';
+  const x = c.qs[m.q];
+  const topic = '<header class="topic"><div class="row"><span class="pill b">' + esc(x.k) + "</span>" +
+    (m.done ? '<span class="pill ok">✓ 已經交出去了　' + esc(fmtTime(m.doneAt)) + "</span>" : '<span class="pill no">還沒交出去</span>') + "</div>" +
+    "<h3>" + rich(x.t) + '</h3><p class="need"><b>這一題的報告裡要有</b>' + rich(x.show) + "</p>" +
+    '<details class="more"><summary>延伸任務（可以照這幾步做）</summary><ol>' + x.s.map(t => "<li>" + rich(t) + "</li>").join("") + "</ol></details></header>";
+  if (lock) {
+    let h = '<section class="work locked" id="mine">' + topic + '<div class="sec"><p class="warn">老師已經截止收件，內容不能再改。</p>';
+    if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
+    h += '<div class="imgs">' + draft.imgs.map(im => '<figure><img src="' + im.show + '" alt="海報照片"></figure>').join("") + "</div>";
+    if (httpsOk(m.link || "")) h += '<p><a href="' + esc(m.link) + '" target="_blank" rel="noopener">海報連結 →</a></p>';
+    if (hasSelf(selfEv) && !grade) h += selfTable(selfEv);
+    return h + "</div></section>";
+  }
+  if (draft.bad) return '<section class="work" id="mine">' + topic + '<div class="sec"><p class="warn">之前寫的內容沒有讀到，可能是網路不穩。先不要重打，重新整理就會回來。</p><button class="p" id="reload">重新整理</button></div></section>';
+  const req = '<span class="req">必填</span>';
+  const step = (id, t) => '<a href="#" data-go="' + id + '" id="nav-' + id + '"><i></i><span>' + t + "<small></small></span></a>";
+  return '<section class="work" id="mine">' + topic + '<div class="wgrid"><nav class="rail" aria-label="報告單的四個部分">' +
+    step("prog", "今天的進度") + step("poster", "海報") + step("self", "自評") + step("ai", "AI 用在哪裡") + '</nav><div class="secs">' +
+    progForm(m) +
+    '<section class="sec" id="s-poster"><h4>海報</h4>' +
+    '<div class="field"><label for="fc">一句話的結論 ' + req + '</label><p class="hint">海報上最顯眼的那一句。<span id="fcn"></span></p><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
+    '<div class="field"><b class="lab">海報照片或連結 <span class="req">至少一樣</span></b><p class="hint">海報還沒做好可以先空著，其他部分照樣會存。</p><div class="two"><div class="imgs" id="imgs">' +
+    draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="海報照片"><button type="button" data-del="' + i + '" aria-label="拿掉這張照片">✕</button></figure>').join("") +
+    (draft.imgs.length < 1 ? '<button type="button" class="add" id="add"><b>＋</b>拍照或選圖檔<small>一張，整張海報入鏡</small></button>' : "") + "</div>" +
+    '<div><label for="fl">海報連結</label><p class="hint">Canva、Google 簡報、雲端硬碟的分享連結。</p><input type="url" id="fl" maxlength="400" placeholder="https://" value="' + esc(draft.link) + '"></div></div></div>' +
+    '<details class="more chk"><summary>海報做好了，自己對一次</summary><ul>' + POSTER_MUST.map(t => '<li><label><input type="checkbox"> ' + esc(t) + "</label></li>").join("") +
+    '<li><label><input type="checkbox"> 這一題的「報告裡要有」都放進去了</label></li></ul></details></section>' +
+    selfForm(req) + aiForm(draft.self.ai, req) + "</div></div>" +
+    '<div class="dock"><div class="dk"><p id="sv" role="status"></p><p id="left"></p></div>' +
+    (m.done ? "" : '<button type="button" id="keep">先存著</button>') + '<button type="button" class="p" id="send">' + (m.done ? "更新交出去的內容" : "交出去") + "</button></div>" +
+    '<div id="miss" role="alert"></div><p class="end"><button type="button" class="txt" id="drop">取消選題</button></p></section>';
+}
+function progForm(m) {
+  const list = draft.progs, last = list[list.length - 1];
+  const hist = list.length ? '<ol class="pglist">' + list.map(p => "<li><time>" + esc(fmtTime(p.at)) + "</time><b>猜</b>" + esc(p.guess) + "<br><b>做了</b>" + esc(p.made) + "</li>").join("") + "</ol>" : "";
+  if (m.done) return '<section class="sec" id="s-prog"><h4>今天的進度</h4>' + (hist || '<p class="hint">沒有進度紀錄。</p>') + "</section>";
+  return '<section class="sec" id="s-prog"><h4>今天的進度</h4><p class="hint">每節下課前交一次，每次都會留下來。還不確定也沒關係。</p>' + hist +
+    '<div class="field"><label for="pgg">現在猜的結論</label>' + (last ? '<p class="hint">可以直接改上次的。</p>' : "") + '<textarea id="pgg" maxlength="120">' + esc(draft.pgg ?? (last ? last.guess : "")) + "</textarea></div>" +
+    '<div class="field"><label for="pgm">這節課自己做出來的東西</label><p class="hint">算式、表格、試的結果、查到的資料，用打的。</p><textarea id="pgm" maxlength="300">' + esc(draft.pgm) + "</textarea></div>" +
+    '<div class="row"><button type="button" id="pgsend">交今天的進度</button><span id="pgmsg" class="hint" role="status"></span></div></section>';
+}
+function selfForm(req) {
+  const sv = draft.self;
+  const opts = (me1, other) => '<option value="">選一項</option>' + RUBRIC.map((r, i) => '<option value="r' + i + '"' + (me1 === "r" + i ? " selected" : "") + (other === "r" + i ? " disabled" : "") + ">" + esc(r) + "</option>").join("");
+  const hl = (key, t, o) => '<div class="hl"><label for="' + key + 'S">' + t + '</label><select id="' + key + 'S">' + opts(sv[key], sv[o]) + '</select><input type="text" id="' + key + 'W" aria-label="' + t + '的理由" maxlength="80" placeholder="' + (sv[key] ? "為什麼？寫一句" : "先選一項，再寫為什麼") + '"' + (sv[key] ? "" : " disabled") + ' value="' + esc(sv[key] ? sv.why[sv[key]] || "" : "") + '"></div>';
+  return '<section class="sec" id="s-self"><h4>自評 ' + req + '</h4><p class="hint">跟老師評分同一套五件事，每一項選一格。只有自己和老師看得到。</p>' +
+    RUBRIC.map((r, i) => '<div class="se" data-i="' + i + '" role="group" aria-label="' + esc(r) + '"><b>' + esc(r) + '</b><span class="lv">' +
+      [1, 2, 3].map(n => '<button type="button" data-n="' + n + '" aria-pressed="' + (sv.s["r" + i] === n) + '">' + LEVEL[n] + "</button>").join("") + "</span>" +
+      '<p class="hint">做到：' + esc(RUBRIC_DESC[i][0]) + "<br>很好：" + esc(RUBRIC_DESC[i][1]) + "</p></div>").join("") +
+    '<p class="hint" style="margin-top:18px">再挑兩項說理由：指出海報上哪裡讓你這樣判斷。</p>' + hl("hi", "最有把握", "lo") + hl("lo", "最沒把握", "hi") + "</section>";
+}
+/* AI 用在哪裡：可以用，但要說清楚用在哪、自己怎麼判斷它對不對 */
+function aiForm(ai, req) {
+  const used = ai.use.length && !ai.use.includes("no");
+  return '<section class="sec" id="s-ai"><h4>AI 用在哪裡 ' + req + '</h4><p class="hint">照實勾就好：說清楚怎麼用，比用不用更重要。只有自己和老師看得到。</p>' +
+    '<div class="aiopts">' + AI_USE.map(([k, t]) => '<label><input type="checkbox" data-k="' + k + '"' + (ai.use.includes(k) ? " checked" : "") + "><span>" + esc(t) + "</span></label>").join("") + "</div>" +
+    '<div id="aimore"' + (used ? "" : " hidden") + '><div class="field"><label for="aiq">問 AI 最關鍵的一個問題 ' + req + '</label><p class="hint">照當時打的貼上。</p><input type="text" id="aiq" maxlength="200" value="' + esc(ai.q) + '"></div>' +
+    '<div class="field"><label for="aij">怎麼判斷它的回答對不對 ' + req + '</label><p class="hint">一句話：自己驗算、查別的資料、找到它錯的地方……</p><input type="text" id="aij" maxlength="120" value="' + esc(ai.judge) + '"></div></div></section>';
+}
+
 function wireMine(c, m, lock) {
   if (!m || lock) return;
-  $("fc").oninput = e => { draft.concl = e.target.value; draft.dirty = true; };
-  $("fl").oninput = e => { draft.link = e.target.value.trim(); draft.dirty = true; };
-  const add = $("add"); if (add) add.onclick = () => $("pick").click();
-  $("imgs").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => { draft.imgs.splice(+b.dataset.del, 1); draft.dirty = true; drawChap(); });
-  $("mine").querySelectorAll(".se").forEach(se => {
-    const k = "r" + se.dataset.i;
-    se.querySelectorAll(".lv button").forEach(b => b.onclick = () => {
-      const n = +b.dataset.n;
-      draft.self.s[k] = draft.self.s[k] === n ? 0 : n; if (!draft.self.s[k]) delete draft.self.s[k];
-      se.querySelectorAll(".lv button").forEach(x => x.classList.toggle("on", draft.self.s[k] === +x.dataset.n));
-      se.classList.remove("miss"); draft.dirty = true;
-    });
-  });
-  const hl = $("hilo");
-  if (hl) {
-    const sv = draft.self;
-    const pick = (key, inCls) => {
-      const selEl = hl.querySelector("." + key), inp = hl.querySelector("." + inCls);
-      selEl.onchange = () => {
-        const old = sv[key]; const txt = old ? sv.why[old] || "" : inp.value;
-        if (old) delete sv.why[old];
-        sv[key] = selEl.value; if (sv[key]) sv.why[sv[key]] = txt;
-        hl.classList.remove("miss"); draft.dirty = true;
-      };
-      inp.oninput = e => { if (sv[key]) sv.why[sv[key]] = e.target.value; else sv["_" + key] = e.target.value; hl.classList.remove("miss"); draft.dirty = true; };
+  if (draft.bad) { $("reload").onclick = () => location.reload(); return; }
+  const sv = draft.self, ai = sv.ai;
+  const bind = (id, fn) => { const e = $(id); if (e) e.oninput = () => { fn(e.value); touch(); }; };
+  bind("fc", v => draft.concl = v); bind("fl", v => draft.link = v);
+  bind("pgg", v => draft.pgg = v); bind("pgm", v => draft.pgm = v);
+  bind("aiq", v => ai.q = v); bind("aij", v => ai.judge = v);
+  if ($("add")) $("add").onclick = () => $("pick").click();
+  $("imgs").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { draft.imgs.splice(+b.dataset.del, 1); draft.imgsChanged = true; touch(); drawChap(); });
+  $("s-self").querySelectorAll(".se").forEach(se => se.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const k = "r" + se.dataset.i, n = +b.dataset.n;
+    if (sv.s[k] === n) delete sv.s[k]; else sv.s[k] = n;
+    se.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", sv.s[k] === +x.dataset.n));
+    touch();
+  }));
+  [["hi", "lo"], ["lo", "hi"]].forEach(([key, other]) => {
+    const S = $(key + "S"), W = $(key + "W");
+    S.onchange = () => {
+      if (sv[key]) delete sv.why[sv[key]];
+      sv[key] = S.value; W.disabled = !S.value; W.placeholder = S.value ? "為什麼？寫一句" : "先選一項，再寫為什麼";
+      if (S.value) sv.why[S.value] = W.value;
+      [...$(other + "S").options].forEach(o => o.disabled = !!o.value && o.value === S.value);
+      touch();
     };
-    pick("hi", "whyhi"); pick("lo", "whylo");
-  }
-  const pgb = $("pgsend");
-  if (pgb) {
-    pgb.onclick = sendProg;
-    $("prog").querySelector(".pgg").oninput = e => { draft.pgg = e.target.value; };
-    $("prog").querySelector(".pgm").oninput = e => { draft.pgm = e.target.value; };
-  }
-  const box = $("aiuse");
-  if (box) {
-    const ai = draft.self.ai, more = box.querySelector(".aimore");
-    box.querySelectorAll(".aiopts input").forEach(cb => cb.onchange = () => {
-      const k = cb.dataset.k;
-      if (cb.checked && k === "no") ai.use = ["no"];
-      else if (cb.checked) ai.use = [...ai.use.filter(x => x !== "no" && x !== k), k];
-      else ai.use = ai.use.filter(x => x !== k);
-      box.querySelectorAll(".aiopts input").forEach(x => x.checked = ai.use.includes(x.dataset.k));
-      more.hidden = !(ai.use.length && !ai.use.includes("no"));
-      box.classList.remove("miss"); draft.dirty = true;
-    });
-    box.querySelector(".aiq").oninput = e => { ai.q = e.target.value; box.classList.remove("miss"); draft.dirty = true; };
-    box.querySelector(".aij").oninput = e => { ai.judge = e.target.value; box.classList.remove("miss"); draft.dirty = true; };
-  }
-  $("send").onclick = submit;
-  $("drop").onclick = dropPick;
+    W.oninput = () => { if (sv[key]) sv.why[sv[key]] = W.value; touch(); };
+  });
+  $("s-ai").querySelectorAll(".aiopts input").forEach(cb => cb.onchange = () => {
+    const k = cb.dataset.k;
+    ai.use = !cb.checked ? ai.use.filter(x => x !== k) : k === "no" ? ["no"] : [...ai.use.filter(x => x !== "no" && x !== k), k];
+    $("s-ai").querySelectorAll(".aiopts input").forEach(x => x.checked = ai.use.includes(x.dataset.k));
+    $("aimore").hidden = !(ai.use.length && !ai.use.includes("no"));
+    touch();
+  });
+  $("mine").querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); goSec(a.dataset.go); });
+  if ($("pgsend")) $("pgsend").onclick = sendProg;
+  if ($("keep")) $("keep").onclick = async () => { draft.dirty = true; note = ""; await flush(); };
+  $("send").onclick = submit; $("drop").onclick = dropPick;
+  refresh();
+}
+const goSec = id => $("s-" + id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+/* 只更新狀態文字，不重畫表單（重畫會打斷打字） */
+function refresh() {
+  const m = mine[chap]; if (!draft || !m || !$("sv")) return;
+  const miss = missing(), cnt = { prog: 0, poster: 0, self: 0, ai: 0 };
+  miss.forEach(x => cnt[x[0]]++);
+  Object.keys(cnt).forEach(k => {
+    const a = $("nav-" + k), n = draft.progs.length, ok = k === "prog" ? n > 0 : !cnt[k];
+    a.className = ok ? "ok" : ""; a.querySelector("small").textContent = k === "prog" ? (n ? "交了 " + n + " 次" : "還沒交過") : ok ? "寫好了" : "還差 " + cnt[k] + " 樣";
+  });
+  $("fcn").textContent = "　" + draft.concl.length + "／120 字";
+  const T = {
+    idle: ["", ""], wait: ["正在寫…", ""], saving: ["存檔中…", ""],
+    saved: ["✓ 已存到雲端　" + fmtTime(saveAt), "ok"],
+    slow: ["網路不穩：先存在這台裝置，連上後會自動補存，先不要關掉這一頁", "warn"],
+    err: ["雲端沒有存成功：內容還留在這台裝置，請按「先存著」再試一次", "warn"],
+    denied: ["雲端不能存：可能已經截止收件，請找老師。內容還留在這台裝置", "warn"],
+    edited: ["有修改還沒更新，按「更新交出去的內容」才會換掉原本的", "warn"],
+    sending: ["交出去中…先不要關掉這一頁", ""],
+  }[save];
+  $("sv").textContent = (save === "saved" || save === "idle" ? (note ? note + "　" : "") : "") + T[0]; $("sv").className = T[1];
+  $("left").textContent = miss.length ? "還差 " + miss.length + " 樣才能交出去" : m.done ? "" : "都寫好了，可以交出去";
+  $("send").disabled = busy;
+  if (!miss.length) missOpen = false;
+  $("miss").innerHTML = missOpen ? '<div class="missbox"><b>' + (m.done ? "還沒更新，" : save === "saved" ? "寫好的都存起來了，只是還沒交出去。" : "還沒交出去。") + "還差這些：</b><ul>" +
+    miss.map(x => '<li><a href="#" data-go="' + x[0] + '">' + esc(x[1]) + "</a></li>").join("") + "</ul></div>" : "";
+  $("miss").querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); goSec(a.dataset.go); });
 }
 $("pick").onchange = async e => {
-  const files = [...e.target.files]; e.target.value = "";
-  if (!draft) return;
-  for (const f of files) {
-    if (draft.imgs.length >= 1) { setMsg("只能放一張；要換照片，先按 ✕ 拿掉原本那張"); break; }
-    setMsg("處理照片中…");
-    try { const p = await prepImage(f, true); draft.imgs.push({ show: p.show, thumb: p.thumb, full: p.full, fresh: true }); draft.dirty = true; setMsg(""); }
-    catch (err) { setMsg(err.message); }
-  }
-  drawChap();
+  const f = e.target.files[0], D = draft, id = chap; e.target.value = "";
+  if (!D || !f) return;
+  const add = $("add"); if (add) add.textContent = "處理照片中…";
+  try {
+    const p = await prepImage(f, true); D.imgs = [{ show: p.show, thumb: p.thumb, full: p.full, cloud: false }]; D.imgsChanged = true;
+    if (draft === D && chap === id) { touch(); if (!mine[id].done) flush(); }
+  } catch (err) { alert(err.message); }
+  if (draft === D) drawChap();
 };
-function setMsg(t, cls) { msg = t; const e = $("msg"); if (e) { e.textContent = t; e.className = cls || "muted"; } }
 
 function gradeCard(g, se) {
   const s = g.s || {};
@@ -289,44 +394,6 @@ function gradeCard(g, se) {
     '<p class="muted" style="margin:2px 0 6px">' + (nd ? "有 " + nd + " 項你和老師看的不一樣（橘色）。想一想：是誰看到了對方沒看到的地方？" : "五項你和老師看的都一樣。") + "</p>" + aiLine(se) +
     (g.comment ? '<p style="margin:4px 0;white-space:pre-wrap">' + esc(g.comment) + "</p>" : "") + "</div>";
 }
-/* 自評表單：跟老師同一套五件事，每項選一格；理由只寫「最有把握」「最沒把握」各一項 */
-function selfForm() {
-  const sv = draft.self;
-  const opt = sel => '<option value="">選一項</option>' + RUBRIC.map((r, i) => '<option value="r' + i + '"' + (sel === "r" + i ? " selected" : "") + ">" + esc(r) + "</option>").join("");
-  return '<div class="selfev"><b style="font-size:17px">交之前，先替自己打分數</b>' +
-    '<p class="muted" style="margin:2px 0 4px">跟老師評分同一套五件事，每一項選一格。只有你和老師看得到。</p>' +
-    RUBRIC.map((r, i) => {
-      const k = "r" + i;
-      return '<div class="se" data-i="' + i + '"><div class="se-h"><b>' + esc(r) + '</b><span class="lv">' +
-        [1, 2, 3].map(n => '<button type="button" data-n="' + n + '"' + (sv.s[k] === n ? ' class="on"' : "") + ">" + LEVEL[n] + "</button>").join("") + "</span></div>" +
-        '<div class="se-d">做到：' + esc(RUBRIC_DESC[i][0]) + "　很好：" + esc(RUBRIC_DESC[i][1]) + "</div></div>";
-    }).join("") +
-    '<div class="hilo" id="hilo"><p class="muted" style="margin:6px 0 4px">再挑兩項說理由：指出海報上哪裡讓你這樣判斷。</p>' +
-    '<div class="hl"><b>最有把握</b><select class="hi">' + opt(sv.hi) + '</select><input class="whyhi" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.hi ? sv.why[sv.hi] || "" : "") + '"></div>' +
-    '<div class="hl"><b>最沒把握</b><select class="lo">' + opt(sv.lo) + '</select><input class="whylo" maxlength="80" placeholder="為什麼？（一句話）" value="' + esc(sv.lo ? sv.why[sv.lo] || "" : "") + '"></div>' +
-    "</div>" + aiForm(sv.ai) + "</div>";
-}
-/* 今天的進度：每節下課前交一次，每次都留下來 */
-function progForm(m) {
-  const list = progList(selfEv), last = list[list.length - 1];
-  const hist = list.length ? '<ol class="pglist">' + list.map(p => '<li><span class="muted">' + esc(fmtTime(p.at)) + "</span><br><b>猜：</b>" + esc(p.guess) + "<br><b>做了：</b>" + esc(p.made) + "</li>").join("") + "</ol>" : "";
-  if (m.done) return list.length ? '<details class="more prog"><summary>我的進度紀錄（' + list.length + " 次）</summary>" + hist + "</details>" : "";
-  return '<div class="prog" id="prog"><b>今天的進度</b>　<span class="muted">每節下課前交一次，每次都會留下來；還不確定也沒關係</span>' + hist +
-    '<label>現在猜的結論' + (last ? "（可以直接改上次的）" : "") + '</label><textarea class="pgg" maxlength="120">' + esc(draft.pgg ?? (last ? last.guess : "")) + "</textarea>" +
-    '<label>這節課你自己做出來的東西（算式、表格、試的結果、查到的資料……用打的）</label><textarea class="pgm" maxlength="300">' + esc(draft.pgm ?? "") + "</textarea>" +
-    '<div class="row"><button class="ghost" id="pgsend">交今天的進度</button><span class="muted" id="pgmsg"></span></div></div>';
-}
-/* AI 用在哪裡：可以用，但要說清楚用在哪、自己怎麼判斷它對不對 */
-function aiForm(ai) {
-  const used = ai.use.length && !ai.use.includes("no");
-  return '<div class="aiuse" id="aiuse"><b>AI 用在哪裡</b>' +
-    '<p class="muted" style="margin:2px 0 6px">照實勾就好：誠實說清楚怎麼用，比用不用更重要。只有你和老師看得到。</p>' +
-    '<div class="aiopts">' + AI_USE.map(([k, t]) => '<label><input type="checkbox" data-k="' + k + '"' + (ai.use.includes(k) ? " checked" : "") + "> " + esc(t) + "</label>").join("") + "</div>" +
-    '<div class="aimore"' + (used ? "" : " hidden") + '>' +
-    '<label>你問 AI 最關鍵的一個問題（照你打的貼上）</label><input class="aiq" maxlength="200" value="' + esc(ai.q || "") + '">' +
-    '<label>它的回答，你怎麼判斷對不對？（一句話：自己驗算、查別的資料、找到它錯的地方……）</label><input class="aij" maxlength="120" value="' + esc(ai.judge || "") + '">' +
-    "</div></div>";
-}
 function aiLine(se) {
   const t = se && aiText(se.ai);
   return t ? '<p class="muted" style="margin:6px 0 0"><b>AI 用在哪裡：</b>' + esc(t) + "</p>" : "";
@@ -339,110 +406,163 @@ function whyTag(se, i) {
   return se.hi === "r" + i ? '<span class="tag">最有把握</span>' : se.lo === "r" + i ? '<span class="tag lo">最沒把握</span>' : "";
 }
 
-/* ---------- 寫入 ---------- */
-const subRef = () => doc(db, "ext", chap, "subs", user.uid);
-const selfRef = () => doc(db, "ext", chap, "self", user.uid);
+/* ---------- 存檔 ----------
+   還沒交：一有修改就先記在這台裝置，停手約一秒再存到雲端（done:false，老師看得到進度，展示廳不會出現）。
+   交過了：修改只記在這台裝置，按「更新交出去的內容」才換掉雲端那一份。
+   所有寫入都排進 chain 依序做，後面的不會被前面的蓋掉。 */
+const subRef = (id, u) => doc(db, "ext", id, "subs", u.uid);
+const imgRef = (id, u, i) => doc(db, "ext", id, "subs", u.uid, "img", String(i));
+const selfRef = (id, u) => doc(db, "ext", id, "self", u.uid);
 function base() { return { name: me.name ?? "", cls: me.cls ?? "", seat: me.seat ?? 0 }; }
+const errText = e => e.code === "permission-denied" ? "可能已經截止收件，或名單資料對不上，請找老師" : (e.message || e.code);
+function queue(fn) { const p = chain.then(fn); chain = p.catch(() => {}); return p; }
+
+function touch() {
+  draft.dirty = true; draft.rev++; note = "";
+  try { localStorage.setItem(LK(chap, user), JSON.stringify({ at: new Date().toISOString(), concl: draft.concl, link: draft.link, self: draft.self, pgg: draft.pgg, pgm: draft.pgm })); } catch (e) {}
+  if (mine[chap].done) save = "edited";
+  else { if (!["slow", "err", "denied"].includes(save)) save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 1200); }
+  refresh();
+}
+function selfDoc(D, now) {
+  const sv = D.self, ai = sv.ai, d = { s: {}, why: {}, hi: sv.hi || "", lo: sv.lo || "", updated: now,
+    ai: { use: ai.use.slice(0, 7), q: ai.q.trim().slice(0, 200), judge: ai.judge.trim().slice(0, 120) } };
+  RUBRIC.forEach((r, i) => { const k = "r" + i; if (sv.s[k]) d.s[k] = sv.s[k]; });
+  [sv.hi, sv.lo].forEach(k => { const t = k && String(sv.why[k] || "").trim().slice(0, 80); if (t) d.why[k] = t; });
+  const progs = D.progs.slice(-12), last = progs[progs.length - 1];
+  /* 進度寫到一半也存（標 draft，不算交了一次）；雲端規則最多 12 筆，滿了就只留在這台裝置 */
+  if (progs.length < 12 && (D.pgm.trim() || (D.pgg !== null && D.pgg.trim() && D.pgg !== (last ? last.guess : "")))) progs.push({ guess: (D.pgg ?? (last ? last.guess : "")).slice(0, 120), made: D.pgm.slice(0, 300), at: now, draft: true });
+  if (progs.length) d.progs = progs;
+  return d;
+}
+async function putImgs(id, D, u, now) {
+  const n0 = mine[id].n || 0;
+  for (let i = 0; i < D.imgs.length; i++) if (!D.imgs[i].cloud || D.imgsChanged) { await setDoc(imgRef(id, u, i), { data: D.imgs[i].show, updated: now }); D.imgs[i].cloud = true; }
+  for (let i = D.imgs.length; i < n0; i++) await deleteDoc(imgRef(id, u, i));
+}
+const subDoc = (id, D, now, more) => ({ ...mine[id], ...base(), concl: D.concl.trim().slice(0, 120), link: httpsOk(D.link.trim()) ? D.link.trim().slice(0, 400) : "",
+  n: D.imgs.length, thumb: D.imgs[0] ? D.imgs[0].thumb || mine[id].thumb || "" : "", drive: D.imgsChanged ? [] : mine[id].drive || [], updated: now, ...more });
+/* 寫一次雲端；more = { done, doneAt } 就是正式交出去 */
+async function writeAll(id, D, u, more) {
+  const now = new Date().toISOString(), rev = D.rev;
+  const slow = setTimeout(() => { if (draft === D) { save = "slow"; refresh(); } }, 6000);
+  try {
+    const sd = selfDoc(D, now); await setDoc(selfRef(id, u), sd);
+    if (chap === id) selfEv = sd;
+    await putImgs(id, D, u, now);
+    const d = subDoc(id, D, now, more); await setDoc(subRef(id, u), d);
+    mine[id] = d; D.imgsChanged = false;
+    if (D.rev === rev) { D.dirty = false; if (!(D.link.trim() && !d.link)) dropLocal(id, u); }
+    return d;
+  } finally { clearTimeout(slow); }
+}
+function flush() {
+  clearTimeout(timer);
+  const D = draft, id = chap, u = user;
+  if (!D || !D.dirty || D.bad || !u || !me || !mine[id] || mine[id].done || ext.lock) return chain;
+  return queue(async () => {
+    if (user !== u || !D.dirty || !mine[id] || mine[id].done) return;
+    if (draft === D) { save = "saving"; refresh(); }
+    try {
+      const d = await writeAll(id, D, u);
+      if (draft === D) { if (D.dirty) { save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 1200); } else { save = "saved"; saveAt = d.updated; } refresh(); }
+    } catch (e) { if (draft === D) { save = e.code === "permission-denied" ? "denied" : "err"; refresh(); } }
+  });
+}
+/* 登出前等存檔做完（網路斷了最多等 5 秒，內容仍在這台裝置） */
+const settle = () => Promise.race([flush(), new Promise(r => setTimeout(r, 5000))]);
 
 async function pickQ(q) {
-  const c = chapById(chap), m = mine[chap];
-  if (m && m.done && !confirm("已經交過了。改選別題，海報內容會留著，但要記得改成新題目的海報。確定要改？")) return;
+  const id = chap, c = chapById(id), u = user;
+  if (badLoad[id]) { alert("之前的內容沒有讀到，請重新整理之後再選題。"); return; }
+  if (mine[id] && mine[id].done && !confirm("已經交過了。改選別題，海報內容會留著，但要記得改成新題目的海報。確定要改？")) return;
   const x = c.qs[q];
-  const d = m ? { ...m, ...base(), q, k: x.k, title: plain(x.t).slice(0, 200), updated: new Date().toISOString() }
-    : { ...base(), q, k: x.k, title: plain(x.t).slice(0, 200), concl: "", link: "", n: 0, thumb: "", drive: [], done: false, updated: new Date().toISOString(), doneAt: "" };
-  try { await setDoc(subRef(), d); mine[chap] = d; if (counts) { if (m) counts[m.q]--; counts[q] = (counts[q] || 0) + 1; } if (!draft) await loadDraft(); drawChaps(); drawChap(); document.getElementById("mine")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
-  catch (e) { alert("選題沒有存成功：" + (e.code === "permission-denied" ? "可能已經截止收件，或名單資料對不上，請找老師" : e.message)); }
+  try {
+    await flush();
+    await queue(async () => {
+      const m = mine[id], now = new Date().toISOString(), t = { q, k: x.k, title: plain(x.t).slice(0, 200), updated: now };
+      const d = m ? { ...m, ...base(), ...t } : { ...base(), ...t, concl: "", link: "", n: 0, thumb: "", drive: [], done: false, doneAt: "" };
+      await setDoc(subRef(id, u), d); mine[id] = d;
+      if (counts && chap === id) { if (m) counts[m.q]--; counts[q] = (counts[q] || 0) + 1; }
+    });
+    if (chap !== id) return;
+    othersOpen = false; if (!draft.dirty && !mine[id].done) { save = "saved"; saveAt = mine[id].updated; }
+    drawChaps(); drawChap(); $("mine")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { alert("選題沒有存成功：" + errText(e)); }
 }
 
 async function dropPick() {
-  const m = mine[chap];
-  if (!confirm(m.done ? "已經交過了，取消會把交上來的海報一起刪掉。確定？" : "確定取消選題？")) return;
+  const id = chap, u = user, m = mine[id];
+  if (!confirm(m.done ? "已經交過了，取消會把交上來的海報和自評一起刪掉。確定？" : "取消選題會把這一章寫好的內容（結論、照片、自評、進度紀錄）全部刪掉。確定？")) return;
+  clearTimeout(timer);
   try {
-    for (let i = 0; i < 3; i++) await deleteDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))).catch(() => {});
-    await deleteDoc(selfRef()).catch(() => {}); selfEv = null;
-    await deleteDoc(subRef());
-    if (counts) counts[m.q]--;
-    delete mine[chap]; draft = null; await loadDraft(); drawChaps(); drawChap();
-  } catch (e) { alert("沒有刪成功：" + e.message); }
+    await queue(async () => {
+      for (let i = 0; i < (m.n || 0); i++) await deleteDoc(imgRef(id, u, i)).catch(() => {});
+      await deleteDoc(selfRef(id, u)).catch(() => {});
+      await deleteDoc(subRef(id, u));
+      delete mine[id]; dropLocal(id, u);
+    });
+    if (chap !== id) return;
+    selfEv = null; if (counts) counts[m.q]--;
+    draft = null; save = "idle"; await loadDraft(id); drawChaps(); drawChap();
+  } catch (e) { alert("沒有刪成功：" + errText(e)); }
 }
 
 async function sendProg() {
-  const box = $("prog"), msgEl = $("pgmsg");
-  const guess = box.querySelector(".pgg").value.trim(), made = box.querySelector(".pgm").value.trim();
-  if (!guess || !made) { msgEl.textContent = "兩格都要寫"; box.classList.add("miss"); return; }
-  const now = new Date().toISOString(), se = selfEv || {};
-  const progs = [...progList(se), { guess: guess.slice(0, 120), made: made.slice(0, 300), at: now }].slice(-12);
-  const d = { s: se.s || {}, why: se.why || {}, progs, updated: now };
-  ["ai", "hi", "lo"].forEach(k => { if (se[k] !== undefined) d[k] = se[k]; });
-  msgEl.textContent = "存檔中…";
-  try { await setDoc(selfRef(), d); selfEv = d; delete draft.pgg; delete draft.pgm; drawChap(); setTimeout(() => { const el = $("pgmsg"); if (el) el.textContent = "✓ 交好了（第 " + progs.length + " 次）"; }, 0); }
-  catch (e) { msgEl.textContent = "沒有存成功：" + (e.code === "permission-denied" ? "可能已經截止收件，請找老師" : e.message); }
+  const id = chap, u = user, D = draft, guess = $("pgg").value.trim(), made = $("pgm").value.trim();
+  if (!guess || !made) { $("pgmsg").textContent = "兩格都要寫才能交；寫到一半的會自動存著"; $("pgmsg").className = "warn"; return; }
+  const old = [D.progs, D.pgg, D.pgm];
+  clearTimeout(timer); $("pgsend").disabled = true; $("pgmsg").textContent = "交出去中…"; $("pgmsg").className = "hint";
+  try {
+    await queue(async () => {
+      D.progs = [...D.progs, { guess: guess.slice(0, 120), made: made.slice(0, 300), at: new Date().toISOString() }].slice(-12); D.pgg = null; D.pgm = "";
+      const d = await writeAll(id, D, u); saveAt = d.updated;
+    });
+    if (draft !== D) return;
+    save = D.dirty ? "wait" : "saved"; if (D.dirty) flush();
+    drawChap(); $("pgmsg").textContent = "✓ 今天的進度交好了（第 " + D.progs.length + " 次）"; $("pgmsg").className = "ok";
+  } catch (e) {
+    [D.progs, D.pgg, D.pgm] = old; D.dirty = true;
+    if (draft === D && $("pgmsg")) { $("pgsend").disabled = false; $("pgmsg").textContent = "沒有交成功：" + errText(e) + "。寫的內容還在"; $("pgmsg").className = "warn"; }
+  }
 }
 async function submit() {
-  const m = mine[chap];
-  draft.concl = $("fc").value.trim(); draft.link = $("fl").value.trim();
-  if (!draft.concl) { setMsg("請寫一句話的結論", "warn"); return; }
-  if (draft.link && !/^https:\/\/\S+$/.test(draft.link)) { setMsg("連結要以 https:// 開頭", "warn"); return; }
-  if (!draft.imgs.length && !draft.link) { setMsg("至少要上傳一張海報照片，或附一個連結", "warn"); return; }
-  const sv = draft.self;
-  const miss = RUBRIC.map((r, i) => i).filter(i => !sv.s["r" + i]);
-  $("mine").querySelectorAll(".se").forEach(se => se.classList.toggle("miss", miss.includes(+se.dataset.i)));
-  if (miss.length) { setMsg("自評還有 " + miss.length + " 項沒選（橘框）", "warn"); $("mine").querySelector(".se.miss")?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  const hlMiss = !sv.hi || !sv.lo ? "「最有把握」「最沒把握」各要選一項" : sv.hi === sv.lo ? "「最有把握」和「最沒把握」要選不同的兩項" :
-    !String(sv.why[sv.hi] || "").trim() || !String(sv.why[sv.lo] || "").trim() ? "「最有把握」「最沒把握」各要寫一句為什麼" : "";
-  if (hlMiss) { $("hilo").classList.add("miss"); setMsg(hlMiss, "warn"); $("hilo").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  const ai = draft.self.ai, aiUsed = ai.use.length && !ai.use.includes("no");
-  const aiMiss = !ai.use.length ? "「AI 用在哪裡」還沒勾（沒用也要勾「沒有用 AI」）" : (aiUsed && (!ai.q.trim() || !ai.judge.trim()) ? "用了 AI 的話，要貼上你問的問題，並寫你怎麼判斷它對不對" : "");
-  if (aiMiss) { $("aiuse").classList.add("miss"); setMsg(aiMiss, "warn"); $("aiuse").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-  busy = true; $("send").disabled = true; setMsg("上傳中…");
+  const id = chap, u = user, D = draft;
+  if (missing().length) {          // 還差東西：先把寫好的存起來，再列出差什麼
+    if (!mine[id].done) { D.dirty = true; await flush(); }
+    if (draft !== D) return;
+    missOpen = true; refresh(); $("miss").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
+  clearTimeout(timer); busy = true; save = "sending"; refresh();
   try {
-    const now = new Date().toISOString();
-    const sd = { s: {}, why: {}, ai: { use: ai.use.slice(0, 7), q: aiUsed ? ai.q.trim().slice(0, 200) : "", judge: aiUsed ? ai.judge.trim().slice(0, 120) : "" }, updated: now };
-    RUBRIC.forEach((r, i) => { sd.s["r" + i] = sv.s["r" + i]; });
-    sd.hi = sv.hi; sd.lo = sv.lo;
-    sd.why[sv.hi] = String(sv.why[sv.hi]).trim().slice(0, 80); sd.why[sv.lo] = String(sv.why[sv.lo]).trim().slice(0, 80);
-    if (progList(selfEv).length) sd.progs = progList(selfEv);
-    let selfOk = true, aiLost = false;
-    try { await setDoc(selfRef(), sd); selfEv = sd; }
-    catch (e) {
-      /* 雲端規則還沒加上 ai 欄位時，先把五項自評存起來，AI 申報另外提示 */
-      const { ai: _ai, hi: _hi, lo: _lo, progs: _pg, ...rest } = sd;
-      try { await setDoc(selfRef(), rest); selfEv = rest; aiLost = true; } catch (e2) { selfOk = false; }
-    }
-    for (let i = 0; i < draft.imgs.length; i++) await setDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i)), { data: draft.imgs[i].show, updated: now });
-    for (let i = draft.imgs.length; i < Math.max(3, (m.n || 0)); i++) await deleteDoc(doc(db, "ext", chap, "subs", user.uid, "img", String(i))).catch(() => {});
-    let thumb = draft.imgs[0] ? (draft.imgs[0].thumb || m.thumb || "") : "";
-    const imgsChanged = draft.imgs.some(im => im.fresh) || draft.imgs.length !== (m.n || 0);
-    const d = { ...m, ...base(), concl: draft.concl.slice(0, 120), link: draft.link.slice(0, 400), n: draft.imgs.length, thumb, done: true, updated: now, doneAt: now,
-      drive: imgsChanged ? [] : (m.drive || []) };
-    await setDoc(subRef(), d);
-    mine[chap] = d; draft.dirty = false; draft.imgs.forEach(im => im.fresh = false);
-    const okMsg = !selfOk ? "✓ 海報交好了（自評沒有存到，請告訴老師）" : aiLost ? "✓ 交好了（AI 那一欄沒有存到，請告訴老師）" : "✓ 交好了";
-    busy = false; msg = okMsg; drawChaps(); drawChap(); setMsg(okMsg, "ok");
-    if (imgsChanged && draft.imgs.length && driveReady()) backup(d, draft.imgs.map(im => im.full || im.show));
+    const d = await queue(() => { const now = new Date().toISOString(); return writeAll(id, D, u, { done: true, doneAt: now }); });
+    busy = false; note = "✓ 交出去了";
+    if (draft === D) { save = D.dirty ? "edited" : "saved"; saveAt = d.updated; }
+    drawChaps(); drawResume(); if (chap === id) { drawChap(); $("mine").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (D.imgs.length && !(d.drive || []).length && driveReady()) backup(id, u, d, D.imgs.map(im => im.full || im.show));
   } catch (e) {
-    busy = false; $("send").disabled = false;
-    setMsg("沒有交成功：" + (e.code === "permission-denied" ? "可能已經截止收件，或名單資料對不上，請找老師" : (e.message || e.code)), "warn");
+    busy = false;
+    if (draft === D) { save = e.code === "permission-denied" ? "denied" : "err"; refresh(); alert("沒有交成功：" + errText(e) + "。寫的內容還在，沒有不見。"); }
   }
 }
 /* 原圖另外備份到老師的雲端硬碟；失敗不影響已經交好的內容 */
-async function backup(d, list) {
-  const id = chap, uid = user.uid;
+async function backup(id, u, d, list) {
   try {
     const ids = [];
-    for (let i = 0; i < list.length; i++) { setMsg("✓ 交好了（原圖備份到老師的雲端硬碟 " + (i + 1) + "／" + list.length + "）", "ok"); ids.push(await driveUpload(id, i, list[i], d.k)); }
-    if (chap === id && user && user.uid === uid) {
-      const nd = { ...mine[id], drive: ids };
-      await setDoc(doc(db, "ext", id, "subs", uid), nd); mine[id] = nd;
-      setMsg("✓ 交好了，原圖也備份好了", "ok");
-    }
-  } catch (e) { setMsg("✓ 交好了（原圖備份沒成功，不影響繳交：" + e.message + "）", "ok"); }
+    for (let i = 0; i < list.length; i++) ids.push(await driveUpload(id, i, list[i], d.k));
+    await queue(async () => {
+      if (user !== u || !mine[id] || mine[id].doneAt !== d.doneAt) return;
+      const nd = { ...mine[id], drive: ids }; await setDoc(subRef(id, u), nd); mine[id] = nd;
+    });
+  } catch (e) { console.warn("原圖備份沒成功（不影響繳交）", e); }
 }
-window.addEventListener("beforeunload", e => { if (draft && draft.dirty) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+window.addEventListener("beforeunload", e => { if (draft && draft.dirty) { flush(); e.preventDefault(); e.returnValue = ""; } });
 
 sem = (chapById(location.hash.slice(1)) || CH[0] || {}).sem || "七上";
 chap = location.hash.slice(1);
-drawSems(); drawChaps(); paintBar(); openChap(chap, true);
+drawSems(); drawChaps(); paintBar(); drawResume(); openChap(chap, true);
 </script>
 </body>
 </html>

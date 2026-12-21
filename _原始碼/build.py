@@ -291,7 +291,7 @@ def build_report(out):
         assert page.count("/*DATA*/[]") == 1
         with open(os.path.join(out, name), "w", encoding="utf8") as f:
             f.write(page.replace("/*DATA*/[]", js))
-    for f in ["report-lib.js", "report.css"]:
+    for f in ["report-lib.js", "report.css", "report-page.css"]:
         shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
     return len(chaps)
 
