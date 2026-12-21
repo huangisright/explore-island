@@ -5,269 +5,334 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>探索紀錄本｜一線數光</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  color-scheme:light;
-  --desk:#ece7da; --paper:#fdfcf8; --card:#fffefa; --ink:#1d1d1d; --ink-2:#555; --ink-3:#8a8a8a;
-  --edge:#b9b5aa; --edge-soft:#dedad0; --rule:#cfd9e6; --margin:#e3a59b; --cover:#2f4a3a; --cover-ink:#f6f1e1;
-  --red:#c8321e; --blue:#24489a; --green:#2f7a3a; --orange:#d4472b; --indigo:#24489a; --hl:#fff2a8;
-  --hand:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif;
-  --sans:var(--hand);
-  --wob:255px 14px 225px 14px/14px 225px 14px 255px;
-  --wob2:14px 255px 14px 225px/225px 14px 255px 14px;
+:root{color-scheme:light;--ink:#33232c;--ink-2:#6d5560;--ground:#fdf6ea;--line:#e6d3c3;--brick:#8a3f3a;
+  --hand:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.65 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--brick)}
+.in{max-width:1240px;margin:0 auto;padding-inline:20px}
+
+/* 天空：標題、登入列、光 */
+.sky{color:#fff;background:linear-gradient(#0d1630 0,#1c2850 52%,#4a3f6b 80%,#a8606c 92%,#f0a477 100%);overflow:hidden}
+.sky a{color:#dfe6fb}
+.sky :focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;padding-top:16px;font-size:15px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 28px;padding-top:6px}
+h1{margin:0;font:700 clamp(30px,4.4vw,40px)/1.25 var(--hand);letter-spacing:.08em}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;color:#d6dcf0}
+.who input{font:inherit;font-size:16px;width:8em;color:#fff;background:transparent;border:0;border-bottom:1.5px solid #aab6dd;border-radius:0;padding:4px 2px}
+.who input::placeholder{color:#aab6dd}
+.who input:read-only{border-color:transparent;width:auto;padding-inline:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tabs button{min-height:44px;padding:6px 16px;border:1.5px solid #7f8dbd;border-radius:22px;background:transparent;color:#e6ebfb;font-weight:500}
+.tabs button:hover{border-color:#fff}
+.tabs button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--ink)}
+.terms{gap:4px;margin-top:8px}
+.terms button{padding:4px 12px;border-color:transparent}
+.terms button[aria-pressed=true]{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+.stage{position:relative;margin-top:6px}
+.stage svg{display:block;width:100%;height:auto}
+.ray{transform-box:view-box;transition:opacity .25s}
+.go1 .ray{animation:rise .9s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes rise{from{transform:scale(.2);opacity:0}}
+.sun{position:absolute;left:50%;bottom:0;transform:translateX(-50%);text-align:center;color:#5a2f3a;line-height:1.1;padding-bottom:8px;pointer-events:none;white-space:nowrap}
+.sun b{display:block;font-size:clamp(28px,3.8vw,46px)}
+.sun span{font-size:14px;font-weight:500}
+.tip{position:absolute;height:44px;padding:0;border:0;background:none;font-size:14px;font-weight:500;color:#b9c3e2;transform:translate(-50%,-50%);white-space:nowrap}
+.tip span{display:inline-block;padding:4px 7px;border-radius:14px;line-height:1.3}
+.tip.lit{color:#fff}
+.tip:hover span{background:rgba(255,255,255,.2)}
+.tip[aria-pressed=true] span{background:#fff;color:var(--ink)}
+
+/* 地面：這一章的郵票與寫過的話 */
+.land{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px 60px;padding-block:36px 20px}
+.side{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.side h2{margin:0;font:700 28px/1.35 var(--hand);text-wrap:balance}
+.side p{margin:4px 0 0;color:var(--ink-2)}
+.go{display:inline-flex;align-items:center;min-height:46px;padding:8px 22px;border-radius:23px;background:var(--brick);color:#fff;text-decoration:none;font-weight:700}
+.go:hover{background:#6c2c29}
+.go:focus-visible,.foot button:focus-visible{outline:3px solid var(--brick);outline-offset:3px}
+.stamp{position:relative;z-index:0;width:180px;height:216px;padding:8px;filter:drop-shadow(0 1px 1.5px rgba(90,47,58,.45)) drop-shadow(0 5px 8px rgba(90,47,58,.18));margin:6px 18px 0 0}
+.stamp::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sp,#fff);-webkit-mask:radial-gradient(circle,#0000 3.6px,#000 4.2px) -6px -6px/12px 12px;mask:radial-gradient(circle,#0000 3.6px,#000 4.2px) -6px -6px/12px 12px}
+.stamp.none{--sp:#eee0d0;filter:none}
+.stamp .f{height:100%;background:var(--sp,#fff);padding:5px 7px;display:flex;flex-direction:column}
+.stamp .pic{position:relative;height:150px;flex:none;background:#dcd8d2;overflow:hidden}
+.stamp.none .pic{background:#e3d2c0}
+.stamp .fill{position:absolute;inset:auto 0 0}
+.stamp svg.m{position:absolute;inset:5px 0 0 5px;width:140px;height:140px}
+.stamp .cap{display:flex;justify-content:space-between;font-size:14px;line-height:1.3;font-weight:700;margin-top:9px}
+.stamp svg.pm{position:absolute;right:-22px;top:-20px;width:68px;height:68px;transform:rotate(-14deg)}
+.said{margin:0;padding:0;list-style:none}
+.said li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:0 14px;padding:16px 0;border-top:1.5px solid var(--line)}
+.said li:first-child{border-top:0;padding-top:0}
+.said .n{color:var(--brick);font-weight:500;padding-top:2px}
+.said .g{color:var(--ink-2);overflow-wrap:anywhere}
+.said .g em{font-style:normal;font-size:14px;color:var(--brick);margin-left:8px;white-space:nowrap}
+.said .o{font:700 23px/1.55 var(--hand);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.said .wait{color:var(--ink-2)}
+.hello{font:700 clamp(23px,3vw,30px)/1.6 var(--hand);margin:0;max-width:22em}
+.hello+p{max-width:38em;color:var(--ink-2)}
+.foot{border-top:1.5px solid var(--line);margin-top:20px;padding-block:18px 50px;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between}
+.foot p{margin:0;flex:1 1 420px;font-size:14.5px;color:var(--ink-2)}
+.foot button{min-height:46px;padding:8px 22px;border:1.8px solid var(--brick);border-radius:23px;background:transparent;color:var(--brick);font-weight:700}
+.foot button:hover{background:#f7e6d8}
+
+/* 登入列（island-cloud.js 產生） */
+.sky .isl-auth{font-family:var(--sans)!important;color:#fff!important;background:rgba(255,255,255,.1)!important;border:0!important;border-radius:12px!important;margin:10px 0 2px!important}
+.sky .isl-auth *{color:inherit}
+.sky .isl-auth .warn{color:#ffd0b0!important}
+.sky .isl-auth button{min-height:40px;background:#fff!important;color:var(--ink)!important;border:0!important;border-radius:20px!important;padding:6px 18px!important}
+.sky .isl-auth input{color:var(--ink)!important;background:#fff!important;font-size:16px}
+
+#paper{display:none}
+@media(max-width:760px){
+  .land{grid-template-columns:minmax(0,1fr);padding-block:26px 10px}
+  .side{flex-direction:row;gap:18px}
+  .side .stamp{flex:none;transform-origin:0 0;zoom:.72}
+  .side h2{font-size:25px}
+  .side .go{margin-top:10px}
+  .said li{grid-template-columns:minmax(0,1fr)}
+  .said .o{font-size:21px}
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--hand);line-height:1.6;font-size:16px}
-.wrap{max-width:860px;margin:0 auto;padding:0 16px 70px}
-.top{padding:16px 2px 8px;font-size:15px}
-.top a{color:var(--blue);text-decoration:none}
-a{color:var(--blue)}
-
-/* ---- 封面 ---- */
-.cover{position:relative;margin-top:10px;background:var(--cover);color:var(--cover-ink);border-radius:6px 14px 14px 6px;padding:26px 28px 24px 46px;
-  box-shadow:0 2px 0 #1e3026, 0 10px 24px rgba(40,34,20,.18)}
-.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;border-radius:6px 0 0 6px;background:#243a2d;border-right:1px solid rgba(255,255,255,.14)}
-.cover .site{font-size:14px;letter-spacing:.3em;opacity:.8}
-.cover h1{font-size:clamp(32px,6vw,46px);line-height:1.2;margin:2px 0 14px;letter-spacing:.12em}
-.label{background:var(--paper);color:var(--ink);border-radius:3px;padding:12px 16px 10px;max-width:440px;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 10px;align-items:baseline;font-size:16px}
-.label .k{color:var(--ink-3);font-size:13.5px;white-space:nowrap}
-.label .v{border-bottom:1.5px solid var(--ink);min-height:1.7em;padding:0 4px;font-size:18px}
-.label .wide{grid-column:2 / -1}
-.label input{font:inherit;width:100%;border:0;background:transparent;color:var(--ink);padding:0}
-.label input:focus{outline:none;background:var(--hl)}
-.tally{margin:14px 0 0;font-size:15.5px;opacity:.95}
-.tally b{font-size:24px;color:#ffd9a0;margin:0 2px}
-
-/* ---- 索引標籤 ---- */
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;padding:0 14px}
-.tabs{position:relative;z-index:1}
-.tabs button{font:inherit;display:block;padding:5px 14px 3px;margin:6px 0 0;background:#f1ede2;border:1.5px solid var(--edge);border-bottom:0;border-radius:8px 8px 0 0;color:var(--ink-3);font-size:15px;cursor:pointer}
-.tabs button b{color:var(--red);font-weight:700;margin-left:4px;font-size:13px}
-.tabs button:hover{background:var(--hl);color:var(--ink)}
-.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.tabs button.on{background:var(--paper);color:var(--ink);font-weight:700;font-size:17px;margin-top:0;padding:8px 18px 5px;margin-bottom:-1.5px;border-bottom:1.5px solid var(--paper)}
-
-/* ---- 內頁 ---- */
-.page{position:relative;background:var(--paper);border:1.5px solid var(--edge);border-radius:3px;margin:0 0 22px;padding:20px 22px 18px 56px;
-  box-shadow:0 1px 0 #fff inset, 0 6px 16px rgba(40,34,20,.10)}
-.page::before{content:"";position:absolute;left:40px;top:0;bottom:0;border-left:1.5px solid var(--margin)}
-.page::after{content:"";position:absolute;left:13px;top:34px;bottom:34px;width:14px;
-  background:radial-gradient(circle at 7px 7px, var(--desk) 0 6px, rgba(0,0,0,.18) 6px 7px, transparent 7.5px) 0 0 / 14px 25% repeat-y}
-.page{display:none}
-.page.on{display:block}
-.page h2{font-size:24px;margin:0 0 2px;letter-spacing:.08em;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.page h2 small{font-size:14px;font-weight:400;color:var(--ink-3);letter-spacing:0}
-.page .pno{margin-left:auto;font-size:13px;color:var(--ink-3);font-weight:400;letter-spacing:0}
-
-.cols,.row > summary,a.row{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto 4.6em 58px;gap:0 12px;align-items:center}
-.cols{font-size:12.5px;color:var(--ink-3);border-bottom:2px solid var(--ink);padding:10px 0 3px;letter-spacing:.06em}
-.cols span:nth-child(4),.cols span:nth-child(5){text-align:center}
-.row{border-bottom:1px solid var(--rule)}
-.row > summary,a.row{min-height:58px;padding:5px 0;cursor:pointer;list-style:none;color:inherit;text-decoration:none}
-.row > summary::-webkit-details-marker{display:none}
-.row > summary:hover,a.row:hover{background:linear-gradient(transparent 62%, var(--hl) 62% 92%, transparent 92%)}
-.row > summary:focus-visible,a.row:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ch{font-size:15px;color:var(--ink-2);white-space:nowrap}
-.ti{font-size:18px;font-weight:700;line-height:1.35}
-.ti small{display:block;font-size:13px;font-weight:400;color:var(--ink-3)}
-.row > summary .ti .o,.row[open] > summary .ti .c{display:none}
-.row[open] > summary .ti .o{display:block}
-.new .ti{font-weight:400;color:var(--ink-2)}
-.boxes{display:flex;flex-wrap:wrap;gap:4px;max-width:150px}
-.bx{width:17px;height:17px;border:1.6px solid var(--ink);border-radius:2px;position:relative;background:var(--card)}
-.new .bx{border-color:var(--edge)}
-.bx.half::after{content:"";position:absolute;left:1px;right:1px;top:50%;border-top:1.8px solid var(--blue);transform:rotate(-45deg)}
-.bx.ok::after{content:"";position:absolute;left:3px;top:-3px;width:7px;height:13px;border:solid var(--blue);border-width:0 2.6px 2.6px 0;transform:rotate(40deg)}
-.qz{text-align:center;font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.qz.ok{color:var(--green);font-weight:700}
-.new .qz{color:var(--edge)}
-.stp{width:52px;height:52px;margin:0 auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:10.5px;border:1.5px dashed var(--edge);color:var(--edge)}
-.stp.on{border:2.6px solid var(--red);color:var(--red);font-weight:700;transform:rotate(-10deg);box-shadow:0 0 0 2px var(--paper) inset, 0 0 0 3px var(--red) inset}
-.stp.on b{font-size:15px}
-.stp.on i{font-style:normal;font-size:9.5px;font-weight:400}
-
-/* ---- 展開：這一章的紀錄單 ---- */
-.sheet{margin:2px 0 14px;padding:0 0 4px}
-.sheet table{width:100%;border-collapse:collapse;font-size:15.5px;table-layout:fixed}
-.sheet th{font-size:12.5px;font-weight:400;color:var(--ink-3);text-align:left;padding:6px 8px 2px;border-bottom:1.5px solid var(--ink-2);letter-spacing:.06em}
-.sheet th:first-child{width:4.6em}
-.sheet td{padding:7px 8px;border-bottom:1px dashed var(--edge);vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
-.sheet td:first-child{color:var(--ink-2);white-space:nowrap}
-.sheet .p{color:var(--blue)}
-.sheet .e{color:var(--edge)}
-.sheet .foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-top:8px;font-size:14px;color:var(--ink-3)}
-.sheet .go{margin-left:auto;font-size:15.5px;text-decoration:none;border:1.8px solid var(--ink);border-radius:var(--wob2);padding:2px 14px;color:var(--ink);background:var(--card)}
-.sheet .go:hover{background:var(--hl)}
-
-.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:4px}
-.tools button{font:inherit;font-size:15.5px;border:1.8px solid var(--ink);border-radius:var(--wob2);padding:3px 16px;background:var(--card);color:var(--ink);cursor:pointer}
-.tools button:hover{background:var(--hl)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink-2)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.note{margin:22px auto 0;max-width:40em;text-align:center;font-size:14.5px;color:var(--ink-3)}
-.isl-auth{font-family:var(--hand)!important;border:1.8px solid var(--ink)!important;border-radius:var(--wob)!important;background:var(--card)!important;margin:0 0 6px!important}
-.isl-auth button{border:1.8px solid var(--ink)!important;border-radius:var(--wob2)!important;background:var(--card)!important;color:var(--ink)!important}
-
-@media (max-width:640px){
-  .cover{padding:20px 18px 18px 36px}
-  .label{grid-template-columns:auto 1fr}
-  .label .wide{grid-column:2}
-  .page{padding:16px 12px 14px 34px}
-  .page::before{left:24px}
-  .page::after{display:none}
-  .cols{display:none}
-  .row > summary,a.row{grid-template-columns:minmax(0,1fr) 58px;grid-template-areas:"ch st" "ti st" "bx st" "qz st";gap:1px 10px;padding:9px 0}
-  .ch{grid-area:ch;font-size:13.5px} .ti{grid-area:ti} .boxes{grid-area:bx;max-width:none;margin-top:4px} .qz{grid-area:qz;text-align:left;font-size:13.5px} .stp{grid-area:st}
-  .qz::before{content:"判斷題 "}
-  .sheet table,.sheet tbody,.sheet tr,.sheet td{display:block}
-  .sheet thead{display:none}
-  .sheet tr{border-bottom:1px dashed var(--edge);padding:6px 0}
-  .sheet td{border:0;padding:1px 4px}
-  .sheet td[data-h]::before{content:attr(data-h) "：";color:var(--ink-3);font-size:12.5px}
-}
+@media(prefers-reduced-motion:reduce){.go1 .ray{animation:none}.ray{transition:none}}
+@page{margin:14mm}
 @media print{
-  body{background:#fff}
-  .top,.isl-auth,.tabs,.tools,.note,.sheet .go{display:none!important}
-  .wrap{max-width:none;padding:0}
-  .cover{box-shadow:none;background:#fff;color:#000;border:2px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .cover::before{display:none} .tally b{color:#000}
-  .page{box-shadow:none;break-inside:auto;margin-bottom:14px}
-  .page.has{display:block!important}
-  .anyhas .page:not(.has){display:none!important}
-  .page::after{display:none}
-  .row{break-inside:avoid}
-  .stp.on,.bx.ok::after,.bx.half::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:11pt}
+  .sky,.land,.foot{display:none!important}
+  #paper{display:block}
+  #paper header{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:12px}
+  #paper h1{font-size:24pt}
+  #paper section{display:grid;grid-template-columns:90px minmax(0,1fr);gap:0 20px;padding:12px 0;border-bottom:1px solid #999}
+  #paper h2{font:700 15pt/1.3 var(--hand);margin:0 0 4px;break-after:avoid}
+  #paper h2 small{font:400 10pt var(--sans);margin-left:10px}
+  #paper svg.m{width:84px;height:84px;border:1.5px solid #000}
+  #paper svg.m .a{fill:#ccc} #paper svg.m .b{stroke:#000}
+  #paper .d{font-size:10pt;text-align:center}
+  #paper .p{break-inside:avoid;margin:0 0 7px}
+  #paper .p div{white-space:pre-wrap;overflow-wrap:anywhere}
+  #paper .p .o{font:700 12.5pt/1.5 var(--hand)}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="top"><a href="index.html">← 回到地圖</a></div>
-<main id="main"></main>
-<header class="cover">
-  <div class="site">一線數光</div>
-  <h1>探索紀錄本</h1>
-  <div class="label">
-    <span class="k">班級</span><span class="v" id="cls"></span>
-    <span class="k">座號</span><span class="v" id="seat"></span>
-    <span class="k">姓名</span><span class="v wide"><input id="nm" type="text" maxlength="20" placeholder="寫上名字" aria-label="姓名"></span>
+<div class="sky"><div class="in">
+  <div class="top"><a href="index.html">← 回到地圖</a><span id="tally"></span></div>
+  <main id="main"></main>
+  <div class="head">
+    <h1>探索紀錄本</h1>
+    <div class="who"><span id="cls"></span><span id="seat"></span><input id="nm" type="text" maxlength="20" placeholder="寫上名字" aria-label="姓名"></div>
   </div>
-  <p class="tally" id="tally"></p>
-</header>
-<div class="tabs" id="tabs" role="tablist" aria-label="學期"></div>
-<div id="pages"></div>
-<div class="tools">
-  <div class="legend">
-    <span><i class="bx"></i>還沒去的站</span>
-    <span><i class="bx half"></i>寫了預測</span>
-    <span><i class="bx ok"></i>記錄完成</span>
+  <div class="tabs" id="tabs" role="group" aria-label="系列"></div>
+  <div class="tabs terms" id="terms" role="group" aria-label="學期或單元"></div>
+  <div class="stage" id="stage"></div>
+</div></div>
+<div class="in">
+  <div class="land" id="land" aria-live="polite"></div>
+  <div class="foot">
+    <p>沒登入的時候，這本只記在這台電腦裡；用名單上的帳號登入，就會記在雲端，換一台電腦也看得到。在大家一起用的電腦上，用完記得登出。</p>
+    <button id="prt" type="button">列印這本紀錄本</button>
   </div>
-  <button id="prt" type="button">列印這本紀錄本</button>
 </div>
-<p class="note">點有紀錄的那一章，會打開那一章的紀錄單。沒登入的時候，這本只記在這台電腦裡；用名單上的帳號登入，就會記在雲端，換一台電腦也看得到。在大家一起用的電腦上，用完記得登出。</p>
-</div>
+<div id="paper"></div>
 <script>window.ISLAND_MAP = { units: [{"slug": "g7a-ch1-number-line", "grade": "七年級上", "kind": "正課", "ch": "七上 1", "title": "一條數線，兩把尺", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g7a-ch2-skeleton", "grade": "七年級上", "kind": "正課", "ch": "七上 2", "title": "拆開來看", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5"], "ob": [], "q": 3}, {"slug": "g7a-ch2-modular", "grade": "七年級上", "kind": "補充卷", "ch": "七上 2", "title": "把數線捲起來", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6"], "ob": [], "q": 3}, {"slug": "g7a-ch2-fraction-unit", "grade": "七年級上", "kind": "正課", "ch": "七上 2", "title": "分母是單位", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5"], "ob": ["lab5"], "q": 3}, {"slug": "g7a-ch3-naming", "grade": "七年級上", "kind": "正課", "ch": "七上 3", "title": "先給它一個名字", "open": true, "st": ["lab6", "lab7", "lab5", "lab3", "lab1", "lab4", "lab2"], "ob": [], "q": 3}, {"slug": "g7b-ch1-simultaneous", "grade": "七年級下", "kind": "正課", "ch": "七下 1", "title": "一條不夠", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g7b-ch2-coordinates", "grade": "七年級下", "kind": "正課", "ch": "七下 2", "title": "一個數不夠", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g7b-ch3-ratio", "grade": "七年級下", "kind": "正課", "ch": "七下 3", "title": "換一個基準看", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": ["lab4"], "q": 3}, {"slug": "g7b-ch4-inequality", "grade": "七年級下", "kind": "正課", "ch": "七下 4", "title": "答案是一整段", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g7b-ch5-statistics", "grade": "七年級下", "kind": "正課", "ch": "七下 5", "title": "誰能代表大家", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g7b-ch6-geometry", "grade": "七年級下", "kind": "正課", "ch": "七下 6", "title": "正對著看", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g8a-ch1-polynomial", "grade": "八年級上", "kind": "正課", "ch": "八上 1", "title": "把十換成 x", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g8a-s1-1-binomial", "grade": "八年級上", "kind": "補充卷", "ch": "八上 1-1", "title": "不要乘，用數的", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g8a-ch2-sqrt-pythagoras", "grade": "八年級上", "kind": "正課", "ch": "八上 2", "title": "把面積翻回邊長", "open": true, "st": ["lab-abs", "lab-squeeze", "lab-incom", "lab-long", "lab-unit", "lab-rat", "lab-rearr", "lab-door1", "lab-lune", "lab-door3", "lab-triple", "lab-spiral"], "ob": ["lab-long", "lab-spiral"], "q": 3}, {"slug": "g8a-ch3-factoring", "grade": "八年級上", "kind": "正課", "ch": "八上 3", "title": "拆成乘法才看得見", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5"], "ob": ["lab4"], "q": 3}, {"slug": "g8a-ch3-genfunc-1", "grade": "八年級上", "kind": "補充卷", "ch": "八上 3", "title": "係數才是主角", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5"], "ob": [], "q": 3}, {"slug": "g8a-ch3-genfunc-2", "grade": "八年級上", "kind": "補充卷", "ch": "八上 3", "title": "一直加下去", "open": true, "st": ["lab1", "lab3", "lab2", "lab4", "lab5"], "ob": [], "q": 3}, {"slug": "g8a-ch4-quadratic", "grade": "八年級上", "kind": "正課", "ch": "八上 4", "title": "變回你會解的樣子", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6"], "ob": [], "q": 3}, {"slug": "g8a-ch5-statistics", "grade": "八年級上", "kind": "正課", "ch": "八上 5", "title": "中間的那個人在哪裡", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6"], "ob": ["lab3"], "q": 3}, {"slug": "g8b-ch1-sequences", "grade": "八年級下", "kind": "正課", "ch": "八下 1", "title": "規則才是數列", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g8b-ch1-recursion", "grade": "八年級下", "kind": "補充卷", "ch": "八下 1", "title": "裡面有一個小的自己", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6"], "ob": [], "q": 3}, {"slug": "g8b-ch2-functions", "grade": "八年級下", "kind": "正課", "ch": "八下 2", "title": "它不會改口", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": ["lab1"], "q": 3}, {"slug": "g8b-ch3-triangle", "grade": "八年級下", "kind": "正課", "ch": "八下 3", "title": "不能再動了", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": ["lab3"], "q": 3}, {"slug": "g8b-ch4-parallel", "grade": "八年級下", "kind": "正課", "ch": "八下 4", "title": "那條線本來不在圖上", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g9a-ch1-similar", "grade": "九年級上", "kind": "正課", "ch": "九上 1", "title": "兩個角就夠了", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g9a-ch2-circle", "grade": "九年級上", "kind": "正課", "ch": "九上 2", "title": "怎麼看都一樣", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g9a-ch3-proof", "grade": "九年級上", "kind": "正課", "ch": "九上 3", "title": "不是剛好", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g9b-ch1-quadratic", "grade": "九年級下", "kind": "正課", "ch": "九下 1", "title": "同一條，搬了家", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7"], "ob": [], "q": 3}, {"slug": "g9b-ch2-statprob", "grade": "九年級下", "kind": "正課", "ch": "九下 2", "title": "算出來之前，先問", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"], "ob": [], "q": 3}, {"slug": "g9b-ch3-solids", "grade": "九年級下", "kind": "正課", "ch": "九下 3", "title": "多出來的那個方向", "open": true, "st": ["lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"], "ob": [], "q": 3}, {"slug": "gp-u1-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "一-1", "title": "一個不會變的數", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u1-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "一-2", "title": "空白搬了家", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u1-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "一-3", "title": "三條線，交在一點", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u2-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "二-1", "title": "光走的那一條", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u2-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "二-2", "title": "最短的那一圈", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u2-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "二-3", "title": "三條路接成一條", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u3-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "三-1", "title": "離 A 是離 B 的兩倍", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u3-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "三-2", "title": "從頂點到底邊的那一條", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u3-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "三-3", "title": "切下來的那一塊", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u4-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "四-1", "title": "又交在一點", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u4-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "四-2", "title": "一條線穿過去", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u4-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "四-3", "title": "三組對邊，交在一條線上", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u5-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "五-1", "title": "三個點排成一列", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u5-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "五-2", "title": "九個點，一個圓", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u5-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "五-3", "title": "三個尖，一條線", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u6-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "六-1", "title": "乘起來還是那個數", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u6-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "六-2", "title": "站在兩個圓中間", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u6-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "六-3", "title": "中點兩邊一樣長", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u6-4", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "六-4", "title": "對角線乘起來", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u7-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "七-1", "title": "轉兩次", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u7-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "七-2", "title": "三個中心", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u7-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "七-3", "title": "中點又是正三角形", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u7-4", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "七-4", "title": "轉回原樣", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u8-1", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "八-1", "title": "畫出來的地板", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u8-2", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "八-2", "title": "一個數都不用算", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u8-3", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "八-3", "title": "圓上六個點", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u8-4", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "八-4", "title": "翻譯過來的句子", "open": true, "st": ["lab1", "lab2"], "ob": [], "q": 3}, {"slug": "gp-u8-5", "grade": "幾何拾光", "kind": "幾何拾光", "ch": "八-5", "title": "最後一題", "open": true, "st": ["lab1", "lab2", "lab3"], "ob": [], "q": 3}, {"slug": "alg-u1", "grade": "代數拾光", "kind": "專題", "ch": "一", "title": "遮住頂點以後", "open": true, "st": ["lab1"], "ob": [], "q": 3}, {"slug": "alg-u2", "grade": "代數拾光", "kind": "專題", "ch": "二", "title": "同一塊面積，兩種算法", "open": true, "st": ["lab1", "lab2", "lab3"], "ob": [], "q": 3}, {"slug": "km-1-school", "grade": "金門有多大", "kind": "專題", "ch": "①", "title": "走 10 分鐘，到得了哪裡？", "open": true, "st": ["lab1"], "ob": [], "q": 3}, {"slug": "km-2-bus", "grade": "金門有多大", "kind": "專題", "ch": "②", "title": "坐一段公車，範圍會變成什麼形狀？", "open": true, "st": ["lab2", "lab3"], "ob": [], "q": 3}, {"slug": "km-3-jiangong", "grade": "金門有多大", "kind": "專題", "ch": "③", "title": "退潮了，走哪條路最快？", "open": true, "st": ["lab4"], "ob": [], "q": 3}, {"slug": "km-4-who-first", "grade": "金門有多大", "kind": "專題", "ch": "④", "title": "兩輛救護車，誰先到？", "open": true, "st": ["lab5"], "ob": [], "q": 3}, {"slug": "km-5-bridge", "grade": "金門有多大", "kind": "專題", "ch": "⑤", "title": "金門大橋通車以後，烈嶼變近了多少？", "open": true, "st": ["lab6"], "ob": [], "q": 3}, {"slug": "km-6-time-map", "grade": "金門有多大", "kind": "專題", "ch": "⑥", "title": "金門離哪裡比較近？", "open": true, "st": ["lab7"], "ob": [], "q": 3}], grades: ["七年級上", "七年級下", "八年級上", "八年級下", "九年級上", "九年級下", "幾何拾光", "代數拾光", "金門有多大"], plain: {"g7a-ch1-number-line": "這座島上有一條長長的路：加法是在路上走，乘法是把整條路拉長、壓短或翻過來。", "g7a-ch2-skeleton": "這座島上的數都可以拆開，拆到再也拆不開的零件，叫作質數。", "g7a-ch2-fraction-unit": "這座島上，分母是一把尺的刻度：先看一份有多大，再數你有幾份。", "g7a-ch2-modular": "這座島把數線捲成一個圈：只留下餘數，商丟掉不要。", "g7a-ch3-naming": "這座島上，還不知道的數可以先取個名字，帶著它一路算下去。", "g7b-ch1-simultaneous": "這座島上，一條線索不夠：兩個不知道的數，要兩條說法才釘得住。", "g7b-ch2-coordinates": "這座島上一個數不夠用：平面上的每一個點，都要一對有順序的數。", "g7b-ch3-ratio": "這座島上，比之前要先說好以誰為基準；換一個基準看，結論可能整個翻過來。", "g7b-ch4-inequality": "這座島上的答案不是一個數，是數線上的一整段。", "g7b-ch5-statistics": "這座島上，要選一個數代表一群人：平均、中間的那個、最多人的那個，各回答不同的問題。", "g7b-ch6-geometry": "這座島上要正對著看：最短的路是垂直的那一條，對折之後只要看一半。", "g8a-ch1-polynomial": "這座島上，把數字裡的 10 換成 x，一個數就變成一條可以餵任何數的規則。", "g8a-s1-1-binomial": "這座島上的係數都在數數：從好幾個括號裡挑出幾個，一共有幾種挑法。", "g8a-ch2-sqrt-pythagoras": "這座島上，平方把邊長變成面積，開方要把面積翻回邊長；往回翻的時候會出事。", "g8a-ch3-factoring": "這座島上，把加起來的式子改寫成乘起來，答案就會自己掉出來。", "g8a-ch3-genfunc-1": "這座島上的 x 只是掛鉤：把一列數字掛上去，乘一乘，係數就幫你數完了。", "g8a-ch3-genfunc-2": "這座島上，一條無限長的數列，可以裝進一個很短的式子裡。", "g8a-ch4-quadratic": "這座島上的每一招，都是把方程式搬回你本來就會解的樣子。", "g8a-ch5-statistics": "這座島上，一群人的成績被排隊、分組、畫成圖；每換一種看法，就丟掉一些東西，也換到一些東西。", "g8b-ch1-sequences": "這座島上，數列不是猜出來的，是規則寫出來的；第 1 項站在原地，一步都還沒走。", "g8b-ch1-recursion": "這座島上的每個大問題，裡面都藏著一個小一號的自己。", "g8b-ch2-functions": "這座島上的機器：餵一個數進去，它只吐一個出來，而且從來不改口。", "g8b-ch3-triangle": "這座島上，看不能當憑據：條件夠了，圖形就不能再動，不用量也知道。", "g8b-ch4-parallel": "這座島上的難題，常常要先補一條本來不在圖上的線。", "g9a-ch1-similar": "這座島上只管形狀、不管大小：兩個角一樣，三角形就長得一樣。", "g9a-ch2-circle": "這座島是一個圓：從圓心看出去每個方向都一樣遠，所以怎麼轉都和自己一樣。", "g9a-ch3-proof": "這座島上，看起來對的不算數；三條線剛好交在一點，背後一定有理由。", "g9b-ch1-quadratic": "這座島上所有的拋物線都是同一條，只是搬了家、變了胖瘦。", "g9b-ch2-statprob": "這座島上，算機率之前先問一句：分母是誰？", "g9b-ch3-solids": "這座島上多了一個方向：表面要攤平來看，體積要一層一層疊起來。", "gp-u1-1": "這座島上，有一個點在三角形裡亂跑；它到三條邊的距離一直在變，加起來卻不變。", "gp-u1-2": "這座島上，四片三角形搬來搬去，白色的地方變了形狀，大小卻沒變。", "gp-u1-3": "這座島上，從三個頂點拉出的三條線交在一點；三個比一直在變，乘起來卻不變。", "gp-u2-1": "這座島上，要從一點走到河邊再走到另一點；彎的路翻一下，就直了。", "gp-u2-2": "這座島上，要在三角形的三條邊上各取一點，連成最短的一圈。", "gp-u2-3": "這座島上，三個村子要合蓋一個轉運站；把三條路轉一轉，就接成一條。", "gp-u3-1": "這座島上，到 A 的距離總是到 B 的兩倍；這樣的點，排成一個圓。", "gp-u3-2": "這座島上，三角形的頂點到處跑；三段長度的平方，配好倍數加起來就不會變。", "gp-u3-3": "這座島上，等腰三角形切下一塊，切下來的和原來長得一模一樣。", "gp-u4-1": "這座島上，從三個頂點各拉一條線；換了四種拉法，三條線還是交在一點。", "gp-u4-2": "這座島上，一條直線穿過三角形；三個比一直在變，乘起來卻不變。", "gp-u4-3": "這座島上，兩個三角形從同一點看過去；三組對邊的交點，排在一條線上。", "gp-u5-1": "這座島上，三角形怎麼變，有三個點總是排成一列。", "gp-u5-2": "這座島上，有一個圓同時穿過九個特別的點。", "gp-u5-3": "這座島上，三個圓兩兩交出三個尖，總是排成一條線；縮兩次，等於縮一次。", "gp-u6-1": "這座島上，穿過一點的直線和圓交出兩段；直線怎麼轉，兩段乘起來都一樣。", "gp-u6-2": "這座島上，有一群點對兩個圓的切線一樣長；它們排成一條直線。", "gp-u6-3": "這座島上，穿過弦中點的兩條弦交叉一下，中點兩邊被切出的兩段總是一樣長。", "gp-u6-4": "這座島上，圓上的四個點，兩組對邊乘起來相加，剛好等於兩條對角線相乘。", "gp-u7-1": "這座島上，旗子繞兩個點各轉一次；轉兩次，常常只要轉一次就到。", "gp-u7-2": "這座島上，三角形每一邊往外蓋一個正三角形；三個中心連起來，總是正三角形。", "gp-u7-3": "這座島上，兩個轉向一樣的正三角形，對應頂點的中點又連成正三角形。", "gp-u7-4": "這座島上，卡片放回底座只能轉或翻；先做這個再做那個，結果都在表裡。", "gp-u8-1": "這座島上，正方形磁磚地板被畫成看過去的樣子；長度、直角都不能信，直線還可以。", "gp-u8-2": "這座島上，兩個三角形從一點看過去；把圖立起來，一個數都不用算就看懂了。", "gp-u8-3": "這座島上，圓上六個點連成六邊形；三組對邊的交點，排成一條線。", "gp-u8-4": "這座島上，把一句話裡的點和線對調；翻譯出來的句子，還是對的。", "gp-u8-5": "這座島上有一題角度題，電腦算出來剛好是整數；為什麼，要用一條線看出來。", "alg-u1": "每條邊上的數是兩端頂點的和。頂點被遮住了，找得回來嗎？", "alg-u2": "同一塊地，整塊量和切開來量，答案一定一樣。一樣的地方，就可以放一個等號。", "km-1-school": "從金城國中出發走路，只能沿著街道走，10 分鐘到得了的地方圍成什麼樣子？", "km-2-bus": "坐一段公車再走一段，範圍長成什麼樣子？隨便一個時間到站，平均要等多久？", "km-3-jiangong": "堤岸上走得快、灘地上走得慢，要在分界線的哪裡轉進灘地才最快？", "km-4-who-first": "兩個救護據點同時出車，剛好同時到的地方排成什麼形狀？車速不一樣、一邊先等，又會怎樣？", "km-5-bridge": "從金城車站到烈嶼各個村落，最快的路是哪一條？和搭船的年代比一比。", "km-6-time-map": "把每個地方放在「從金城出發要幾分鐘」的位置上，地圖會變成什麼樣子？"} };</script>
 <script>
 (function () {
 const { units: UNITS, grades: GRADES } = window.ISLAND_MAP;
-const SHORT = { "七年級上": "七上", "七年級下": "七下", "八年級上": "八上", "八年級下": "八下", "九年級上": "九上", "九年級下": "九下", "幾何拾光": "幾何拾光", "代數拾光": "代數拾光", "金門有多大": "金門有多大" };
 const $ = id => document.getElementById(id);
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sget = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const sset = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const md = iso => { const d = new Date(iso); return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate(); };
-const ymd = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(); };
-const nm = $("nm");
-nm.addEventListener("input", () => { if (!nm.readOnly) set("isl:name", nm.value); });
-const openSet = new Set();          // 展開中的章（重畫時保留）
-let cur = null;                     // 現在翻到哪一個學期（GRADES 的第幾個）；null = 還沒選過
-try { const v = sessionStorage.getItem("isl:tab"); if (v !== null && v !== "") cur = +v; } catch (e) {}
-function turn(gi, byUser) {
-  cur = gi;
-  if (byUser) { try { sessionStorage.setItem("isl:tab", gi); } catch (e) {} }
-  document.querySelectorAll("#tabs button").forEach(b => { const on = +b.dataset.g === gi; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
-  document.querySelectorAll(".page").forEach(pg => pg.classList.toggle("on", pg.id === "p" + gi));
-}
+const f = n => n.toFixed(1);
 
-/* 一站的狀態與文字。預測的選項文字存在 pt（舊紀錄沒有 pt，就只有寫下的那一句） */
+/* ---------- 紀錄 ---------- */
+const CONF = { sure: "有把握", unsure: "不太確定" };
 const stOf = (S, id) => (S && S.st && S.st[id]) || {};
+// 預測的選項文字存在 pt（舊紀錄沒有 pt，就只有寫下的那一句）
 const predOf = s => s.pt != null ? s.pt : ((s.opts && s.opts.length ? "選了第 " + s.opts.map(i => i + 1).join("、") + " 個；" : "") + (s.pred || "").trim());
 const started = S => !!S && (!!S.stampAt || Object.values(S.st || {}).some(x => x.locked || x.done || (x.pred || "").trim() || (x.obs || "").trim()) || Object.values(S.quiz || {}).some(x => x.tried && x.tried.length));
+const nDone = (u, S) => (u.st || []).filter(id => stOf(S, id).done).length;
+const nHalf = (u, S) => (u.st || []).filter(id => { const s = stOf(S, id); return s.locked && !s.done; }).length;
+const nQuiz = (u, S) => S ? Math.min(u.q || 0, Object.values(S.quiz || {}).filter(x => x.ok).length) : 0;
 
-function rowHtml(u, S) {
-  const ids = u.st || [], nq = u.q || 0;
-  const boxes = ids.map((id, i) => { const s = stOf(S, id); return '<i class="bx' + (s.done ? " ok" : s.locked ? " half" : "") + '" title="第 ' + (i + 1) + ' 站"></i>'; }).join("");
-  const nd = ids.filter(id => stOf(S, id).done).length;
-  const qd = S ? Math.min(nq, Object.values(S.quiz || {}).filter(x => x.ok).length) : 0;
-  const head = '<span class="ch">' + esc(u.ch.replace(" ", "")) + "</span>";
-  const stamp = S && S.stampAt ? '<span class="stp on" title="' + ymd(S.stampAt) + ' 完成"><b>完成</b><i>' + md(S.stampAt) + "</i></span>" : '<span class="stp" aria-hidden="true">蓋章處</span>';
-  const boxesWrap = '<span class="boxes" aria-label="探索站 ' + nd + "／" + ids.length + '">' + boxes + "</span>";
-  const qz = '<span class="qz' + (nq && qd === nq ? " ok" : "") + '">' + qd + "／" + nq + "</span>";
-  if (!started(S)) {
-    return '<a class="row new" href="' + u.slug + '.html"><span class="ch">' + esc(u.ch.replace(" ", "")) + '</span><span class="ti">' + esc(u.title) + "<small>還沒去過，點這一列出發</small></span>" + boxesWrap + qz + stamp + "</a>";
+/* ---------- 分頁：課本六個學期合成一片光，其餘各系列一片 ---------- */
+const OPEN = UNITS.filter(u => u.open);
+const BOOK = GRADES.filter(g => /年級/.test(g));
+const HUE = ["#ff8f8f", "#ffb066", "#ffe07a", "#8fe0b0", "#7cc8f5", "#b9a5f5", "#f39ad0", "#ff9f80"];
+const SETS = [{ name: "國中課本", us: OPEN.filter(u => BOOK.includes(u.grade)) }]
+  .concat(GRADES.filter(g => !BOOK.includes(g)).map(g => ({ name: g, us: OPEN.filter(u => u.grade === g) }))).filter(s => s.us.length);
+const shortCh = u => u.ch.replace(/ /g, "");
+const NUM = "一二三四五六七八";
+SETS.forEach((s, si) => s.us.forEach((u, i) => {
+  u.i = i; u.set = si;
+  u.part = s.name === "國中課本" ? u.ch.slice(0, 2) : s.name === "幾何拾光" ? "單元" + u.ch[0] : "";
+  u.hue = HUE[(s.name === "國中課本" ? BOOK.indexOf(u.grade) : s.name === "幾何拾光" ? NUM.indexOf(u.ch[0]) : i) % HUE.length];
+}));
+
+/* ---------- 郵票圖案：a 是色塊、b 是線條，畫在 100×100 裡 ---------- */
+const c = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const q = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+const poly = (n, r, a0) => Array.from({ length: n }, (_, k) => [50 + r * Math.sin(a0 + k * 2 * Math.PI / n), 50 - r * Math.cos(a0 + k * 2 * Math.PI / n)]);
+let spiral = "M50 50"; for (let k = 1; k < 90; k++) spiral += `L${f(50 + k * .5 * Math.cos(k * .2))} ${f(50 + k * .5 * Math.sin(k * .2))}`;
+let pascal = ""; for (let r = 0; r < 5; r++) for (let k = 0; k <= r; k++) pascal += c(50 - r * 10 + k * 20, 16 + r * 17, 6.5);
+let stairs = ""; for (let r = 1; r < 5; r++) for (let k = 0; k < r; k++) stairs += q(-6 + r * 20, 84 - (k + 1) * 18, 15, 15);
+const para = (x, y, w, h) => { let d = ""; for (let k = -10; k <= 10; k++) d += (k > -10 ? "L" : "M") + f(x + w * k / 10) + " " + f(y - h * k * k / 100); return d; };
+const ART = {
+  "g7a-ch1-number-line": ["#e4572e", c(50, 62, 7), "M4 62H96M20 54V70M80 54V70M50 44A15 15 0 0 1 80 44M50 44A15 15 0 0 0 20 44"],
+  "g7a-ch2-skeleton": ["#2a7f9e", c(50, 18, 11) + c(28, 48, 9) + c(72, 48, 9) + c(15, 80, 7) + c(40, 80, 7) + c(60, 80, 7) + c(85, 80, 7), "M44 28L33 40M56 28L67 40M24 56L18 72M32 56L38 72M68 56L62 72M76 56L82 72"],
+  "g7a-ch2-modular": ["#8a4f9e", c(50, 50, 5), spiral],
+  "g7a-ch2-fraction-unit": ["#c98a10", q(12, 20, 38, 60) + q(50, 20, 38, 20), "M12 20H88V80H12ZM50 20V80M12 40H88M12 60H88"],
+  "g7a-ch3-naming": ["#2f8f5b", q(14, 30, 26, 24) + q(62, 42, 12, 12) + q(76, 42, 12, 12) + q(69, 28, 12, 12), "M8 56H92M50 56L38 84H62ZM21 36L33 48M33 36L21 48"],
+  "g7b-ch1-simultaneous": ["#1f6fb5", c(54, 48, 8), "M10 80L94 18M18 14L86 78"],
+  "g7b-ch2-coordinates": ["#c23b5a", c(66, 32, 8), "M22 8V92M8 78H94M66 46V74M52 32H26"],
+  "g7b-ch3-ratio": ["#d96b1c", q(12, 62, 24, 18), "M12 80L88 23M12 23H88V80H12Z"],
+  "g7b-ch4-inequality": ["#3d8f6a", q(38, 36, 56, 20), "M4 66H96M38 66V44M38 34a5 5 0 1 0 .1 0M20 60V72M56 60V72M74 60V72"],
+  "g7b-ch5-statistics": ["#6a5acd", q(12, 60, 12, 24) + q(30, 52, 12, 32) + q(48, 58, 12, 26) + q(66, 54, 12, 30) + q(84, 12, 12, 72), "M6 86H98M6 42H78"],
+  "g7b-ch6-geometry": ["#cf4a3c", "M44 50C30 8 4 14 8 40C10 56 30 58 44 50C24 56 16 70 26 82C36 90 44 70 44 50ZM56 50C70 8 96 14 92 40C90 56 70 58 56 50C76 56 84 70 74 82C64 90 56 70 56 50Z", "M50 6V94"],
+  "g8a-ch1-polynomial": ["#d9542b", q(12, 12, 48, 48) + q(60, 60, 28, 28), "M12 12H88V88H12ZM60 12V88M12 60H88"],
+  "g8a-s1-1-binomial": ["#26768c", pascal, "M0 0"],
+  "g8a-ch2-sqrt-pythagoras": ["#b0408a", "M50 14L86 50L50 86L14 50Z", "M14 14H86V86H14ZM50 14V86M14 50H86"],
+  "g8a-ch3-factoring": ["#2f8f5b", q(12, 20, 42, 42) + q(54, 62, 32, 16), "M12 20H86V78H12ZM54 20V78M70 20V78M12 62H86"],
+  "g8a-ch3-genfunc-1": ["#1f6fb5", c(25, 45, 5) + c(43, 63, 5) + c(34, 54, 5) + c(66, 30, 4.5) + c(84, 30, 4.5) + c(66, 48, 4.5) + c(84, 48, 4.5), "M14 34H54V74H14ZM58 22H92V56H58Z"],
+  "g8a-ch3-genfunc-2": ["#c23b5a", q(10, 10, 40, 80) + q(50, 50, 20, 40) + q(70, 70, 10, 20), "M10 10H90V90H10ZM50 10V90M50 50H90M70 50V90M70 70H90M80 70V90"],
+  "g8a-ch4-quadratic": ["#6a5acd", q(64, 64, 22, 22), "M14 14H86V60H60V86H14ZM60 14V60H14"],
+  "g8a-ch5-statistics": ["#d96b1c", c(50, 32, 10), "M14 86V72M32 86V62M50 86V48M68 86V42M86 86V32M14 58a5 5 0 1 0 .1 0M32 48a5 5 0 1 0 .1 0M68 28a5 5 0 1 0 .1 0M86 18a5 5 0 1 0 .1 0"],
+  "g8b-ch1-sequences": ["#c98a10", stairs, "M8 90H94"],
+  "g8b-ch1-recursion": ["#8a4f9e", "M31 31H69V69H31Z", "M12 12H88V88H12ZM50 12L88 50L50 88L12 50ZM50 31L69 50L50 69L31 50Z"],
+  "g8b-ch2-functions": ["#26768c", c(50, 50, 10), "M4 50H22M78 50H96M88 41L96 50L88 59M28 26H72V74H28Z"],
+  "g8b-ch3-triangle": ["#cf4a3c", "M50 14L90 82H10Z", "M50 14L90 82H10ZM26 44L34 49M74 44L66 49M50 77V87"],
+  "g8b-ch4-parallel": ["#3d8f6a", "M32 24H92L10 76Z", "M32 24H92L70 76H10ZM92 24L10 76"],
+  "g9a-ch1-similar": ["#1f6fb5", "M12 82L28 52L52 82Z", "M12 82L48 14L92 82ZM28 52L52 82"],
+  "g9a-ch2-circle": ["#b0408a", c(20, 65, 6) + c(80, 65, 6) + c(50, 50, 4), "M50 16a34 34 0 1 0 .1 0M20 65L36 19L80 65L62 18L20 65"],
+  "g9a-ch3-proof": ["#d9542b", c(50, 59.3, 7), "M50 14L90 82H10ZM50 14V82M90 82L30 48M10 82L70 48"],
+  "g9b-ch1-quadratic": ["#2f8f5b", c(34, 80, 6) + c(66, 58, 6), para(34, 80, 26, 62) + para(66, 58, 26, 50)],
+  "g9b-ch2-statprob": ["#2a7f9e", q(28, 32, 26, 36), "M8 50H28M74 50H92M28 32H74V68H28ZM54 32V68M8 40V60M92 40V60"],
+  "g9b-ch3-solids": ["#6a5acd", "M50 10L86 30L50 50L14 30Z", "M50 10L86 30V70L50 90L14 70V30ZM14 30L50 50L86 30M50 50V90"]
+};
+const BACK = ["#1f6fb5", "#b0408a", "#d9542b", "#2f8f5b", "#6a5acd", "#c98a10", "#26768c", "#cf4a3c"];
+function artOf(u) {
+  if (ART[u.slug]) return ART[u.slug];
+  if (u.grade === "幾何拾光") {          // 單元越後面，頂點越多；同一單元各節轉不同角度
+    const n = NUM.indexOf(u.ch[0]), k = +(u.ch.match(/\d/) || [1])[0], P = poly(n + 3, 38, k * .35);
+    let b = ""; P.forEach((p, i) => P.slice(i + 1).forEach(r => { b += `M${f(p[0])} ${f(p[1])}L${f(r[0])} ${f(r[1])}`; }));
+    return [BACK[n % 8], P.slice(0, k).map(p => c(+f(p[0]), +f(p[1]), 6)).join(""), b];
   }
-  let sheet = '<div class="sheet"><table><thead><tr><th>站</th><th>我的預測</th><th>我看到的</th></tr></thead><tbody>';
-  ids.forEach((id, i) => {
-    const s = stOf(S, id), p = s.locked ? predOf(s) : "", o = s.done ? (s.obs || "").trim() : "";
-    sheet += "<tr><td>第 " + (i + 1) + ' 站</td><td data-h="預測"' + (p ? ' class="p">' + esc(p) : ' class="e">' + ((u.ob || []).includes(id) ? "（這站直接操作）" : "還沒寫")) + '</td><td data-h="看到"' + (o ? ">" + esc(o) : ' class="e">還沒寫') + "</td></tr>";
-  });
-  sheet += '</tbody></table><div class="foot"><span>探索站 ' + nd + "／" + ids.length + "　判斷題 " + qd + "／" + nq + "</span>" +
-    (S.stampAt ? "<span>" + ymd(S.stampAt) + " 蓋章</span>" : S.updated ? "<span>上次寫到 " + ymd(S.updated) + "</span>" : "") +
-    '<a class="go" href="' + u.slug + '.html">' + (S.stampAt ? "回這座島看看" : "接著寫") + " →</a></div></div>";
-  return '<details class="row" data-slug="' + u.slug + '"' + (openSet.has(u.slug) ? " open" : "") + "><summary>" + head + '<span class="ti">' + esc(u.title) +
-    '<small class="c">' + (S.stampAt ? "點開看紀錄單" : "寫到一半，點開看紀錄單") + '</small><small class="o">點一下收起來</small></span>' + boxesWrap + qz + stamp + "</summary>" + sheet + "</details>";
+  if (u.grade === "代數拾光") return [BACK[(u.i + 4) % 8], [0, 1, 2].flatMap(r => [0, 1, 2].filter(k => (r + k + u.i) % 2 === 0).map(k => q(17 + k * 22, 17 + r * 22, 22, 22))).join(""), "M17 17H83V83H17ZM39 17V83M61 17V83M17 39H83M17 61H83"];
+  let b = ""; for (let k = 0; k <= u.i % 6 + 1; k++) b += c(50, 56, 8 + k * 6);      // 金門：從一點往外走到得了的範圍
+  return [BACK[(u.i + 6) % 8], c(50, 56, 5), b];
+}
+const motif = u => { const [, a, b] = artOf(u), w = u.grade === "幾何拾光" ? 2.2 : 4; return `<svg class="m" viewBox="0 0 100 100" aria-hidden="true"><path class="a" d="${a}" fill="#ffe08a"/><path class="b" d="${b}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
+function stampHtml(u, S) {
+  const k = nDone(u, S), n = (u.st || []).length, on = started(S);
+  return `<div class="stamp${on ? "" : " none"}"><div class="f"><div class="pic"><div class="fill" style="height:${S && S.stampAt ? 100 : n ? Math.round(100 * k / n) : 0}%;background:${artOf(u)[0]}"></div>${on ? motif(u) : ""}</div><div class="cap"><span>一線數光</span><span>${esc(shortCh(u))}</span></div></div>` +
+    (S && S.stampAt ? `<svg class="pm" viewBox="0 0 80 80" role="img" aria-label="${esc(md(S.stampAt))} 完成"><circle cx="40" cy="40" r="36" fill="#fffdf7" stroke="#33232c" stroke-width="3"/><circle cx="40" cy="40" r="30" fill="none" stroke="#33232c" stroke-width="1.4"/><text x="40" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#33232c">完成</text><text x="40" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="#33232c">${esc(md(S.stampAt))}</text></svg>` : "") + "</div>";
 }
 
-function render(cloud, cname, me) {
-  if (cloud) { nm.value = cname || ""; nm.readOnly = true; } else { nm.value = get("isl:name") || ""; nm.readOnly = false; }
-  $("cls").textContent = cloud && me && me.cls ? me.cls : "";
-  $("seat").textContent = cloud && me && me.seat ? me.seat : "";
-  const rec = u => { if (cloud) return cloud[u.slug] || null; try { return JSON.parse(get("isl:" + u.slug)); } catch (e) { return null; } };
-  const open = UNITS.filter(u => u.open);
-  let stamps = 0, stations = 0, tabs = "", pages = "", shown = [], last = ["", null];
-  GRADES.forEach((g, gi) => {
-    const us = open.filter(u => u.grade === g);
-    if (!us.length) return;
-    let gs = 0, rows = "", has = false;
-    us.forEach(u => {
+/* ---------- 畫面 ---------- */
+let rec = () => null, cur = 0, slug = null, picked = false, fresh = true, lastW = 0;
+const wide = () => $("stage").clientWidth >= 940;
+const unit = () => SETS[cur].us.find(u => u.slug === slug) || SETS[cur].us[0];
+function choose(u) { cur = u.set; slug = u.slug; picked = true; sset("isl:pick", slug); draw(); }
+
+function drawBars() {
+  $("tabs").innerHTML = SETS.map((s, i) => `<button type="button" id="set${i}" aria-pressed="${i === cur}">${esc(s.name)}</button>`).join("");
+  SETS.forEach((s, i) => { $("set" + i).onclick = () => { fresh = true; choose(latest(s.us) || s.us[0]); $("set" + i).focus(); }; });
+  const parts = [...new Set(SETS[cur].us.map(u => u.part))], show = !wide() && parts.length > 1;
+  $("terms").hidden = !show;
+  if (!show) return;
+  $("terms").innerHTML = parts.map((p, i) => `<button type="button" id="part${i}" aria-pressed="${p === unit().part}">${esc(p)}</button>`).join("");
+  parts.forEach((p, i) => { $("part" + i).onclick = () => { fresh = true; const us = SETS[cur].us.filter(u => u.part === p); choose(latest(us) || us[0]); $("part" + i).focus(); }; });
+}
+function drawStage() {
+  const box = $("stage"), W = lastW = box.clientWidth, big = wide(), sel = unit();
+  const us = big ? SETS[cur].us : SETS[cur].us.filter(u => u.part === sel.part), n = us.length;
+  const RL = big ? Math.min(W * .463, 556) : Math.min(W / 2 - 24, 300), H = Math.round(RL + 32), X = W / 2, Y = H - 4;
+  const RS = big ? RL * .21 : Math.max(56, RL * .3), R1 = RS + (big ? 34 : 14), R2 = RL - (big ? 34 : 24);
+  const step = Math.min(168 / Math.max(1, n - 1), 25), hw = Math.min(step * .45, 4.6) * Math.PI / 180;
+  const at = (a, r) => [X + r * Math.cos(a), Y - r * Math.sin(a)];
+  const dot = (a, r, s) => { const [x, y] = at(a, r); return `M${f(x - s)} ${f(y)}a${s} ${s} 0 1 0 ${2 * s} 0a${s} ${s} 0 1 0 ${-2 * s} 0`; };
+  let rays = "", tips = "", total = 0;
+  us.forEach((u, i) => {
+    const S = rec(u), m = (u.st || []).length || 1, k = nDone(u, S), h = nHalf(u, S), on = u === sel; total += k;
+    const a = (90 + step * (n - 1) / 2 - i * step) * Math.PI / 180, gap = (R2 - R1) / m, r = j => R1 + gap * (j + .5), br = Math.min(big ? 4.5 : 4, gap * .32);
+    const end = k ? R1 + gap * k : 0, p = at(a + hw, end), z = at(a - hw, end), s0 = at(a, RS), s1 = at(a, R2);
+    let lit = "", half = "", none = "";
+    for (let j = 0; j < m; j++) { if (j < k) lit += dot(a, r(j), br); else if (j < k + h) half += dot(a, r(j), br); else none += dot(a, r(j), br * .72); }
+    rays += `<g class="ray" style="transform-origin:${f(X)}px ${f(Y)}px;animation-delay:${i * 18}ms">` +
+      (k ? `<path d="M${f(X)} ${f(Y)}L${f(p[0])} ${f(p[1])}A${f(end)} ${f(end)} 0 0 1 ${f(z[0])} ${f(z[1])}Z" fill="url(#h${HUE.indexOf(u.hue)})" opacity="${on ? 1 : S.stampAt ? .82 : .5}"/>` : "") +
+      `<path d="M${f(s0[0])} ${f(s0[1])}L${f(s1[0])} ${f(s1[1])}" stroke="#aab6dd" opacity="${on ? .8 : .35}"/>` +
+      (none ? `<path d="${none}" fill="#1c2850" stroke="#aab6dd" stroke-width="1.2" opacity=".75"/>` : "") +
+      (half ? `<path d="${half}" fill="#1c2850" stroke="${u.hue}" stroke-width="2.4"/>` : "") +
+      (lit ? `<path d="${lit}" fill="${u.hue}" stroke="#fff" stroke-width="1.2"/>` : "") + "</g>";
+    const t = at(a, RL);
+    const state = S && S.stampAt ? "完成" : `寫了 ${k}／${m} 站`;
+    tips += `<button type="button" class="tip${started(S) ? " lit" : ""}" data-s="${esc(u.slug)}" aria-pressed="${on}" aria-label="${esc(shortCh(u) + " " + u.title + "，" + state)}" title="${esc(u.title)}" style="left:${f(100 * t[0] / W)}%;top:${f(100 * t[1] / H)}%"><span>${esc(shortCh(u))}</span></button>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="${fresh ? "go1" : ""}" aria-hidden="true"><defs>` +
+    HUE.map((h, i) => `<radialGradient id="h${i}" gradientUnits="userSpaceOnUse" cx="${f(X)}" cy="${f(Y)}" r="${f(R2)}"><stop offset=".15" stop-color="${h}" stop-opacity=".9"/><stop offset="1" stop-color="${h}" stop-opacity=".16"/></radialGradient>`).join("") +
+    `<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="${f(X)}" cy="${f(Y)}" r="${f(RS * 2.2)}"><stop offset=".42" stop-color="#ffe2b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffb98a" stop-opacity="0"/></radialGradient></defs>${rays}` +
+    `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(RS * 2.2)}" fill="url(#glow)" pointer-events="none"/><circle cx="${f(X)}" cy="${f(Y)}" r="${f(RS)}" fill="#fff3da"/></svg>` +
+    `<div class="sun"><b>${total}</b><span>${big ? "站寫下了紀錄" : "站"}</span></div>${tips}`;
+  box.querySelectorAll(".tip").forEach(b => { b.onclick = () => { const s = b.dataset.s; choose(SETS[cur].us.find(u => u.slug === s)); [...box.querySelectorAll(".tip")].find(x => x.dataset.s === s).focus({ preventScroll: true }); }; });
+  fresh = false;
+}
+function drawLand() {
+  const u = unit(), S = rec(u), ids = u.st || [], k = nDone(u, S), qn = u.q || 0, on = started(S);
+  const state = S && S.stampAt ? `${md(S.stampAt)} 完成` : on ? `寫了 ${k}／${ids.length} 站` + (qn ? `，判斷題 ${nQuiz(u, S)}／${qn}` : "") : `${ids.length} 站，還沒出發`;
+  let right;
+  if (!on) right = `<div><p class="hello">${UNITS.some(x => started(rec(x))) ? "這道光還沒亮。" : "第一道光，從哪一章開始都可以。"}</p><p>先猜一猜，再動手看看，把看到的寫下來。寫完一站，光就往外亮一格；整章寫完，這裡會多一張蓋好郵戳的郵票。</p></div>`;
+  else right = '<ol class="said">' + ids.map((id, i) => {
+    const s = stOf(S, id), direct = (u.ob || []).includes(id), p = s.locked ? predOf(s) : "", o = s.done ? (s.obs || "").trim() : "";
+    if (!p && !o) return "";
+    return `<li><div class="n">第 ${i + 1} 站</div><div><div class="g">${p ? "原本猜：" + esc(p) + (CONF[s.conf] ? `<em>${CONF[s.conf]}</em>` : "") : direct ? "這站直接動手看" : ""}</div>${o ? `<div class="o">${esc(o)}</div>` : '<div class="wait">看到什麼，還沒寫</div>'}</div></li>`;
+  }).join("") + (k < ids.length ? `<li><div class="n"></div><div class="wait">${ids.length - k} 站的「看到」還空著</div></li>` : "") + "</ol>";
+  $("land").innerHTML = `<div class="side">${stampHtml(u, S)}<div><h2>${esc(u.title)}</h2><p>${esc(state)}</p><p><a class="go" href="${esc(u.slug)}.html">${S && S.stampAt ? "回去看看" : on ? "接著寫" : "出發"} →</a></p></div></div>${right}`;
+}
+function draw() { drawBars(); drawStage(); drawLand(); }
+const latest = us => us.filter(u => started(rec(u))).sort((a, b) => { const t = u => { const S = rec(u); return S.updated || S.stampAt || ""; }; return t(a) < t(b) ? 1 : t(a) > t(b) ? -1 : 0; })[0];
+
+/* 列印：白底、只印寫過的章 */
+function drawPaper() {
+  const us = OPEN.filter(u => started(rec(u)));
+  $("paper").innerHTML = `<header><h1>探索紀錄本</h1><div>${esc([$("cls").textContent, $("seat").textContent, $("nm").value].filter(Boolean).join("　"))}</div></header>` +
+    (us.length ? "" : "<p>還沒有紀錄。</p>") + us.map(u => {
       const S = rec(u);
-      if (S && S.stampAt) { stamps++; gs++; }
-      if (started(S)) { has = true; if ((S.updated || S.stampAt || "") >= last[0]) last = [S.updated || S.stampAt || "", gi]; }
-      stations += (u.st || []).filter(id => stOf(S, id).done).length;
-      rows += rowHtml(u, S);
-    });
-    shown.push(gi);
-    tabs += '<button type="button" role="tab" data-g="' + gi + '" aria-controls="p' + gi + '">' + SHORT[g] + (gs ? "<b>" + gs + " 章</b>" : "") + "</button>";
-    pages += '<section class="page' + (has ? " has" : "") + '" role="tabpanel" id="p' + gi + '"><h2>' + esc(g) + "<small>" + us.length + " 座島，蓋了 " + gs + ' 個章</small><span class="pno">第 ' + (gi + 1) + " 頁</span></h2>" +
-      '<div class="cols"><span>章</span><span>島名</span><span>探索站</span><span>判斷題</span><span>完成章</span></div>' + rows + "</section>";
-  });
-  $("tabs").innerHTML = tabs;
-  $("pages").innerHTML = pages;
-  document.body.classList.toggle("anyhas", !!document.querySelector(".page.has"));
-  $("tally").innerHTML = "蓋了<b>" + stamps + "</b>個章，記錄了<b>" + stations + "</b>站（能去的島有 " + open.length + " 座）";
-  // 沒選過學期：翻到最近寫過的那一頁；都沒寫過就翻第一頁
-  turn(shown.includes(cur) ? cur : (last[1] !== null ? last[1] : shown[0]), false);
-  document.querySelectorAll("#tabs button").forEach(b => {
-    b.addEventListener("click", () => turn(+b.dataset.g, true));
-    b.addEventListener("keydown", e => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const i = shown.indexOf(cur), n = shown[(i + (e.key === "ArrowRight" ? 1 : shown.length - 1)) % shown.length];
-      turn(n, true); document.querySelector('#tabs button[data-g="' + n + '"]').focus();
-    });
-  });
-  document.querySelectorAll("details.row").forEach(d => d.addEventListener("toggle", () => { d.open ? openSet.add(d.dataset.slug) : openSet.delete(d.dataset.slug); }));
+      return `<section><div>${motif(u)}<div class="d">${S.stampAt ? esc(md(S.stampAt)) + " 完成" : nDone(u, S) + "／" + (u.st || []).length + " 站"}</div></div><div><h2>${esc(u.title)}<small>${esc(shortCh(u))}</small></h2>` +
+        (u.st || []).map((id, i) => { const s = stOf(S, id), p = s.locked ? predOf(s) : "", o = s.done ? (s.obs || "").trim() : ""; return p || o ? `<div class="p"><div>第 ${i + 1} 站${p ? "　原本猜：" + esc(p) : ""}</div>${o ? `<div class="o">${esc(o)}</div>` : ""}</div>` : ""; }).join("") + "</div></section>";
+    }).join("");
 }
+window.addEventListener("beforeprint", drawPaper);
+$("prt").addEventListener("click", () => { drawPaper(); window.print(); });
 
-/* 列印：有紀錄的章全部展開，印完再收回原樣 */
-let before = null;
-/* 有紀錄的學期都印（都沒有紀錄，就印現在翻到的那一頁） */
-window.addEventListener("beforeprint", () => { before = [...document.querySelectorAll("details.row")].map(d => [d, d.open]); before.forEach(([d]) => { d.open = true; }); });
-window.addEventListener("afterprint", () => { if (before) before.forEach(([d, o]) => { d.open = o; }); before = null; });
-$("prt").addEventListener("click", () => window.print());
+const nm = $("nm");
+nm.addEventListener("input", () => { if (!nm.readOnly) set("isl:name", nm.value); });
 
-window.ISLAND_PASSPORT = { show: render };
-render(null);
+/* island-cloud.js 登入後會呼叫：show(雲端紀錄, 姓名, 名單資料)；沒登入傳 null */
+function show(cloud, cname, me) {
+  if (cloud) { nm.value = cname || ""; nm.readOnly = true; } else { nm.value = get("isl:name") || ""; nm.readOnly = false; }
+  nm.size = cloud ? Math.max(2, nm.value.length * 2) : 12;
+  $("cls").textContent = cloud && me && me.cls ? me.cls : "";
+  $("seat").textContent = cloud && me && me.seat ? me.seat + " 號" : "";
+  const cache = {};
+  OPEN.forEach(u => { if (cloud) cache[u.slug] = cloud[u.slug] || null; else { try { cache[u.slug] = JSON.parse(get("isl:" + u.slug)); } catch (e) { cache[u.slug] = null; } } });
+  rec = u => cache[u.slug] || null;
+  const st = OPEN.filter(u => (rec(u) || {}).stampAt).length, n = OPEN.reduce((s, u) => s + nDone(u, rec(u)), 0);
+  $("tally").textContent = `完成 ${st} 章，寫下 ${n} 站`;
+  if (!picked) {         // 沒點過：翻到這次開著時看的那一章，不然就是最近寫的那一章
+    const u = OPEN.find(x => x.slug === sget("isl:pick")) || latest(OPEN) || SETS[0].us[0];
+    cur = u.set; slug = u.slug;
+  }
+  draw();
+}
+new ResizeObserver(() => { const w = $("stage").clientWidth; if (w && Math.abs(w - lastW) > 1) { drawBars(); drawStage(); } }).observe($("stage"));
+window.ISLAND_PASSPORT = { show };
+show(null);
 })();
 </script>
 <script src="firebase-config.js"></script>
