@@ -17,7 +17,11 @@ export function login() {
   p.setCustomParameters({ prompt: "select_account" });
   return signInWithPopup(auth, p);
 }
-export const logout = () => signOut(auth);
+/* 這個分頁剛確認過名單的記號：回首頁時直接開地圖，不再停在入口（名單照樣在背景查）。登出就清掉，關掉分頁也會消失 */
+const PASS = "isl:pass";
+const setPass = () => { try { sessionStorage.setItem(PASS, "1"); } catch (e) {} };
+const clearPass = () => { try { sessionStorage.removeItem(PASS); } catch (e) {} };
+export const logout = () => { clearPass(); return signOut(auth); };
 export const emailOf = u => (u && u.email || "").toLowerCase();
 
 /* 這個帳號在老師帳號清單上的層級：admin／teacher／viewer，不是老師回傳 "" */
@@ -208,7 +212,7 @@ function unitPage(gated) {
   bar.innerHTML = "<span>確認登入中…</span>";
 
   const paint = () => {
-    if (user && (unitRef || staff)) cover.open(); else cover.close();
+    if (user && (unitRef || staff)) { setPass(); cover.open(); } else cover.close();
     if (!user) {
       bar.innerHTML = '<span>用縣網帳號或自己的 Google 帳號登入，紀錄會存到雲端，換電腦也接得下去（@kcjh 校內帳號登不進來）。</span><button class="primary">用 Google 登入</button>';
       bar.querySelector("button").onclick = () => login().catch(e => { status = "登入沒有完成：" + (e.code || e.message); paintMsg(); });
@@ -304,7 +308,12 @@ function passportPage() {
     EM.innerHTML = "";
     ebar = document.createElement("div"); ebar.className = "isl-auth"; EM.appendChild(ebar);
   }
-  const door = open => { if (ebar === bar) return; E.hidden = open; IN.hidden = !open; window.scrollTo(0, 0); };
+  const door = open => {
+    if (open) setPass(); else clearPass();
+    if (ebar === bar || IN.hidden === !open) return;      // 已經是這個狀態就不動，也不把畫面捲回最上面
+    E.hidden = open; IN.hidden = !open; window.scrollTo(0, 0);
+  };
+  if (ebar !== bar && !IN.hidden) bar.innerHTML = "<span>讀取紀錄中…</span>";   // 首頁已憑記號先開了地圖
   const paint = (where, html, btn, fn, btn2, fn2) => {
     where.innerHTML = html + (btn ? "<button>" + btn + "</button>" : "") + (btn2 ? "<button>" + btn2 + "</button>" : "");
     const bs = where.querySelectorAll("button");

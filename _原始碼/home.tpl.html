@@ -110,6 +110,10 @@ footer{margin-top:36px;text-align:center;color:var(--ink-3);font-size:14px}
 
 <footer>黃士祐 老師（IsRight）</footer>
 </div>
+<script>
+/* 這個分頁剛確認過名單：直接開地圖，不再閃過入口畫面（記號由 island-cloud.js 管） */
+try { if (sessionStorage.getItem("isl:pass")) { document.getElementById("isl-entry").hidden = true; document.getElementById("isl-inside").hidden = false; } } catch (e) {}
+</script>
 <script>window.ISLAND_MAP = { units: /*UNITS*/[], grades: /*GRADES*/[], plain: /*PLAIN*/{} };</script>
 <script src="island-map.js"></script>
 <script>
