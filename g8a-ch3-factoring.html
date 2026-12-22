@@ -589,9 +589,9 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　乘積為零</div>
   <h2>乘法有一個加法沒有的性質</h2>
-  <p class="lede">如果 <span class="mono">ab ＝ 0</span>，那麼 <b>a 或 b 一定有一個是 0</b>。但 <span class="mono">a ＋ b ＝ 0</span> 什麼都推不出來：3 和 −3、100 和 −100，任何一對相反數都行。</p>
-  <p>這就是整章存在的唯一理由。<span class="mono">x² − 5x ＋ 6 ＝ 0</span> 你只能一個一個試（如果根不是整數，永遠試不到）；<span class="mono">(x − 2)(x − 3) ＝ 0</span> 答案立刻掉出來。<b>兩個是同一個式子，只有第二種寫法會說話。</b></p>
-  <p>所以因式分解的定義要放在這句話後面，而不是前面：<b>把一個多項式寫成兩個以上多項式的連乘</b>。先知道乘法能做什麼、加法不能做什麼，四種方法才有位置放。</p>
+  <p class="lede">如果 <span class="mono">ab ＝ 0</span>，那麼 <b>a 或 b 一定有一個是 0</b>。但 <span class="mono">a ＋ b ＝ 0</span> 只知道兩數互為相反數，例如 3 和 −3、100 和 −100。</p>
+  <p><span class="mono">x² − 5x ＋ 6 ＝ 0</span> 只能一個一個試；<span class="mono">(x − 2)(x − 3) ＝ 0</span> 可以直接讀出答案。</p>
+  <p><b>把一個多項式寫成兩個以上多項式的連乘</b>，叫做因式分解。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -863,8 +863,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">1</span>
     <div>
-      <p class="lab-title">和積搜尋器：十字交乘在找的到底是什麼</p>
-      <p class="lab-why">紙上你只能試個三五組就放棄。這裡把<b>所有</b>整數配對一次列出來，你會親眼看見「命中」和「真的沒有」長什麼樣子。</p>
+      <p class="lab-title">和積搜尋器：十字交乘在找什麼</p>
+      <p class="lab-why">把<b>所有</b>整數配對列出來，看找得到和找不到時，表有什麼不同。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -882,15 +882,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap"><table class="pairs" id="f1tab"></table></div>
     <div class="msg" id="f1msg"></div>
   </div>
-  <div class="lab-foot">十字圖不是一個要背的儀式，它只是<b>把這張表畫成一張紙</b>。a ＝ 1 的時候左行只能是 1 和 1，斜乘就退化成「兩數相加」，所以 x² 係數是 1 的那半節，是這一招的<b>特例</b>，不是另一招。</div>
+  <div class="lab-foot">十字圖就是把這張表的一組<b>畫出來</b>。a ＝ 1 的時候左行只能是 1 和 1，斜乘就是「兩數相加」，是這個方法的<b>特例</b>。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　倒著讀</div>
-  <h2>四招都是把乘開的過程反向走一次</h2>
-  <p class="lede">提公因式是<b>分配律</b>倒著讀；乘法公式是<b>認模型</b>；十字交乘是把 <span class="mono">(x＋p)(x＋q)</span> 乘開之後盯著係數看。<b>沒有一招是新的。</b></p>
-  <p>平方差最值得看一眼，因為它整個就是一張圖：<span class="mono">a² − b²</span> 是「大正方形挖掉小正方形」，剩下的 L 形剪成兩塊拼起來，剛好是長 <span class="mono">a＋b</span>、寬 <span class="mono">a−b</span> 的長方形。這張圖你已經看過它的兄弟……<span class="mono">(a＋b)²</span> 的四塊、直式開方法一位一位長大。<b>這張圖你已經看過好幾次了。</b></p>
+  <h2>四種方法都是把乘開倒著做</h2>
+  <p class="lede">提公因式是<b>分配律</b>倒著讀；乘法公式是<b>認模型</b>；十字交乘是把 <span class="mono">(x＋p)(x＋q)</span> 乘開之後盯著係數看。</p>
+  <p>平方差可以用一張圖說明：<span class="mono">a² − b²</span> 是「大正方形挖掉小正方形」，剩下的 L 形剪成兩塊拼起來，剛好是長 <span class="mono">a＋b</span>、寬 <span class="mono">a−b</span> 的長方形。<span class="mono">(a＋b)²</span> 的四塊和直式開方法，用的也是類似的面積圖。</p>
 </section>
 
 <!-- LAB 2 -->
@@ -898,8 +898,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">2</span>
     <div>
-      <p class="lab-title">平方差剪貼台：真的把它剪開拼回去</p>
-      <p class="lab-why">紙上的圖是靜止的，你只能相信「拼得起來」。這裡拉一下滑桿，<b>兩塊會自己走過去</b>——而且面積數字全程跟著跑。</p>
+      <p class="lab-title">平方差剪貼台：剪開再拼回去</p>
+      <p class="lab-why">拉滑桿改變大小，再把<b>兩塊拼起來</b>，比較前後的面積。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -912,15 +912,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="f2stat"></div>
     <div class="msg good" id="f2msg"></div>
   </div>
-  <div class="lab-foot">心算用法：<span class="mono">99 × 101 ＝ (100−1)(100＋1) ＝ 9999</span>。任何兩個連續整數的平方差，就是<b>它們的和</b>——2025² − 2024² ＝ 4049。</div>
+  <div class="lab-foot">心算用法：<span class="mono">99 × 101 ＝ (100−1)(100＋1) ＝ 9999</span>。任何兩個連續整數的平方差，就是<b>它們的和</b>，例如 2025² − 2024² ＝ 4049。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　係數的世界</div>
-  <h2>「不能分解」是一句沒說完的話</h2>
-  <p class="lede">「分解到不能再分為止。」要怎麼判斷已經拆不動了？<span class="mono">x² − 2</span> 在整數係數下拆不動，但只要允許用 <span class="mono">√2</span>，它馬上就是 <span class="mono">(x＋√2)(x−√2)</span>。</p>
-  <p>所以完整的說法是：<b>在我允許使用的那些數裡面</b>，不能再分解。這件事你遇過四次了：3−5 在正整數裡無解、2x＝1 在整數裡無解、x²＝2 在分數裡無解、x²＝−1 在實數裡無解。<b>每一次都是同一句話：不是題目沒有答案，是你的數不夠用。</b></p>
+  <h2>「不能分解」要說清楚係數的範圍</h2>
+  <p class="lede">「分解到不能再分為止。」要怎麼判斷已經拆不動了？<span class="mono">x² − 2</span> 在整數係數下拆不動，但只要允許用 <span class="mono">√2</span>，就可以寫成 <span class="mono">(x＋√2)(x−√2)</span>。</p>
+  <p>完整的說法是：<b>在可以使用的數裡面</b>，不能再分解。之前也遇過類似的情形：3−5 在正整數裡無解、2x＝1 在整數裡無解、x²＝2 在分數裡無解、x²＝−1 在實數裡無解。<b>每一次都是原本的數不夠用。</b></p>
 </section>
 
 <!-- LAB 3 -->
@@ -929,7 +929,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">係數世界切換器：同一個式子，換一個世界</p>
-      <p class="lab-why">紙上只能講一次道理。這裡<b>同一個式子留在原地，只換世界</b>——你會看見「不能分解」這四個字自己改變。</p>
+      <p class="lab-why"><b>同一個式子，換不同的係數範圍</b>，看能不能分解。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -945,7 +945,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="worldbox" id="f3out"></div>
     <div class="msg" id="f3msg"></div>
   </div>
-  <div class="lab-foot">順帶收掉一個問題：<b>為什麼常數 2 不算一個因式？</b>因為 2 ＝ 2×1×1×⋯ 可以無限次插進去，分解就不唯一了。這跟七年級問過的「為什麼 1 不算質數」<b>答案一字不差</b>。</div>
+  <div class="lab-foot"><b>為什麼常數 2 不算一個因式？</b>因為 2 ＝ 2×1×1×⋯ 可以無限次插進去，分解就不唯一了。這和七年級「為什麼 1 不算質數」的<b>理由相同</b>。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -954,7 +954,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">雙十字交乘：兩個字母，多一層</p>
-      <p class="lab-why">紙上算錯一個係數就要整題重來。這裡<b>三個係數方程式即時對帳</b>，你可以專心看它為什麼有解或無解。</p>
+      <p class="lab-why">看<b>三個係數方程式</b>什麼時候都對得上。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -975,15 +975,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="steps2" id="gout"></div>
     <div class="msg" id="gmsg"></div>
   </div>
-  <div class="lab-foot">雙十字交乘不必當成新招：<b>先分解二次的那三項，再用待定係數把常數補進去</b>。列三個係數方程式這件事，你在七年級《先給它一個名字》就做過了。</div>
+  <div class="lab-foot"><b>先分解二次的那三項，再用待定係數把常數補進去</b>。列三個係數方程式這件事，你在七年級《先給它一個名字》就做過了。</div>
 </div>
 
 <!-- ================= 拿去判斷質數 ================= -->
 <section id="p4">
   <div class="pillar-tag" style="color:var(--crimson)"><span class="dot" style="background:var(--crimson)"></span>拿去判斷質數</div>
-  <h2>把式子的分解，拿去解決整數的問題</h2>
-  <p class="lede">七年級《拆開來看》拆的是整數，這一章拆的是多項式。<b>現在把圈畫完</b>——用分解式子的方法，回頭判斷一個整數是不是質數。</p>
-  <p>第一個例子最短：<span class="mono">n³ − n ＝ (n−1)n(n＋1)</span>，三個連續整數裡一定有一個是 2 的倍數、一定有一個是 3 的倍數，所以它恆為 6 的倍數。<b>一個關於整數的敘述，被一個關於式子的分解解決了。</b></p>
+  <h2>用式子的分解，解決整數的問題</h2>
+  <p class="lede">七年級《拆開來看》拆的是整數，這一章拆的是多項式。現在用分解式子的方法，回頭判斷一個整數是不是質數。</p>
+  <p>第一個例子最短：<span class="mono">n³ − n ＝ (n−1)n(n＋1)</span>，三個連續整數裡一定有一個是 2 的倍數、一定有一個是 3 的倍數，所以它恆為 6 的倍數。</p>
 </section>
 
 <!-- LAB 5 -->
@@ -992,7 +992,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">費馬分解機：把大數寫成平方差</p>
-      <p class="lab-why">紙上試三次就手痠。這裡一路試下去，而且會讓你看見<b>兩個因數越接近，就中得越快</b>——那就是加密要用差很遠的質數的原因。</p>
+      <p class="lab-why">一路試下去，看<b>兩個因數離得近或遠</b>，要試幾次。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1007,7 +1007,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap"><table class="pairs" id="h1tab"></table></div>
     <div class="msg" id="h1msg"></div>
   </div>
-  <div class="lab-foot">為什麼一定行得通：任何兩個奇數 p、q，令 <span class="mono">a ＝ (p+q)/2</span>、<span class="mono">b ＝ (q−p)/2</span>，就有 <span class="mono">pq ＝ a² − b²</span>。所以<b>每個奇合數都寫得出來</b>；質數則會一路試到底都不中。</div>
+  <div class="lab-foot">任何兩個奇數 p、q，令 <span class="mono">a ＝ (p+q)/2</span>、<span class="mono">b ＝ (q−p)/2</span>，就有 <span class="mono">pq ＝ a² − b²</span>。所以<b>每個奇合數都寫得出來</b>；質數只會得到 1 × 自己。</div>
 </div>
 
 <!-- LAB 6 -->
@@ -1016,7 +1016,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">2ⁿ − 1 分解表：合數的位置，一眼看出來</p>
-      <p class="lab-why">紙上算到 2¹¹ 就滿頁了。這裡一次看到 40 個，<b>規律用看的就浮出來</b>——而且點一下就知道那個因數是從哪個多項式因式來的。</p>
+      <p class="lab-why">一次列出 40 個，看 n 是合數時有什麼規律。點一格，看因數從哪裡來。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1024,14 +1024,14 @@ input[type=range]{accent-color:var(--ink)}
     <div class="mergrid" id="k1grid"></div>
     <div class="msg" id="k1msg">點任何一格看它的分解。</div>
   </div>
-  <div class="lab-foot">因為 <span class="mono">xⁿ − 1</span> 永遠含有 <span class="mono">(x − 1)</span> 這個因式，所以 n ＝ ab 的時候，<span class="mono">2ⁿ − 1</span> 看成 <span class="mono">(2ᵃ)ᵇ − 1</span> 一定被 <span class="mono">2ᵃ − 1</span> 整除。<b>但反過來不成立</b>：2¹¹ − 1 ＝ 2047 ＝ 23 × 89。「所有 A 都有性質 P」不等於「有性質 P 的都是 A」……<b>這個陷阱又來了。</b></p>
+  <div class="lab-foot">因為 <span class="mono">xⁿ − 1</span> 一定有 <span class="mono">(x − 1)</span> 這個因式，所以 n ＝ ab 的時候，<span class="mono">2ⁿ − 1</span> 看成 <span class="mono">(2ᵃ)ᵇ − 1</span> 一定被 <span class="mono">2ᵃ − 1</span> 整除。<b>但反過來不成立</b>：2¹¹ − 1 ＝ 2047 ＝ 23 × 89。「所有 A 都有性質 P」不等於「有性質 P 的都是 A」。</p>
 </div>
 
 <!-- ================= 統整 ================= -->
 <section id="p5">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整
   </div>
-  <h2>拆的對象換了，動作沒換</h2>
+  <h2>拆開以後，看見什麼</h2>
   <div class="tablewrap"><table class="pairs sumtab">
     <tr><th>哪一份</th><th>拆的是什麼</th><th>拆開之後看見了什麼</th></tr>
     <tr><td>拆開來看（七上）</td><td>整數</td><td>因數個數、最大公因數、是不是完全平方</td></tr>
@@ -1039,7 +1039,7 @@ input[type=range]{accent-color:var(--ink)}
     <tr class="hi"><td>這一份</td><td>多項式</td><td>根在哪裡、被誰整除、公因式是什麼</td></tr>
     <tr><td>係數才是主角（補充卷）</td><td>係數</td><td>一個係數是被哪些配對乘出來的</td></tr>
   </table></div>
-  <p class="closing">分解不是為了讓式子變短，是為了<b>讓資訊浮出來</b>。<br>那時候拆的是數，這次拆的是式子。<b>下一次，你會拆一個函數。</b></p>
+  <p class="closing">分解之後，<b>看得出原本看不到的資訊</b>。<br>七上拆的是整數，這一章拆的是式子。</p>
 </section>
 
 </div>
@@ -1175,7 +1175,7 @@ function lab1() {
     } else {
       ex = "判別式小於 0：<b>在實數範圍內也分解不了</b>，要等高中的虛數。";
     }
-    m.innerHTML = "<b>沒有一組命中。</b>全部 " + lines.length + " 組都試過了，這不是你算錯，也不是題目印錯：" + ex;
+    m.innerHTML = "<b>沒有一組命中。</b>全部 " + lines.length + " 組都試過了：" + ex;
   }
 }
 
@@ -1229,22 +1229,22 @@ function lab2() {
     '<div class="statbox"><div class="k">(a + b)(a − b)</div><div class="v">' + (a + b) + " × " + (a - b) + " = " + ((a + b) * (a - b)) + "</div></div>" +
     '<div class="statbox"><div class="k">面積差</div><div class="v">' + (a * a - b * b - (a + b) * (a - b)) + "</div></div>";
   $("f2msg").innerHTML = joined
-    ? "拼起來之後<b>一格都沒有多、一格都沒有少</b>——面積差永遠是 0。這就是為什麼 a² − b² ＝ (a＋b)(a−b) 不必背。"
-    : "把右下角的 b² 挖掉，剩下的 L 形<b>沿著虛線剪成兩塊</b>。勾「拼起來」看看它們去哪裡。";
+    ? "拼起來之後<b>面積不變</b>，所以 a² − b² ＝ (a＋b)(a−b)。"
+    : "把右下角的 b² 挖掉，剩下的 L 形<b>沿著虛線剪成兩塊</b>。勾「拼起來」看看會變成什麼形狀。";
 }
 
 /* ============================================================
    LAB 3　係數世界切換器
    ============================================================ */
 const F3 = [
-  { e: "x² − 4", w: ["(x + 2)(x − 2)", "(x + 2)(x − 2)", "(x + 2)(x − 2)"], n: "一開始就拆得動，換世界也不會更碎。" },
-  { e: "x² + 5x + 6", w: ["(x + 2)(x + 3)", "(x + 2)(x + 3)", "(x + 2)(x + 3)"], n: "積 6、和 5 的整數存在，所以整數世界就夠用。" },
-  { e: "x² − 2", w: [null, "(x + √2)(x − √2)", "(x + √2)(x − √2)"], n: "整份最關鍵的一例：同一個式子，只換世界，答案就從「不行」變成「行」。" },
-  { e: "x² + 16x + 36", w: [null, "(x + 8 + 2√7)(x + 8 − 2√7)", "(x + 8 + 2√7)(x + 8 − 2√7)"], n: "極速練習第 (8) 題。方法沒錯、題目沒印錯，是整數不夠用。" },
-  { e: "x² + 6x + 7", w: [null, "(x + 3 + √2)(x + 3 − √2)", "(x + 3 + √2)(x + 3 − √2)"], n: "配方法：(x+3)² − 2，再用平方差。加一項再減回去，形狀變了值沒變。" },
+  { e: "x² − 4", w: ["(x + 2)(x − 2)", "(x + 2)(x − 2)", "(x + 2)(x − 2)"], n: "整數係數就能分解，換範圍結果相同。" },
+  { e: "x² + 5x + 6", w: ["(x + 2)(x + 3)", "(x + 2)(x + 3)", "(x + 2)(x + 3)"], n: "積 6、和 5 的整數存在，所以整數係數就能分解。" },
+  { e: "x² − 2", w: [null, "(x + √2)(x − √2)", "(x + √2)(x − √2)"], n: "同一個式子，係數可以用根號，就能分解。" },
+  { e: "x² + 16x + 36", w: [null, "(x + 8 + 2√7)(x + 8 − 2√7)", "(x + 8 + 2√7)(x + 8 − 2√7)"], n: "極速練習第 (8) 題。整數不夠用，要用根號。" },
+  { e: "x² + 6x + 7", w: [null, "(x + 3 + √2)(x + 3 − √2)", "(x + 3 + √2)(x + 3 − √2)"], n: "配方法：(x+3)² − 2，再用平方差。加一項再減回去，式子的值不變。" },
   { e: "x² + 1", w: [null, null, "(x + i)(x − i)"], n: "實數也拆不動。要再擴張一次，這就是高中的虛數。" },
-  { e: "x⁴ − 1", w: ["(x² + 1)(x + 1)(x − 1)", "(x² + 1)(x + 1)(x − 1)", "(x + i)(x − i)(x + 1)(x − 1)"], n: "只拆一次就停是最常見的錯。而且它在虛數世界還能再碎一次。" },
-  { e: "2x² − 18", w: ["2(x + 3)(x − 3)", "2(x + 3)(x − 3)", "2(x + 3)(x − 3)"], n: "永遠先看有沒有公因式。那個 2 不算一個因式，否則分解就不唯一了。" },
+  { e: "x⁴ − 1", w: ["(x² + 1)(x + 1)(x − 1)", "(x² + 1)(x + 1)(x − 1)", "(x + i)(x − i)(x + 1)(x − 1)"], n: "要拆到不能再拆。可以用虛數時，還能再拆一次。" },
+  { e: "2x² − 18", w: ["2(x + 3)(x − 3)", "2(x + 3)(x − 3)", "2(x + 3)(x − 3)"], n: "先看有沒有公因式。那個 2 不算一個因式，否則分解就不唯一了。" },
 ];
 let f3w = 0;
 function lab3() {
@@ -1256,15 +1256,15 @@ function lab3() {
     const on = k === f3w;
     h += '<div class="wrow ' + (v ? (on ? "on" : "") : "off") + '">' +
       '<div class="wk">' + names[k] + "</div>" +
-      '<div class="wv">' + (v ? v : "在這個世界裡分解不了") + "</div></div>";
+      '<div class="wv">' + (v ? v : "在這個範圍裡不能分解") + "</div></div>";
   });
   $("f3out").innerHTML = h;
   const cur = o.w[f3w];
   const m = $("f3msg");
   m.className = "msg " + (cur ? "good" : "bad");
   m.innerHTML = (cur
-    ? "<b>在這個世界裡拆得動。</b>"
-    : "<b>在這個世界裡拆不動。</b>不是題目沒有答案，是你的數不夠用。") + "　" + o.n;
+    ? "<b>在這個範圍裡可以分解。</b>"
+    : "<b>在這個範圍裡不能分解。</b>") + "　" + o.n;
 }
 
 /* ============================================================
@@ -1344,7 +1344,7 @@ function lab5() {
   if (N % 2 === 0) {
     $("h1tab").innerHTML = "";
     m.className = "msg bad";
-    m.innerHTML = "<b>費馬分解法只吃奇數。</b>偶數請先把 2 提出來（那本來就是提公因式的工作）。";
+    m.innerHTML = "<b>費馬分解法只能用在奇數。</b>偶數請先把 2 提出來。";
     return;
   }
   let a = Math.ceil(Math.sqrt(N));
@@ -1370,7 +1370,7 @@ function lab5() {
     if (p === 1) {
       m.className = "msg bad";
       m.innerHTML = "<b>" + N + " 是質數。</b>一路試到 a ＝ " + aa + " 才中，而那組是 1 × " + N +
-        "——沒有真正的分解。<b>試越久越像質數</b>，這就是這個方法的另一面。";
+        "，所以沒有其他分解。";
     } else {
       m.className = "msg good";
       m.innerHTML = "<b>" + N + " ＝ " + aa + "² − " + bb + "² ＝ " + p + " × " + qq + "</b>　　只試了 " +
@@ -1427,7 +1427,7 @@ function lab6(sel) {
     const d = factorize(o.n)[0];
     why = "　n ＝ " + o.n + " 是合數（" + o.n + " ＝ " + d + " × " + (o.n / d) +
       "），所以把它看成 (2" + sup(d) + ")" + sup(o.n / d) + " − 1。因為 x" + sup(o.n / d) +
-      " − 1 永遠含有 (x − 1)，代 x ＝ 2" + sup(d) + " 就知道它<b>一定被 " + (Math.pow(2, d) - 1) + " 整除</b>。";
+      " − 1 一定有 (x − 1)，代 x ＝ 2" + sup(d) + " 就知道它<b>一定被 " + (Math.pow(2, d) - 1) + " 整除</b>。";
   } else if (o.prime) {
     why = "　n 是質數，而且這一個剛好也是質數，這種質數叫<b>梅森質數</b>。";
   } else {
@@ -1601,7 +1601,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch3-factoring", "chap": "八上3", "title": "拆成乘法才看得見", "topic": "因式分解", "plain": "這座島上，把加起來的式子改寫成乘起來，答案就會自己掉出來。", "stations": {"lab1": {"mode": "predict", "q": "x² ＋ 7x ＋ 12 要拆成 (x ＋ p)(x ＋ q)：p 和 q 要滿足哪兩個條件？是哪兩個數？", "obs": "換 x² ＋ 16x ＋ 36 或 6x² ＋ 13x ＋ 6 試試。找得到和找不到的時候，表各長什麼樣子？"}, "lab2": {"mode": "predict", "q": "2025² − 2024² 等於多少？有沒有不必把平方算出來的方法？", "obs": "L 形剪開拼回去，變成長和寬各是多少的長方形？"}, "lab3": {"mode": "predict", "q": "x² − 2 能不能因式分解？", "opts": ["能", "不能", "要看允許用哪些數"], "multi": false, "obs": "同一個式子，換到哪一個世界就拆得開？"}, "lab4": {"mode": "observe", "obs": "三個係數方程式什麼時候對得上、什麼時候對不上？"}, "lab5": {"mode": "predict", "q": "8051 是不是質數？提示：8051 很接近 90² ＝ 8100，試著把它寫成兩個平方數的差。", "obs": "兩個因數離得越近，試幾次就中？為什麼加密要用差很遠的兩個質數？"}}, "gates": [{"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}, {"sel": "#p5", "after": "ALL"}], "quiz": [{"q": "x² − 5x ＋ 6 ＝ 0 的解是什麼？", "opts": ["x ＝ 2 或 x ＝ 3", "x ＝ −2 或 x ＝ −3", "x ＝ 6", "x ＝ 1 或 x ＝ 6"], "ans": 0, "why": ["", "代 x ＝ −2 進去：4 ＋ 10 ＋ 6 ＝ 20，不是 0。注意 −5x 前面是負號。", "6 只是常數項。代進去：36 − 30 ＋ 6 ＝ 12。", "1 × 6 ＝ 6 沒錯，可是 1 ＋ 6 ＝ 7，不是 5。"], "exp": "x² − 5x ＋ 6 ＝ (x − 2)(x − 3)。乘起來等於 0，其中一個括號一定是 0，所以 x ＝ 2 或 x ＝ 3。"}, {"q": "99 × 101 等於多少？", "opts": ["9999", "10001", "9899", "10099"], "ans": 0, "why": ["", "(100 − 1)(100 ＋ 1) ＝ 100² − 1²，是減 1 不是加 1。", "(100 − 1)(100 ＋ 1) ＝ 10000 − 1。", "(100 − 1)(100 ＋ 1) ＝ 10000 − 1。"], "exp": "99 × 101 ＝ (100 − 1)(100 ＋ 1) ＝ 100² − 1 ＝ 9999。"}, {"q": "為什麼 ab ＝ 0 可以推出「a ＝ 0 或 b ＝ 0」，a ＋ b ＝ 0 卻推不出什麼？", "opts": ["因為任何一對相反數加起來都是 0", "因為加法比較複雜", "其實 a ＋ b ＝ 0 也能推出 a ＝ 0 或 b ＝ 0", "因為乘法有交換律"], "ans": 0, "why": ["", "加法不複雜。問題是 a ＋ b ＝ 0 的組合太多了。", "3 ＋ (−3) ＝ 0，可是 3 和 −3 都不是 0。", "加法也有交換律，這不是差別所在。"], "exp": "3 和 −3、100 和 −100……任何一對相反數加起來都是 0，所以 a ＋ b ＝ 0 什麼都推不出來。乘積是 0 就不一樣，一定有一個是 0。這就是要把式子拆成乘法的理由。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch3-factoring", "chap": "八上3", "title": "拆成乘法才看得見", "topic": "因式分解", "plain": "這座島上，把加起來的式子改寫成乘起來，就能看出答案。", "stations": {"lab1": {"mode": "predict", "q": "x² ＋ 7x ＋ 12 要拆成 (x ＋ p)(x ＋ q)：p 和 q 要滿足哪兩個條件？是哪兩個數？", "obs": "換 x² ＋ 16x ＋ 36 或 6x² ＋ 13x ＋ 6 試試。找得到和找不到的時候，表各長什麼樣子？"}, "lab2": {"mode": "predict", "q": "2025² − 2024² 等於多少？有沒有不必把平方算出來的方法？", "obs": "L 形剪開拼回去，變成長和寬各是多少的長方形？"}, "lab3": {"mode": "predict", "q": "x² − 2 能不能因式分解？", "opts": ["能", "不能", "要看允許用哪些數"], "multi": false, "obs": "同一個式子，係數可以用哪些數的時候，就能分解？"}, "lab4": {"mode": "observe", "obs": "三個係數方程式什麼時候對得上、什麼時候對不上？"}, "lab5": {"mode": "predict", "q": "8051 是不是質數？提示：8051 很接近 90² ＝ 8100，試著把它寫成兩個平方數的差。", "obs": "兩個因數離得越近，試幾次就中？"}}, "gates": [{"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}, {"sel": "#p5", "after": "ALL"}], "quiz": [{"q": "x² − 5x ＋ 6 ＝ 0 的解是什麼？", "opts": ["x ＝ 2 或 x ＝ 3", "x ＝ −2 或 x ＝ −3", "x ＝ 6", "x ＝ 1 或 x ＝ 6"], "ans": 0, "why": ["", "代 x ＝ −2 進去：4 ＋ 10 ＋ 6 ＝ 20，不是 0。注意 −5x 前面是負號。", "6 只是常數項。代進去：36 − 30 ＋ 6 ＝ 12。", "1 × 6 ＝ 6 沒錯，可是 1 ＋ 6 ＝ 7，不是 5。"], "exp": "x² − 5x ＋ 6 ＝ (x − 2)(x − 3)。乘起來等於 0，其中一個括號一定是 0，所以 x ＝ 2 或 x ＝ 3。"}, {"q": "99 × 101 等於多少？", "opts": ["9999", "10001", "9899", "10099"], "ans": 0, "why": ["", "(100 − 1)(100 ＋ 1) ＝ 100² − 1²，是減 1 不是加 1。", "(100 − 1)(100 ＋ 1) ＝ 10000 − 1。", "(100 − 1)(100 ＋ 1) ＝ 10000 − 1。"], "exp": "99 × 101 ＝ (100 − 1)(100 ＋ 1) ＝ 100² − 1 ＝ 9999。"}, {"q": "為什麼 ab ＝ 0 可以推出「a ＝ 0 或 b ＝ 0」，a ＋ b ＝ 0 卻推不出「有一個是 0」？", "opts": ["因為任何一對相反數加起來都是 0", "因為加法比較複雜", "其實 a ＋ b ＝ 0 也能推出 a ＝ 0 或 b ＝ 0", "因為乘法有交換律"], "ans": 0, "why": ["", "加法不複雜。問題是 a ＋ b ＝ 0 的組合太多了。", "3 ＋ (−3) ＝ 0，可是 3 和 −3 都不是 0。", "加法也有交換律，這不是差別所在。"], "exp": "3 和 −3、100 和 −100……任何一對相反數加起來都是 0，所以 a ＋ b ＝ 0 什麼都推不出來。乘積是 0 就不一樣，一定有一個是 0。這就是要把式子拆成乘法的理由。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

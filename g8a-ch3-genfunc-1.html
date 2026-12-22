@@ -551,7 +551,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　x 是掛鉤</div>
   <h2>把一整列數字，掛到 <i>x</i> 的次方上</h2>
   <p class="lede">一列數字 <span class="mono">a₀, a₁, a₂, ⋯</span> 寫成 <span class="mono">a₀ ＋ a₁x ＋ a₂x² ＋ ⋯</span>。<b>第 k 格的數字，掛在 xᵏ 上。</b></p>
-  <p>這裡完全沒有問「<i>x</i> 等於多少」，問了也沒有意義。<i>x</i> 只是門牌號碼，用來標示「這是第幾格」。一顆六面骰是 <span class="mono">x＋x²＋x³＋x⁴＋x⁵＋x⁶</span>（次方掛的是點數，不是面數）；一枚硬幣是 <span class="mono">1＋x</span>（不出正面，或出一個正面）。</p>
+  <p>這裡的 <i>x</i> 只用來標示「這是第幾格」，不必問它等於多少。一顆六面骰是 <span class="mono">x＋x²＋x³＋x⁴＋x⁵＋x⁶</span>（次方掛的是點數，不是面數）；一枚硬幣是 <span class="mono">1＋x</span>（不出正面，或出一個正面）。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -823,8 +823,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">1</span>
     <div>
-      <p class="lab-title">配對器：那個係數是怎麼配出來的</p>
-      <p class="lab-why">紙上只看得到展開後的結果。這裡點一個係數，就會看見<b>是哪幾對項乘出來的</b>——分配律在做的事第一次變成看得見的線。</p>
+      <p class="lab-title">配對器：係數是怎麼配出來的</p>
+      <p class="lab-why">點一個係數，看<b>是哪幾對項乘出來的</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -843,15 +843,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="pairwrap"><svg id="q1svg" viewBox="0 0 640 190" aria-label="配對圖"></svg></div>
     <div class="msg" id="q1msg"></div>
   </div>
-  <div class="lab-foot">看清楚一件事：<b>連進同一格的線，次方加起來都相等。</b>係數不是憑空冒出來的，它是在數「有幾條線連進這一格」，而保證一條不漏、一條不重的，是<b>分配律</b>。它又撐住了一件事。</div>
+  <div class="lab-foot"><b>連進同一格的線，次方加起來都相等。</b>係數就是在數「有幾條線連進這一格」。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　乘法會幫你數</div>
-  <h2>條件不是額外的檢查，條件就是括號</h2>
+  <h2>多了條件，就改括號</h2>
   <p class="lede">把東西擺在一起，就是把式子乘起來。<span class="mono">xⁿ</span> 的係數 ＝ 所有「次方加起來等於 <i>n</i>」的配法個數。</p>
-  <p>這件事真正好用的地方在於：<b>加限制條件幾乎是免費的</b>。「這種硬幣最多用 7 枚」就是把括號截短，「至少要用一個」就是把常數項拿掉，「只能用偶數枚」就是跳號。條件直接寫進括號，不必重新想一遍。</p>
+  <p><b>加上限制條件時，只要改括號</b>。「這種硬幣最多用 7 枚」就是把括號截短，「至少要用一個」就是把常數項拿掉，「只能用偶數枚」就是跳號。</p>
 </section>
 
 <!-- LAB 2 -->
@@ -860,7 +860,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">換零錢機：拉一個條件，看括號跟著變</p>
-      <p class="lab-why">徒手數換零錢，每加一個條件就要整個重來一次。這裡改一個開關，括號和答案同時變，「條件就是括號」這句話會變成手感。</p>
+      <p class="lab-why">改一個條件，看括號和答案怎麼一起變。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -877,7 +877,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="subhd">所有方法</div>
     <div class="log" id="q2list"></div>
   </div>
-  <div class="lab-foot">把「1 元最多」拉到 7，你會看到第一個括號變短、答案從 9 種掉到 5 種……<b>而你完全沒有重新想過一次題目</b>。這就是生成函數在真實情境裡最值錢的地方。</div>
+  <div class="lab-foot">把「1 元最多」拉到 7，第一個括號變短，答案從 9 種變成 5 種。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
@@ -886,7 +886,7 @@ input[type=range]{accent-color:var(--ink)}
   </div>
   <h2>拆開，換一種方式組回去</h2>
   <p class="lede">一顆骰子 ＝ <span class="mono">x(1＋x)(1＋x＋x²)(1−x＋x²)</span>。兩顆骰子就是這四個因式各兩份，總共八個。</p>
-  <p>普通骰子，就是把八個因式<b>平均</b>分成兩堆。而關鍵在於：把 <i>x</i> ＝ 1 代進去，<span class="mono">(1−x＋x²)</span> 等於 <b>1</b>——所以它<b>怎麼分都不影響面數</b>。這兩個因式是自由的，而自由，就意味著有第二種答案。</p>
+  <p>普通骰子，就是把八個因式<b>平均</b>分成兩堆。把 <i>x</i> ＝ 1 代進去，<span class="mono">(1−x＋x²)</span> 等於 <b>1</b>，所以它<b>怎麼分都不影響面數</b>。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -894,8 +894,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">3</span>
     <div>
-      <p class="lab-title">骰子重分配器：自己拖因式，看分布變不變</p>
-      <p class="lab-why">紙上算一次 B 堆要五分鐘，而且只能算一種分法。這裡點一下就換一種，<b>分布圖同時更新</b>——你會親眼看到有些分法變了、有些沒變。</p>
+      <p class="lab-title">骰子重分配器：換一種分法，看分布變不變</p>
+      <p class="lab-why">點一下就換一種分法，看哪些分法的<b>分布圖</b>不變。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -936,7 +936,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="q3msg"></div>
   </div>
-  <div class="lab-foot">六面骰試試「把兩個 (1−x＋x²) 都放進同一堆」，你會得到 <b>1, 2, 2, 3, 3, 4</b> 與 <b>1, 3, 4, 5, 6, 8</b>，分布完全沒變。那就是 Sicherman 骰子。再把面數改成 <b>3 或 5</b>，你會發現根本沒有因式可以搬……<b>面數是質數的時候，那個括號拆不開。</b></div>
+  <div class="lab-foot">六面骰試試「把兩個 (1−x＋x²) 都放進同一堆」，你會得到 <b>1, 2, 2, 3, 3, 4</b> 與 <b>1, 3, 4, 5, 6, 8</b>，分布完全沒變。那就是 Sicherman 骰子。再把面數改成 <b>3 或 5</b>，看看有沒有因式可以搬。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -945,7 +945,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">巴斯卡三角：錯開一格再相加</p>
-      <p class="lab-why">巴斯卡三角裡，為什麼每格是上方兩格的和？看看<b>乘上 (1＋x)</b> 時，係數怎麼移動——抄一次、右移一格再抄一次，然後疊起來。</p>
+      <p class="lab-why">巴斯卡三角裡，為什麼每格是上方兩格的和？看看<b>乘上 (1＋x)</b> 時，係數怎麼移動：抄一次、右移一格再抄一次，然後疊起來。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -964,7 +964,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="q4ans"></div>
   </div>
-  <div class="lab-foot">每個人對應一個 <span class="mono">(1＋x)</span>：拿 <span class="mono">1</span> 代表不選他、拿 <span class="mono">x</span> 代表選他。要選 <i>k</i> 個人，就是「<i>n</i> 個括號裡恰好有 <i>k</i> 個拿 x」，那就是 <span class="mono">xᵏ</span> 的係數。<b>整個高中的排列組合，建在這一句上。</b></div>
+  <div class="lab-foot">每個人對應一個 <span class="mono">(1＋x)</span>：拿 <span class="mono">1</span> 代表不選他、拿 <span class="mono">x</span> 代表選他。要選 <i>k</i> 個人，就是「<i>n</i> 個括號裡恰好有 <i>k</i> 個拿 x」，那就是 <span class="mono">xᵏ</span> 的係數。高中學排列組合會再用到。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -973,7 +973,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">直式對照：如果 x 真的是 10</p>
-      <p class="lab-why">「x 不是數」講了整份。這一站給它一個具體的反面：把 x 換成 10，多項式就變回數字，<b>差別只有進位</b>。</p>
+      <p class="lab-why">把 x 換成 10，多項式就變回數字，看看<b>哪裡不一樣</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -993,7 +993,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="log" id="q5carry"></div>
     <div class="msg good" id="q5ans"></div>
   </div>
-  <div class="lab-foot">係數超過 9 的那幾格，就是需要進位的地方。<b>多項式不進位，所以係數保留了最原始的配對次數，一個都沒被藏起來。</b>往後電腦要乘兩個超大的數，用的就是「先當多項式乘，最後再進位」這一招。</div>
+  <div class="lab-foot">係數超過 9 的那幾格，就是需要進位的地方。<b>多項式不進位，係數就是配對的次數。</b>電腦乘兩個很大的數，也會用「先當多項式乘，最後再進位」的方法。</div>
 </div>
 
 <!-- ================= 統整 ================= -->
@@ -1003,15 +1003,15 @@ input[type=range]{accent-color:var(--ink)}
   <p class="lede"><b>把問題搬到另一個地方，在那裡它變簡單，算完再搬回來。</b></p>
   <div class="tape" style="margin-top:14px">
     <div><span class="lbl">同餘</span><span>把整數搬進 m 個抽屜　→　無限變有限，大數的餘數就算得動</span></div>
-    <div class="zero"><span class="lbl">生成函數</span><span>把數列搬到 x 的次方上　→　計數變成乘法，難數的東西變成機械操作</span></div>
+    <div class="zero"><span class="lbl">生成函數</span><span>把數列搬到 x 的次方上　→　計數變成乘法，比較容易算</span></div>
   </div>
   <div class="subhd">x 的三種身分</div>
   <div class="tape">
-    <div><span class="lbl">七上</span><span>未知數：有值，只是還不知道。問「x 等於多少」有意義，那就是目標。</span></div>
-    <div class="zero"><span class="lbl">這一份</span><span>掛鉤：什麼都不是，只標第幾格。問「x 等於多少」沒有意義。</span></div>
+    <div><span class="lbl">七上</span><span>未知數：有值，要求出 x 等於多少。</span></div>
+    <div class="zero"><span class="lbl">這一份</span><span>掛鉤：只標示第幾格，不必問 x 等於多少。</span></div>
     <div><span class="lbl">下一章</span><span>又變回未知數。上完一元二次方程式，再回來填這一列。</span></div>
   </div>
-  <p class="hint" style="margin-top:16px">x 這一次不代表任何數。它只是一個掛鉤，而真正的答案，全部藏在係數裡。</p>
+  <p class="hint" style="margin-top:16px">x 這一次不代表任何數。它只是一個掛鉤，答案在係數裡。</p>
 </section>
 
 </div>
@@ -1123,7 +1123,7 @@ input[type=range]{accent-color:var(--ink)}
       msg.className = "msg good";
       if (!hits.length) {
         msg.className = "msg bad";
-        msg.innerHTML = "x" + sup(sel) + " 的係數是 <b>0</b>——沒有任何一對項的次方加起來等於 " + sel + "。";
+        msg.innerHTML = "x" + sup(sel) + " 的係數是 <b>0</b>：沒有任何一對項的次方加起來等於 " + sel + "。";
         return;
       }
       const list = hits.map(([i, j]) =>
@@ -1131,7 +1131,7 @@ input[type=range]{accent-color:var(--ink)}
         (B[j] === 1 ? "" : B[j]) + (j ? "x" + sup(j) : "1") + "</span>（" + i + "＋" + j + "）"
       ).join("　　");
       msg.innerHTML = "x" + sup(sel) + " 的係數 <b>" + P[sel] + "</b> ＝ 這 " + hits.length + " 條線的貢獻加起來：<br>" + list
-        + "<br><b>每一條線的次方都加起來等於 " + sel + "</b>——係數在數的就是這件事。";
+        + "<br><b>每一條線的次方都加起來等於 " + sel + "</b>，係數就是在數這些線。";
     }
 
     ["q1a", "q1b"].forEach(id => $(id).addEventListener("input", () => { sel = -1; recompute(); }));
@@ -1312,7 +1312,7 @@ input[type=range]{accent-color:var(--ink)}
         v.className = "verdict hide";
         v.innerHTML = "<span class='vt'>" + (std ? "這是普通骰子" : "成功！這是一組新骰子") + "</span>"
           + "兩顆都是 " + N + " 面、每一面都是正整數，而且和的分布和普通兩顆<b>完全相同</b>。"
-          + (std ? "　把某個因式搬到另一堆試試看。" : "　你剛剛不是「算」出它，是<b>設計</b>出它的。");
+          + (std ? "　把某個因式搬到另一堆試試看。" : "");
       } else if (!valid) {
         v.className = "verdict leak";
         v.innerHTML = "<span class='vt'>這樣分不合法</span>"
@@ -1515,7 +1515,7 @@ input[type=range]{accent-color:var(--ink)}
       ans.className = "msg good";
       ans.innerHTML = "把每一格進位之後由低位往高位讀：<b class='mono'>" + digits.slice().reverse().join("") + "</b>"
         + "　＝　" + a + " × " + b + " ＝ <b>" + (a * b) + "</b>"
-        + "<br>橘色的那幾格就是係數超過 9、需要進位的地方。<b>多項式不進位，所以係數保留了最原始的配對次數。</b>";
+        + "<br>橘色的那幾格就是係數超過 9、需要進位的地方。<b>多項式不進位，係數就是配對的次數。</b>";
     }
     $("q5go").addEventListener("click", run);
     ["q5a", "q5b"].forEach(id => $(id).addEventListener("input", run));
@@ -1641,7 +1641,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch3-genfunc-1", "chap": "八上3", "title": "係數才是主角", "topic": "生成函數（上）", "plain": "這座島上的 x 只是掛鉤：把一列數字掛上去，乘一乘，係數就幫你數完了。", "stations": {"lab1": {"mode": "predict", "q": "(1 ＋ x ＋ x²)² 乘開之後，x² 的係數是多少？", "obs": "連進同一格的那些線，有什麼共同點？"}, "lab2": {"mode": "predict", "q": "用 1 元、5 元、10 元湊出 20 元，有幾種湊法？如果規定 1 元最多只能用 7 枚，會變成幾種？", "obs": "加上條件的時候，括號怎麼變了？你需要重新想一遍題目嗎？"}, "lab3": {"mode": "predict", "q": "有沒有可能做出一對點數不是 1～6 的骰子，擲兩顆的點數和分布，跟兩顆普通骰子完全一樣？", "opts": ["有可能", "不可能"], "multi": false, "obs": "哪一種分法讓分布完全沒變？面數改成 3 或 5 呢？"}, "lab4": {"mode": "predict", "q": "從 5 個人裡選 2 個，要看 (1 ＋ x)⁵ 的哪一項係數？是多少？", "obs": "「錯開一格再相加」跟乘一個 (1 ＋ x) 有什麼關係？"}, "lab5": {"mode": "predict", "q": "把 123 × 45 當成多項式來乘（先不進位），會有幾格的係數超過 9？", "obs": "超過 9 的那幾格，進位之後發生了什麼？"}}, "gates": [{"sel": "#p3", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "一枚硬幣是 1 ＋ x。丟三枚硬幣，恰好 2 個正面的情形有幾種？", "opts": ["1", "2", "3", "6"], "ans": 2, "why": ["正反正、正正反、反正正都算，不只一種。", "列出來數數看：哪兩枚是正面？", "", "6 是排列。同一個結果（例如第一、二枚是正面）不能算兩次。"], "exp": "(1 ＋ x)³ ＝ 1 ＋ 3x ＋ 3x² ＋ x³，x² 的係數是 3：三枚裡挑兩枚出正面，有 3 種挑法。"}, {"q": "擲兩顆普通骰子，點數和是 7 的情形有幾種？", "opts": ["1", "5", "6", "7"], "ans": 2, "why": ["1＋6、2＋5、3＋4……不只一種，而且兩顆骰子要分開算。", "1＋6 和 6＋1 是兩種不同的情形。", "", "7 是點數和，不是方法數。"], "exp": "(x ＋ x² ＋ … ＋ x⁶)² 裡 x⁷ 的係數：1＋6、2＋5、3＋4、4＋3、5＋2、6＋1，一共 6 種。"}, {"q": "在生成函數裡，x 代表什麼？", "opts": ["只是掛鉤，標示這是第幾格", "一個還不知道的數，要解出來", "10", "1"], "ans": 0, "why": ["", "這一份從頭到尾沒有問 x 等於多少。", "把 x 換成 10 就會進位，係數就藏起來了（第 5 站）。", "代 x ＝ 1 只是一個小技巧，用來算總數，x 本身不代表 1。"], "exp": "x 什麼都不是，只是門牌號碼：第 k 格的數字掛在 xᵏ 上。真正的答案全部藏在係數裡。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch3-genfunc-1", "chap": "八上3", "title": "係數才是主角", "topic": "生成函數（上）", "plain": "這座島上的 x 只是掛鉤：把一列數字掛上去，乘一乘，係數就是方法數。", "stations": {"lab1": {"mode": "predict", "q": "(1 ＋ x ＋ x²)² 乘開之後，x² 的係數是多少？", "obs": "連進同一格的那些線，有什麼共同點？"}, "lab2": {"mode": "predict", "q": "用 1 元、5 元、10 元湊出 20 元，有幾種湊法？如果規定 1 元最多只能用 7 枚，會變成幾種？", "obs": "加上條件的時候，括號怎麼變了？"}, "lab3": {"mode": "predict", "q": "有沒有可能做出一對點數不是 1～6 的骰子，擲兩顆的點數和分布，跟兩顆普通骰子完全一樣？", "opts": ["有可能", "不可能"], "multi": false, "obs": "哪一種分法讓分布完全沒變？面數改成 3 或 5 呢？"}, "lab4": {"mode": "predict", "q": "從 5 個人裡選 2 個，要看 (1 ＋ x)⁵ 的哪一項係數？是多少？", "obs": "「錯開一格再相加」跟乘一個 (1 ＋ x) 有什麼關係？"}, "lab5": {"mode": "predict", "q": "把 123 × 45 當成多項式來乘（先不進位），會有幾格的係數超過 9？", "obs": "超過 9 的那幾格，進位之後發生了什麼？"}}, "gates": [{"sel": "#p3", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "一枚硬幣是 1 ＋ x。丟三枚硬幣，恰好 2 個正面的情形有幾種？", "opts": ["1", "2", "3", "6"], "ans": 2, "why": ["正反正、正正反、反正正都算，不只一種。", "列出來數數看：哪兩枚是正面？", "", "6 是排列。同一個結果（例如第一、二枚是正面）不能算兩次。"], "exp": "(1 ＋ x)³ ＝ 1 ＋ 3x ＋ 3x² ＋ x³，x² 的係數是 3：三枚裡挑兩枚出正面，有 3 種挑法。"}, {"q": "擲兩顆普通骰子，點數和是 7 的情形有幾種？", "opts": ["1", "5", "6", "7"], "ans": 2, "why": ["1＋6、2＋5、3＋4……不只一種，而且兩顆骰子要分開算。", "1＋6 和 6＋1 是兩種不同的情形。", "", "7 是點數和，不是方法數。"], "exp": "(x ＋ x² ＋ … ＋ x⁶)² 裡 x⁷ 的係數：1＋6、2＋5、3＋4、4＋3、5＋2、6＋1，一共 6 種。"}, {"q": "在生成函數裡，x 代表什麼？", "opts": ["只是掛鉤，標示這是第幾格", "一個還不知道的數，要解出來", "10", "1"], "ans": 0, "why": ["", "這一份從頭到尾沒有問 x 等於多少。", "把 x 換成 10 就會進位，係數就藏起來了（第 5 站）。", "代 x ＝ 1 只是一個小技巧，用來算總數，x 本身不代表 1。"], "exp": "x 什麼都不是，只是門牌號碼：第 k 格的數字掛在 xᵏ 上。真正的答案全部藏在係數裡。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

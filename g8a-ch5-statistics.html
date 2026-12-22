@@ -356,7 +356,7 @@ input[type=range]{accent-color:var(--indigo);width:160px}
 /* ---- 兩欄 ---- */
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 @media(max-width:700px){.twocol{grid-template-columns:1fr}}
-.pane{border:1px solid var(--edge);border-radius:8px;background:var(--card);padding:12px 14px}
+.pane{min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--card);padding:12px 14px}
 .pane h4{margin:0 0 8px;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.04em}
 .pane.bad{border-color:var(--orange)}
 .pane.bad h4{color:var(--orange)}
@@ -551,9 +551,9 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ================= 支點一 ================= -->
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　平均不是中間</div>
-  <h2>兩個都對，它們回答的是不同的問題</h2>
+  <h2>平均數和中位數回答不同的問題</h2>
   <p class="lede"><b>平均數</b>問的是「大家把錢倒在一起再均分，每個人拿多少」，它把每一筆的<b>大小</b>都算進去。<b>中位數</b>問的是「排隊站在正中間的那個人是多少」，它只看<b>順序</b>。</p>
-  <p>七下的咖啡店已經看過：一個特別大的數字可以把平均數整條拉走，卻連中位數的邊都碰不到。資料左右大致對稱時兩者接近；有一小撮特別大時（薪資、房價、觀看次數），平均數會被拉高，中位數才是「一般人」。</p>
+  <p>七下的咖啡店已經看過：一個特別大的數字會讓平均數變大很多，中位數卻不變。資料左右大致對稱時兩者接近；有一小撮特別大時（薪資、房價、觀看次數），平均數會被拉高，中位數才是「一般人」。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -822,7 +822,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">把尾巴拉長：形狀決定平均和中位數差多少</p>
-      <p class="lab-why">七下看過：一個人就能把平均拉走。這一站換一個問法——<b>整筆資料的形狀</b>慢慢變歪，40 個人的平均數和中位數會怎麼分開？</p>
+      <p class="lab-why">把<b>整筆資料的形狀</b>慢慢拉歪，40 個人的平均數和中位數會怎麼分開？</p>
     </div>
   </div>
   <div class="lab-body">
@@ -847,8 +847,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">2</span>
     <div>
-      <p class="lab-title">換一個組距，同一筆資料就換一張臉</p>
-      <p class="lab-why">同樣那 40 筆成績，<b>一個字都沒有改</b>。換組距，直方圖立刻重畫，你會看到「這班成績呈常態分布」這句話有一半是分組的人說的。</p>
+      <p class="lab-title">換一個組距，圖的形狀就不同</p>
+      <p class="lab-why">同樣那 40 筆成績，換一個組距，看直方圖的形狀怎麼改變。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -864,7 +864,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g2stat"></div>
     <div class="msg" id="g2msg"></div>
   </div>
-  <div class="lab-foot">組距太小，隨機的高低起伏會被當成結構；組距太大，真正的結構被抹平。<b>兩種都不是資料在說話，是分組的人在說話。</b>做報告時，組距要跟資料量一起交代。</div>
+  <div class="lab-foot">組距太小，會看到很多零碎的高低；組距太大，看不出形狀。做報告時，組距要跟資料量一起交代。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
@@ -872,7 +872,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　除以總數才能比</div>
   <h2>相對次數就是換單位</h2>
   <p class="lede">「25 人裡的 10 人」和「40 人裡的 14 人」<b>單位不一樣</b>，不能直接比。除以總人數之後，兩邊都變成「每 1 個人裡佔多少」，這才是同一個單位。</p>
-  <p>七年級講分數的時候就說過這句話：<b>加減要同單位，乘除只論倍率。</b>相對次數的總和一定是 1（百分比 100％），這一欄自己會檢查自己。</p>
+  <p>分數也是這樣：<b>加減要同單位，乘除只論倍率。</b>相對次數的總和一定是 1（百分比 100％），可以用來檢查有沒有算錯。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -880,8 +880,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">3</span>
     <div>
-      <p class="lab-title">資訊階梯：每往前一站，關掉了哪些問題</p>
-      <p class="lab-why">一站一站往前走，左邊是你手上還剩下的東西，<b>右邊是還回答得出來的問題</b>。丟掉什麼、換到什麼，一次看清楚。</p>
+      <p class="lab-title">資訊階梯：每一步丟掉什麼，換到什麼</p>
+      <p class="lab-why">左邊是手上還有的資料，<b>右邊是還能回答的問題</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -898,7 +898,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="g3msg"></div>
   </div>
-  <div class="lab-foot">注意第二站：<b>排序什麼都沒有丟掉</b>，它只是把同一批數字重排，卻讓「第幾個」變得找得到。真正開始丟東西的是<b>分組</b>那一站，而丟掉之後，你換到了整體的形狀。</div>
+  <div class="lab-foot">看第二站：<b>排序什麼都沒有丟掉</b>，它只是把同一批數字重排，卻讓「第幾個」變得找得到。到了<b>分組</b>，才丟掉每個人的分數，換到整體的形狀。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -907,7 +907,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">兩班怎麼比：把單位換掉，結論會翻面</p>
-      <p class="lab-why">甲班 25 人、乙班 40 人。<b>同一組資料，切換「次數」和「相對次數」，長條圖的高矮會對調</b>——而且兩張圖都沒有畫錯。</p>
+      <p class="lab-why">甲班 25 人、乙班 40 人。<b>同一組資料，切換「次數」和「相對次數」，看長條圖的高矮怎麼改變</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -921,7 +921,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g4stat"></div>
     <div class="msg" id="g4msg"></div>
   </div>
-  <div class="lab-foot">乙班本來就多 15 個人，人多當然容易在任何一組都比較多。<b>騙你的不是資料，是「人數」這個單位。</b>兩群人數不同時，能比的只有比例。</div>
+  <div class="lab-foot">乙班本來就多 15 個人，人多當然容易在任何一組都比較多。<b>兩群人數不同時，要比的是比例。</b></div>
 </div>
 
 <!-- ================= 支點三 ================= -->
@@ -937,8 +937,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">5</span>
     <div>
-      <p class="lab-title">倒著讀那張圖：給比例，還你位置</p>
-      <p class="lab-why">拖那條水平線，<b>交點會即時算出來</b>；再切到次數折線圖，同一條水平線可能交在兩個點。<b>「讀得回來」和「讀不回來」的差別，一眼看到。</b></p>
+      <p class="lab-title">倒著讀那張圖：從比例找分數</p>
+      <p class="lab-why">拖那條水平線，看<b>交點</b>在哪裡；再切到次數折線圖，數一數有幾個交點。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -958,7 +958,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g5stat"></div>
     <div class="msg" id="g5msg"></div>
   </div>
-  <div class="lab-foot">把線拉到 0.5，讀出來的是 <b>75 分</b>——和把 40 個人一個一個排出來的中位數完全一樣。<b>我們丟掉了那麼多東西，卻沒有丟掉「中間的那個人在哪裡」。</b>這就是這一整套表的目的。</div>
+  <div class="lab-foot">把線拉到 0.5，讀出來的是 <b>75 分</b>，和把 40 個人一個一個排出來的中位數一樣。從分組表讀出的是估計值，這次剛好相同。</div>
 </div>
 
 <!-- LAB 6 -->
@@ -966,8 +966,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">6</span>
     <div>
-      <p class="lab-title">拆穿騙人圖：同一筆資料，兩個相反的結論</p>
-      <p class="lab-why">左邊是簡報上會出現的版本，右邊是誠實的版本。<b>資料完全一樣</b>，換的只是座標軸，每一種都對應一條繪圖原則。</p>
+      <p class="lab-title">檢查統計圖：同一筆資料，兩種畫法</p>
+      <p class="lab-why">左邊的圖容易讓人誤會，右邊是修正後的圖。<b>兩邊的資料相同</b>，比較哪裡不一樣。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -991,13 +991,13 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="verdict warn" id="g6v"></div>
   </div>
-  <div class="lab-foot">四條原則其實是同一句話：<b>圖上的長度、位置、間距，都在替你做判斷。</b>它們有沒有照實反映數字，決定了這張圖是說明還是說服。</div>
+  <div class="lab-foot">看圖時要檢查<b>長度、位置和間距</b>，有沒有照實反映數字。</div>
 </div>
 
 <section id="end">
   <h2>回頭看那句話</h2>
-  <p class="lede">平均數丟掉了分布，中位數丟掉了大小，分組丟掉了個人，相對次數丟掉了總數。<b>每一次都換到了新的東西，但也每一次都關掉了一些問題。</b></p>
-  <p>下次再看到一張統計圖，先問一句：這張圖丟掉了什麼？</p>
+  <p class="lede">平均數丟掉了分布，中位數丟掉了大小，分組丟掉了個人，相對次數丟掉了總數。<b>每一次都換到新的資訊，也有一些問題不能再回答。</b></p>
+  <p>看到一張統計圖，先問：這張圖丟掉了什麼？</p>
 </section>
 
 </div>
@@ -1126,7 +1126,7 @@ function qnorm(p) {           // 標準常態分位數（Acklam 近似）
     const m = $("g1msg");
     if (sg === 0) {
       m.className = "msg";
-      m.innerHTML = "40 個人一樣多：平均數、中位數都是 75，一點都不吵架。";
+      m.innerHTML = "40 個人一樣多：平均數、中位數都是 75。";
     } else if (Math.abs(mean - med) < 1.5) {
       m.className = "msg";
       m.innerHTML = "左右差不多對稱，平均數和中位數只差 " + num(Math.abs(mean - med), 1) + "。像那 40 筆小考成績：平均 74.85、中位數 75。";
@@ -1198,10 +1198,10 @@ function qnorm(p) {           // 標準常態分位數（Acklam 近似）
       m.innerHTML = "<b>組距太小。</b>25 組裡有一半是 0 到 2 人，看起來像有好幾個高峰，那些高低多半是隨機的，不是資料的結構。";
     } else if (w === 25) {
       m.className = "msg bad";
-      m.innerHTML = "<b>組距太大。</b>只剩兩根柱子（19 比 21），幾乎對半，什麼形狀都看不出來，連「中間偏高」這件事都被抹平了。";
+      m.innerHTML = "<b>組距太大。</b>只剩兩根柱子（19 比 21），幾乎對半，看不出中間偏高。";
     } else if (w === 5) {
       m.className = "msg";
-      m.innerHTML = "十組。忽高忽低，看起來像有兩個高峰；但你知道這是同一筆資料。<b>「有兩個高峰」是資料說的，還是組距說的？</b>";
+      m.innerHTML = "十組。忽高忽低，看起來像有兩個高峰。<b>換一個組距，還有兩個高峰嗎？</b>";
     } else {
       m.className = "msg good";
       m.innerHTML = "五組，中間高兩邊低，形狀清楚。<b>這種分組容易看出中央較集中。換個分組，圖的形狀可能會變，原始資料還是同一批。</b>";
@@ -1343,7 +1343,7 @@ function qnorm(p) {           // 標準常態分位數（Acklam 近似）
     const m = $("g4msg");
     if (isR) {
       m.className = "msg good";
-      m.innerHTML = "換成比例之後結論翻面了：<b>甲班 40％，乙班 35％，甲班比較高。</b>兩張圖都沒有畫錯：差別只在縱軸的單位。";
+      m.innerHTML = "換成比例之後，結論不同：<b>甲班 40％，乙班 35％，甲班比較高。</b>兩張圖都沒有畫錯：差別只在縱軸的單位。";
     } else {
       m.className = "msg bad";
       m.innerHTML = "乙班幾乎每一組都比甲班高，看起來乙班比較好。<b>但乙班本來就多 15 個人。</b>先別下結論，切到右邊那顆按鈕。";

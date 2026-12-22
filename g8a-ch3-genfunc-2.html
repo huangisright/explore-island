@@ -569,8 +569,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　尾巴推到無窮遠</div>
   <h2>無限長的式子，可以有一個很短的名字</h2>
   <p class="lede">乘開就看得到：<span class="mono">(1 − x)(1 ＋ x ＋ ⋯ ＋ xⁿ) ＝ 1 − xⁿ⁺¹</span>。除了 1 以外，<b>只剩一條尾巴</b>。</p>
-  <p>讓 <i>n</i> 一直變大，尾巴 <span class="mono">xⁿ⁺¹</span> 就被推到越來越後面的格子：你隨便指定任何一格，只要 <i>n</i> 夠大，尾巴早就跑到那一格的後面去了。所以在「記帳」的意義下，<b>那條尾巴永遠不會出現在任何一格</b>。於是 <span class="mono">(1−x)(1＋x＋x²＋⋯) ＝ 1</span>，我們就把那一整串叫做 <span class="mono">1/(1−x)</span>。</p>
-  <p><b>那是一個名字，不是一個除法。</b>我們並沒有證明「一個分數等於一個無限和」，那需要收斂。我們做的是：先驗證了乘積等於 1，才<b>決定</b>這樣稱呼它。順序不能顛倒。</p>
+  <p>讓 <i>n</i> 一直變大，尾巴 <span class="mono">xⁿ⁺¹</span> 就被推到越來越後面的格子。指定任何一格，只要 <i>n</i> 夠大，<b>尾巴就在那一格的後面</b>。於是 <span class="mono">(1−x)(1＋x＋x²＋⋯) ＝ 1</span>，我們就把那一整串叫做 <span class="mono">1/(1−x)</span>。</p>
+  <p><b>1/(1−x) 是那一串的簡寫。</b>因為乘積等於 1，所以這樣表示。這裡沒有代入 x 的值。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -843,7 +843,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">尾巴推進器：看它被推到哪裡去了</p>
-      <p class="lab-why">紙上只能寫兩三個 <i>n</i>。這裡把 <i>n</i> 一路拉大，你會看見<b>中間永遠是 0，尾巴永遠只有一格</b>——而且那一格一直往右跑。</p>
+      <p class="lab-why">把 <i>n</i> 一路拉大，看<b>中間的項和尾巴</b>各剩下什麼。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -857,15 +857,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tickrow"><span>第 0 格</span><span>第 12 格</span></div>
     <div class="msg" id="q1msg"></div>
   </div>
-  <div class="lab-foot">中間的每一格都是 0，這不是巧合：乘 1 抄一次、乘 (−x) 往右移一格再抄一次，<b>上下錯開一格，剛好一對一相消</b>。剩下的只有頭的 1 和尾的 −xⁿ⁺¹，而尾巴，永遠推得更遠。</div>
+  <div class="lab-foot">中間的每一格都是 0：乘 1 抄一次、乘 (−x) 往右移一格再抄一次，<b>上下錯開一格，剛好一對一相消</b>。剩下的只有頭的 1 和尾的 −xⁿ⁺¹，尾巴會越推越遠。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　錯開再相減</div>
   <h2>遞迴關係，就是「減完之後歸零」</h2>
-  <p class="lede">上卷做過「錯開一格再<b>相加</b>」，長出巴斯卡三角。這裡是同一招反過來：錯開再<b>相減</b>。</p>
-  <p>費氏數列滿足 <span class="mono">Fₙ − Fₙ₋₁ − Fₙ₋₂ ＝ 0</span>。把 <span class="mono">F(x)</span> 往右移一格、移兩格，三列對齊相減，除了第一格以外<b>每一格都歸零</b>——因為每一格算的正好就是那個遞迴式。於是 <span class="mono">F(x)(1 − x − x²) ＝ x</span>，也就是 <span class="mono">F(x) ＝ x/(1−x−x²)</span>。<b>一條無限長的數列，被一個只有三項的分母裝下了。</b></p>
+  <p class="lede">上卷做過「錯開一格再<b>相加</b>」，得到巴斯卡三角。這裡改成錯開再<b>相減</b>。</p>
+  <p>費氏數列滿足 <span class="mono">Fₙ − Fₙ₋₁ − Fₙ₋₂ ＝ 0</span>。把 <span class="mono">F(x)</span> 往右移一格、移兩格，三列對齊相減，除了第一格以外<b>每一格都歸零</b>，因為每一格算的就是那個遞迴式。於是 <span class="mono">F(x)(1 − x − x²) ＝ x</span>，也就是 <span class="mono">F(x) ＝ x/(1−x−x²)</span>。這就是費氏數列的生成函數。</p>
 </section>
 
 <!-- LAB 3（費氏逼出器，排在支點二後） -->
@@ -873,8 +873,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">2</span>
     <div>
-      <p class="lab-title">逼出器：係數是被式子一格一格逼出來的</p>
-      <p class="lab-why">紙上只能逼三四格就沒空間了。這裡可以一直逼下去，也可以<b>改掉分母</b>，看看別的數列怎麼從式子裡掉出來。</p>
+      <p class="lab-title">逐格求係數</p>
+      <p class="lab-why">一格一格求出係數，也可以<b>改掉分母</b>，看會得到什麼數列。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -898,7 +898,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="q3msg"></div>
   </div>
-  <div class="lab-foot">注意這裡從頭到尾<b>沒有用到遞迴公式去算下一項</b>——只是把「乘出來要等於分子」這件事，一格一格解開。式子自己知道整條數列長什麼樣子。</div>
+  <div class="lab-foot">每一格都是從「乘出來要等於分子」求出來的。</div>
 </div>
 
 <!-- LAB 2（無限換零錢機） -->
@@ -907,7 +907,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">無限換零錢機：上限拿掉之後</p>
-      <p class="lab-why">上卷的括號都有上限。這裡全部拿掉，你會發現<b>答案一格都沒變</b>——上限本來就是多餘的。另外也可以拿它找出「湊不出來」的金額。</p>
+      <p class="lab-why">上卷的括號都有上限。把上限拿掉，看<b>答案有沒有變</b>，再找出「湊不出來」的金額。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -926,16 +926,16 @@ input[type=range]{accent-color:var(--ink)}
     <div class="subhd">所有配法</div>
     <div class="plist" id="q2list"></div>
   </div>
-  <div class="lab-foot">「湊不出來」在式子上不是壞掉，只是<b>那一格的係數等於零</b>——而零是一個很正常的答案。試試 3 與 5：湊不出來的是 1、2、4、7，最大的是 7，剛好 3×5−3−5。</div>
+  <div class="lab-foot">「湊不出來」就是<b>那一格的係數等於 0</b>。試試 3 與 5：湊不出來的是 1、2、4、7，最大的是 7，剛好 3×5−3−5。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　一種零件，一個括號
   </div>
-  <h2>分割數：第一個徒手做不出來的問題</h2>
-  <p class="lede">把 <i>n</i> 拆成正整數的和（不管順序）有幾種？拆法就是「用了幾個 1、幾個 2、幾個 3⋯⋯」……<b>每一種零件給一個括號</b>。</p>
-  <p>用 1 的括號是 <span class="mono">1/(1−x)</span>，用 2 的是 <span class="mono">1/(1−x²)</span>，用 3 的是 <span class="mono">1/(1−x³)</span>⋯⋯全部乘起來，<span class="mono">xⁿ</span> 的係數就是 <span class="mono">p(n)</span>。這是上卷「一種硬幣一個括號」的直接延伸，只是這次硬幣有無限多種。<i>p</i>(7) 已經是 15，徒手數就會開始漏；<i>p</i>(50) 是 204226。</p>
+  <h2>分割數：數字一大就很難列完</h2>
+  <p class="lede">把 <i>n</i> 拆成正整數的和（不管順序）有幾種？拆法就是「用了幾個 1、幾個 2、幾個 3⋯⋯」，所以<b>每一種零件給一個括號</b>。</p>
+  <p>用 1 的括號是 <span class="mono">1/(1−x)</span>，用 2 的是 <span class="mono">1/(1−x²)</span>，用 3 的是 <span class="mono">1/(1−x³)</span>⋯⋯全部乘起來，<span class="mono">xⁿ</span> 的係數就是 <span class="mono">p(n)</span>。這是上卷「一種硬幣一個括號」的直接延伸，只是這次硬幣有無限多種。<i>p</i>(7) 已經是 15，直接列就容易漏；<i>p</i>(50) 是 204226。</p>
 </section>
 
 <!-- LAB 4 -->
@@ -943,8 +943,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">4</span>
     <div>
-      <p class="lab-title">分割數與歐拉：兩列為什麼一模一樣</p>
-      <p class="lab-why">紙上驗到 <i>n</i> ＝ 8 只能說「好像一樣」。這裡一路驗下去，然後看那個把 <span class="mono">1＋xᵏ</span> 換成分數的小技巧，怎麼把「好像」變成「一定」。</p>
+      <p class="lab-title">分割數與歐拉：比較兩種拆法</p>
+      <p class="lab-why">拉大 <i>n</i>，看兩列是不是一直一樣；再把 <span class="mono">1＋xᵏ</span> 換成分數，看看怎麼證明。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -969,10 +969,10 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="subhd">歐拉怎麼把「好像」變成「一定」</div>
     <div class="eqbig">1 ＋ x<sup>k</sup> ＝ (1 − x<sup>2k</sup>) / (1 − x<sup>k</sup>)</div>
-    <p>把相異的每一個括號都換掉，整個乘積變成 <span class="mono">(1−x²)(1−x⁴)(1−x⁶)⋯</span> 除以 <span class="mono">(1−x)(1−x²)(1−x³)⋯</span>。<b>上面是偶數，下面是全部</b>——約掉之後，剩下的正好是只有奇數的那些。</p>
+    <p>把相異的每一個括號都換掉，整個乘積變成 <span class="mono">(1−x²)(1−x⁴)(1−x⁶)⋯</span> 除以 <span class="mono">(1−x)(1−x²)(1−x³)⋯</span>。<b>上面是偶數，下面是全部</b>，約掉之後，剩下的是只有奇數的那些。</p>
     <p class="hint">而那個換分數的技巧，就是支點一那個等式取 <i>n</i> ＝ 1，再把 <i>x</i> 換成 <span class="mono">xᵏ</span>。</p>
   </div>
-  <div class="lab-foot">這是整份唯一一次，生成函數不只是幫忙數，而是<b>證明了兩件看起來無關的事情永遠相等</b>。徒手驗一百個 <i>n</i> 也只是「好像」；式子一約分，就是「一定」。這就是它從工具升級成方法的那一刻。</div>
+  <div class="lab-foot">驗一百個 <i>n</i> 還不能確定每個 <i>n</i> 都一樣；約分之後，就<b>證明了兩種拆法一定一樣多</b>。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -980,8 +980,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">5</span>
     <div>
-      <p class="lab-title">代進去看看：什麼時候「收不收斂」才輪到問</p>
-      <p class="lab-why">整份我們都說「不必管加不加得完」。這裡誠實面對一次：把 <i>x</i> 真的當成數代進去，看兩邊會不會相等。</p>
+      <p class="lab-title">代進去看看：什麼時候要問「加不加得完」</p>
+      <p class="lab-why">前面的 <i>x</i> 都不代表數。這裡把 <i>x</i> 換成數，看兩邊會不會相等。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1000,7 +1000,7 @@ input[type=range]{accent-color:var(--ink)}
     <p class="hint">每一條是前 1、2、3⋯項的部分和（超出畫面的用橘色標示）。</p>
     <div class="msg" id="q5msg"></div>
   </div>
-  <div class="lab-foot"><b>兩種用法要分清楚。</b>當記號用：1/(1−x) 只是那一串的名字，x 不是數，沒有收不收斂的問題，整份補充卷做的都是這件事。當函數用：真的代入一個數，就只有 −1 ＜ x ＜ 1 的時候兩邊才真的相等。代 2 進去會得到「−1 ＝ 無限大」這種荒唐結果。</div>
+  <div class="lab-foot"><b>兩種用法要分清楚。</b>當記號用：1/(1−x) 只是那一串的名字，x 不是數，沒有收不收斂的問題。當函數用：真的代入一個數，就只有 −1 ＜ x ＜ 1 的時候兩邊才真的相等。代 2 進去，左邊是 −1，右邊卻越加越大，兩邊不相等。</div>
 </div>
 
 <!-- ================= 統整 ================= -->
@@ -1010,17 +1010,17 @@ input[type=range]{accent-color:var(--ink)}
   <p class="lede">這兩份補充卷共用同一句話。</p>
   <div class="tape" style="margin-top:14px">
     <div><span class="lbl">同餘</span><span>把整數搬進 m 個抽屜　→　無限變有限，大數的餘數就算得動</span></div>
-    <div class="zero"><span class="lbl">生成函數</span><span>把數列搬到 x 的次方上　→　計數變成乘法，難數的東西變成機械操作</span></div>
+    <div class="zero"><span class="lbl">生成函數</span><span>把數列搬到 x 的次方上　→　計數變成乘法，比較容易算</span></div>
   </div>
   <div class="subhd">前四份是防守，這兩份是換位置</div>
   <div class="tape">
-    <div><span class="lbl">一條數線，兩把尺</span><span>分配律與指數律不准壞掉</span></div>
+    <div><span class="lbl">一條數線，兩把尺</span><span>讓分配律與指數律繼續成立</span></div>
     <div class="zero"><span class="lbl">拆開來看</span><span>唯一分解不准壞掉</span></div>
-    <div><span class="lbl">分母是單位</span><span>「倒數能抵消」不准壞掉</span></div>
+    <div><span class="lbl">分母是單位</span><span>讓「倒數能抵消」繼續成立</span></div>
     <div class="zero"><span class="lbl">把數線捲起來</span><span>消去律不准壞掉</span></div>
-    <div><span class="lbl">這兩份</span><span>不保護任何東西：主動放棄「問它等於多少」，換來一個算得動的世界</span></div>
+    <div><span class="lbl">這兩份</span><span>x 只標示第幾格，把計數變成乘法</span></div>
   </div>
-  <p class="hint" style="margin-top:16px">那句「x 不代表任何數」，到底替你換到了什麼？</p>
+  <p class="hint" style="margin-top:16px">「x 不代表任何數」有什麼好處？</p>
 </section>
 
 </div>
@@ -1087,7 +1087,7 @@ function lab1() {
     m.className = "msg";
     m.innerHTML =
       "尾巴還在<b>第 " + (n + 1) + " 格</b>，還沒越過你在乎的第 " + k +
-      " 格。把 n 再拉大一點……<b>你永遠贏得了它</b>。";
+      " 格。把 n 再拉大一點試試。";
   }
 }
 
@@ -1134,7 +1134,7 @@ function lab2() {
   m.className = "msg " + (dp[n] > 0 ? "good" : "");
   m.innerHTML = dp[n] > 0
     ? "湊出 " + n + " 元共有 <b>" + dp[n] + " 種</b>方法。"
-    : "<b>湊不出 " + n + " 元。</b>x" + sup(n) + " 那一格的係數是 0：式子沒有壞掉，只是那一格沒有配法。";
+    : "<b>湊不出 " + n + " 元。</b>x" + sup(n) + " 那一格的係數是 0，表示沒有配法。";
 
   const list = $("q2list");
   list.innerHTML = "";
@@ -1206,7 +1206,7 @@ function lab3(reset) {
   const m = $("q3msg");
   m.className = "msg good";
   m.innerHTML = "係數：<b class='mono'>" + a.map(fmtN).join(", ") + ", ⋯</b>" +
-    (N >= 18 ? "　（逼到 x¹⁷ 先停，再下去數字太長放不下）" : "");
+    (N >= 18 ? "　（求到 x¹⁷ 先停，再下去數字太長放不下）" : "");
   $("q3more").disabled = N >= 18;
 }
 function sub(n) {
@@ -1268,7 +1268,7 @@ function lab4() {
   const m = $("q4msg");
   m.className = "msg good";
   m.innerHTML = dc === oc
-    ? "兩邊都是 <b>" + dc + "</b>。n 拉到哪裡都一樣，這不是巧合。"
+    ? "兩邊都是 <b>" + dc + "</b>。換一個 n 再看看。"
     : "兩邊不一樣？那就出錯了。";
   if (enumerable) {
     fillList($("q4dl"), D, "i", 60);
@@ -1332,8 +1332,8 @@ function lab5() {
   } else {
     m.className = "msg";
     m.innerHTML = "分數算出來是 <b>" + fmt(frac) + "</b>，一直加下去卻是 <b>" +
-      (last > 0 ? "越加越大" : "越加越小") + "</b>。兩邊差得離譜……<b>這時候不能代。</b>" +
-      "記號本身沒有錯，錯的是把它當成函數用。";
+      (last > 0 ? "越加越大" : "越加越小") + "</b>。兩邊不相等，<b>這時候不能代。</b>" +
+      "只有 −1 ＜ x ＜ 1 的時候才能代。";
   }
 }
 function fmt(v) {
@@ -1483,7 +1483,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch3-genfunc-2", "chap": "八上3", "title": "一直加下去", "topic": "生成函數（下）", "plain": "這座島上，一條無限長的數列，可以裝進一個很短的式子裡。", "stations": {"lab1": {"mode": "predict", "q": "(1 − x)(1 ＋ x ＋ x² ＋ x³ ＋ x⁴) 乘開之後，中間那些格子會剩下什麼？", "obs": "把 n 拉大，尾巴跑到哪裡去了？你在乎的那一格會被它影響嗎？"}, "lab3": {"mode": "predict", "q": "x ÷ (1 − x − x²) 這個式子裡藏著一條數列。先猜它的前幾項。", "obs": "係數是怎麼一格一格被「逼」出來的？改掉分母，會掉出哪些別的數列？"}, "lab2": {"mode": "predict", "q": "只用 3 元和 5 元的硬幣，哪些金額湊不出來？最大是多少？", "obs": "湊不出來的金額，在式子上是什麼樣子？"}, "lab4": {"mode": "predict", "q": "把 6 拆成正整數的和（不管順序）：「每個數都是奇數」和「每個數都不一樣」，哪一種拆法比較多？", "opts": ["每個數都是奇數的比較多", "每個數都不一樣的比較多", "一樣多"], "multi": false, "obs": "換更大的 n 再比一次，結果有變嗎？"}, "lab5": {"mode": "predict", "q": "1 ÷ (1 − x) ＝ 1 ＋ x ＋ x² ＋ ⋯。把 x ＝ 2 真的代進去，兩邊會相等嗎？", "opts": ["會相等", "不會相等"], "multi": false, "obs": "x 在什麼範圍裡，兩邊才真的相等？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "(1 − x)(1 ＋ x ＋ x² ＋ x³ ＋ x⁴ ＋ x⁵) 等於什麼？", "opts": ["1 − x⁶", "1 − x⁵", "1", "1 ＋ x⁶"], "ans": 0, "why": ["", "最後一項 x⁵ 乘上 −x 是 −x⁶，尾巴比 x⁵ 多一格。", "中間會全部抵消，但頭和尾各留下一項。", "尾巴是 x⁵ 乘上 −x，是減號。"], "exp": "乘 1 抄一次，乘 −x 往右移一格再抄一次，錯開相減，中間全部抵消，只剩頭的 1 和尾巴的 −x⁶。"}, {"q": "只用 3 元和 5 元的硬幣，湊不出來的最大金額是多少？", "opts": ["4", "7", "8", "15"], "ans": 1, "why": ["4 確實湊不出來，但還有比它大、也湊不出來的。", "", "8 ＝ 3 ＋ 5，湊得出來。", "15 ＝ 5 ＋ 5 ＋ 5，湊得出來。"], "exp": "湊不出來的是 1、2、4、7，最大是 7，剛好等於 3 × 5 − 3 − 5。從 8 開始全部湊得出來。"}, {"q": "在生成函數裡寫 1 ÷ (1 − x)，它的意思是什麼？", "opts": ["那一整串 1 ＋ x ＋ x² ＋ ⋯ 的名字，因為它乘上 (1 − x) 會得到 1", "1 除以 (1 − x) 算出來的那個數", "只有 x 小於 1 的時候才能這樣寫", "就是 1 − x"], "ans": 0, "why": ["", "這裡的 x 不是數，沒有「算出來」這件事。", "收不收斂是把 x 當成數代進去才要問的（第 5 站），當記號用不必管。", "1 − x 乘上 1 ＋ x ＋ x² ＋ ⋯ 才是 1，它們互為倒數，不相等。"], "exp": "先驗證 (1 − x)(1 ＋ x ＋ x² ＋ ⋯) ＝ 1，才「決定」把那一串叫作 1 ÷ (1 − x)。那是一個名字，不是一個除法。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch3-genfunc-2", "chap": "八上3", "title": "一直加下去", "topic": "生成函數（下）", "plain": "這座島上，一條無限長的數列，可以寫成一個很短的式子。", "stations": {"lab1": {"mode": "predict", "q": "(1 − x)(1 ＋ x ＋ x² ＋ x³ ＋ x⁴) 乘開之後，中間那些格子會剩下什麼？", "obs": "把 n 拉大，尾巴跑到哪裡去了？你在乎的那一格會被它影響嗎？"}, "lab3": {"mode": "predict", "q": "x ÷ (1 − x − x²) 這個式子裡藏著一條數列。先猜它的前幾項。", "obs": "係數是怎麼一格一格求出來的？改掉分母，會得到哪些數列？"}, "lab2": {"mode": "predict", "q": "只用 3 元和 5 元的硬幣，哪些金額湊不出來？最大是多少？", "obs": "湊不出來的金額，在式子上是什麼樣子？"}, "lab4": {"mode": "predict", "q": "把 6 拆成正整數的和（不管順序）：「每個數都是奇數」和「每個數都不一樣」，哪一種拆法比較多？", "opts": ["每個數都是奇數的比較多", "每個數都不一樣的比較多", "一樣多"], "multi": false, "obs": "換更大的 n 再比一次，結果有變嗎？"}, "lab5": {"mode": "predict", "q": "1 ÷ (1 − x) ＝ 1 ＋ x ＋ x² ＋ ⋯。把 x ＝ 2 真的代進去，兩邊會相等嗎？", "opts": ["會相等", "不會相等"], "multi": false, "obs": "x 在什麼範圍裡，兩邊才真的相等？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "(1 − x)(1 ＋ x ＋ x² ＋ x³ ＋ x⁴ ＋ x⁵) 等於什麼？", "opts": ["1 − x⁶", "1 − x⁵", "1", "1 ＋ x⁶"], "ans": 0, "why": ["", "最後一項 x⁵ 乘上 −x 是 −x⁶，尾巴比 x⁵ 多一格。", "中間會全部抵消，但頭和尾各留下一項。", "尾巴是 x⁵ 乘上 −x，是減號。"], "exp": "乘 1 抄一次，乘 −x 往右移一格再抄一次，錯開相減，中間全部抵消，只剩頭的 1 和尾巴的 −x⁶。"}, {"q": "只用 3 元和 5 元的硬幣，湊不出來的最大金額是多少？", "opts": ["4", "7", "8", "15"], "ans": 1, "why": ["4 確實湊不出來，但還有比它大、也湊不出來的。", "", "8 ＝ 3 ＋ 5，湊得出來。", "15 ＝ 5 ＋ 5 ＋ 5，湊得出來。"], "exp": "湊不出來的是 1、2、4、7，最大是 7，剛好等於 3 × 5 − 3 − 5。從 8 開始全部湊得出來。"}, {"q": "在生成函數裡寫 1 ÷ (1 − x)，它的意思是什麼？", "opts": ["那一整串 1 ＋ x ＋ x² ＋ ⋯ 的名字，因為它乘上 (1 − x) 會得到 1", "1 除以 (1 − x) 算出來的那個數", "只有 x 小於 1 的時候才能這樣寫", "就是 1 − x"], "ans": 0, "why": ["", "這裡的 x 不是數，沒有「算出來」這件事。", "收不收斂是把 x 當成數代進去才要問的（第 5 站），當記號用不必管。", "1 − x 乘上 1 ＋ x ＋ x² ＋ ⋯ 才是 1，它們互為倒數，不相等。"], "exp": "先驗證 (1 − x)(1 ＋ x ＋ x² ＋ ⋯) ＝ 1，才「決定」把那一串叫作 1 ÷ (1 − x)。那是一個名字，不是一個除法。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

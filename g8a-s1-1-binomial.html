@@ -973,14 +973,14 @@ input[type=range]{accent-color:var(--ink)}
     <div id="k1out"></div>
     <div class="msg" id="k1msg"></div>
   </div>
-  <div class="lab-foot">最後那個括號不是出 <span class="mono">a</span> 就是出 <span class="mono">b</span>，兩堆不重疊也不遺漏。<b>C(n, k) ＝ C(n−1, k−1) ＋ C(n−1, k)</b>——相鄰兩個相加，這次是用數的證明的。</div>
+  <div class="lab-foot">最後那個括號不是出 <span class="mono">a</span> 就是出 <span class="mono">b</span>，兩堆不重疊也不遺漏。<b>C(n, k) ＝ C(n−1, k−1) ＋ C(n−1, k)</b>，就是相鄰兩個相加。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　讓兩邊數同一堆東西</div>
   <h2>要證明兩個式子相等，可以讓它們數同一堆東西</h2>
-  <p class="lede">每一列加起來是 <span class="mono">2ⁿ</span>，因為 <span class="mono">n</span> 個括號各自決定出 <span class="mono">a</span> 或出 <span class="mono">b</span>；斜著加下去會轉彎，因為每一種挑法都有一個最大號碼；<span class="mono">C(10, 3)</span> 不必查表，因為可以先排名次、再把重複的除掉。三件事，同一個動作。</p>
+  <p class="lede">每一列加起來是 <span class="mono">2ⁿ</span>，因為 <span class="mono">n</span> 個括號各自決定出 <span class="mono">a</span> 或出 <span class="mono">b</span>；斜著加下去會轉彎，因為每一種挑法都有一個最大號碼；<span class="mono">C(10, 3)</span> 不必查表，因為可以先排名次、再把重複的除掉。</p>
 </section>
 
 <!-- LAB 2 -->
@@ -1002,7 +1002,7 @@ input[type=range]{accent-color:var(--ink)}
     <div id="k2pairs"></div>
     <div class="msg" id="k2msg"></div>
   </div>
-  <div class="lab-foot">代 <span class="mono">a ＝ b ＝ 1</span> 得到 <span class="mono">2ⁿ</span>，代 <span class="mono">a ＝ 1、b ＝ −1</span> 得到 0。<b>「等於 0」翻成一句話，就是挑偶數個和挑奇數個一樣多</b>——配對就是那一句話的理由。</div>
+  <div class="lab-foot">代 <span class="mono">a ＝ b ＝ 1</span> 得到 <span class="mono">2ⁿ</span>，代 <span class="mono">a ＝ 1、b ＝ −1</span> 得到 0。<b>等於 0 表示挑偶數個和挑奇數個一樣多</b>，從配對也看得出來。</div>
 </div>
 
 <!-- LAB 3 -->
@@ -1011,7 +1011,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">斜著加下去：從邊上的 1 加到你點的那一格</p>
-      <p class="lab-why">點表上任何一格當「最後一個加數」，它會從邊上的 1 開始沿斜線加到那裡，並把答案那一格標成綠色。換個方向、換幾格，看答案是不是永遠在同一個位置。</p>
+      <p class="lab-why">點表上任何一格當「最後一個加數」，它會從邊上的 1 開始沿斜線加到那裡，並把答案那一格標成綠色。換個方向、換幾格，看答案在哪個位置。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1025,7 +1025,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="eqbig" id="k3eq"></div>
     <div class="msg" id="k3msg"></div>
   </div>
-  <div class="lab-foot">答案在最後一個加數的斜下方、往內轉一格。理由：<b>從 n＋1 個號碼挑 k＋1 個，盯住挑中的最大號碼</b>，按它分類，每一類正好是斜線上的一格。</div>
+  <div class="lab-foot">答案在最後一個加數的斜下方、往內轉一格。理由：<b>從 n＋1 個號碼挑 k＋1 個，看挑中的最大號碼</b>，按它分類，每一類正好是斜線上的一格。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -1034,7 +1034,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">先排名次，再把重複除掉</p>
-      <p class="lab-why">表只印得到幾列。要算 <span class="mono">C(n, k)</span>，先故意多做一件事（挑出來之後排名次），再算同一組人被重複數了幾次，除掉。算出來的數會自動和表對照。</p>
+      <p class="lab-why">表只印得到幾列。要算 <span class="mono">C(n, k)</span>，先多做一件事（挑出來之後排名次），再算同一組人被重複數了幾次，除掉。算出來的數會自動和表對照。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1047,14 +1047,14 @@ input[type=range]{accent-color:var(--ink)}
     <div id="k4perm"></div>
     <div class="statrow" id="k4stat"></div>
   </div>
-  <div class="lab-foot">直接數很難的時候，<b>先數一個比較好數、但多算了的東西，再把重複除掉</b>。這是同一堆東西兩種數法的第四次。</div>
+  <div class="lab-foot">直接數很難的時候，<b>先數一個比較好數、但多算了的東西，再把重複除掉</b>。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　反過來用</div>
   <h2>遇到要數的問題，回頭用那張表</h2>
-  <p class="lede">格子路、握手、選代表、圓上的交點，看起來都不是二項式，但它們都在「挑」。最後一站回到 11 的次方：換一個底數，就能把被進位攪亂的那一列救回來。</p>
+  <p class="lede">格子路、握手、選代表、圓上的交點，都可以用「挑」來數。最後一站回到 11 的次方，換一個底數再看一次。</p>
 </section>
 
 <!-- LAB 5 -->
@@ -1062,8 +1062,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">5</span>
     <div>
-      <p class="lab-title">格子路轉 45 度：長出來的就是巴斯卡三角</p>
-      <p class="lab-why">每個路口寫著「從起點走到這裡有幾條路」（只准往右、往上）。拉滑桿把整張路網轉過去，起點朝上，你會認出那張表。</p>
+      <p class="lab-title">格子路轉 45 度，就是巴斯卡三角</p>
+      <p class="lab-why">每個路口寫著「從起點走到這裡有幾條路」（只准往右、往上）。拉滑桿把整張路網轉過去，起點朝上，看看像哪一張表。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1089,7 +1089,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">換底數，把進位關掉</p>
-      <p class="lab-why">11ⁿ ＝ (10＋1)ⁿ，係數超過 9 就會進位，數字被攪亂。換成 101、1001……每一格的空間變大，看第幾列開始又被攪亂。</p>
+      <p class="lab-why">11ⁿ ＝ (10＋1)ⁿ，係數超過 9 就會進位。換成 101、1001……，看第幾列開始又要進位。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1108,7 +1108,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k6stat"></div>
     <div class="msg" id="k6msg"></div>
   </div>
-  <div class="lab-foot">把底數放大，就等於把進位關掉，但列數越往下，中間的係數越大，<b>任何固定的底數遲早都不夠</b>。只有真的把 10 換成 <span class="mono">x</span>，係數才永遠讀得到。</div>
+  <div class="lab-foot">底數越大，能直接讀出的列數越多；但列數越往下，中間的係數越大，<b>固定的底數到後面還是要進位</b>。把 10 換成 <span class="mono">x</span> 就不會進位。</div>
 </div>
 
 <!-- LAB 7 -->
@@ -1139,9 +1139,9 @@ input[type=range]{accent-color:var(--ink)}
 
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>回到第一句話</div>
-  <h2>那些留得住的係數，每一個都在數一件事</h2>
-  <p class="lede">正課說：整數會進位，多項式不會，所以係數留得住。這一份補一句：<b>留得住的每一個係數，都是一張清單的長度</b>——從 <span class="mono">n</span> 個括號裡挑 <span class="mono">k</span> 個出 <span class="mono">b</span>。</p>
-  <p>下一次看到一個式子裡的係數，先別急著算，先問它在數什麼。</p>
+  <h2>每一個係數都在數一件事</h2>
+  <p class="lede">正課說：整數會進位，多項式不會，所以係數留得住。<b>每一個係數都是一張清單的長度</b>：從 <span class="mono">n</span> 個括號裡挑 <span class="mono">k</span> 個出 <span class="mono">b</span>。</p>
+  <p>看到係數，先問：它在數什麼？</p>
 </section>
 
 </div>
@@ -1358,7 +1358,7 @@ function wordHTML(w, mode) {
     if (sum !== v) { m.className = "msg bad"; m.textContent = "對不上？（不該發生）"; return; }
     m.className = "msg good";
     if (terms.length === 1) m.textContent = "只有一項：邊上的 1 本身。往下點一格，讓斜線長一點。";
-    else if (dir === "L") m.innerHTML = "從 " + (N + 1) + " 個號碼挑 " + (K + 1) + " 個，盯住<b>挑中的最大號碼</b>：最大是 " + (K + 1) + "、" + (K + 2) + "、…、" + (N + 1) + "，其餘 " + K + " 個從比它小的號碼挑，依序是 " + terms.join("、") + " 種。";
+    else if (dir === "L") m.innerHTML = "從 " + (N + 1) + " 個號碼挑 " + (K + 1) + " 個，看<b>挑中的最大號碼</b>：最大是 " + (K + 1) + "、" + (K + 2) + "、…、" + (N + 1) + "，其餘 " + K + " 個從比它小的號碼挑，依序是 " + terms.join("、") + " 種。";
     else m.innerHTML = "往右下的斜線也一樣：C(" + ans[0] + ", " + ans[1] + ") ＝ C(" + ans[0] + ", " + (ans[0] - ans[1]) + ")，換成「不挑誰」來看，就是往左下那種加法。";
   }
   render();
@@ -1526,7 +1526,7 @@ function wordHTML(w, mode) {
       msg.textContent = "每 " + d + " 位切一刀，讀出來正好是第 " + n + " 列：係數都放得進 " + d + " 位，沒有進位。";
     } else {
       msg.className = "msg bad";
-      msg.textContent = "有 " + bad + " 格對不上（橘色）：第 " + n + " 列最大的係數 " + mx + " 要 " + need + " 位，每格只有 " + d + " 位，進位把它攪亂了。底數至少要換成 1" + "0".repeat(need - 1) + "1。";
+      msg.textContent = "有 " + bad + " 格對不上（橘色）：第 " + n + " 列最大的係數 " + mx + " 要 " + need + " 位，每格只有 " + d + " 位，所以要進位。底數至少要換成 1" + "0".repeat(need - 1) + "1。";
     }
   }
   render();
@@ -1606,7 +1606,7 @@ function wordHTML(w, mode) {
       msg.textContent = n < 4 ? "不到 4 個點，挑不出 4 個，所以一個交點都沒有：C(" + n + ", 4) ＝ 0。" : "交點數正好是 C(" + n + ", 4) ＝ " + c4 + "。按「挑 4 個點」看一個交點是哪 4 個點給的。";
     } else {
       msg.className = "msg bad";
-      msg.textContent = "只數到 " + got + " 個，比 C(" + n + ", 4) ＝ " + c4 + " 少：有好幾條線交在同一點，幾個交點黏成了一個，一一對應就壞了。";
+      msg.textContent = "只數到 " + got + " 個，比 C(" + n + ", 4) ＝ " + c4 + " 少：有好幾條線交在同一點，幾個交點變成同一個，就不是一一對應。";
     }
   }
   pick(); render();
@@ -1728,7 +1728,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-s1-1-binomial", "chap": "八上1-1", "title": "不要乘，用數的", "topic": "二項式係數與巴斯卡三角", "plain": "這座島上的係數都在數數：從好幾個括號裡挑出幾個，一共有幾種挑法。", "stations": {"lab1": {"mode": "predict", "q": "(a＋b)⁴ 乘開但不合併，一共有幾項？其中寫成兩個 a、兩個 b 的有幾項？", "obs": "為什麼每一格都等於上面兩格相加？「按最後一個括號分兩堆」是怎麼分的？"}, "lab2": {"mode": "predict", "q": "n ＝ 4 那一列加起來是多少？「挑偶數個 b」和「挑奇數個 b」，哪一種比較多？", "obs": "配對是怎麼把偶數個和奇數個一一對起來的？"}, "lab3": {"mode": "predict", "q": "從邊上的 1 沿著斜線一路加下去，你猜加出來的答案會出現在表上的哪裡？", "obs": "答案的位置和最後一個加數有什麼關係？換幾條斜線都一樣嗎？"}, "lab4": {"mode": "predict", "q": "從 10 個人裡挑 3 個人當代表（不分職位），有幾種挑法？", "obs": "先排名次時算出幾種？同一組 3 個人被重複算了幾次？"}, "lab5": {"mode": "predict", "q": "只准往右、往上，走「右 3 步、上 2 步」到終點，一共有幾條路？", "obs": "把路網轉過去之後，你認出了什麼？"}, "lab6": {"mode": "predict", "q": "改用 101、1001 的次方，係數就有更多空間。你猜底數夠大之後，會不會永遠不被進位攪亂？", "opts": ["會，永遠不壞", "不會，遲早會壞"], "multi": false, "obs": "換成 101、1001 時，從第幾列開始又壞了？為什麼？"}, "lab7": {"mode": "predict", "q": "圓上取 6 個點兩兩連線，圓的裡面最多有幾個交點？", "obs": "換成正六邊形，交點數還對得上嗎？為什麼？"}}, "gates": [{"sel": "#p2", "after": "lab4"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "C(5, 2)，從 5 個東西裡挑 2 個，有幾種挑法？", "opts": ["7", "10", "20", "25"], "ans": 1, "why": ["5 ＋ 2 不是挑法的數法。", "", "20 ＝ 5 × 4 是有排順序的。同一組兩個被算了兩次，要再除以 2。", "25 ＝ 5 × 5 連同一個挑兩次都算進去了。"], "exp": "先排順序有 5 × 4 ＝ 20 種，同一組兩個人被算了 2 次，所以是 20 ÷ 2 ＝ 10 種。"}, {"q": "(a ＋ b)⁵ 乘開之後，所有係數加起來是多少？", "opts": ["10", "25", "32", "120"], "ans": 2, "why": ["10 只是中間某一項的係數。", "每個括號各自決定出 a 或出 b，是 2 × 2 × 2 × 2 × 2，不是 5 × 5。", "", "120 是 5 × 4 × 3 × 2，那是排順序的數法。"], "exp": "5 個括號各自決定出 a 或出 b，一共 2⁵ ＝ 32 種，每一種都被某個係數數到一次。也可以代 a ＝ b ＝ 1。"}, {"q": "從 8 個人裡挑 3 個人組一隊（不分職位），有幾種挑法？", "opts": ["24", "56", "336", "512"], "ans": 1, "why": ["8 × 3 不是挑法的數法。", "", "336 ＝ 8 × 7 × 6 是排了名次的。同一組 3 個人被算了 3 × 2 × 1 ＝ 6 次。", "512 ＝ 8³ 連同一個人被挑好幾次都算進去了。"], "exp": "先排名次有 8 × 7 × 6 ＝ 336 種，同一組 3 人有 6 種排法，所以是 336 ÷ 6 ＝ 56 種。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-s1-1-binomial", "chap": "八上1-1", "title": "不要乘，用數的", "topic": "二項式係數與巴斯卡三角", "plain": "這座島上的係數都在數數：從好幾個括號裡挑出幾個，一共有幾種挑法。", "stations": {"lab1": {"mode": "predict", "q": "(a＋b)⁴ 乘開但不合併，一共有幾項？其中寫成兩個 a、兩個 b 的有幾項？", "obs": "為什麼每一格都等於上面兩格相加？「按最後一個括號分兩堆」是怎麼分的？"}, "lab2": {"mode": "predict", "q": "n ＝ 4 那一列加起來是多少？「挑偶數個 b」和「挑奇數個 b」，哪一種比較多？", "obs": "配對是怎麼把偶數個和奇數個一一對起來的？"}, "lab3": {"mode": "predict", "q": "從邊上的 1 沿著斜線一路加下去，你猜加出來的答案會出現在表上的哪裡？", "obs": "答案的位置和最後一個加數有什麼關係？換幾條斜線都一樣嗎？"}, "lab4": {"mode": "predict", "q": "從 10 個人裡挑 3 個人當代表（不分職位），有幾種挑法？", "obs": "先排名次時算出幾種？同一組 3 個人被重複算了幾次？"}, "lab5": {"mode": "predict", "q": "只准往右、往上，走「右 3 步、上 2 步」到終點，一共有幾條路？", "obs": "把路網轉過去之後，你認出了什麼？"}, "lab6": {"mode": "predict", "q": "改用 101、1001 的次方，係數就有更多空間。你猜底數夠大之後，會不會每一列都不必進位？", "opts": ["會，永遠不壞", "不會，遲早會壞"], "multi": false, "obs": "換成 101、1001 時，從第幾列開始又要進位？為什麼？"}, "lab7": {"mode": "predict", "q": "圓上取 6 個點兩兩連線，圓的裡面最多有幾個交點？", "obs": "換成正六邊形，交點數還對得上嗎？為什麼？"}}, "gates": [{"sel": "#p2", "after": "lab4"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "C(5, 2)，從 5 個東西裡挑 2 個，有幾種挑法？", "opts": ["7", "10", "20", "25"], "ans": 1, "why": ["5 ＋ 2 不是挑法的數法。", "", "20 ＝ 5 × 4 是有排順序的。同一組兩個被算了兩次，要再除以 2。", "25 ＝ 5 × 5 連同一個挑兩次都算進去了。"], "exp": "先排順序有 5 × 4 ＝ 20 種，同一組兩個人被算了 2 次，所以是 20 ÷ 2 ＝ 10 種。"}, {"q": "(a ＋ b)⁵ 乘開之後，所有係數加起來是多少？", "opts": ["10", "25", "32", "120"], "ans": 2, "why": ["10 只是中間某一項的係數。", "每個括號各自決定出 a 或出 b，是 2 × 2 × 2 × 2 × 2，不是 5 × 5。", "", "120 是 5 × 4 × 3 × 2，那是排順序的數法。"], "exp": "5 個括號各自決定出 a 或出 b，一共 2⁵ ＝ 32 種，每一種都被某個係數數到一次。也可以代 a ＝ b ＝ 1。"}, {"q": "從 8 個人裡挑 3 個人組一隊（不分職位），有幾種挑法？", "opts": ["24", "56", "336", "512"], "ans": 1, "why": ["8 × 3 不是挑法的數法。", "", "336 ＝ 8 × 7 × 6 是排了名次的。同一組 3 個人被算了 3 × 2 × 1 ＝ 6 次。", "512 ＝ 8³ 連同一個人被挑好幾次都算進去了。"], "exp": "先排名次有 8 × 7 × 6 ＝ 336 種，同一組 3 人有 6 種排法，所以是 336 ÷ 6 ＝ 56 種。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

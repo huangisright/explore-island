@@ -292,31 +292,31 @@ input[type=range]{accent-color:var(--ink)}
 </header>
 
 <section id="s0">
-  <p>這一章有兩個主角。前半是<b>開方</b>：平方把邊長變成面積，開方要把面積翻回邊長。後半是<b>畢氏定理</b>：它表面上在講三段長度，骨子裡在講三個正方形的面積。把這兩件事接起來的，是你上一章剛學完的 <span class="math">(a+b)</span><sup>2</sup>。</p>
+  <p>前半是<b>開方</b>：平方把邊長變成面積，開方把面積翻回邊長。後半是<b>畢氏定理</b>：三個正方形的面積有什麼關係。兩部分都會用到上一章 <span class="math">(a+b)</span><sup>2</sup> 的面積圖。</p>
   <div class="note b"><span class="vt">動手看過程</span>拖動圖形或按下「下一步」，看看每一步怎麼接到下一步。</div>
 </section>
 
 <!-- ══════════ 1 ══════════ -->
 <section id="s1">
-  <h2>往前回顧<span class="tag">又一次被逼著擴張數系</span></h2>
-  <p>每一次數系變大，都不是因為誰想把數學變難，而是因為<b>有個逆運算做不完</b>。</p>
+  <h2>往前回顧<span class="tag">再擴張一次數系</span></h2>
+  <p>每一次數系變大，都是因為<b>有個逆運算在原本的數裡做不完</b>。</p>
   <div class="scrollx"><table>
-    <tr><th>正運算</th><th>逆運算</th><th>做不完的例子</th><th>被逼出來的數</th></tr>
+    <tr><th>正運算</th><th>逆運算</th><th>做不完的例子</th><th>補上的新數</th></tr>
     <tr><td>加法</td><td>減法</td><td>3 − 5 在自然數裡無解</td><td>負數（七上）</td></tr>
     <tr><td>乘法</td><td>除法</td><td>3 ÷ 5 在整數裡無解</td><td>分數（七上）</td></tr>
     <tr><td>平方</td><td>開平方</td><td>面積 2 的正方形，邊長是多少？</td><td>無理數（今天）</td></tr>
   </table></div>
-  <div class="note">記住上一章那張圖：邊長 <span class="math">a+b</span> 的正方形切成 <span class="math">a</span><sup>2</sup>、<span class="math">ab</span>、<span class="math">ab</span>、<span class="math">b</span><sup>2</sup> 四塊。它今天會出現 <b>四次</b>：直式開方法、雙重根號、根式加減、畢氏定理的重排證明。</div>
+  <div class="note">複習上一章的圖：邊長 <span class="math">a+b</span> 的正方形切成 <span class="math">a</span><sup>2</sup>、<span class="math">ab</span>、<span class="math">ab</span>、<span class="math">b</span><sup>2</sup> 四塊。後面會用到：直式開方法、雙重根號、畢氏定理的重排證明。</div>
 </section>
 
 <!-- ══════════ 2 ══════════ -->
 <section id="s2">
   <h2>核心一<span class="tag">平方往前走，開方往回走</span></h2>
-  <p class="lede">往回走會出事，出事的地方就是這一章所有規定的來源。</p>
+  <p class="lede">往回走會出事，出事的地方有三個。</p>
   <ul>
     <li><b>出事一　可能沒有答案</b>：沒有實數的平方是負的，所以 √(−4) 在實數裡不存在。</li>
     <li><b>出事二　可能有兩個答案</b>：<span class="math">x</span><sup>2</sup>＝9 有兩解，但我們用 √9 指 3，用 −√9 指 −3。√a 表示 a 的非負平方根（a ≥ 0），所以 √0 ＝ 0。</li>
-    <li><b>出事三　所以 √(<span class="math">a</span><sup>2</sup>) ＝ |<span class="math">a</span>|</b>，不是 <span class="math">a</span>。這是整章最容易錯的一行。</li>
+    <li><b>出事三　所以 √(<span class="math">a</span><sup>2</sup>) ＝ |<span class="math">a</span>|</b>。<span class="math">a</span> 是負數時要特別小心。</li>
   </ul>
 
   <!-- 開場翻格漫畫：八上2〈把面積翻回邊長〉九章開方術。由 make_comics.py 產生，不要手改。 -->
@@ -595,9 +595,9 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ══════════ 3 ══════════ -->
 <section id="s3">
   <h2>核心二<span class="tag">量不出來的那一段</span></h2>
-  <p class="lede">√2 不是「算不完」，是「不可能寫成分數」。</p>
+  <p class="lede">√2 不可能寫成分數。這件事可以證明，和「還沒算完」不一樣。</p>
 
-  <div class="lab" id="lab-squeeze"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">十分逼近器</p><p class="lab-why">每按一次，區間就縮小成十分之一。完全平方數會停下來，其他的永遠停不下來，這件事在紙上要算很久才感覺得到。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-squeeze"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">十分逼近器</p><p class="lab-why">每按一次，區間就縮小成十分之一。完全平方數會停下來，其他的永遠停不下來。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>要開方的數 <input type="number" id="sqN" value="2" min="2" max="9999" step="1"></label>
       <button id="sqStep">再逼一位</button>
@@ -606,7 +606,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="scrollx"><table id="sqTbl"></table></div>
     <div class="verdict" id="sqOut"></div>
-  </div><div class="lab-foot">只有完全平方數會停下來。√2 永遠停不下來，<b>不是因為還沒算完，是因為它根本不能寫成分數</b>。</div></div>
+  </div><div class="lab-foot">只有完全平方數會停下來。√2 永遠停不下來，<b>因為它不能寫成分數</b>。</div></div>
 
   <h3>假設它是分數，會怎樣？</h3>
   <ul>
@@ -615,9 +615,9 @@ input[type=range]{accent-color:var(--ink)}
     <li>代回去：4<span class="math">k</span><sup>2</sup> ＝ 2<span class="math">q</span><sup>2</sup> ⇒ <span class="math">q</span><sup>2</sup> ＝ 2<span class="math">k</span><sup>2</sup> ⇒ <span class="math">q</span> 也是偶數。</li>
     <li>兩個都是偶數 → 還能再約 → 和「已經最簡」矛盾。</li>
   </ul>
-  <div class="note">矛盾不是出在算式，是出在「最簡」這個詞。<b>只要能一直往下降，就不存在最底層。</b></div>
+  <div class="note">一開始假設已經最簡，最後卻還能再約，<b>所以「√2 可以寫成分數」這個假設不成立。</b></div>
 
-  <div class="lab" id="lab-incom"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">切不完的正方形（不可公度）</p><p class="lab-why">七上你用輾轉相除法切正方形求最大公因數。同一個動作拿來切「邊長 1、對角線 √2」這一組，你會看到它永遠切不完，而且每次剩下的形狀都和原來一模一樣。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-incom"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">切不完的正方形（不可公度）</p><p class="lab-why">七上你用輾轉相除法切正方形求最大公因數。用同樣的方法切「邊長 1、對角線 √2」這一組，看看切不切得完，再注意每一輪剩下的形狀。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>長邊 ÷ 短邊 ＝
         <select id="icRatio">
@@ -631,13 +631,13 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <svg id="icSvg" viewBox="0 0 640 300" role="img" aria-label="輾轉相除法切正方形示意"></svg>
     <div class="verdict" id="icOut"></div>
-  </div><div class="lab-foot">每切一次，剩下的形狀都和原來一模一樣，所以<b>永遠切不完</b>：1 和 √2 找不到共同的單位長，√2 不是分數。</div></div>
+  </div><div class="lab-foot">第一輪切完以後，每一輪剩下的長方形形狀都相同，所以<b>永遠切不完</b>：1 和 √2 找不到共同的單位長，√2 不是分數。</div></div>
 </section>
 
 <!-- ══════════ 4 ══════════ -->
 <section id="s4">
   <h2>核心三<span class="tag">直式開方法就是 (a＋b)² 一位一位地用</span></h2>
-  <p>直式開方法看起來像口訣：「商乘以 2 寫在旁邊、試除、再往下拉兩位」。它其實就是 <span class="math">(a+b)</span><sup>2</sup> ＝ <span class="math">a</span><sup>2</sup>＋2<span class="math">ab</span>＋<span class="math">b</span><sup>2</sup> 拆成一位一位在用。</p>
+  <p>直式開方法的口訣是「商乘以 2 寫在旁邊、試除、再往下拉兩位」。每一步都來自 <span class="math">(a+b)</span><sup>2</sup> ＝ <span class="math">a</span><sup>2</sup>＋2<span class="math">ab</span>＋<span class="math">b</span><sup>2</sup>，一位一位地用。</p>
 
   <div class="lab" id="lab-long"><div class="lab-head"><span class="lab-no">4</span><div><p class="lab-title">把直式開方法畫成正方形</p><p class="lab-why">左邊是開方的直式，右邊是同一件事的圖。每按一次「下一位」，正方形就長大一圈，長出來的那一圈，正好是 2<span class="math">ab</span>＋<span class="math">b</span><sup>2</sup>。不是完全平方數的話，可以補 00 一直往小數位試下去；圈會越來越薄，所以圖每一步放大 10 倍、只看右上角，綠色虛線是 √n 真正的位置。</p></div></div><div class="lab-body">
     <div class="ctl">
@@ -658,31 +658,31 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ══════════ 5 ══════════ -->
 <section id="s5">
   <h2>核心四<span class="tag">加減要同單位，乘除只論倍率</span></h2>
-  <p class="lede">七上《分母是單位》那句話，原封不動搬到根號上面。</p>
+  <p class="lede">和七上《分母是單位》的規則一樣。</p>
 
-  <div class="lab" id="lab-unit"><div class="lab-head"><span class="lab-no">5</span><div><p class="lab-title">同單位才能合併</p><p class="lab-why">點一下把根式丟進袋子。系統會自動化成最簡根式，再依「單位」分堆，不同堆之間永遠加不起來。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-unit"><div class="lab-head"><span class="lab-no">5</span><div><p class="lab-title">同單位才能合併</p><p class="lab-why">點一下把根式丟進袋子。系統會自動化成最簡根式，再依「單位」分堆，不同堆不能合併。</p></div></div><div class="lab-body">
     <div class="ctl" id="unitChips"></div>
     <div class="ctl"><button id="unitClear" class="ghost">清空</button></div>
     <div id="unitBins" class="out"></div>
     <div class="verdict" id="unitOut"></div>
   </div><div class="lab-foot">化成最簡根式之後，√2 就是一種單位。<b>同單位才能合併</b>：√8 ＋ √18 ＝ 2√2 ＋ 3√2 ＝ 5√2，而 √2 和 √3 永遠是兩堆。</div></div>
 
-  <div class="lab" id="lab-rat"><div class="lab-head"><span class="lab-no">6</span><div><p class="lab-title">分母有理化＝平方差公式在工作</p><p class="lab-why">改分母的三個數字，看共軛怎麼把根號平方掉。這一站的重點不是答案，是中間那一行 <span class="math">(a+b)(a−b)</span> ＝ <span class="math">a</span><sup>2</sup>−<span class="math">b</span><sup>2</sup>。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-rat"><div class="lab-head"><span class="lab-no">6</span><div><p class="lab-title">分母有理化：用平方差公式</p><p class="lab-why">改分母的三個數字，看共軛怎麼把根號平方掉。注意中間那一行 <span class="math">(a+b)(a−b)</span> ＝ <span class="math">a</span><sup>2</sup>−<span class="math">b</span><sup>2</sup>。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>分子 <input type="number" id="ratP" value="3" step="1"></label>
       <label>分母 <input type="number" id="ratA" value="0" step="1"> ＋ <input type="number" id="ratB" value="1" step="1"> √<input type="number" id="ratC" value="5" min="1" step="1"></label>
       <label>再減 <input type="number" id="ratD" value="1" step="1"> √<input type="number" id="ratE" value="2" min="0" step="1"></label>
     </div>
     <div class="out" id="ratOut"></div>
-  </div><div class="lab-foot">乘上共軛 √3 ＋ √2，分母變成 (√3)² − (√2)² ＝ 1，根號被平方掉了。<b>分母有理化就是平方差公式在工作。</b></div></div>
+  </div><div class="lab-foot">乘上共軛 √3 ＋ √2，分母變成 (√3)² − (√2)² ＝ 1，根號被平方掉了。<b>分母有理化用的就是平方差公式。</b></div></div>
 </section>
 
 <!-- ══════════ 6 ══════════ -->
 <section id="s6">
   <h2>核心五<span class="tag">畢氏定理說的是面積</span></h2>
-  <p><span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup> 這一行，<b>三個項都是面積</b>。把它讀成「長度的關係」，就會犯下 <span class="math">a</span>＋<span class="math">b</span>＝<span class="math">c</span> 那種錯。</p>
+  <p><span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup> 這一行，<b>三個項都是面積</b>。</p>
 
-  <div class="lab" id="lab-rearr"><div class="lab-head"><span class="lab-no">7</span><div><p class="lab-title">重排證明：兩種擺法，同一個大正方形</p><p class="lab-why">兩個大正方形都是 <span class="math">(a+b)</span><sup>2</sup>。左邊擺出 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>，右邊擺出 <span class="math">c</span><sup>2</sup>，扣掉的四個三角形一模一樣。拉滑桿改變形狀，等式不會壞。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-rearr"><div class="lab-head"><span class="lab-no">7</span><div><p class="lab-title">重排證明：兩種擺法，同一個大正方形</p><p class="lab-why">兩個大正方形都是 <span class="math">(a+b)</span><sup>2</sup>。左邊擺出 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>，右邊擺出 <span class="math">c</span><sup>2</sup>，扣掉的四個三角形一模一樣。拉滑桿改變形狀，看等式還成不成立。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label><span class="math">a</span> ＝ <input type="range" id="reA" min="20" max="80" value="60"><b id="reAv" class="mono"></b></label>
       <label><span class="math">b</span> ＝ <input type="range" id="reB" min="20" max="80" value="35"><b id="reBv" class="mono"></b></label>
@@ -691,15 +691,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="verdict" id="reOut"></div>
   </div><div class="lab-foot">左邊剩下 a² ＋ b²，右邊剩下 c²，扣掉的四個三角形一模一樣，所以 <b>a² ＋ b² ＝ c²</b>。畢氏定理說的是三個正方形的面積。</div></div>
 
-  <div class="note"><span class="vt">逆定理不能白拿</span>「<b>所有</b>直角三角形都滿足 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup>」和「<b>滿足</b>的都是直角三角形」是兩句不同的話。這個陷阱很常見：「正方形都是長方形」對，「長方形都是正方形」就錯；「4 的倍數都是偶數」對，「偶數都是 4 的倍數」就錯（6 是反例）。</div>
+  <div class="note"><span class="vt">逆定理要另外證明　</span>「<b>所有</b>直角三角形都滿足 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup>」和「<b>滿足</b>的都是直角三角形」是兩句不同的話。例如「正方形都是長方形」對，「長方形都是正方形」就錯；「4 的倍數都是偶數」對，「偶數都是 4 的倍數」就錯（6 是反例）。</div>
 </section>
 
 <!-- ══════════ 7 ══════════ -->
 <section id="s7">
   <h2>〔把直角拿掉看看〕<span class="tag">畢氏定理的三次推廣</span></h2>
-  <p><span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup> 裡藏著三個沒明講的前提：三邊上蓋的是<b>正方形</b>、圖畫在<b>平面</b>上、那個角是<b>直角</b>。一次拿掉一個，就得到三個推廣。</p>
+  <p><span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup>＝<span class="math">c</span><sup>2</sup> 有三個前提：三邊上蓋的是<b>正方形</b>、圖畫在<b>平面</b>上、那個角是<b>直角</b>。一次拿掉一個，就得到三個推廣。</p>
 
-  <div class="lab" id="lab-door1"><div class="lab-head"><span class="lab-no">8</span><div><p class="lab-title">第一扇門：把正方形換掉</p><p class="lab-why">三邊上改蓋任意三個彼此相似的圖形，面積關係一樣成立。切換形狀看看數字會不會壞。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-door1"><div class="lab-head"><span class="lab-no">8</span><div><p class="lab-title">第一扇門：把正方形換掉</p><p class="lab-why">三邊上改蓋任意三個彼此相似的圖形，面積關係一樣成立。切換形狀，看面積關係還成不成立。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>三邊上蓋
         <select id="d1Shape">
@@ -726,15 +726,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="verdict" id="luOut">先猜，再按上面的按鈕。</div>
   </div><div class="lab-foot">兩個月牙的面積和<b>剛好等於三角形</b>。半圓的面積關係抵消了所有的 π，這是兩千多年前希波克拉底發現的。</div></div>
 
-  <div class="lab" id="lab-door3"><div class="lab-head"><span class="lab-no">10</span><div><p class="lab-title">第三扇門：把直角換掉</p><p class="lab-why">把夾角從 20° 拉到 160°，看 <span class="math">c</span><sup>2</sup> 和 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup> 的差距怎麼變。那個差距就是 2<span class="math">ab</span>·cos <span class="math">C</span>——「直角壞掉要付的錢」。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-door3"><div class="lab-head"><span class="lab-no">10</span><div><p class="lab-title">第三扇門：把直角換掉</p><p class="lab-why">把夾角從 20° 拉到 160°，看 <span class="math">c</span><sup>2</sup> 和 <span class="math">a</span><sup>2</sup>＋<span class="math">b</span><sup>2</sup> 的差距怎麼變。和直角時的差距就是 2<span class="math">ab</span>·cos <span class="math">C</span>。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>夾角 <span class="math">C</span> ＝ <input type="range" id="d3C" min="20" max="160" value="90"><b id="d3Cv" class="mono"></b>°</label>
     </div>
     <svg id="d3Svg" viewBox="0 0 640 280" role="img" aria-label="餘弦定理：夾角改變時三邊平方的關係"></svg>
     <div class="verdict" id="d3Out"></div>
-  </div><div class="lab-foot">直角是分界線：夾角大於 90°，c² 比 a² ＋ b² 大；小於 90°，c² 比較小。那個差距是 2ab·cos C，「直角壞掉要付的錢」。</div></div>
+  </div><div class="lab-foot">直角是分界線：夾角大於 90°，c² 比 a² ＋ b² 大；小於 90°，c² 比較小。和直角時的差距是 2ab·cos C。</div></div>
 
-  <div class="lab" id="lab-triple"><div class="lab-head"><span class="lab-no">11</span><div><p class="lab-title">畢氏數機器</p><p class="lab-why">畢氏數不是碰運氣找到的，是被乘法公式生出來的。輸入 <span class="math">m</span> ＞ <span class="math">n</span>，機器就吐一組。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-triple"><div class="lab-head"><span class="lab-no">11</span><div><p class="lab-title">畢氏數機器</p><p class="lab-why">輸入 <span class="math">m</span> ＞ <span class="math">n</span>，用乘法公式找出一組畢氏數。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label><span class="math">m</span> ＝ <input type="number" id="tpM" value="3" min="2" max="40"></label>
       <label><span class="math">n</span> ＝ <input type="number" id="tpN" value="2" min="1" max="39"></label>
@@ -742,9 +742,9 @@ input[type=range]{accent-color:var(--ink)}
       <button id="tpTable" class="ghost">列出前 12 組</button>
     </div>
     <div class="out" id="tpOut"></div>
-  </div><div class="lab-foot">m² − n²、2mn、m² ＋ n² 一定是一組畢氏數，因為 <b>(m² − n²)² ＋ (2mn)² ＝ (m² ＋ n²)²</b>，這是乘法公式生出來的。</div></div>
+  </div><div class="lab-foot">m² − n²、2mn、m² ＋ n² 一定是一組畢氏數，因為 <b>(m² − n²)² ＋ (2mn)² ＝ (m² ＋ n²)²</b>，用的是乘法公式。</div></div>
 
-  <div class="lab" id="lab-spiral"><div class="lab-head"><span class="lab-no">12</span><div><p class="lab-title">√n 螺線與畢氏樹</p><p class="lab-why">回家作業的預覽。先在這裡拉一次，再拿方格紙畫，你會知道自己要畫什麼。</p></div></div><div class="lab-body">
+  <div class="lab" id="lab-spiral"><div class="lab-head"><span class="lab-no">12</span><div><p class="lab-title">√n 螺線與畢氏樹</p><p class="lab-why">回家作業的預覽。先在這裡拉一次，再用方格紙畫。</p></div></div><div class="lab-body">
     <div class="ctl">
       <label>圖形 <select id="spKind"><option value="spiral">√n 螺線</option><option value="tree">畢氏樹</option></select></label>
       <label id="spNWrap">畫到 √<b id="spNv" class="mono"></b> <input type="range" id="spN" min="2" max="34" value="17"></label>
@@ -760,21 +760,21 @@ input[type=range]{accent-color:var(--ink)}
 <section id="s8">
   <h2>統整<span class="tag">帶走的三句話</span></h2>
   <ol>
-    <li>開方是平方的<b>逆運算</b>；逆運算一出事，就會逼出<b>新的數</b>，或逼出一條<b>新的規定</b>。</li>
+    <li>開方是平方的<b>逆運算</b>；逆運算做不完時，就需要<b>新的數</b>，或一條<b>新的規定</b>。</li>
     <li>根式的加減要<b>同單位</b>，乘除只論<b>倍率</b>。不能合併時多出來的那一項，叫<b>交叉項 2ab</b>。</li>
     <li>畢氏定理說的是<b>三個正方形面積</b>的關係；它的逆定理必須<b>另外證明</b>。</li>
   </ol>
   <div class="scrollx"><table>
-    <tr><th>這一章的規定</th><th>是被誰逼出來的</th></tr>
-    <tr><td>√ 取非負平方根</td><td>一個符號只能代表一個數（不准分岔）</td></tr>
+    <tr><th>這一章的規定</th><th>理由</th></tr>
+    <tr><td>√ 取非負平方根</td><td>一個符號只能代表一個數</td></tr>
     <tr><td>√(<span class="math">a</span><sup>2</sup>) ＝ |<span class="math">a</span>|</td><td>同上，因為 √ 的結果規定非負</td></tr>
     <tr><td>√<span class="math">a</span>×√<span class="math">b</span> ＝ √(<span class="math">ab</span>)</td><td>平方回去剛好相等，而且兩邊都非負</td></tr>
     <tr><td>√<span class="math">a</span>＋√<span class="math">b</span> ≠ √(<span class="math">a</span>＋<span class="math">b</span>)</td><td><span class="math">(a+b)</span><sup>2</sup> 有交叉項 2<span class="math">ab</span></td></tr>
     <tr><td>分母有理化的做法</td><td>平方差公式 <span class="math">(a+b)(a−b)</span> ＝ <span class="math">a</span><sup>2</sup>−<span class="math">b</span><sup>2</sup></td></tr>
-    <tr><td><span class="math">a</span><sup>1／2</sup> ＝ √<span class="math">a</span></td><td>指數律不准壞掉</td></tr>
+    <tr><td><span class="math">a</span><sup>1／2</sup> ＝ √<span class="math">a</span></td><td>要讓指數律繼續成立</td></tr>
     <tr><td>畢氏逆定理要另外證</td><td>「所有 A 都有 P」≠「有 P 的都是 A」</td></tr>
   </table></div>
-  <div class="note"><b>規則不是規定的，是被某條律不准壞掉逼出來的。</b>這句話你在這個系列裡已經看過好幾次：分配律逼出負負得正、指數律逼出 <span class="math">a</span><sup>0</sup>＝1、唯一分解逼出 1 不是質數、倒數能抵消逼出顛倒相乘、消去律逼出「不互質不能消去」，現在是「一個符號只能代表一個數」逼出 √ 取非負平方根。</div>
+  <div class="note">這些規定都有理由：為了讓分配律成立，所以負負得正；為了讓一個符號只代表一個數，所以 √ 取非負平方根。</div>
 </section>
 
 <footer class="ft">
@@ -863,7 +863,7 @@ input[type=range]{accent-color:var(--ink)}
         sv.appendChild(txt(320, 172, "回到原地了", { size: 13, fill: "var(--green)", bold: true }));
       }
       O.innerHTML = a < 0
-        ? '<b class="no">√(a²) ＝ |a| ＝ −a，不是 a。</b>平方把負號吃掉了，開方規定輸出非負，所以走一圈回不到原點。這就是為什麼答案要寫絕對值。'
+        ? '<b class="no">√(a²) ＝ |a| ＝ −a，不是 a。</b>平方後看不出原本的正負號，開方又規定取非負的數，所以答案要寫絕對值。'
         : (a === 0 ? '<b class="ok">a ＝ 0 是分界點。</b>從這裡開始往左，等式 √(a²) ＝ a 就會壞掉。'
           : '<b class="ok">√(a²) ＝ a，這一半沒問題。</b>把滑桿拉到 0 的左邊看看。');
     }
@@ -908,7 +908,7 @@ input[type=range]{accent-color:var(--ink)}
         O.innerHTML = `<b class="ok">停下來了。</b>${n} ＝ ${r}²，是完全平方數，所以夾到某一步就剛好命中，區間長度變成 0。`;
       } else {
         const w = Math.pow(10, -st.t);
-        O.innerHTML = `<b class="no">還沒停，也停不下來。</b>目前區間寬 ${w.toExponential(0)}，每按一次縮小成十分之一，但下界的平方永遠差那麼一點。`
+        O.innerHTML = `<b class="no">還沒停，也停不下來。</b>目前區間寬 ${w.toExponential(0)}，每按一次縮小成十分之一，但下界的平方一直比 ${n} 小。`
           + `因為 ${n} 不是完全平方數，√${n} 不是分數，而<b>任何有限小數都是分數</b>，所以這串小數不可能終止。`;
       }
     }
@@ -949,7 +949,7 @@ input[type=range]{accent-color:var(--ink)}
       O.innerHTML = rational
         ? `<b class="ok">切得完。</b>切完表示這兩段長度有<b>共同單位</b>，比值寫得成分數。連分數是 [${q[0]}; ${q.slice(1).join(", ")}]，有限長。`
         : `<b class="no">永遠切不完。</b>連分數 [${q[0]}; ${q.slice(1).join(", ")}, …] 不會結束……`
-          + `注意綠色那塊剩下的長方形，它的長寬比一直回到同一個數，所以下一輪會發生一模一樣的事，無限循環。`
+          + `注意綠色那塊剩下的長方形，它的長寬比一直回到同一個數，所以下一輪的切法又一樣，不會結束。`
           + `這就是「不可公度」：兩段長度<b>沒有</b>共同單位，任何刻度都量不準其中一段。`;
     }
     SEL.onchange = draw; R.oninput = draw; draw();
@@ -1082,7 +1082,7 @@ input[type=range]{accent-color:var(--ink)}
           : "";
         msg = `<b class="ok">√${n} ＝ ${st.root}，整除。</b>${parts}橘色那兩條就是 2ab，沙色那一小塊就是 b²。直式裡要把商乘以 2，那個 2 對應的是<b>兩條橘色長方形</b>。`;
       } else if (k === m) msg = `<b>整數部分是 ${st.root}，餘 ${st.rem}。</b>${n} 不是完全平方數，還可以繼續：按「下一位」，在後面補一組 00，往小數第 1 位試下去。`;
-      else if (k < m + MAXDEC) msg = `<b>√${n} ≈ ${sideOf(st.root, k)}…（到小數第 ${k - m} 位）</b>每多一位，正方形只多長一圈更薄的邊，所以畫面每一步放大 10 倍才看得到。試的方法完全一樣：補 00、寫商的兩倍、試 d。綠色虛線是 √${n} 真正的位置，正方形永遠追不上它。`;
+      else if (k < m + MAXDEC) msg = `<b>√${n} ≈ ${sideOf(st.root, k)}…（到小數第 ${k - m} 位）</b>每多一位，正方形只多長一圈更薄的邊，所以畫面每一步放大 10 倍才看得到。試的方法完全一樣：補 00、寫商的兩倍、試 d。綠色虛線是 √${n} 真正的位置，正方形的邊長一直比它小。`;
       else msg = `<b>√${n} ≈ ${sideOf(st.root, k)}…，先停在小數第 ${MAXDEC} 位。</b>餘數永遠不會變成 0，這個方法可以一直做下去：√${n} 不是有限小數。`;
       O.innerHTML = msg;
     }
@@ -1126,7 +1126,7 @@ input[type=range]{accent-color:var(--ink)}
       O.innerHTML = keys.length === 1
         ? `<b class="ok">全部同單位，可以合併成 ${parts[0]}。</b>換算成最簡根式就是在「統一單位」，和分數的通分是同一件事。`
         : `<b class="no">有 ${keys.length} 種不同的單位，只能寫成 ${parts.join(" ＋ ")}。</b>`
-          + `不同單位之間<b>永遠</b>加不起來，因為 (√x＋√y)² ＝ x＋y＋2√(xy)，硬併會漏掉交叉項。`;
+          + `不同單位不能合併，因為 (√x＋√y)² ＝ x＋y＋2√(xy)，硬併會漏掉交叉項。`;
     }
     $("unitClear").onclick = () => { bag = []; render(); };
     render();
@@ -1166,7 +1166,7 @@ input[type=range]{accent-color:var(--ink)}
         `<div style="font-size:17px;line-height:2.2">
         <div>原式　<b>${p} ／ ( ${denStr} )</b></div>
         <div>上下同乘共軛　<b>${conjStr}</b></div>
-        <div style="color:var(--orange)">分母變成　( ${X.s} )² − ( ${rad(Math.abs(Y.k), Y.c)} )² ＝ ${X2} − ${Y2} ＝ <b>${den}</b>　← 平方差公式在這裡工作</div>
+        <div style="color:var(--orange)">分母變成　( ${X.s} )² − ( ${rad(Math.abs(Y.k), Y.c)} )² ＝ ${X2} − ${Y2} ＝ <b>${den}</b>　← 這裡用平方差公式</div>
         <div>分子變成　${p} × ( ${conjStr} ) ＝ ${rad(p * X.k, X.c)} ${(-p * Y.k) >= 0 ? "＋ " + rad(Math.abs(p * Y.k), Y.c) : "− " + rad(Math.abs(p * Y.k), Y.c)}</div>
         <div style="color:var(--blue);font-size:19px">結果　<b>${dd === 1 ? numStr : "( " + numStr + " ) ／ " + dd}</b></div>
       </div>`;
@@ -1272,7 +1272,7 @@ input[type=range]{accent-color:var(--ink)}
         { size: 14, bold: true, fill: "var(--blue)" }));
       O.innerHTML = `<b class="ok">換成${NAME[kind]}，等式照樣成立。</b>`
         + `相似圖形的面積都是「常數 × 邊長²」，這裡的常數是 ${fmt(f, 4)}。把 a²＋b²＝c² 整條乘上這個常數，就得到 ${fmt(Sa, 1)} ＋ ${fmt(Sb, 1)} ＝ ${fmt(Sc, 1)}。`
-        + `<b>「正方形」從來不是重點，「平方」才是。</b>`;
+        + `<b>重要的是面積和邊長的平方成正比。</b>`;
     }
     SH.onchange = draw; RA.oninput = draw; RB.oninput = draw; draw();
   })();
@@ -1311,7 +1311,7 @@ input[type=range]{accent-color:var(--ink)}
         const T = a * b / 2, L = T;
         O.innerHTML = `<b class="ok">一樣大。</b>三角形面積 ＝ ${fmt(T, 1)}，兩個月牙面積和 ＝ ${fmt(L, 1)}。`
           + `推導：整塊圖形 ＝ 兩股半圓 ＋ 三角形，也 ＝ 斜邊半圓 ＋ 兩月牙；由第一扇門，兩股半圓 ＝ 斜邊半圓，兩式相減就得到。`
-          + `<b>注意答案裡沒有 π</b>——這是人類史上第一次求出曲線圍成區域的精確面積（希波克拉底，約西元前 440 年）。`;
+          + `<b>注意答案裡沒有 π</b>——一般認為，這是最早求出精確面積的曲線圖形之一（希波克拉底，約西元前 440 年）。`;
       } else {
         O.innerHTML = "先猜，再按「量給我看」。（橘色的兩塊就是月牙）";
       }
@@ -1353,9 +1353,9 @@ input[type=range]{accent-color:var(--ink)}
       sv.appendChild(txt(bx, top + 2 * hh + 96, "差額 −2ab·cos C ＝ " + (pay >= 0 ? "＋" : "−") + fmt(Math.abs(pay), 1), { anchor: "start", size: 13, bold: true, fill: "var(--orange)" }));
       const kind = deg < 90 ? "銳角" : deg > 90 ? "鈍角" : "直角";
       O.innerHTML = deg === 90
-        ? `<b class="ok">C ＝ 90°，cos C ＝ 0，那一項整個消失，c² 剛好等於 a²＋b²。</b>畢氏定理就是餘弦定理在這一點的樣子。`
+        ? `<b class="ok">C ＝ 90°，cos C ＝ 0，那一項是 0，c² 剛好等於 a²＋b²。</b>這時餘弦定理就是畢氏定理。`
         : `<b class="no">C ＝ ${deg}°（${kind}），c² ＝ ${fmt(c2, 1)}，${deg < 90 ? "比" : "比"} a²＋b² ＝ 100 ${deg < 90 ? "小" : "大"} ${fmt(Math.abs(c2 - 100), 1)}。</b>`
-          + `這個差額就是 2ab·cos C，直角壞掉要付的錢。由此得到判別法（c 為最長邊）：c² ＜ a²＋b² 是銳角三角形，＝ 是直角，＞ 是鈍角。`;
+          + `這個差額就是 2ab·cos C。由此得到判別法（c 為最長邊）：c² ＜ a²＋b² 是銳角三角形，＝ 是直角，＞ 是鈍角。`;
     }
     R.oninput = draw; draw();
   })();
@@ -1614,7 +1614,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch2-sqrt-pythagoras", "chap": "八上2", "title": "把面積翻回邊長", "topic": "平方根與畢氏定理", "plain": "這座島上，平方把邊長變成面積，開方要把面積翻回邊長；往回翻的時候會出事。", "stations": {"lab-abs": {"mode": "predict", "q": "a ＝ −35 時，先平方、再開方，會回到 −35 嗎？", "opts": ["會回到 −35", "不會，會變成 35", "不會，會變成別的數"], "multi": false, "obs": "a 是負數的時候，路走到哪一步就回不去了？", "foot": "負數平方再開方會得到它的相反數。對所有實數 a，<b>√(a²) ＝ |a|</b>，因為平方根符號的結果是非負數。"}, "lab-squeeze": {"mode": "predict", "q": "√2 一位一位逼下去，會不會在某一位停下來（剛好開得盡）？", "opts": ["會停下來", "永遠停不下來"], "multi": false, "obs": "換一個完全平方數（例如 1369）試試，什麼時候停？", "foot": "只有完全平方數會停下來。√2 永遠停不下來，<b>不是因為還沒算完，是因為它根本不能寫成分數</b>。"}, "lab-incom": {"mode": "predict", "q": "邊長 1、對角線 √2 這一組，用輾轉相除法一直切正方形，切得完嗎？", "opts": ["切得完", "永遠切不完"], "multi": false, "obs": "每一次剩下的形狀，和一開始的形狀有什麼關係？", "foot": "每切一次，剩下的形狀都和原來一模一樣，所以<b>永遠切不完</b>：1 和 √2 找不到共同的單位長，√2 不是分數。"}, "lab-long": {"mode": "observe", "obs": "每多算一位，正方形長出來的那一圈面積是什麼？", "foot": "直式開方法每一步都在用 <b>(a＋b)² ＝ a² ＋ 2ab ＋ b²</b>：已經有的是 a²，新長出來的那一圈就是 2ab ＋ b²。"}, "lab-unit": {"mode": "predict", "q": "√8 ＋ √18 能合併成一項嗎？如果能，是多少？", "obs": "哪些根式最後掉進同一堆？", "foot": "化成最簡根式之後，√2 就是一種單位。<b>同單位才能合併</b>：√8 ＋ √18 ＝ 2√2 ＋ 3√2 ＝ 5√2，而 √2 和 √3 永遠是兩堆。"}, "lab-rat": {"mode": "predict", "q": "1 ÷ (√3 − √2) 要把分母的根號去掉，分子和分母要同乘什麼？", "obs": "中間那一行 (a＋b)(a−b) 做了什麼事？", "foot": "乘上共軛 √3 ＋ √2，分母變成 (√3)² − (√2)² ＝ 1，根號被平方掉了。<b>分母有理化就是平方差公式在工作。</b>"}, "lab-rearr": {"mode": "predict", "q": "兩個一樣大的正方形，各自拿掉四個一模一樣的直角三角形，剩下的部分面積會一樣嗎？", "opts": ["一樣", "不一樣"], "multi": false, "obs": "拉滑桿改變形狀時，什麼變了、什麼沒變？", "foot": "左邊剩下 a² ＋ b²，右邊剩下 c²，扣掉的四個三角形一模一樣，所以 <b>a² ＋ b² ＝ c²</b>。畢氏定理說的是三個正方形的面積。"}, "lab-door1": {"mode": "predict", "q": "直角三角形三邊上改蓋半圓（不是正方形），兩個小半圓的面積和，會等於大半圓嗎？", "opts": ["會", "不會"], "multi": false, "obs": "換成正三角形或其他形狀，數字有沒有壞掉？", "foot": "只要三邊上蓋的是<b>彼此相似</b>的圖形，面積都跟著邊長的平方放大，關係一樣成立。"}, "lab-lune": {"mode": "predict", "q": "兩個月牙的面積加起來，跟中間的直角三角形比，誰比較大？", "opts": ["月牙比較大", "三角形比較大", "一樣大"], "multi": false, "obs": "拉一拉形狀，結果有沒有變？答案裡為什麼沒有 π？", "foot": "兩個月牙的面積和<b>剛好等於三角形</b>。半圓的面積關係抵消了所有的 π，這是兩千多年前希波克拉底發現的。"}, "lab-door3": {"mode": "predict", "why": "把夾角從 20° 拉到 160°，看 c² 和 a² ＋ b² 的差距怎麼變。", "q": "夾角大於 90° 時，c² 會比 a² ＋ b² 大還是小？", "opts": ["比較大", "比較小", "一樣"], "multi": false, "obs": "差距在什麼角度剛好是 0？", "foot": "直角是分界線：夾角大於 90°，c² 比 a² ＋ b² 大；小於 90°，c² 比較小。那個差距是 2ab·cos C，「直角壞掉要付的錢」。"}, "lab-triple": {"mode": "predict", "q": "輸入 m ＝ 2、n ＝ 1，你猜機器會吐出哪一組畢氏數？", "obs": "多試幾組 m、n，三個數是怎麼從 m、n 算出來的？", "foot": "m² − n²、2mn、m² ＋ n² 一定是一組畢氏數，因為 <b>(m² − n²)² ＋ (2mn)² ＝ (m² ＋ n²)²</b>，這是乘法公式生出來的。"}, "lab-spiral": {"mode": "observe", "obs": "第 n 個三角形的斜邊是多少？", "foot": "螺線每多一個三角形，新加的那一邊長是 1，斜邊就從 √n 變成 √(n＋1)。"}}, "gates": [{"hide": "#s2 > ul", "after": "lab-abs"}, {"hide": "#s3 > h3, #s3 > ul", "after": "lab-incom"}, {"sel": "#s8", "after": "ALL"}], "quiz": [{"q": "√((−5)²) 等於多少？", "opts": ["−5", "5", "±5", "25"], "ans": 1, "why": ["√ 取非負平方根，√25＝5。回到第 1 站比較平方與開方。", "", "一個符號只能代表一個數，√25 只代表 5。", "25 是 (−5)²，還要再開方。"], "exp": "(−5)² ＝ 25，√25 ＝ 5。所以 √(a²) ＝ |a|，不是 a。"}, {"q": "√2 ＋ √8 等於多少？", "opts": ["√10", "3√2", "4", "2√5"], "ans": 1, "why": ["√a ＋ √b 不等於 √(a ＋ b)，平方之後少了交叉項。", "", "√2 ＋ √8 不是整數。", "√20 ＝ 2√5，可是 √2 ＋ √8 不等於 √20。"], "exp": "√8 ＝ 2√2，所以 √2 ＋ √8 ＝ √2 ＋ 2√2 ＝ 3√2。化成同一種單位（√2）才能合併。"}, {"q": "三邊長 5、12、13 的三角形，是不是直角三角形？", "opts": ["是，因為 5² ＋ 12² ＝ 13²，而且畢氏逆定理成立", "不一定，滿足 a² ＋ b² ＝ c² 的不一定是直角三角形", "是，因為 5 ＋ 12 ＞ 13", "不是"], "ans": 0, "why": ["", "畢氏逆定理要另外證，但它是對的：三邊滿足 a² ＋ b² ＝ c²，就一定是直角三角形。", "5 ＋ 12 ＞ 13 只說明它圍得成三角形，看不出是不是直角。", "25 ＋ 144 ＝ 169 ＝ 13²，滿足畢氏逆定理。"], "exp": "25 ＋ 144 ＝ 169 ＝ 13²。畢氏逆定理（另外證過）說：三邊滿足 a² ＋ b² ＝ c²，最長邊對面的角就是直角。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch2-sqrt-pythagoras", "chap": "八上2", "title": "把面積翻回邊長", "topic": "平方根與畢氏定理", "plain": "這座島上，平方把邊長變成面積，開方要把面積翻回邊長；往回翻的時候會出事。", "stations": {"lab-abs": {"mode": "predict", "q": "a ＝ −35 時，先平方、再開方，會回到 −35 嗎？", "opts": ["會回到 −35", "不會，會變成 35", "不會，會變成別的數"], "multi": false, "obs": "a 是負數的時候，路走到哪一步就回不去了？", "foot": "負數平方再開方會得到它的相反數。對所有實數 a，<b>√(a²) ＝ |a|</b>，因為平方根符號的結果是非負數。"}, "lab-squeeze": {"mode": "predict", "q": "√2 一位一位逼下去，會不會在某一位停下來（剛好開得盡）？", "opts": ["會停下來", "永遠停不下來"], "multi": false, "obs": "換一個完全平方數（例如 1369）試試，什麼時候停？", "foot": "只有完全平方數會停下來。√2 永遠停不下來，<b>因為它不能寫成分數</b>。"}, "lab-incom": {"mode": "predict", "q": "邊長 1、對角線 √2 這一組，用輾轉相除法一直切正方形，切得完嗎？", "opts": ["切得完", "永遠切不完"], "multi": false, "obs": "第一輪以後，每一輪剩下的形狀有什麼關係？", "foot": "第一輪切完以後，每一輪剩下的長方形形狀都相同，所以<b>永遠切不完</b>：1 和 √2 找不到共同的單位長，√2 不是分數。"}, "lab-long": {"mode": "observe", "obs": "每多算一位，正方形長出來的那一圈面積是什麼？", "foot": "直式開方法每一步都在用 <b>(a＋b)² ＝ a² ＋ 2ab ＋ b²</b>：已經有的是 a²，新長出來的那一圈就是 2ab ＋ b²。"}, "lab-unit": {"mode": "predict", "q": "√8 ＋ √18 能合併成一項嗎？如果能，是多少？", "obs": "哪些根式最後掉進同一堆？", "foot": "化成最簡根式之後，√2 就是一種單位。<b>同單位才能合併</b>：√8 ＋ √18 ＝ 2√2 ＋ 3√2 ＝ 5√2，而 √2 和 √3 永遠是兩堆。"}, "lab-rat": {"mode": "predict", "q": "1 ÷ (√3 − √2) 要把分母的根號去掉，分子和分母要同乘什麼？", "obs": "中間那一行 (a＋b)(a−b) 做了什麼事？", "foot": "乘上共軛 √3 ＋ √2，分母變成 (√3)² − (√2)² ＝ 1，根號被平方掉了。<b>分母有理化用的就是平方差公式。</b>"}, "lab-rearr": {"mode": "predict", "q": "兩個一樣大的正方形，各自拿掉四個一模一樣的直角三角形，剩下的部分面積會一樣嗎？", "opts": ["一樣", "不一樣"], "multi": false, "obs": "拉滑桿改變形狀時，什麼變了、什麼沒變？", "foot": "左邊剩下 a² ＋ b²，右邊剩下 c²，扣掉的四個三角形一模一樣，所以 <b>a² ＋ b² ＝ c²</b>。畢氏定理說的是三個正方形的面積。"}, "lab-door1": {"mode": "predict", "q": "直角三角形三邊上改蓋半圓（不是正方形），兩個小半圓的面積和，會等於大半圓嗎？", "opts": ["會", "不會"], "multi": false, "obs": "換成正三角形或其他形狀，面積關係還成立嗎？", "foot": "只要三邊上蓋的是<b>彼此相似</b>的圖形，面積都跟著邊長的平方放大，關係一樣成立。"}, "lab-lune": {"mode": "predict", "q": "兩個月牙的面積加起來，跟中間的直角三角形比，誰比較大？", "opts": ["月牙比較大", "三角形比較大", "一樣大"], "multi": false, "obs": "拉一拉形狀，結果有沒有變？答案裡為什麼沒有 π？", "foot": "兩個月牙的面積和<b>剛好等於三角形</b>。半圓的面積關係抵消了所有的 π，這是兩千多年前希波克拉底發現的。"}, "lab-door3": {"mode": "predict", "why": "把夾角從 20° 拉到 160°，看 c² 和 a² ＋ b² 的差距怎麼變。", "q": "夾角大於 90° 時，c² 會比 a² ＋ b² 大還是小？", "opts": ["比較大", "比較小", "一樣"], "multi": false, "obs": "差距在什麼角度剛好是 0？", "foot": "直角是分界線：夾角大於 90°，c² 比 a² ＋ b² 大；小於 90°，c² 比較小。和直角時的差距是 2ab·cos C。"}, "lab-triple": {"mode": "predict", "q": "輸入 m ＝ 2、n ＝ 1，你猜機器會吐出哪一組畢氏數？", "obs": "多試幾組 m、n，三個數是怎麼從 m、n 算出來的？", "foot": "m² − n²、2mn、m² ＋ n² 一定是一組畢氏數，因為 <b>(m² − n²)² ＋ (2mn)² ＝ (m² ＋ n²)²</b>，用的是乘法公式。"}, "lab-spiral": {"mode": "observe", "obs": "第 n 個三角形的斜邊是多少？", "foot": "螺線每多一個三角形，新加的那一邊長是 1，斜邊就從 √n 變成 √(n＋1)。"}}, "gates": [{"hide": "#s2 > ul", "after": "lab-abs"}, {"hide": "#s3 > h3, #s3 > ul", "after": "lab-incom"}, {"sel": "#s8", "after": "ALL"}], "quiz": [{"q": "√((−5)²) 等於多少？", "opts": ["−5", "5", "±5", "25"], "ans": 1, "why": ["√ 取非負平方根，√25＝5。回到第 1 站比較平方與開方。", "", "一個符號只能代表一個數，√25 只代表 5。", "25 是 (−5)²，還要再開方。"], "exp": "(−5)² ＝ 25，√25 ＝ 5。所以 √(a²) ＝ |a|，不是 a。"}, {"q": "√2 ＋ √8 等於多少？", "opts": ["√10", "3√2", "4", "2√5"], "ans": 1, "why": ["√a ＋ √b 不等於 √(a ＋ b)，平方之後少了交叉項。", "", "√2 ＋ √8 不是整數。", "√20 ＝ 2√5，可是 √2 ＋ √8 不等於 √20。"], "exp": "√8 ＝ 2√2，所以 √2 ＋ √8 ＝ √2 ＋ 2√2 ＝ 3√2。化成同一種單位（√2）才能合併。"}, {"q": "三邊長 5、12、13 的三角形，是不是直角三角形？", "opts": ["是，因為 5² ＋ 12² ＝ 13²，而且畢氏逆定理成立", "不一定，滿足 a² ＋ b² ＝ c² 的不一定是直角三角形", "是，因為 5 ＋ 12 ＞ 13", "不是"], "ans": 0, "why": ["", "畢氏逆定理要另外證，但它是對的：三邊滿足 a² ＋ b² ＝ c²，就一定是直角三角形。", "5 ＋ 12 ＞ 13 只說明它圍得成三角形，看不出是不是直角。", "25 ＋ 144 ＝ 169 ＝ 13²，滿足畢氏逆定理。"], "exp": "25 ＋ 144 ＝ 169 ＝ 13²。畢氏逆定理（另外證過）說：三邊滿足 a² ＋ b² ＝ c²，最長邊對面的角就是直角。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

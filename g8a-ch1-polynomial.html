@@ -625,9 +625,9 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ================= 支點一 ================= -->
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　把十換成 x</div>
-  <h2>多項式是位值制鬆開兩條限制之後的樣子</h2>
-  <p class="lede">3742 ＝ 3 × 10³ ＋ 7 × 10² ＋ 4 × 10 ＋ 2。把 10 換成 <span class="mono">x</span>，右邊就是 <b><span class="mono">3x³ ＋ 7x² ＋ 4x ＋ 2</span></b>。鬆開的兩條是：<b>係數不再只能 0～9</b>、<b>不再進位</b>；沒鬆開的一條是：<b>次方必須是非負整數</b>。</p>
-  <p>下面兩站做的是同一件事的兩面：第一站讓你換掉 <span class="mono">x</span>，第二站讓你看見「兩個不同的多項式為什麼會在 <span class="mono">x ＝ 10</span> 撞在一起」。</p>
+  <h2>把 10 換成 x，就是多項式</h2>
+  <p class="lede">3742 ＝ 3 × 10³ ＋ 7 × 10² ＋ 4 × 10 ＋ 2。把 10 換成 <span class="mono">x</span>，右邊就是 <b><span class="mono">3x³ ＋ 7x² ＋ 4x ＋ 2</span></b>。少了的兩條限制是：<b>係數不再只能 0～9</b>、<b>不再進位</b>；還留著的一條是：<b>次方必須是非負整數</b>。</p>
+  <p>第一站換掉 <span class="mono">x</span>，第二站看「兩個不同的多項式為什麼會在 <span class="mono">x ＝ 10</span> 的值相等」。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -896,7 +896,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">換底機：同一組係數，換一個 x</p>
-      <p class="lab-why">把一個數拆成係數之後，<b>x 其實可以是任何數</b>。拉滑桿換掉它，看同一串數字變成什麼……<span class="mono">x ＝ 10</span> 才會回到你認得的那個數。</p>
+      <p class="lab-why"><b>x 可以是任何數</b>。拉滑桿換掉它，看同一串係數會變成哪個數。<span class="mono">x ＝ 10</span> 時就是原來的數。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -915,7 +915,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k1stat"></div>
     <div class="msg" id="k1msg"></div>
   </div>
-  <div class="lab-foot">係數一個都沒變，變的只有 <span class="mono">x</span>。<b>一組係數不是一個數，是一條「給我 x，我還你一個數」的規則</b>——這就是它比數字多帶的東西。</div>
+  <div class="lab-foot">係數一個都沒變，變的只有 <span class="mono">x</span>。<b>給一個 x，就得到一個數</b>。</div>
 </div>
 
 <!-- LAB 2 -->
@@ -923,8 +923,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">2</span>
     <div>
-      <p class="lab-title">甲乙對撞：兩個不同的多項式，為什麼在 x ＝ 10 相等</p>
-      <p class="lab-why">紙上只能代兩三個數。這裡<b>把整條曲線畫出來</b>，你會看到甲和乙只在一個點交會；按「進位一次」，還能看見進位<b>當場把甲變成乙</b>。</p>
+      <p class="lab-title">甲和乙：兩個不同的多項式，為什麼在 x ＝ 10 相等</p>
+      <p class="lab-why"><b>把整條曲線畫出來</b>，看甲和乙在哪裡交會；再按「進位一次」，看甲會變成什麼。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -950,15 +950,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k2stat"></div>
     <div class="msg" id="k2msg"></div>
   </div>
-  <div class="lab-foot">兩條曲線只在一個點碰到，其他地方都分開。<b>兩個多項式相等，是每一個係數都相等，不是某一點的值相等</b>——這條標準比數字嚴格得多，而正因為嚴格，你才問得出「第 5 項的係數是多少」。</div>
+  <div class="lab-foot">兩條曲線只在一個點碰到，其他地方都分開。<b>兩個多項式相等，是每一個係數都相等</b>。只有某一點的值相等還不夠。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　同一格才能加</div>
-  <h2>「加減要同單位」原封不動再用一次</h2>
-  <p class="lede">分數加法要通分，因為<b>分母是單位</b>。多項式只能合併同類項，理由一字不差：<span class="mono">x²</span> 和 <span class="mono">x</span> 是兩種不同的單位。3742 ＋ 2165 在十位那一格要進位，多項式那邊就停在 <b><span class="mono">10x</span></b>——不動。</p>
-  <p>乘法就有意思了：<b>每一個位置都要和對方的每一個位置碰一次面</b>。下面這一站把那些配對整個攤開來。</p>
+  <h2>加減要同單位</h2>
+  <p class="lede">分數加法要通分，因為<b>分母是單位</b>。多項式只能合併同類項，理由相同：<span class="mono">x²</span> 和 <span class="mono">x</span> 是兩種不同的單位。3742 ＋ 2165 在十位那一格要進位，多項式那邊就停在 <b><span class="mono">10x</span></b>。</p>
+  <p>乘法要讓<b>每一個位置都和對方的每一個位置各乘一次</b>。下面這一站把所有配對列出來。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -967,7 +967,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">配對網格：乘開之前，先看每一格在配誰</p>
-      <p class="lab-why">紙上乘開會馬上合併，配對的痕跡就不見了。這裡<b>先不合併</b>——點任何一個次方，它會把所有配成那一格的乘積<b>一起亮起來</b>。這就是「係數是數出來的」。</p>
+      <p class="lab-why"><b>先不合併</b>。點任何一個次方，看有哪幾格的乘積會配成它。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -983,7 +983,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k3stat"></div>
     <div class="msg" id="k3msg"></div>
   </div>
-  <div class="lab-foot">m 項乘 n 項，不合併是 <b>m × n</b> 項；合併同類項就是<b>在數「配成這個次方的方法有幾種」</b>。最後那顆骰子的例子告訴你這招能走多遠……<b>這件事之後會用一整份補充卷來走</b>。</div>
+  <div class="lab-foot">m 項乘 n 項，不合併是 <b>m × n</b> 項；合併同類項就是<b>在數「配成這個次方的方法有幾種」</b>。補充卷會再用到這個方法。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -991,8 +991,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">4</span>
     <div>
-      <p class="lab-title">面積圖：三條公式，其實是同一張圖的三種切法</p>
-      <p class="lab-why">三條乘法公式看起來像三件事。這裡<b>換一個下拉就換一種切法</b>，你會看到那些方塊自己重排，而且每一塊都掛著真實的數字。</p>
+      <p class="lab-title">面積圖：三條公式，三種切法</p>
+      <p class="lab-why"><b>換一條公式，就換一種切法</b>，看每一塊的面積是多少。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1012,16 +1012,16 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k4stat"></div>
     <div class="msg" id="k4msg"></div>
   </div>
-  <div class="lab-foot">第一條自己乘一次就有，第二條把 <span class="mono">b</span> 換成 <span class="mono">−b</span>，第三條是剪一刀轉 90°。<b>要練的不是公式，是「認出來」</b>——看到 98 × 102，要能看見 (100−2)(100＋2)。</div>
+  <div class="lab-foot">第一條自己乘一次就有，第二條把 <span class="mono">b</span> 換成 <span class="mono">−b</span>，第三條是剪一刀轉 90°。<b>要多練習的是認出來</b>：看到 98 × 102，要能看見 (100−2)(100＋2)。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　除法是一次還一個位置
   </div>
-  <h2>餘式的規矩，和餘數的規矩是同一條</h2>
-  <p class="lede">整數要求 <b>0 ≤ 餘數 ＜ 除數</b>，多項式要求 <b>餘式次數 ＜ 除式次數</b>。理由一字不差：<b>還除得下去的東西就不叫餘數</b>。</p>
-  <p>但兩邊會給出不一樣的答案，因為整數要進位。下面那一站把 <span class="mono">x</span> 代回 10，讓這件事當場發生。</p>
+  <h2>餘式和餘數的規則相同</h2>
+  <p class="lede">整數要求 <b>0 ≤ 餘數 ＜ 除數</b>，多項式要求 <b>餘式次數 ＜ 除式次數</b>。理由相同：<b>還除得下去的東西就不叫餘數</b>。</p>
+  <p>但兩邊會給出不一樣的答案，因為整數要進位。下面那一站把 <span class="mono">x</span> 代回 10，比較兩邊的答案。</p>
 </section>
 
 <!-- LAB 5 -->
@@ -1030,7 +1030,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">長除法／綜合除法：同一件事的兩種寫法</p>
-      <p class="lab-why">改一個係數就要重抄一次長除法，紙上做不了幾次。這裡<b>左邊長除法、右邊綜合除法同時更新</b>，還會把 <span class="mono">f(a)</span> 和餘式擺在一起……<b>餘式定理當場驗證</b>。</p>
+      <p class="lab-why">改係數時，<b>左邊長除法、右邊綜合除法會一起更新</b>。把 <span class="mono">f(a)</span> 和餘式放在一起，看它們有什麼關係。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1050,7 +1050,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k5stat"></div>
     <div class="msg" id="k5msg"></div>
   </div>
-  <div class="lab-foot">綜合除法搬的是<b>那個根</b>，不是式子裡的 −2，所以是「乘 2 再相加」。而 <span class="mono">f(a)</span> 永遠等於餘式，因為把 <span class="mono">x ＝ a</span> 代進 <span class="mono">f(x) ＝ (x−a)Q(x) ＋ r</span>，<b>(x−a) 那一塊被歸零了</b>。</div>
+  <div class="lab-foot">除式 x − 2 等於 0 時 x ＝ 2，綜合除法用的就是<b>這個 2</b>，所以是「乘 2 再相加」。而 <span class="mono">f(a)</span> 永遠等於餘式，因為把 <span class="mono">x ＝ a</span> 代進 <span class="mono">f(x) ＝ (x−a)Q(x) ＋ r</span>，<b>(x−a) 那一塊等於 0</b>。</div>
 </div>
 
 <!-- LAB 6 -->
@@ -1058,8 +1058,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">6</span>
     <div>
-      <p class="lab-title">11 的次方：看著進位把巴斯卡三角吃掉</p>
-      <p class="lab-why">11⁴ ＝ 14641 看得出來，11⁵ 就看不出來了。這裡<b>把係數和實際數字排在一起</b>，哪一格進位、從第幾列開始壞掉，一目了然，而且你可以<b>換一個底數把它救回來</b>。</p>
+      <p class="lab-title">11 的次方：進位從哪一列開始</p>
+      <p class="lab-why"><b>把係數和實際數字排在一起</b>，看從第幾列開始對不上。再<b>換一個底數</b>試試。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1078,7 +1078,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k6stat"></div>
     <div class="msg" id="k6msg"></div>
   </div>
-  <div class="lab-foot">底數越大，每一格裝得下的數就越大，<b>看得見的列數就越多</b>。多項式相當於把底數放到無限大，那就是<b>永遠不進位</b>，係數永遠留在原位。</div>
+  <div class="lab-foot">底數越大，每一格裝得下的數就越大，<b>看得見的列數就越多</b>。多項式<b>不進位</b>，所以每一列都看得出來。</div>
 </div>
 
 <!-- LAB 7 -->
@@ -1087,7 +1087,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">7</span>
     <div>
       <p class="lab-title">把數字讀成多項式：因式分解一個數</p>
-      <p class="lab-why">難算的數字先讀成多項式，分解完再代回去。這裡<b>每一步都幫你驗算</b>，最後一格還能讓你隨便報一個三位數，當場驗 7、11、13 那件事。</p>
+      <p class="lab-why">難算的數字先讀成多項式，分解完再代回去。最後一格可以輸入任意三位數，檢查能不能被 7、11、13 整除。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1101,14 +1101,14 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="k7stat"></div>
     <div class="msg" id="k7msg"></div>
   </div>
-  <div class="lab-foot">1001 ＝ 10³ ＋ 1，而 <span class="mono">x³ ＋ 1 ＝ (x＋1)(x²−x＋1)</span>，代 x ＝ 10 得 11 × 91 ＝ 7 × 11 × 13。<b>一個看起來是數論的結論，用第一章的多項式因式分解就證完了。</b></div>
+  <div class="lab-foot">1001 ＝ 10³ ＋ 1，而 <span class="mono">x³ ＋ 1 ＝ (x＋1)(x²−x＋1)</span>，代 x ＝ 10 得 11 × 91 ＝ 7 × 11 × 13。</div>
 </div>
 
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>回到第一句話</div>
-  <h2>不進位，係數就留在原位，資訊才看得見</h2>
-  <p class="lede">11⁴ ＝ 14641 還看得出巴斯卡三角，11⁵ 就看不出來了，因為那兩個 10 放不進一位數。多項式從來不會發生這件事：<b><span class="mono">(x＋1)⁵</span> 裡 <span class="mono">x³</span> 的係數就是 10</b>，它會一直待在那裡等你去讀。</p>
-  <p>下一章要做的事，是把乘開整個倒著走。而倒著走之所以有意義，就是因為係數還在原位，如果它們早就被進位攪在一起，就沒有什麼好倒的了。</p>
+  <h2>不進位，係數就留在原位</h2>
+  <p class="lede">11⁴ ＝ 14641 還看得出巴斯卡三角，11⁵ 就看不出來了，因為那兩個 10 放不進一位數。多項式不進位，<b><span class="mono">(x＋1)⁵</span> 裡 <span class="mono">x³</span> 的係數就是 10</b>。</p>
+  <p>下一章要把乘開倒著做：從係數找回原本相乘的式子。</p>
 </section>
 
 </div>
@@ -1186,8 +1186,8 @@ function bindRange(id, vid, fn, fmt) {
       stat("原本那個數", n, "");
 
     $("k1msg").innerHTML = x === 10
-      ? '<div class="verdict"><b>x ＝ 10：回到你認得的那個數。</b>係數沒動過：十進位只是「x 剛好是 10」的那一個特例。</div>'
-      : '<div class="verdict warn"><b>同一組係數，現在代表 ' + val + "。</b>係數一個都沒變，變的只有 x。所以一組係數不是一個數，是一條「給我 x，我還你一個數」的規則。</div>";
+      ? '<div class="verdict"><b>x ＝ 10：就是原來的數。</b>係數沒動過：十進位只是「x 剛好是 10」的那一個特例。</div>'
+      : '<div class="verdict warn"><b>同一組係數，現在代表 ' + val + "。</b>係數一個都沒變，變的只有 x。給一個 x，就得到一個數。</div>";
   }
   inp.addEventListener("input", draw);
   bindRange("k1x", "k1xv", draw);
@@ -1273,9 +1273,9 @@ function bindRange(id, vid, fn, fmt) {
       stat("交點個數", same ? "整條重合" : shown.length, shown.length ? "hot" : "");
 
     if (same) {
-      $("k2msg").innerHTML = '<div class="verdict"><b>現在每一個係數都相等。</b>只有這種時候，兩個多項式才真的是同一個，不是「在某一點的值一樣」。</div>';
+      $("k2msg").innerHTML = '<div class="verdict"><b>現在每一個係數都相等。</b>只有這種時候，兩個多項式才真的是同一個。</div>';
     } else if (evalDesc(A, 10) === evalDesc(B, 10)) {
-      $("k2msg").innerHTML = '<div class="verdict warn"><b>在 x ＝ 10 撞在一起，但係數不同。</b>是進位把它們撞在一起的：' +
+      $("k2msg").innerHTML = '<div class="verdict warn"><b>在 x ＝ 10 的值相等，但係數不同。</b>因為進位時，' +
         A[1] + " 個十裡的每滿十個，就換成一個百。換一個 x，它們立刻分開，甲(2) ＝ " +
         evalDesc(A, 2) + "，乙(2) ＝ " + evalDesc(B, 2) + "。" +
         (A[2] === B[2] ? "（圖上 x ＝ 0 那個交點不算數：常數項一樣，本來就會在那裡相等。）" : "") + "</div>";
@@ -1362,7 +1362,7 @@ function bindRange(id, vid, fn, fmt) {
     $("k3msg").innerHTML = '<div class="verdict"><b>x' + (picked === 0 ? "⁰" : picked === 1 ? "" : sup(picked)) +
       " 的係數是 " + merged[picked] + "，它在數 " + ways + " 種配法。</b>" +
       "從左邊挑一個次方、從上面挑一個次方，加起來等於 " + picked + " 的挑法就是這幾種……" +
-      "合併同類項不是在化簡，是在<b>數方法數</b>。</div>";
+      "合併同類項就是在<b>數方法數</b>。</div>";
   }
 
   document.querySelectorAll("[data-k3]").forEach(function (b) {
@@ -1452,7 +1452,7 @@ function bindRange(id, vid, fn, fmt) {
       ? '<div class="verdict"><b>容易漏掉的是那兩塊 ab。</b>寫成 a²＋b² 的人漏掉的就是 2ab ＝ ' + 2 * a * b + "，用數字一代就看得見。</div>"
       : mode === "dif"
         ? '<div class="verdict"><b>不必重推：把 b 換成 (−b) 就好。</b>只有中間那一項變號，因為 a(−b) 變號、(−b)² 沒變。</div>'
-        : '<div class="verdict"><b>唯一一個「相乘反而變簡單」的式子。</b>挖掉的小正方形是 b² ＝ ' + b * b + "，剩下的 L 形剪一刀轉 90°，就是右邊那個長方形。</div>";
+        : '<div class="verdict"><b>乘開以後只剩兩項。</b>挖掉的小正方形是 b² ＝ ' + b * b + "，剩下的 L 形剪一刀轉 90°，就是右邊那個長方形。</div>";
   }
   bindRange("k4a", "k4av", draw);
   bindRange("k4b", "k4bv", draw);
@@ -1596,10 +1596,10 @@ function bindRange(id, vid, fn, fmt) {
       stat("有沒有進位", over ? "有" : "沒有", over ? "hot" : "cool");
 
     $("k6msg").innerHTML = over
-      ? '<div class="verdict warn"><b>這一列壞掉了：有係數 ≥ ' + base + '，放不進一格。</b>' +
-        "進位把它拆散了，所以從數字上再也讀不出巴斯卡三角。試試換一個更大的底數，每一格裝得下的數變大，這一列就救得回來。</div>"
+      ? '<div class="verdict warn"><b>這一列對不上：有係數 ≥ ' + base + '，放不進一格。</b>' +
+        "進位以後，從數字上看不出巴斯卡三角。換一個更大的底數試試。</div>"
       : '<div class="verdict"><b>每一個係數都 ＜ ' + base + '，所以每一格都裝得下。</b>' +
-        "數字上看到的就是巴斯卡三角那一列，沒有進位，資訊就沒有被攪混。</div>";
+        "數字上看到的就是巴斯卡三角那一列，因為沒有進位。</div>";
   }
   bindRange("k6n", "k6nv", draw);
   $("k6seg").querySelectorAll("[data-k6]").forEach(function (b) {
@@ -1619,8 +1619,8 @@ function bindRange(id, vid, fn, fmt) {
 (function () {
   const CASES = [
     { n: 1002001, base: 1000, poly: "x² ＋ 2x ＋ 1", fac: "(x ＋ 1)²", parts: [1001, 1001], why: "係數 1、2、1 直接寫在數字上：1 | 002 | 001。" },
-    { n: 12321, base: 10, poly: "x⁴ ＋ 2x³ ＋ 3x² ＋ 2x ＋ 1", fac: "(x² ＋ x ＋ 1)²", parts: [111, 111], why: "1、2、3、2、1 是 111 的平方，也是巴斯卡的親戚。" },
-    { n: 10101, base: 10, poly: "x⁴ ＋ x² ＋ 1", fac: "(x² ＋ x ＋ 1)(x² − x ＋ 1)", parts: [111, 91], why: "先加一項再減一項：(x²＋1)² − x²，湊成平方差。這招是下一章配方法的雛形。" },
+    { n: 12321, base: 10, poly: "x⁴ ＋ 2x³ ＋ 3x² ＋ 2x ＋ 1", fac: "(x² ＋ x ＋ 1)²", parts: [111, 111], why: "1、2、3、2、1 是 111 的平方，係數左右對稱。" },
+    { n: 10101, base: 10, poly: "x⁴ ＋ x² ＋ 1", fac: "(x² ＋ x ＋ 1)(x² − x ＋ 1)", parts: [111, 91], why: "先加一項再減一項：(x²＋1)² − x²，湊成平方差。之後學配方法還會用到。" },
     { n: 1001, base: 10, poly: "x³ ＋ 1", fac: "(x ＋ 1)(x² − x ＋ 1)", parts: [11, 91], why: "91 ＝ 7 × 13，所以 1001 ＝ 7 × 11 × 13。" },
     { n: 1030301, base: 100, poly: "x³ ＋ 3x² ＋ 3x ＋ 1", fac: "(x ＋ 1)³", parts: [101, 101, 101], why: "1、3、3、1 又出現了，因為 101 ＝ 100 ＋ 1。" },
   ];
@@ -1779,7 +1779,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch1-polynomial", "chap": "八上1", "title": "把十換成 x", "topic": "乘法公式與多項式", "plain": "這座島上，把數字裡的 10 換成 x，一個數就變成一條可以餵任何數的規則。", "stations": {"lab1": {"mode": "predict", "q": "3742 的係數 3、7、4、2 都不動，只把 10 換成 2，會變成哪個數？", "obs": "x 換來換去，什麼沒變、什麼變了？"}, "lab2": {"mode": "predict", "q": "甲 4x² ＋ 13x ＋ 7 和乙 5x² ＋ 3x ＋ 7，代 x ＝ 10 都是 537。它們算不算同一個多項式？", "opts": ["算", "不算"], "multi": false, "obs": "兩條曲線在哪裡碰到？其他地方呢？按「把甲進位一次」發生了什麼？"}, "lab3": {"mode": "predict", "q": "(x² ＋ 2x ＋ 3)(4x ＋ 5) 先不合併，乘開會有幾項？合併之後 x 項的係數是多少？", "obs": "點一個次方，亮起來的是哪幾格？係數是怎麼「數」出來的？"}, "lab4": {"mode": "predict", "q": "98 × 102 不用直式，你會怎麼算？", "obs": "(a＋b)²、(a−b)²、(a＋b)(a−b) 在面積圖上各是怎麼切的？"}, "lab5": {"mode": "predict", "q": "3x³ − 3x² ＋ 8x − 3 除以 (x − 2)，餘式是多少？", "obs": "f(2) 和餘式擺在一起，有什麼關係？綜合除法為什麼是「乘 2」而不是「乘 −2」？"}, "lab6": {"mode": "predict", "q": "11⁴ ＝ 14641，剛好是巴斯卡三角的一列。11⁵ 還會是嗎？", "opts": ["還是", "不是了"], "multi": false, "obs": "從第幾列開始對不上？換成 101 的次方呢？"}, "lab7": {"mode": "predict", "q": "隨便一個三位數 abc，寫兩次變成 abcabc。你猜它一定被哪些數整除？", "obs": "1001 拆成哪些數相乘？這和 x³ ＋ 1 的因式分解有什麼關係？"}}, "gates": [{"sel": "#p1", "after": "lab2"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "(x ＋ 1)⁵ 乘開之後，x³ 的係數是多少？", "opts": ["5", "10", "15", "1"], "ans": 1, "why": ["5 是 x⁴ 和 x 的係數。x³ 要從 5 個括號裡挑 3 個出 x。", "", "15 是 (x＋1)⁶ 裡的數。數一數：5 個括號挑 3 個，有幾種挑法？", "只有 x⁵ 和常數項是 1。"], "exp": "巴斯卡三角第 5 列是 1, 5, 10, 10, 5, 1，x³ 的係數是 10。多項式不進位，這個 10 會一直留在原位。"}, {"q": "x³ − 7x ＋ 6 除以 (x − 1)，餘式是多少？", "opts": ["0", "6", "−6", "1"], "ans": 0, "why": ["", "6 是常數項。餘式等於 f(1)，要把 x ＝ 1 代進去整個算。", "餘式等於 f(1)，不是 f(−1)。", "餘式等於 f(1) ＝ 1 − 7 ＋ 6。"], "exp": "餘式定理：除以 (x − 1) 的餘式就是 f(1) ＝ 1 − 7 ＋ 6 ＝ 0，所以 (x − 1) 是它的因式。"}, {"q": "4x² ＋ 13x ＋ 7 和 5x² ＋ 3x ＋ 7 相等嗎？", "opts": ["不相等，因為係數不一樣", "相等，因為 x ＝ 10 時都是 537", "相等，因為常數項一樣", "要看 x 是多少"], "ans": 0, "why": ["", "只在一個點的值相等不夠。回去第 2 站看，兩條曲線其他地方都分開。", "常數項一樣只代表 x ＝ 0 時相等。", "說兩個多項式「相等」，是指整條規則一樣，不是某一個 x 的值。"], "exp": "兩個多項式相等，是每一個係數都相等。這兩個只在 x ＝ 10 撞在一起，是因為整數會進位，13 個十進一位就變成 5 個百、3 個十。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch1-polynomial", "chap": "八上1", "title": "把十換成 x", "topic": "乘法公式與多項式", "plain": "這座島上，把數字裡的 10 換成 x，就變成多項式。", "stations": {"lab1": {"mode": "predict", "q": "3742 的係數 3、7、4、2 都不動，只把 10 換成 2，會變成哪個數？", "obs": "x 換來換去，什麼沒變、什麼變了？"}, "lab2": {"mode": "predict", "q": "甲 4x² ＋ 13x ＋ 7 和乙 5x² ＋ 3x ＋ 7，代 x ＝ 10 都是 537。它們算不算同一個多項式？", "opts": ["算", "不算"], "multi": false, "obs": "兩條曲線在哪裡碰到？其他地方呢？按「把甲進位一次」發生了什麼？"}, "lab3": {"mode": "predict", "q": "(x² ＋ 2x ＋ 3)(4x ＋ 5) 先不合併，乘開會有幾項？合併之後 x 項的係數是多少？", "obs": "點一個次方，亮起來的是哪幾格？係數是怎麼「數」出來的？"}, "lab4": {"mode": "predict", "q": "98 × 102 不用直式，你會怎麼算？", "obs": "(a＋b)²、(a−b)²、(a＋b)(a−b) 在面積圖上各是怎麼切的？"}, "lab5": {"mode": "predict", "q": "3x³ − 3x² ＋ 8x − 3 除以 (x − 2)，餘式是多少？", "obs": "f(2) 和餘式擺在一起，有什麼關係？綜合除法為什麼是「乘 2」而不是「乘 −2」？"}, "lab6": {"mode": "predict", "q": "11⁴ ＝ 14641，剛好是巴斯卡三角的一列。11⁵ 還會是嗎？", "opts": ["還是", "不是了"], "multi": false, "obs": "從第幾列開始對不上？換成 101 的次方呢？"}, "lab7": {"mode": "predict", "q": "隨便一個三位數 abc，寫兩次變成 abcabc。你猜它一定被哪些數整除？", "obs": "1001 拆成哪些數相乘？這和 x³ ＋ 1 的因式分解有什麼關係？"}}, "gates": [{"sel": "#p1", "after": "lab2"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "(x ＋ 1)⁵ 乘開之後，x³ 的係數是多少？", "opts": ["5", "10", "15", "1"], "ans": 1, "why": ["5 是 x⁴ 和 x 的係數。x³ 要從 5 個括號裡挑 3 個出 x。", "", "15 是 (x＋1)⁶ 裡的數。數一數：5 個括號挑 3 個，有幾種挑法？", "只有 x⁵ 和常數項是 1。"], "exp": "巴斯卡三角第 5 列是 1, 5, 10, 10, 5, 1，x³ 的係數是 10。多項式不進位，這個 10 會一直留在原位。"}, {"q": "x³ − 7x ＋ 6 除以 (x − 1)，餘式是多少？", "opts": ["0", "6", "−6", "1"], "ans": 0, "why": ["", "6 是常數項。餘式等於 f(1)，要把 x ＝ 1 代進去整個算。", "餘式等於 f(1)，不是 f(−1)。", "餘式等於 f(1) ＝ 1 − 7 ＋ 6。"], "exp": "餘式定理：除以 (x − 1) 的餘式就是 f(1) ＝ 1 − 7 ＋ 6 ＝ 0，所以 (x − 1) 是它的因式。"}, {"q": "4x² ＋ 13x ＋ 7 和 5x² ＋ 3x ＋ 7 相等嗎？", "opts": ["不相等，因為係數不一樣", "相等，因為 x ＝ 10 時都是 537", "相等，因為常數項一樣", "要看 x 是多少"], "ans": 0, "why": ["", "只在一個點的值相等不夠。回去第 2 站看，兩條曲線其他地方都分開。", "常數項一樣只代表 x ＝ 0 時相等。", "說兩個多項式「相等」，是指整條規則一樣，不是某一個 x 的值。"], "exp": "兩個多項式相等，是每一個係數都相等。這兩個只在 x ＝ 10 撞在一起，是因為整數會進位，13 個十進一位就變成 5 個百、3 個十。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。
