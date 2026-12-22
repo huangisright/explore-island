@@ -1,0 +1,74 @@
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元五　·　互動探索站</div>
+<h1>兩個答案何時碰在一起</h1>
+<p class="sub">一元二次方程式　·　從面積找回邊長、離中間多遠到判斷有幾個答案</p>
+<p class="thesis">同一個面積，為什麼有兩個答案？什麼時候只剩一個？</p>
+</header>
+<nav><a href="#lab1">① 兩個答案</a><a href="#lab2">② 離中間多遠</a><a href="#lab3">③ 有幾個答案</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　反過來找邊長</div>
+<h2>知道面積，邊長只有一個嗎？</h2>
+<p class="lede">長方形相鄰的兩邊加起來一直是 10。把橫的那一邊叫作 <em>a</em>，另一邊就是 10 − <em>a</em>。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">同一個面積，兩個答案</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u5-fig" id="r1"></div>
+<div class="u3-ctl"><label>橫的一邊 <i>a</i> ＝ <span class="u5-v" id="av"></span><br><input type="range" id="a1" min="0.5" max="9.5" step="0.5" value="1"></label>
+<div class="u3-btns"><button class="primary" id="rec">記下這一種</button><button id="turn">把紙轉過來</button><button id="clr">清空紀錄</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="u5-fig" id="g1"></div>
+<p class="say" id="s1" aria-live="polite"></p>
+<table><thead><tr><th>面積</th><th>找到的 a</th><th>正中間</th></tr></thead><tbody id="tb"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">兩個 <em>a</em> 就是長方形的兩邊，加起來是 10，所以正中間一定是 5。面積越大，兩個答案越往中間靠，<b>面積 25 的時候在 5 碰在一起</b>，長方形變成正方形。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　缺的那一角</div>
+<h2>離中間多遠，面積就少多少？</h2>
+<p class="lede">兩個答案離 5 一樣遠，把這個距離叫作 <em>d</em>。長 5 ＋ <em>d</em>、寬 5 − <em>d</em> 的長方形，剪下多的那一條，補到上面去。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">離中間多遠</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u5-fig" id="r2"></div>
+<div class="u3-ctl"><label>距離 <i>d</i> ＝ <span class="u5-v" id="dv"></span><br><input type="range" id="d2" min="0" max="5" step="0.1" value="3"></label>
+<div class="u3-btns"><button class="primary" id="mv">剪下，補上去</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<div class="u5-fig" id="n2"></div>
+<div class="u3-ask"><p class="u3-h">倒過來：給面積，找 d</p>
+<div class="u3-btns" id="tg"><button data-t="24">面積 24</button><button data-t="18.75">面積 18.75</button><button data-t="24.99">面積 24.99</button><button data-t="26">面積 26</button></div>
+<div class="u3-btns" style="align-items:center"><label><span id="tq"></span> <i>d</i> ＝ <input type="number" id="di" min="0" max="5" step="any"></label><button id="dc">放進去檢查</button><button id="dn">找不到這樣的 d</button></div>
+<p class="say" id="s2" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">缺的那一角是邊長 <em>d</em> 的正方形，所以 <b>面積 ＝ 25 − <em>d</em><sup>2</sup></b>。平方不會是負的，不管 <em>d</em> 是整數還是小數，面積都不會超過 25。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　只剩式子</div>
+<h2>不必解出來，看得出有幾個嗎？</h2>
+<p class="lede">兩邊的和也可以改了。拿掉長方形以後，<em>a</em> 可以是任何數，條件就是 <em>a</em> × (和 − <em>a</em>) ＝ 面積。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">拿掉長方形，只剩式子</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div><span class="u3-step">兩邊的和 <button id="sm" aria-label="和減 1">−</button><b id="sv"></b><button id="sp" aria-label="和加 1">＋</button></span><label style="white-space:nowrap">面積 <input type="number" id="A3" min="-60" max="130" step="any"></label></div>
+<div class="u3-btns" id="pre"><button data-p="10,21">和 10、面積 21</button><button data-p="10,0">和 10、面積 0</button><button data-p="12,37">和 12、面積 37</button><button data-p="7,12.25">和 7、面積 12.25</button></div>
+<p class="u3-h" style="margin-top:14px">先猜 a 有幾個答案</p>
+<div id="gs" class="u3-btns"><button data-g="0">0 個</button><button data-g="1">1 個</button><button data-g="2">2 個</button></div>
+<div class="u5-fig" id="n3"></div>
+<div class="u3-ctl" id="live" hidden><label>慢慢改變面積 <span class="u5-v" id="lv"></span><br><input type="range" id="l3" step="0.25"></label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<div class="formula" id="f3"></div>
+<table><thead><tr><th>和</th><th>面積</th><th>猜</th><th>答案</th></tr></thead><tbody id="tb3"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">和是 2<em>m</em> 的時候，條件可以寫成 <b>(<em>a</em> − <em>m</em>)<sup>2</sup> ＝ <em>m</em><sup>2</sup> − 面積</b>。左邊是平方：右邊比 0 大有 2 個，等於 0 時兩個答案碰在一起，比 0 小就沒有。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元五</footer>
+</div>

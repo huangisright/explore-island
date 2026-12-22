@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>兩個答案何時碰在一起｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元五自己的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+/* 單元五：長方形、數線、圖形 */
+.u5-fig{padding:14px 10px;background:var(--sand);border-radius:8px}.u5-fig svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
+.u5-fig+.u5-fig{margin-top:12px}
+svg .f{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:2}svg .s{fill:var(--orange-soft);stroke:var(--orange);stroke-width:2}svg .h{fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-dasharray:5 4}
+svg text{font-size:14px;fill:var(--ink-2);text-anchor:middle}svg text.i{font-style:italic;font-family:var(--math);font-size:17px}
+svg .ax{stroke:var(--edge);stroke-width:2}svg .gr{stroke:var(--edge-soft);stroke-width:1}svg .pt{fill:var(--card);stroke:var(--indigo);stroke-width:3}svg .pt.now{fill:var(--orange);stroke:var(--orange)}svg .pt.one{fill:var(--orange);stroke:var(--orange)}
+svg .sp{stroke:var(--indigo);stroke-width:4}svg .md{stroke:var(--orange);stroke-width:1.6;stroke-dasharray:5 4}
+.station input[type=range]{width:min(300px,62vw);vertical-align:middle}
+#gs button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u5-v{display:inline-block;min-width:2.4em;font-weight:700}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="index.html">← 回目錄</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元五　·　互動探索站</div>
+<h1>兩個答案何時碰在一起</h1>
+<p class="sub">一元二次方程式　·　從面積找回邊長、離中間多遠到判斷有幾個答案</p>
+<p class="thesis">同一個面積，為什麼有兩個答案？什麼時候只剩一個？</p>
+</header>
+<nav><a href="#lab1">① 兩個答案</a><a href="#lab2">② 離中間多遠</a><a href="#lab3">③ 有幾個答案</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　反過來找邊長</div>
+<h2>知道面積，邊長只有一個嗎？</h2>
+<p class="lede">長方形相鄰的兩邊加起來一直是 10。把橫的那一邊叫作 <em>a</em>，另一邊就是 10 − <em>a</em>。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">同一個面積，兩個答案</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u5-fig" id="r1"></div>
+<div class="u3-ctl"><label>橫的一邊 <i>a</i> ＝ <span class="u5-v" id="av"></span><br><input type="range" id="a1" min="0.5" max="9.5" step="0.5" value="1"></label>
+<div class="u3-btns"><button class="primary" id="rec">記下這一種</button><button id="turn">把紙轉過來</button><button id="clr">清空紀錄</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="u5-fig" id="g1"></div>
+<p class="say" id="s1" aria-live="polite"></p>
+<table><thead><tr><th>面積</th><th>找到的 a</th><th>正中間</th></tr></thead><tbody id="tb"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">兩個 <em>a</em> 就是長方形的兩邊，加起來是 10，所以正中間一定是 5。面積越大，兩個答案越往中間靠，<b>面積 25 的時候在 5 碰在一起</b>，長方形變成正方形。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　缺的那一角</div>
+<h2>離中間多遠，面積就少多少？</h2>
+<p class="lede">兩個答案離 5 一樣遠，把這個距離叫作 <em>d</em>。長 5 ＋ <em>d</em>、寬 5 − <em>d</em> 的長方形，剪下多的那一條，補到上面去。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">離中間多遠</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u5-fig" id="r2"></div>
+<div class="u3-ctl"><label>距離 <i>d</i> ＝ <span class="u5-v" id="dv"></span><br><input type="range" id="d2" min="0" max="5" step="0.1" value="3"></label>
+<div class="u3-btns"><button class="primary" id="mv">剪下，補上去</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<div class="u5-fig" id="n2"></div>
+<div class="u3-ask"><p class="u3-h">倒過來：給面積，找 d</p>
+<div class="u3-btns" id="tg"><button data-t="24">面積 24</button><button data-t="18.75">面積 18.75</button><button data-t="24.99">面積 24.99</button><button data-t="26">面積 26</button></div>
+<div class="u3-btns" style="align-items:center"><label><span id="tq"></span> <i>d</i> ＝ <input type="number" id="di" min="0" max="5" step="any"></label><button id="dc">放進去檢查</button><button id="dn">找不到這樣的 d</button></div>
+<p class="say" id="s2" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">缺的那一角是邊長 <em>d</em> 的正方形，所以 <b>面積 ＝ 25 − <em>d</em><sup>2</sup></b>。平方不會是負的，不管 <em>d</em> 是整數還是小數，面積都不會超過 25。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　只剩式子</div>
+<h2>不必解出來，看得出有幾個嗎？</h2>
+<p class="lede">兩邊的和也可以改了。拿掉長方形以後，<em>a</em> 可以是任何數，條件就是 <em>a</em> × (和 − <em>a</em>) ＝ 面積。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">拿掉長方形，只剩式子</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div><span class="u3-step">兩邊的和 <button id="sm" aria-label="和減 1">−</button><b id="sv"></b><button id="sp" aria-label="和加 1">＋</button></span><label style="white-space:nowrap">面積 <input type="number" id="A3" min="-60" max="130" step="any"></label></div>
+<div class="u3-btns" id="pre"><button data-p="10,21">和 10、面積 21</button><button data-p="10,0">和 10、面積 0</button><button data-p="12,37">和 12、面積 37</button><button data-p="7,12.25">和 7、面積 12.25</button></div>
+<p class="u3-h" style="margin-top:14px">先猜 a 有幾個答案</p>
+<div id="gs" class="u3-btns"><button data-g="0">0 個</button><button data-g="1">1 個</button><button data-g="2">2 個</button></div>
+<div class="u5-fig" id="n3"></div>
+<div class="u3-ctl" id="live" hidden><label>慢慢改變面積 <span class="u5-v" id="lv"></span><br><input type="range" id="l3" step="0.25"></label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<div class="formula" id="f3"></div>
+<table><thead><tr><th>和</th><th>面積</th><th>猜</th><th>答案</th></tr></thead><tbody id="tb3"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">和是 2<em>m</em> 的時候，條件可以寫成 <b>(<em>a</em> − <em>m</em>)<sup>2</sup> ＝ <em>m</em><sup>2</sup> − 面積</b>。左邊是平方：右邊比 0 大有 2 個，等於 0 時兩個答案碰在一起，比 0 小就沒有。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元五</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),V=s=>'<i>'+s+'</i>',SQ='<sup>2</sup>';
+const R=(v,p=4)=>String(+v.toFixed(p)).replace('-','−'),svg=(w,h,l,s)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const rc=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"/>`,tx=(x,y,s,c='')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`,ln=(c,a,b,d,e)=>`<line class="${c}" x1="${a}" y1="${b}" x2="${d}" y2="${e}"/>`;
+/* ---------- 第 1 站 ---------- */
+let a1=1,rec=[];
+function draw1(){
+  const b=10-a1,k=20,W=a1*k,H=b*k,x=110-W/2,y=206;
+  $('av').textContent=a1;$('a1').value=a1;
+  $('r1').innerHTML=svg(220,232,`長方形，橫邊 ${a1}，直邊 ${b}，面積 ${a1*b}`,rc('f',x,y-H,W,H)+tx(110,y-H/2+5,W<44?'':'面積 '+R(a1*b))+tx(110,226,'a ＝ '+a1)+tx(x+W+18,y-H/2+5,String(b)));
+  const X=v=>34+v*29,Y=s=>214-s*7.2;let h='';
+  for(let v=0;v<=10;v++)h+=ln('gr',X(v),Y(0),X(v),Y(27))+tx(X(v),232,v);for(let s=0;s<=25;s+=5)h+=ln('gr',X(0),Y(s),X(10),Y(s))+tx(17,Y(s)+5,s);
+  const by={};rec.forEach(v=>{const s=v*(10-v);(by[s]=by[s]||[]).push(v)});
+  for(const s in by)if(by[s].length>1)h+=ln('sp',X(Math.min(...by[s])),Y(+s),X(Math.max(...by[s])),Y(+s));
+  h+=ln('ax',X(0),Y(0),X(10),Y(0))+ln('ax',X(0),Y(0),X(0),Y(27));
+  rec.forEach(v=>h+=`<circle class="pt" cx="${X(v)}" cy="${Y(v*(10-v))}" r="5"/>`);h+=`<circle class="pt now" cx="${X(a1)}" cy="${Y(a1*b)}" r="4"/>`;
+  $('g1').innerHTML=svg(340,254,'橫的方向是 a，直的方向是面積；記下 '+rec.length+' 點',h+tx(X(5),250,'一邊 a')+tx(24,14,'面積'));
+  $('tb').innerHTML=Object.keys(by).map(Number).sort((p,q)=>q-p).map(s=>{const c=by[s].sort((p,q)=>p-q);return `<tr class="${s===a1*b?'best':''}"><td>${R(s)}</td><td>${c.join(' 和 ')}</td><td>${c.length>1?(c[0]+c[1])/2:s===25?'5':'？'}</td></tr>`}).join('');
+  return by}
+const say1=m=>{const by=draw1(),k=Object.keys(by).filter(s=>by[s].length>1).length;$('s1').textContent=m||(!rec.length?'拉動 a，按「記下這一種」，點會留在圖上。':rec.includes(5)&&k>=3?'同一個高度的兩點往上會怎麼移動？最高的那一點為什麼沒有搭檔？':k>=3?`已經找到 ${k} 對。每一對的正中間有什麼共同的地方？面積最大的那一種找到了嗎？`:k?`找到 ${k} 對面積一樣的。再找幾對，面積越大的越好。`:'同樣的面積，還有沒有別的 a？可以把紙轉過來看看。')};
+$('a1').oninput=()=>{a1=$('a1').valueAsNumber;draw1()};
+$('rec').onclick=()=>{if(rec.includes(a1))return say1('這一種已經記過了，換一個 a。');rec.push(a1);say1()};
+$('turn').onclick=()=>{const o=a1;a1=10-a1;say1(o===a1?'邊長 5 的正方形，轉過來還是一樣，a 沒有變。':`同一張紙，面積還是 ${R(a1*o)}，橫的那一邊從 ${o} 變成 ${a1}。按「記下這一種」把它也點上去。`)};
+$('clr').onclick=()=>{rec=[];say1()};say1();
+/* ---------- 數線（第 2、3 站共用） ---------- */
+function line(el,lo,hi,m,d,step,l){const X=v=>20+(v-lo)*400/(hi-lo);let h=ln('ax',X(lo),44,X(hi),44);
+  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)h+=ln('ax',X(v),39,X(v),49)+tx(X(v),67,R(v));
+  h+=ln('md',X(m),12,X(m),52)+tx(X(m),9,'中間 '+R(m));
+  if(d!==null){if(d>0)h+=ln('sp',X(m-d),44,X(m+d),44);h+=(d>0?[m-d,m+d]:[m]).map(v=>`<circle class="pt${d?'':' one'}" cx="${X(v)}" cy="44" r="7"/>`).join('')}
+  $(el).innerHTML=svg(440,74,l,h).replace('0 0 440 74','0 -8 440 82')}
+/* ---------- 第 2 站 ---------- */
+let d2=3,moved=false,T=24;
+function draw2(){
+  const k=22,d=d2,x=30,y=236,A=25-d*d;$('dv').textContent=R(d);$('d2').value=d;$('mv').textContent=moved?'放回去':'剪下，補上去';
+  let h=rc('f',x,y-(5-d)*k,5*k,(5-d)*k);
+  h+=moved?rc('s',x,y-5*k,(5-d)*k,d*k)+rc('h',x+(5-d)*k,y-5*k,d*k,d*k)+(d>=.8?tx(x+(5-d/2)*k,y-(5-d/2)*k+5,'缺'):''):rc('s',x+5*k,y-(5-d)*k,d*k,(5-d)*k);
+  h+=tx(x+2.5*k,y+19,'5')+(moved?'':d>=.5?tx(x+(5+d/2)*k,y+19,R(d)):'')+tx(moved?x+5*k+18:x+(5+d)*k+20,y-(moved?2.5:(5-d)/2)*k+5,moved?'5':R(5-d));
+  $('r2').innerHTML=`<svg viewBox="0 ${y-5*k-16} 310 ${5*k+42}" role="img" aria-label="兩邊 ${R(5+d)} 和 ${R(5-d)}，面積 ${R(A)}">${h}</svg>`;
+  $('f2').innerHTML=`兩邊 ${R(5+d)} 和 ${R(5-d)}<br>面積 ${R(A)} ＝ 25 − ${moved?`${R(d)}${SQ}`:R(d*d)}`;
+  line('n2',0,10,5,d,1,`數線上兩個 a：${R(5-d)} 和 ${R(5+d)}`)}
+$('d2').oninput=()=>{d2=$('d2').valueAsNumber;draw2()};$('mv').onclick=()=>{moved=!moved;draw2()};
+const pick=t=>{T=t;$('tq').textContent=`面積 ${t}：`;$('di').value='';$('s2').textContent=`先算 25 − ${t}，再想哪個數的平方是它。`;document.querySelectorAll('#tg button').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.t===t))};
+$('tg').onclick=e=>{const q=e.target.closest('button');if(q)pick(+q.dataset.t)};
+$('dc').onclick=()=>{const v=$('di').valueAsNumber;if(!(v>=0&&v<=5)){$('s2').textContent='填 0 到 5 的數，小數也可以。距離不會是負的。';return}
+  d2=v;moved=true;draw2();const A=25-v*v,df=T-A;$('s2').textContent=Math.abs(df)<1e-9?`對，面積剛好 ${T}。a 是 ${R(5-v)} 和 ${R(5+v)}，相距 ${R(2*v)}。`:T>25?`d ＝ ${R(v)} 時面積是 ${R(A)}。d 變成多少，面積才會比 25 大？`:`d ＝ ${R(v)} 時面積是 ${R(A)}，${df>0?'太小了，兩個答案要再靠近一點。':'太大了，兩個答案要再分開一點。'}`};
+$('dn').onclick=()=>{$('s2').textContent=T>25?'找不到，小數也不行。用一句話說說看：缺的那一角為什麼不會讓面積變大？':'還找得到。先算 25 − '+T+' 是多少。'};
+draw2();pick(24);
+/* ---------- 第 3 站 ---------- */
+let S=10,A3=16,g3=null,log=[];
+const cnt=()=>{const D=S*S/4-A3;return Math.abs(D)<1e-9?1:D>0?2:0},nice=v=>Math.abs(v*100-Math.round(v*100))<1e-7;
+function draw3(){
+  const ok=A3!==null,m=S/2,D=ok?S*S/4-A3:0,c=cnt(),open=ok&&g3!==null;
+  $('sv').textContent=S;$('sm').disabled=S<=2;$('sp').disabled=S>=20;
+  document.querySelectorAll('#gs button').forEach(q=>{q.setAttribute('aria-pressed',g3===+q.dataset.g);q.disabled=!ok});
+  $('live').hidden=!open;const r=c===2?Math.sqrt(D):0,far=open&&c?Math.max(m,r)+1:m+1,lo=Math.floor(m-far),hi=Math.ceil(m+far),st=hi-lo>24?4:hi-lo>12?2:1;
+  line('n3',open?Math.min(lo,0):0,open?Math.max(hi,S):S,m,open&&c?r:null,st,open?(c===2?`兩個答案在中間 ${m} 的兩邊`:c?`兩個答案在 ${m} 碰在一起`:'數線上沒有答案'):'還沒猜，數線上只有中間');
+  if(!ok){$('s3').textContent='面積填 −60 到 130 的數。';$('f3').innerHTML='';return}
+  if(!open){$('s3').textContent='先猜有幾個，猜了才會把答案點上去。';$('f3').innerHTML=`${V('a')} × (${S} − ${V('a')}) ＝ ${R(A3)}`}
+  else{const p=nice(r)?'':'約 ',q=v=>nice(r)?R(v):R(v,2),a=m-r,b=m+r;
+    $('lv').textContent=R(A3);
+    $('s3').textContent=c===2?`2 個：${p}${q(a)} 和${p?'':' '}${p}${q(b)}，離中間都是${p?'':' '}${p}${q(r)}。`+(a<=0?(Math.abs(a)<1e-9?'有一邊是 0，做不成長方形。':'有一邊是負的，做不成長方形。'):''):c?`1 個：兩個答案在 ${R(m)} 碰在一起。`:'0 個：右邊是負的，沒有數的平方是負的。';
+    $('f3').innerHTML=`${V('a')} × (${S} − ${V('a')}) ＝ ${R(A3)}<br>(${V('a')} − ${R(m)})${SQ} ＝ ${R(m*m)} − ${A3<0?'('+R(A3)+')':R(A3)} ＝ <b>${R(D)}</b>`}
+  $('tb3').innerHTML=log.map(l=>`<tr><td>${l[0]}</td><td>${R(l[1])}</td><td>${l[2]} 個</td><td>${l[3]} 個</td></tr>`).join('')}
+const reset=()=>{g3=null;draw3()},setA=()=>{$('A3').value=A3};
+$('sm').onclick=()=>{S--;reset()};$('sp').onclick=()=>{S++;reset()};
+$('A3').oninput=()=>{const v=$('A3').valueAsNumber;A3=v>=-60&&v<=130?v:null;reset()};
+$('pre').onclick=e=>{const q=e.target.closest('button');if(q){[S,A3]=q.dataset.p.split(',').map(Number);setA();reset()}};
+$('gs').onclick=e=>{const q=e.target.closest('button');if(!q||g3!==null||A3===null)return;g3=+q.dataset.g;log=log.filter(l=>l[0]!==S||l[1]!==A3);log.unshift([S,A3,g3,cnt()]);log=log.slice(0,8);
+  const M=S*S/4,l=$('l3');l.min=Math.min(M-20,Math.ceil(A3*4)/4-4);l.max=Math.max(M+4,A3+2);l.value=A3;draw3()};
+$('l3').oninput=()=>{A3=$('l3').valueAsNumber;setA();draw3()};setA();draw3();
+</script><a class="bk-fab" href="index.html">← 目錄</a>
+</body>
+</html>
