@@ -336,7 +336,7 @@ input[type=range]{width:min(260px,60vw);vertical-align:middle}
 <header>
 <div class="eyebrow">七～八年級　代數拾光　單元四　·　互動探索站</div>
 <h1>六顆珠子有多重</h1>
-<p class="sub">二元一次聯立方程式　·　從一次換一顆、秤一次重量到兩條線索能剩幾種</p>
+<p class="sub">二元一次聯立方程式　·　知道幾顆，再秤一次重量，還剩幾種裝法</p>
 <p class="thesis">知道有幾顆，也知道有多重，袋裡的裝法就確定了嗎？</p>
 </header>
 <nav><a href="#lab1">① 一次換一顆</a><a href="#lab2">② 秤上是 20 克</a><a href="#lab3">③ 還剩幾種</a></nav>
@@ -405,7 +405,7 @@ input[type=range]{width:min(260px,60vw);vertical-align:middle}
 <p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
 <div class="formula" id="f3"></div>
 <table><thead><tr><th>藍珠</th><th>整袋</th><th>猜</th><th>裝法</th></tr></thead><tbody id="tb3"></tbody></table>
-</aside></div><!--end--></div><div class="lab-foot">兩種珠子不一樣重，每個點都分開，<b>一個重量最多對到一種裝法</b>。一樣重時 7 個點疊在一起：剛好是那個重量就 7 種都可以，不是的話，珠子切開也裝不出來。</div></div>
+</aside></div><!--end--></div><div class="lab-foot">兩種珠子不一樣重，每個點都分開，<b>同一個重量，最多只有一種裝法</b>。一樣重時 7 個點疊在一起：剛好是那個重量就 7 種都可以，不是的話，珠子切開也裝不出來。</div></div>
 <div id="end"></div>
 <footer>黃士祐 老師（IsRight）　｜　代數拾光　單元四</footer>
 </div>
@@ -459,7 +459,7 @@ function draw3(){
   for(let v=6;v<=36;v+=3)h+=`<line class="ax" x1="${X(v)}" y1="62" x2="${X(v)}" y2="70"/><text x="${X(v)}" y="90">${v}</text>`;
   if(open){if($('cut').checked&&b3!==A)h+=`<line class="cut" x1="${X(ws[0])}" y1="66" x2="${X(ws[6])}" y2="66"/>`;
     ws.forEach((v,y)=>h+=`<circle class="dot${v===w3?' hit':''}" cx="${X(v)}" cy="66" r="7"/>`+(b3===A?'':`<text x="${X(v)}" y="112" style="fill:var(--indigo)">${y}</text>`));
-    h+=b3===A?`<text x="${X(12)}" y="112" style="fill:var(--indigo)">7 種都在這裡</text>`:`<text x="${X((ws[0]+ws[6])/2)}" y="132" style="fill:var(--indigo)">點下面的數：藍珠幾顆</text>`}
+    h+=b3===A?`<text x="${X(12)}" y="112" style="fill:var(--indigo)">7 種都在這裡</text>`:`<text x="${Math.max(98,X((ws[0]+ws[6])/2))}" y="132" style="fill:var(--indigo)">每個點下面寫的是藍珠幾顆</text>`}
   h+=`<path class="ar" d="M${X(w3)} 54l-8 -14h5v-14h6v14h5z"/><text x="${X(w3)}" y="18">秤上 ${w3} 克</text>`;
   $('ln').innerHTML=`<svg viewBox="0 0 500 ${open?140:98}" role="img" aria-label="重量線，箭頭在 ${w3} 克${open?'，裝法的重量是 '+[...new Set(ws)].join('、')+' 克':''}">${h}</svg>`;
   $('cutl').hidden=!open;const c=f.length;

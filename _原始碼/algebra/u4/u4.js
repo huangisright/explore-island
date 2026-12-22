@@ -46,7 +46,7 @@ function draw3(){
   for(let v=6;v<=36;v+=3)h+=`<line class="ax" x1="${X(v)}" y1="62" x2="${X(v)}" y2="70"/><text x="${X(v)}" y="90">${v}</text>`;
   if(open){if($('cut').checked&&b3!==A)h+=`<line class="cut" x1="${X(ws[0])}" y1="66" x2="${X(ws[6])}" y2="66"/>`;
     ws.forEach((v,y)=>h+=`<circle class="dot${v===w3?' hit':''}" cx="${X(v)}" cy="66" r="7"/>`+(b3===A?'':`<text x="${X(v)}" y="112" style="fill:var(--indigo)">${y}</text>`));
-    h+=b3===A?`<text x="${X(12)}" y="112" style="fill:var(--indigo)">7 種都在這裡</text>`:`<text x="${X((ws[0]+ws[6])/2)}" y="132" style="fill:var(--indigo)">點下面的數：藍珠幾顆</text>`}
+    h+=b3===A?`<text x="${X(12)}" y="112" style="fill:var(--indigo)">7 種都在這裡</text>`:`<text x="${Math.max(98,X((ws[0]+ws[6])/2))}" y="132" style="fill:var(--indigo)">每個點下面寫的是藍珠幾顆</text>`}
   h+=`<path class="ar" d="M${X(w3)} 54l-8 -14h5v-14h6v14h5z"/><text x="${X(w3)}" y="18">秤上 ${w3} 克</text>`;
   $('ln').innerHTML=`<svg viewBox="0 0 500 ${open?140:98}" role="img" aria-label="重量線，箭頭在 ${w3} 克${open?'，裝法的重量是 '+[...new Set(ws)].join('、')+' 克':''}">${h}</svg>`;
   $('cutl').hidden=!open;const c=f.length;

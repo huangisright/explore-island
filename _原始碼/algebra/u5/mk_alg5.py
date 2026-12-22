@@ -16,7 +16,7 @@ meta+='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=N
 '''
 doc=lambda c,pre,b,j,post:f'<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n{meta}<style>{c}</style>\n</head>\n<body>\n{pre}\n{b}\n<script>\n{j}</script>{post}\n</body>\n</html>\n'
 (R/'algebra/alg-u5.html').write_text(doc(theme+own,src,body,js,'<a class="bk-fab" href="index.html">← 目錄</a>'),encoding='utf8')
-sp=importlib.util.spec_from_file_location('c',H/'units_alg5.py');m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
+sp=importlib.util.spec_from_file_location('c',(H/'units_alg5.py' if (H/'units_alg5.py').exists() else R/'units_alg5.py'));m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
 box=lambda cl,k,q,key:f'<div class="isl-box {cl}"><div class="isl-k">{k}</div><p class="isl-q">{q}</p><textarea class="isl-ta" data-k="{key}" aria-label="{k}"></textarea></div>'
 off=body
 for lid,c in m.CFG['stations'].items():
