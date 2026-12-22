@@ -130,7 +130,7 @@ def build_unit(src_site, out, cfg, content_dir=None):
         s = s.replace("<body>", '<body class="gp">', 1)
     # 回目錄改成回紀錄本（原本的 ../index.html 在新資料夾裡指不到）
     if cfg.get("course") == KM:
-        s = km_links(s)
+        s = km_lock(km_links(s))
         s = re.sub(r'<div class="bk-top">.*?</div>',
                    '<div class="bk-top"><a href="kinmen.html">← 金門有多大？</a><span class="bk-sep">｜</span><a href="passport.html">探索紀錄本</a></div>', s, count=1, flags=re.S)
         s = re.sub(r'<a class="bk-fab" href="[^"]*"[^>]*>.*?</a>',
@@ -196,6 +196,11 @@ def split_page(s, cfg):
 GP = "幾何拾光"
 ALG = "代數拾光"
 KM = "金門有多大"
+KM_LOCKED = True   # 2026-12-22 老師：金門有多大先鎖定不開放（頁面顯示「還沒開放」，網址加 #teacher 可預覽；首頁卡片與紀錄本分頁也藏起來）
+KM_LOCK = '<script>/* 金門有多大：2026-12-22 先鎖定不開放。老師預覽：網址後面加 #teacher 開一次，這台電腦之後都看得到 */\n(function(){try{if(location.hash==="#teacher")localStorage.setItem("isl:km-preview","1");if(localStorage.getItem("isl:km-preview")==="1")return}catch(e){}\ndocument.documentElement.style.visibility="hidden";\naddEventListener("DOMContentLoaded",function(){document.title="還沒開放｜一線數光";document.body.innerHTML=\'<div style="max-width:32em;margin:18vh auto;padding:0 20px;text-align:center;font:17px/1.7 sans-serif"><p style="font-size:26px;font-weight:700;margin:0 0 8px">金門有多大？還沒開放</p><p>老師開放以後，這裡就能進去了。</p><p><a href="index.html">← 回到一線數光</a>\u3000<a href="passport.html">探索紀錄本</a></p></div>\';document.documentElement.style.visibility=""});})();</script>\n'
+
+def km_lock(s):
+    return re.sub(r"(<head>\n<meta charset=\"utf-8\">\n)", lambda m: m[1] + KM_LOCK, s, count=1) if KM_LOCKED else s
 # 金門有多大：原始頁的檔名 → 一線數光的檔名（2026-12-02 從 GiftedMath 搬來，原始頁在 kinmen/）
 KM_SLUG = {"tp-kinmen-1-school": "km-1-school", "tp-kinmen-2-bus": "km-2-bus", "tp-kinmen-3-jiangong": "km-3-jiangong",
            "tp-kinmen-4-who-first": "km-4-who-first", "tp-kinmen-5-bridge": "km-5-bridge", "tp-kinmen-6-time-map": "km-6-time-map",
@@ -335,6 +340,7 @@ def build_km(out):
     s = s.replace("互動探索站", "一線數光").replace("數理資優班　·　", "")
     s = re.sub(r"<title>(.*?)</title>", lambda m: "<title>" + m.group(1) + "｜一線數光</title>", s, count=1)
     assert "tp-kinmen" not in s
+    s = km_lock(s)
     with open(os.path.join(out, "kinmen.html"), "w", encoding="utf8") as f:
         f.write(s)
 

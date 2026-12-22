@@ -162,7 +162,8 @@ const nHalf = (u, S) => (u.st || []).filter(id => { const s = stOf(S, id); retur
 const nQuiz = (u, S) => S ? Math.min(u.q || 0, Object.values(S.quiz || {}).filter(x => x.ok).length) : 0;
 
 /* ---------- 分頁：課本六個學期合成一片光，其餘各系列一片 ---------- */
-const OPEN = UNITS.filter(u => u.open);
+const LOCKED = ["金門有多大"];   // 2026-12-22 先不開放的系列，紀錄本不顯示
+const OPEN = UNITS.filter(u => u.open && !LOCKED.includes(u.grade));
 const BOOK = GRADES.filter(g => /年級/.test(g));
 const HUE = ["#ff8f8f", "#ffb066", "#ffe07a", "#8fe0b0", "#7cc8f5", "#b9a5f5", "#f39ad0", "#ff9f80"];
 const SETS = [{ name: "國中課本", us: OPEN.filter(u => BOOK.includes(u.grade)) }]
