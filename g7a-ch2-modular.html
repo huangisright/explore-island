@@ -551,7 +551,7 @@ input[type=range]{accent-color:var(--ink)}
 
 <nav>
   <a href="#p1">① 同餘是一種等號</a>
-  <a href="#p2">② 除法要買門票</a>
+  <a href="#p2">② 除法要有條件</a>
   <a href="#p3">③ 捲起來就有週期</a>
   <a href="#lab1">捲數線</a>
   <a href="#lab2">消去律</a>
@@ -565,8 +565,8 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　同餘是一種等號</div>
   <h2>把無限多個整數，壓成 <i>m</i> 個抽屜</h2>
-  <p class="lede">現在是星期三，100 天後是星期幾？你算 100 ÷ 7 ＝ 14 餘 2，然後往後數 2 天。<b>那個 14 完全沒用到。</b></p>
-  <p>這就是整份的主線：把商丟掉，只留餘數。丟掉之後，數線上無限多個點被捲成一個只有 <i>m</i> 個位置的圈，而落在同一個位置的數，從此被當成同一個東西，記作 <span class="mono">a ≡ b (mod m)</span>，意思是 <i>m</i> 整除 <span class="mono">a − b</span>。</p>
+  <p class="lede">現在是星期三，100 天後是星期幾？你算 100 ÷ 7 ＝ 14 餘 2，然後往後數 2 天。<b>只用到餘數 2。</b></p>
+  <p>只留餘數、不管商，數線就捲成一個只有 <i>m</i> 個位置的圈。落在同一個位置的數當成同一類，記作 <span class="mono">a ≡ b (mod m)</span>，意思是 <i>m</i> 整除 <span class="mono">a − b</span>。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -835,7 +835,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">捲數線：同一個位置上有誰</p>
-      <p class="lab-why">紙上畫一次圈要三分鐘，而且換模數就得重畫。這裡拉一下就換，而且能看見「同一個抽屜裡的數是等差數列」這件事在圈上長什麼樣子。</p>
+      <p class="lab-why">拉滑桿換模數，看同一個抽屜裡有哪些數。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -852,22 +852,22 @@ input[type=range]{accent-color:var(--ink)}
       <div class="ringside">
         <div class="eq-now mono" id="c1eq"></div>
         <div class="msg" id="c1msg"></div>
-        <p class="hint">從 0 出發沿著圈走 <i>a</i> 步（負數往回走），走到哪就是餘數。走了幾整圈就是商，而商，我們不要。</p>
+        <p class="hint">從 0 出發沿著圈走 <i>a</i> 步（負數往回走），走到哪就是餘數。走了幾整圈就是商。</p>
       </div>
     </div>
     <div class="subhd">m 個抽屜，裝下 −10 到 30</div>
     <div class="drawers" id="c1drawers"></div>
-    <p class="hint">每一欄都是一個公差 <i>m</i> 的等差數列。把 <i>m</i> 拉到 2 看看，那兩欄你認識了六年，它們叫偶數和奇數。</p>
+    <p class="hint">每一欄都是一個公差 <i>m</i> 的等差數列。把 <i>m</i> 拉到 2，兩欄就是偶數和奇數。</p>
   </div>
-  <div class="lab-foot">動手之後回答：<b>−7 在 mod 5 底下落在哪一欄？</b> 如果你想寫「餘 −2」，請回頭看定義，餘數規定要在 0 到 <i>m</i>−1 之間，因為我們要它<b>唯一</b>。</div>
+  <div class="lab-foot">動手之後回答：<b>−7 在 mod 5 底下落在哪一欄？</b> 餘數要在 0 到 <i>m</i>−1 之間，每個數才<b>只有一個餘數</b>。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
-  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　除法要買門票</div>
+  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　除法要有條件</div>
   <h2>加、減、乘都搬得進來，除法不行</h2>
-  <p class="lede">若 <span class="mono">a ≡ b</span> 且 <span class="mono">c ≡ d</span>，那麼 <span class="mono">a＋c ≡ b＋d</span>、<span class="mono">a−c ≡ b−d</span>、<span class="mono">ac ≡ bd</span>。乘法那一條的證明只用到<b>分配律</b>——這不是你第一次看到分配律撐住一條規則（《一條數線，兩把尺》的負負得正也是它）。</p>
-  <p>但是 <span class="mono">6×2 ≡ 6×7 (mod 10)</span> 成立，<span class="mono">2 ≡ 7 (mod 10)</span> 卻不成立。消去律壞掉了。壞掉的條件很乾淨：<b>只有和 <i>m</i> 互質的 <i>c</i> 才能消去</b>。下面這台機器讓你看見它為什麼壞。</p>
+  <p class="lede">若 <span class="mono">a ≡ b</span> 且 <span class="mono">c ≡ d</span>，那麼 <span class="mono">a＋c ≡ b＋d</span>、<span class="mono">a−c ≡ b−d</span>、<span class="mono">ac ≡ bd</span>。乘法那一條的證明只用到<b>分配律</b>。</p>
+  <p>但是 <span class="mono">6×2 ≡ 6×7 (mod 10)</span> 成立，<span class="mono">2 ≡ 7 (mod 10)</span> 卻不成立。所以<b>只有和 <i>m</i> 互質的 <i>c</i> 才能消去</b>。下面這一站來看為什麼。</p>
 </section>
 
 <!-- LAB 2 -->
@@ -876,7 +876,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">消去律：看見「回不去」長什麼樣子</p>
-      <p class="lab-why">「不能消去」在紙上只是一句話。這裡把 ×<i>c</i> 畫成一張映射圖，當兩條線撞進同一個點，你就知道為什麼回不去了。</p>
+      <p class="lab-why">把 ×<i>c</i> 畫成映射圖，看有沒有兩條線連到同一個點。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -898,15 +898,15 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="c2msg"></div>
   </div>
-  <div class="lab-foot">試試 <b>3 · mod 10</b>：每個點都只有一條線進來，沒有人撞車，所以可以消去。再試 <b>4 · mod 12</b>：12 個點只被打到 3 個，其餘 9 個永遠到不了。<b>乘法把不同的東西送到同一個地方，於是回不去了。</b></div>
+  <div class="lab-foot">試試 <b>3 · mod 10</b>：每個點都只有一條線進來，所以可以消去。再試 <b>4 · mod 12</b>：12 個點只會到其中 3 個。<b>乘法把不同的數送到同一個地方，就沒辦法反過來做。</b></div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　捲起來就有週期</div>
-  <h2>圈上只有 <i>m</i> 個位置，走著走著一定回頭</h2>
+  <h2>圈上只有 <i>m</i> 個位置，一直走一定會重複</h2>
   <p class="lede">2 的次方除以 10 的餘數是 2, 4, 8, 6, 2, 4, 8, 6⋯⋯ 週期 4。所以 <span class="mono">2¹⁰⁰</span> 的個位數不必算 31 位數，只要算 100 ÷ 4。</p>
-  <p>週期不是 2 自己的性質，是「數字和模數兩個人的事」。而當模數是質數的時候，這個週期會有一個非常漂亮的上限，那就是費馬小定理。</p>
+  <p>週期和底數、模數都有關。模數是質數的時候，可以用費馬小定理來說明。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -915,7 +915,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">週期環：一直乘下去，什麼時候回到 1</p>
-      <p class="lab-why">徒手算 a 的次方，算到第五項就想放棄。這裡直接看見軌跡繞回起點的那一刻，而那一刻就是費馬小定理在說的事。</p>
+      <p class="lab-why">一直乘 a，看走幾步會回到 1。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -942,7 +942,7 @@ input[type=range]{accent-color:var(--ink)}
       </div>
     </div>
   </div>
-  <div class="lab-foot">注意 <b>2 · mod 7</b>：走三步就踩到 1。而 <b>3 · mod 7</b> 要走六步。兩個都整除 6 ＝ 7 − 1……<b>這不是巧合，這是費馬小定理。</b></div>
+  <div class="lab-foot">注意 <b>2 · mod 7</b>：走三步就到 1。而 <b>3 · mod 7</b> 要走六步。兩個都整除 6 ＝ 7 − 1，這和<b>費馬小定理</b>有關。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -950,8 +950,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">4</span>
     <div>
-      <p class="lab-title">棄九法：一個免費的驗算法，和它的破洞</p>
-      <p class="lab-why">重點不是驗算，是<b>找出它抓不到的錯</b>。紙上要試很多次才會撞到，這裡按一個鍵就撞。</p>
+      <p class="lab-title">棄九法：驗算法抓不到哪些錯</p>
+      <p class="lab-why">試試看，<b>找出它抓不到的錯</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -973,7 +973,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="log" id="c4log"></div>
   </div>
-  <div class="lab-foot">按幾次「對調」你就會發現：<b>棄九法一次都抓不到</b>。因為它只看數字和，而和與順序無關，而「把 57 打成 75」正好是人最常犯的錯。想抓對調，就得讓每個位置的份量不一樣。那就是下一台機器。</div>
+  <div class="lab-foot">「對調」這種錯，<b>棄九法一次都抓不到</b>。因為它只看數字和，而和與順序無關，例如把 57 打成 75。想抓對調，就要讓每個位置乘上不同的數，下一站就是這樣做。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -982,7 +982,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">檢查碼：為什麼 ISBN 挑 mod 11</p>
-      <p class="lab-why">同一組數字、同一種錯誤，mod 11 抓得到、mod 10 抓不到。左右並排跑一次，答案就不必背了。</p>
+      <p class="lab-why">同一組數字、同一種錯誤，比較 mod 11 和 mod 10 抓不抓得到。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1006,7 +1006,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="sumline" id="c5isum"></div>
     <div class="verdict" id="c5cmp"></div>
   </div>
-  <div class="lab-foot">兩碼對調時，總和的變化量是（權重差）×（數字差），兩個差都在 1～9 之間。<b>11 是大於 9 的質數，不可能整除它們的乘積，所以一定抓得到；10 ＝ 2×5 是合數，權重差 2、數字差 5 的時候乘積剛好是 10，錯誤大方地溜過去。</b>這就是支點二那張門票，在你錢包裡工作。</div>
+  <div class="lab-foot">兩碼對調時，總和的變化量是（權重差）×（數字差），兩個差都在 1～9 之間。<b>11 是大於 9 的質數，不可能整除它們的乘積，所以一定抓得到；10 ＝ 2×5 是合數，權重差 2、數字差 5 的時候乘積剛好是 10，就抓不到。</b></div>
 </div>
 
 <!-- LAB 6 -->
@@ -1043,22 +1043,22 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="c6ans"></div>
   </div>
-  <div class="lab-foot">561 ＝ 3 × 11 × 17，是合數，卻通過了檢驗。<b>這個陷阱之前遇過</b>——《拆開來看》問過你「所有質數都有這個性質」不等於「有這個性質的都是質數」。這種數叫卡邁克爾數，561 是最小的。</div>
+  <div class="lab-foot">561 ＝ 3 × 11 × 17，是合數，卻通過了檢驗。「所有質數都有這個性質」不等於「有這個性質的都是質數」。這種數叫卡邁克爾數，561 是最小的。</div>
 </div>
 
 <!-- ================= 統整 ================= -->
 <section id="end">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>統整</div>
-  <h2>又一次：規則不是規定的</h2>
-  <p class="lede">這一年的五份材料共用同一句話……<b>規則不是規定的，是被某條律不准壞掉逼出來的。</b></p>
+  <h2>整理學過的規則</h2>
+  <p class="lede">每一條規則都有理由：</p>
   <div class="tape" style="margin-top:14px">
-    <div><span class="lbl">一條數線，兩把尺</span><span>負負得正　←　分配律不准壞掉</span></div>
-    <div><span class="lbl">一條數線，兩把尺</span><span>a⁰ ＝ 1　←　指數律不准壞掉</span></div>
-    <div><span class="lbl">拆開來看</span><span>1 不算質數　←　唯一分解不准壞掉</span></div>
-    <div><span class="lbl">分母是單位</span><span>除以分數要顛倒相乘　←　「倒數能抵消」不准壞掉</span></div>
-    <div class="zero"><span class="lbl">把數線捲起來</span><span>不互質就不能消去　←　消去律不准壞掉</span></div>
+    <div><span class="lbl">一條數線，兩把尺</span><span>負負得正　←　讓分配律繼續成立</span></div>
+    <div><span class="lbl">一條數線，兩把尺</span><span>a⁰ ＝ 1　←　讓指數律繼續成立</span></div>
+    <div><span class="lbl">拆開來看</span><span>1 不算質數　←　讓質因數分解只有一種</span></div>
+    <div><span class="lbl">分母是單位</span><span>除以分數要顛倒相乘　←　讓「倒數能抵消」繼續成立</span></div>
+    <div class="zero"><span class="lbl">把數線捲起來</span><span>不互質就不能消去　←　不互質時消去律不一定成立</span></div>
   </div>
-  <p class="hint" style="margin-top:16px">而你今天填的那張 6×6 表格，和你手機裡的加密連線，是同一件事。</p>
+  <p class="hint" style="margin-top:16px">手機的加密連線，原理也會用到費馬小定理。</p>
 </section>
 
 </div>
@@ -1128,7 +1128,7 @@ input[type=range]{accent-color:var(--ink)}
       $("c1eq").textContent = N(a) + " ＝ " + N(q) + " × " + m + " ＋ " + r + "　→　" + N(a) + " ≡ " + r + " (mod " + m + ")";
       const msg = $("c1msg");
       msg.className = "msg good";
-      msg.innerHTML = "走了 <b>" + Math.abs(q) + "</b> 整圈（商，我們不要），停在第 <b>" + r + "</b> 格（餘數，我們要）。"
+      msg.innerHTML = "走了 <b>" + Math.abs(q) + "</b> 整圈（商），停在第 <b>" + r + "</b> 格（餘數）。"
         + "<br>和 " + N(a) + " 同餘的還有：<span class='mono'>" + [-2, -1, 1, 2].map(k => String(a + k * m).replace("-", "−")).join("、") + "⋯⋯</span>";
 
       // 抽屜
@@ -1192,14 +1192,14 @@ input[type=range]{accent-color:var(--ink)}
       const v = $("c2v");
       if (g === 1) {
         v.className = "verdict hide";
-        v.innerHTML = "<span class='vt'>(" + c + ", " + m + ") ＝ 1　→　門票買得到</span>"
-          + "每個點恰好有一條線進來，" + m + " 個位置全部被打到，沒有人撞車。"
+        v.innerHTML = "<span class='vt'>(" + c + ", " + m + ") ＝ 1　→　可以消去</span>"
+          + "每個點恰好有一條線進來，" + m + " 個位置全部都有。"
           + "所以由 <span class='mono'>" + c + "x ≡ " + c + "y</span> 可以消去 " + c + "，得到 <span class='mono'>x ≡ y (mod " + m + ")</span>。";
       } else {
         v.className = "verdict leak";
-        v.innerHTML = "<span class='vt'>(" + c + ", " + m + ") ＝ " + g + " ≠ 1　→　買不到門票</span>"
-          + m + " 個位置只有 <b>" + reached + "</b> 個被打到，每個被打到的點都有 <b>" + g + "</b> 條線擠進來。"
-          + "橘色的線就是撞在一起的那些：它們原本是不同的數，乘完之後變得無法分辨，所以<b>回不去了</b>。";
+        v.innerHTML = "<span class='vt'>(" + c + ", " + m + ") ＝ " + g + " ≠ 1　→　不能消去</span>"
+          + m + " 個位置只有 <b>" + reached + "</b> 個有線進來，每一個都有 <b>" + g + "</b> 條線。"
+          + "橘色的線連到同一個點：原本是不同的數，乘完之後變成一樣，所以<b>沒辦法反過來做</b>。";
       }
       const msg = $("c2msg");
       msg.className = "msg";
@@ -1220,7 +1220,7 @@ input[type=range]{accent-color:var(--ink)}
         }
       }
       msg.className = "msg good";
-      msg.innerHTML = "找不到，因為 (" + c + ", " + m + ") ＝ 1，" + c + " 是一對一的，沒有任何兩個數會撞在一起。";
+      msg.innerHTML = "找不到，因為 (" + c + ", " + m + ") ＝ 1，" + c + " 是一對一的，沒有任何兩個數會到同一個點。";
     }
 
     mI.addEventListener("input", draw);
@@ -1306,12 +1306,12 @@ input[type=range]{accent-color:var(--ink)}
         msg.innerHTML = "週期是 <b>" + period + "</b>。走 <b>" + (one + 1) + "</b> 步就踩到 1。"
           + (prime ? "<br>模數 " + m + " 是質數，" + m + " − 1 ＝ " + (m - 1) + "，而 " + (one + 1) + " 整除 " + (m - 1)
             + "　→　<span class='mono'>" + a + sup(m - 1) + " ≡ 1 (mod " + m + ")</span>，這就是費馬小定理。"
-            : "<br>模數 " + m + " 不是質數，所以「一定踩到 1」沒有保證，這一次剛好踩到了，換個底數試試看。")
+            : "<br>模數 " + m + " 不是質數，不一定會回到 1，這一次剛好會，換個底數試試看。")
           ;
       } else {
         msg.className = "msg bad";
         msg.innerHTML = "週期是 <b>" + period + "</b>，但<b>永遠踩不到 1</b>。"
-          + "因為 (" + a + ", " + m + ") ＝ " + gcd(a, m) + " ≠ 1……" + a + " 買不到門票，它沒有倒數，也就回不到 1。";
+          + "因為 (" + a + ", " + m + ") ＝ " + gcd(a, m) + " ≠ 1……" + a + " 沒有倒數，也就回不到 1。";
       }
       $("c3lbl").textContent = a + sup(+$("c3n").value || 1) + " mod " + m;
     }
@@ -1365,7 +1365,7 @@ input[type=range]{accent-color:var(--ink)}
         + "答案 <span class='mono'>" + p + "</span> 數字和 " + sp + " → mod 9 ＝ <b>" + rhs + "</b>　→　"
         + (pass ? "<span class='pill ok'>通過棄九法</span>" : "<span class='pill no'>沒通過，一定算錯了</span>")
         + (correct ? "　（而且答案確實正確）"
-          : pass ? "　<b>但答案其實是錯的！正解是 " + truth + "</b>——棄九法漏掉了它。"
+          : pass ? "　<b>但答案其實是錯的！正解是 " + truth + "</b>，棄九法沒有抓到。"
             : "　（正解是 " + truth + "）");
       if (!quiet) log(p, pass, correct, truth);
     }
@@ -1493,7 +1493,7 @@ input[type=range]{accent-color:var(--ink)}
           + "<br><span class='mono'>假設權重全是 1</span>：總和 " + before1.total + " → " + after1.total
           + "，<b style='color:var(--orange)'>完全沒變</b> → 對調這種錯 <b style='color:var(--orange)'>一次都抓不到</b>"
           + "（這就是棄九法的破洞）。"
-          + "<br>差別只有一件事：<b>每個位置的份量不一樣</b>。而要讓（權重差）×（數字差）永遠不被整除，模數就得是比 9 大的質數。";
+          + "<br>差別只有一件事：<b>每個位置的權重不一樣</b>。而要讓（權重差）×（數字差）永遠不被整除，模數就得是比 9 大的質數。";
       } else {
         cmp.className = "verdict hide";
         cmp.innerHTML = "<span class='vt'>先按「把兩碼對調」，再看這裡</span>對調之後，真正的 ISBN 權重會抓到；如果權重全是 1（像棄九法那樣），總和根本不會變，永遠抓不到。";
@@ -1580,13 +1580,13 @@ input[type=range]{accent-color:var(--ink)}
       msg.className = "msg " + (allOne ? "good" : "bad");
       if (prime) {
         msg.innerHTML = "<b>" + m + " 是質數。</b>最後一欄（<span class='mono'>a" + sup(m - 1) + "</span>）"
-          + (allOne ? "整欄都是 1" : "居然不全是 1") + "——這就是費馬小定理："
+          + (allOne ? "整欄都是 1" : "不全是 1") + "。費馬小定理："
           + "<span class='mono'>a" + sup(m - 1) + " ≡ 1 (mod " + m + ")</span>，條件是 " + m + " 不整除 a。";
       } else {
         msg.innerHTML = "<b>" + m + " ＝ " + factor(m).join(" × ") + "，是合數。</b>"
           + "表格只列出和 " + m + " 互質的 a（共 " + rows + " 列，其餘的怎麼乘都回不到 1）。"
-          + "最後一欄 " + (allOne ? "這次剛好也全是 1，但這是巧合，不是定理；換 15 試試看。" : "<b>塌掉了</b>。")
-          + "<br>證明的最後一步要消去 (m−1)!，而 m 是合數時 (m−1)! 和 m 不互質，門票買不到，證明就斷在那裡。";
+          + "最後一欄 " + (allOne ? "這次剛好也全是 1，換 15 試試看。" : "<b>不全是 1</b>。")
+          + "<br>證明的最後一步要消去 (m−1)!，而 m 是合數時 (m−1)! 和 m 不互質，不能消去，證明就不成立。";
       }
     }
 
@@ -1602,7 +1602,7 @@ input[type=range]{accent-color:var(--ink)}
         + (pass ? "<span class='pill ok'>通過費馬檢驗</span>" : "<span class='pill no'>沒通過</span>")
         + "<br>而 " + n + " " + (prime ? "<b>確實是質數</b>。" : "＝ <b>" + factor(n).join(" × ") + "</b>，是<b>合數</b>。")
         + (pass && !prime
-          ? "　←　<b>它騙過了檢驗。</b>「所有質數都通過」不等於「通過的都是質數」，這個陷阱之前遇過。"
+          ? "　←　<b>它是合數，卻通過了檢驗。</b>「所有質數都通過」不等於「通過的都是質數」。"
           : !pass && !prime ? "　沒通過，所以檢驗這次成功抓到它。"
             : "");
     }
@@ -1729,7 +1729,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g7a-ch2-modular", "chap": "七上2", "title": "把數線捲起來", "topic": "同餘與餘數", "plain": "這座島把數線捲成一個圈：只留下餘數，商丟掉不要。", "stations": {"lab1": {"mode": "predict", "q": "−7 除以 5，餘數是多少？在 mod 5 的圈上，−7 會和哪些數落在同一個位置？", "obs": "落在同一個位置的數，彼此之間有什麼關係？"}, "lab2": {"mode": "predict", "q": "在 mod 10 底下，「× 6」和「× 3」哪一個倒得回去（可以消去）？", "opts": ["× 6", "× 3", "兩個都可以", "兩個都不行"], "multi": false, "obs": "倒不回去的時候，映射圖長什麼樣子？什麼樣的乘數不會撞車？"}, "lab3": {"mode": "predict", "q": "2¹⁰⁰ 的個位數是多少？", "obs": "2 · mod 7 和 3 · mod 7 各要走幾步才回到 1？這兩個步數和 7 有什麼關係？"}, "lab4": {"mode": "predict", "q": "棄九法抓得到「把 57 打成 75」這種兩個數字對調的錯嗎？", "opts": ["抓得到", "抓不到", "有時候抓得到"], "multi": false, "obs": "多按幾次「對調」和「差 9 的錯」，棄九法抓到幾次？你覺得為什麼？"}, "lab5": {"mode": "predict", "q": "身分證字號（mod 10）和 ISBN（mod 11），哪一個一定抓得到「兩碼對調」？", "opts": ["身分證字號", "ISBN", "兩個都一定抓得到", "兩個都可能漏掉"], "multi": false, "obs": "多對調幾次，哪一邊漏掉過？漏掉的那一次，數字有什麼特別？"}, "lab6": {"mode": "predict", "q": "模數是 7 的時候，1⁶、2⁶、3⁶、4⁶、5⁶、6⁶ 除以 7 的餘數，你猜會有什麼規律？", "obs": "把模數換成 6 或 9 這種合數，最後一欄怎麼了？561 通過了檢驗，它是質數嗎？"}}, "gates": [{"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "今天星期三，100 天後是星期幾？", "opts": ["星期四", "星期五", "星期六", "星期日"], "ans": 1, "why": ["100 ÷ 7 ＝ 14 餘 2，要往後數 2 天，不是 1 天。", "", "100 ÷ 7 的餘數是 2，不是 3。", "100 ÷ 7 的餘數是 2，不是 4。"], "exp": "100 ÷ 7 ＝ 14 餘 2。14 個整週回到星期三，再往後 2 天是星期五。那個 14 完全用不到。"}, {"q": "6x ≡ 6 × 7 (mod 10)，可以推出 x ≡ 7 (mod 10) 嗎？", "opts": ["不行，因為 6 和 10 不互質", "可以，兩邊同除以 6 就好", "可以，因為 6 不是 0", "不行，因為 7 比 6 大"], "ans": 0, "why": ["", "同餘裡的除法要買門票。試試 x ＝ 2：6 × 2 ＝ 12，和 42 同餘，可是 2 和 7 不同餘。", "不是 0 還不夠。回去第 2 站看 6 · mod 10，有好幾條線撞在一起。", "大小不是重點，重點是 6 和 10 有沒有公因數。"], "exp": "6 和 10 有公因數 2，乘 6 會把不同的數送到同一個餘數（例如 2 和 7），所以倒不回去。只有和模數互質的數才能消去。"}, {"q": "3¹⁰⁰ 的個位數是多少？", "opts": ["1", "3", "7", "9"], "ans": 0, "why": ["", "3 的次方個位數是 3, 9, 7, 1 一直重複，週期是 4。100 是 4 的幾倍？", "週期是 3, 9, 7, 1。100 除以 4 的餘數是 0，對應的是第 4 個。", "週期是 3, 9, 7, 1。100 除以 4 的餘數是 0，對應的是第 4 個。"], "exp": "3 的次方個位數 3, 9, 7, 1 每 4 個一循環。100 是 4 的倍數，所以 3¹⁰⁰ 的個位數和 3⁴ 一樣，是 1。"}]};</script>
+<script>window.ISLAND={"slug": "g7a-ch2-modular", "chap": "七上2", "title": "把數線捲起來", "topic": "同餘與餘數", "plain": "這座島把數線捲成一個圈：只留下餘數，商丟掉不要。", "stations": {"lab1": {"mode": "predict", "q": "−7 除以 5，餘數是多少？在 mod 5 的圈上，−7 會和哪些數落在同一個位置？", "obs": "落在同一個位置的數，彼此之間有什麼關係？"}, "lab2": {"mode": "predict", "q": "在 mod 10 底下，「× 6」和「× 3」哪一個倒得回去（可以消去）？", "opts": ["× 6", "× 3", "兩個都可以", "兩個都不行"], "multi": false, "obs": "倒不回去的時候，映射圖長什麼樣子？什麼樣的乘數，不會有兩條線到同一個點？"}, "lab3": {"mode": "predict", "q": "2¹⁰⁰ 的個位數是多少？", "obs": "2 · mod 7 和 3 · mod 7 各要走幾步才回到 1？這兩個步數和 7 有什麼關係？"}, "lab4": {"mode": "predict", "q": "棄九法抓得到「把 57 打成 75」這種兩個數字對調的錯嗎？", "opts": ["抓得到", "抓不到", "有時候抓得到"], "multi": false, "obs": "多按幾次「對調」和「差 9 的錯」，棄九法抓到幾次？你覺得為什麼？"}, "lab5": {"mode": "predict", "q": "身分證字號（mod 10）和 ISBN（mod 11），哪一個一定抓得到「兩碼對調」？", "opts": ["身分證字號", "ISBN", "兩個都一定抓得到", "兩個都可能漏掉"], "multi": false, "obs": "多對調幾次，哪一邊漏掉過？漏掉的那一次，數字有什麼特別？"}, "lab6": {"mode": "predict", "q": "模數是 7 的時候，1⁶、2⁶、3⁶、4⁶、5⁶、6⁶ 除以 7 的餘數，你猜會有什麼規律？", "obs": "把模數換成 6 或 9 這種合數，最後一欄怎麼了？561 通過了檢驗，它是質數嗎？"}}, "gates": [{"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "今天星期三，100 天後是星期幾？", "opts": ["星期四", "星期五", "星期六", "星期日"], "ans": 1, "why": ["100 ÷ 7 ＝ 14 餘 2，要往後數 2 天，不是 1 天。", "", "100 ÷ 7 的餘數是 2，不是 3。", "100 ÷ 7 的餘數是 2，不是 4。"], "exp": "100 ÷ 7 ＝ 14 餘 2。14 個整週回到星期三，再往後 2 天是星期五。那個 14 完全用不到。"}, {"q": "6x ≡ 6 × 7 (mod 10)，可以推出 x ≡ 7 (mod 10) 嗎？", "opts": ["不行，因為 6 和 10 不互質", "可以，兩邊同除以 6 就好", "可以，因為 6 不是 0", "不行，因為 7 比 6 大"], "ans": 0, "why": ["", "同餘裡的除法要有條件。試試 x ＝ 2：6 × 2 ＝ 12，和 42 同餘，可是 2 和 7 不同餘。", "不是 0 還不夠。回去第 2 站看 6 · mod 10，有好幾條線撞在一起。", "大小不是重點，重點是 6 和 10 有沒有公因數。"], "exp": "6 和 10 有公因數 2，乘 6 會把不同的數送到同一個餘數（例如 2 和 7），所以倒不回去。只有和模數互質的數才能消去。"}, {"q": "3¹⁰⁰ 的個位數是多少？", "opts": ["1", "3", "7", "9"], "ans": 0, "why": ["", "3 的次方個位數是 3, 9, 7, 1 一直重複，週期是 4。100 是 4 的幾倍？", "週期是 3, 9, 7, 1。100 除以 4 的餘數是 0，對應的是第 4 個。", "週期是 3, 9, 7, 1。100 除以 4 的餘數是 0，對應的是第 4 個。"], "exp": "3 的次方個位數 3, 9, 7, 1 每 4 個一循環。100 是 4 的倍數，所以 3¹⁰⁰ 的個位數和 3⁴ 一樣，是 1。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

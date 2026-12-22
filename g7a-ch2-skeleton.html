@@ -527,12 +527,12 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　拆不開</div>
   <h2>質數是拆不開的數</h2>
-  <p class="lede">拆一個數就像拆一台機器。拆到某些零件再也拆不開，就到底了，那些零件叫質數。</p>
+  <p class="lede">拆一個數就像拆一台機器。拆到不能再拆的零件，叫做質數。</p>
   <p>判斷一個數是不是質數，不必試除到它自己。只要 <em>n</em> 有因數，就一定有一個不超過 √<em>n</em> 的因數，因為兩個因數不可能同時大於 √<em>n</em>，否則乘起來就超過 <em>n</em> 了。</p>
 
   <div class="callout">
     <div class="q">先想一分鐘</div>
-    如果把 1 也算成質數，12 就有無限多種分解：2×2×3、1×2×2×3、1×1×2×2×3⋯⋯「每個數只有一副骨架」這條律當場壞掉。所以「1 不是質數」不是任意規定，是被逼出來的。
+    如果把 1 也算成質數，12 就有無限多種分解：2×2×3、1×2×2×3、1×1×2×2×3⋯⋯每個數就不只一副骨架了。所以規定 1 不是質數，質因數分解才會只有一種。
   </div>
 </section>
 
@@ -803,7 +803,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">埃拉托塞尼篩法</p>
-      <p class="lab-why">紙上劃一次要五分鐘，而且劃錯就沒救。這裡可以一步一步看，也可以重來二十次。</p>
+      <p class="lab-why">一步一步看每一輪劃掉哪些數。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -822,15 +822,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="sieve" id="svGrid"></div>
     <div class="msg" id="svMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>劃到 √<em>n</em> 就可以停。剩下還活著的數，再也不會被劃掉了，因為能劃掉它的那個因數，早就該出現了。</div>
+  <div class="lab-foot"><b>統整　</b>劃到 √<em>n</em> 就可以停。還沒被劃掉的數都是質數，因為合數一定有不超過 √<em>n</em> 的因數，已經被劃掉了。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　骨架</div>
   <h2>標準分解式是一個數的身分證</h2>
-  <p class="lede">算術基本定理：每一個大於 1 的整數，拆成質數相乘的方法只有一種。所以骨架獨一無二，不會有兩個數共用一副，也不會有一個數長出兩副。</p>
-  <p>骨架寫成一排指數之後，「是不是因數」變成比大小，「有幾個因數」變成乘法。你不再需要一個一個試。</p>
+  <p class="lede">算術基本定理：每一個大於 1 的整數，拆成質數相乘的方法只有一種。所以不同的數，骨架一定不同；同一個數也只有一副骨架。</p>
+  <p>骨架寫成一排指數之後，「是不是因數」變成比大小，「有幾個因數」變成乘法。不必一個一個試。</p>
 </section>
 
 <!-- LAB 2 : 骨架拆解器 -->
@@ -839,7 +839,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">骨架拆解器</p>
-      <p class="lab-why">輸入任何一個數，看它的骨架、因數個數，以及所有因數是怎麼被「選」出來的。</p>
+      <p class="lab-why">輸入任何一個數，看它的骨架、因數個數，以及所有因數是怎麼選出來的。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -859,7 +859,7 @@ input[type=range]{accent-color:var(--ink)}
     <p style="font-size:13px;color:var(--ink-3);margin:12px 0 4px">所有因數（綠色的是完全平方數）：</p>
     <div class="divs" id="fDivs"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>因數個數 ＝ 每個指數 ＋ 1 之後相乘。要「加 1」是因為指數可以選 0，選 0 代表這個質數一個都不拿。列因數這件事，就這樣變成了一個乘法。</div>
+  <div class="lab-foot"><b>統整　</b>因數個數 ＝ 每個指數 ＋ 1 之後相乘。要「加 1」是因為指數可以選 0，選 0 代表這個質數一個都不拿。用乘法就能算出個數。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
@@ -867,7 +867,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　min 與 max</div>
   <h2>取小的是 GCD，取大的是 LCM</h2>
   <p class="lede">公因數必須同時整除兩個數，所以每個指數必須同時不超過兩邊，上限就是 min。公倍數必須同時被兩個數整除，所以每個指數必須同時不小於兩邊，下限就是 max。</p>
-  <p>而 min(<em>a</em>, <em>b</em>) ＋ max(<em>a</em>, <em>b</em>) ＝ <em>a</em> ＋ <em>b</em>，因為 min 和 max 只是把兩個數重新排了順序，一個都沒換掉。<b>所以 GCD × LCM ＝ 兩數乘積，這條公式不必背。</b></p>
+  <p>而 min(<em>a</em>, <em>b</em>) ＋ max(<em>a</em>, <em>b</em>) ＝ <em>a</em> ＋ <em>b</em>，因為 min 和 max 只是把兩個數重新排了順序。<b>所以 GCD × LCM ＝ 兩數乘積。</b></p>
 </section>
 
 <!-- LAB 3 : min/max 對照台 -->
@@ -876,7 +876,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">min／max 對照台</p>
-      <p class="lab-why">兩副骨架並排放，min 與 max 兩列同時亮起來，紙上要抄四遍才看得到的東西。</p>
+      <p class="lab-why">兩副骨架並排放，看 min 與 max 兩列各是多少。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -891,7 +891,7 @@ input[type=range]{accent-color:var(--ink)}
     <div style="overflow-x:auto"><table class="skel" id="gTable"></table></div>
     <div class="msg good" id="gMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>把 min 那一列和 max 那一列相加，每一欄都會回到原本兩個指數的和。這就是 GCD × LCM ＝ 兩數乘積的全部理由。</div>
+  <div class="lab-foot"><b>統整　</b>把 min 那一列和 max 那一列相加，每一欄都會回到原本兩個指數的和。這就是 GCD × LCM ＝ 兩數乘積的理由。</div>
 </div>
 
 <!-- LAB 4 : 輾轉相除法 -->
@@ -900,7 +900,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">輾轉相除法：切正方形</p>
-      <p class="lab-why">兩千三百年前的演算法，而且完全不需要分解。方格紙上切一次要十分鐘，這裡按一下就切完。</p>
+      <p class="lab-why">一次切下一個最大的正方形，看最後一個有多大。這個方法不必分解質因數。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -925,7 +925,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">一百盞燈</p>
-      <p class="lab-why">要按一萬次開關才看得到結果。這裡三秒鐘看完，而且看得見它為什麼是那個答案。</p>
+      <p class="lab-why">一個人一個人看，最後哪些燈亮著？</p>
     </div>
   </div>
   <div class="lab-body">
@@ -940,7 +940,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="lamps" id="lGrid"></div>
     <div class="msg" id="lMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>第 <em>n</em> 盞燈被按的次數 ＝ <em>n</em> 的因數個數。因數本來成對出現，只有平方數會落單一個，所以亮著的正好是完全平方數。骨架上的說法：所有指數都是偶數。</div>
+  <div class="lab-foot"><b>統整　</b>第 <em>n</em> 盞燈被按的次數 ＝ <em>n</em> 的因數個數。因數本來成對出現，只有平方數有一個因數和自己配對，所以亮著的正好是完全平方數。骨架上的說法：所有指數都是偶數。</div>
 </div>
 
 <section>
@@ -952,10 +952,10 @@ input[type=range]{accent-color:var(--ink)}
     <div><span class="rule">求最小公倍數</span><span class="arr">→</span><span>每一列取 max</span></div>
     <div class="now"><span class="rule">判斷完全平方數</span><span class="arr">→</span><span>看每個指數是不是偶數</span></div>
   </div>
-  <p>這一章的五個主題看起來各有一套做法。用質因數骨架看，它們是同一張表上的五個動作。</p>
+  <p>這一章的五個主題，都可以用骨架表來看。</p>
 </section>
 
-<p class="foot">搭配學習單《拆開來看》與課堂簡報使用。這裡可以：會動的篩、即時的骨架、同時亮起的 min 與 max、自己切開的正方形、三秒跑完的一萬次開關。</p>
+<p class="foot">搭配學習單《拆開來看》與課堂簡報使用。</p>
 </div>
 
 <script>
@@ -1037,8 +1037,8 @@ function isSquare(n){ var r = Math.round(Math.sqrt(n)); return r * r === n; }
       var lim = Math.floor(Math.sqrt(N));
       msg.className = "msg good";
       msg.innerHTML = "結束。1 到 " + N + " 之間有 <b>" + cnt + " 個質數</b>。" +
-        "最後一個動手劃的質數是 <b>" + lastPivot + "</b> ——因為 √" + N + " ≈ " + lim +
-        "，再下一個質數已經超過它了。剩下還活著的數，再也不會被劃掉。";
+        "最後一個動手劃的質數是 <b>" + lastPivot + "</b>，因為 √" + N + " ≈ " + lim +
+        "，再下一個質數已經超過它了。還沒被劃掉的數都是質數。";
       return false;
     }
     var p = pivots[pi];
@@ -1087,7 +1087,7 @@ function isSquare(n){ var r = Math.round(Math.sqrt(n)); return r * r === n; }
     var ds = divisorsOf(f);
     var prod = f.map(function(p){ return p[1] + 1; }).join(" × ");
     msg.className = "msg good";
-    msg.innerHTML = "因數個數 ＝ " + (f.length ? prod : "1") + " ＝ <b>" + ds.length + "</b> 個。完全不必列出任何一個因數就算得出來。";
+    msg.innerHTML = "因數個數 ＝ " + (f.length ? prod : "1") + " ＝ <b>" + ds.length + "</b> 個。不必列出因數就能算出來。";
 
     badges.innerHTML = "";
     function badge(txt, cls){ var b = document.createElement("span"); b.className = "badge " + (cls || ""); b.textContent = txt; badges.appendChild(b); }
@@ -1179,7 +1179,7 @@ function isSquare(n){ var r = Math.round(Math.sqrt(n)); return r * r === n; }
     cuts = []; done = false; log = [];
     draw();
     msg.className = "msg";
-    msg.innerHTML = "按「切下一刀」。每一刀都切下當前剩餘長方形裡**最大的正方形**。";
+    msg.innerHTML = "按「切下一刀」。每一刀都切下當前剩餘長方形裡最大的正方形。";
   }
   function step(){
     if (done) return false;
@@ -1215,7 +1215,7 @@ function isSquare(n){ var r = Math.round(Math.sqrt(n)); return r * r === n; }
     var g = log.length ? log[log.length - 1].b : Math.min(W, H);
     var total = cuts.length;
     msg.className = "msg good";
-    msg.innerHTML = "切完了。最後一個正方形的邊長是 <b>" + g + "</b> ——它就是 (" + W + ", " + H + ") 的<b>最大公因數</b>。" +
+    msg.innerHTML = "切完了。最後一個正方形的邊長是 <b>" + g + "</b>，就是 (" + W + ", " + H + ") 的<b>最大公因數</b>。" +
       "全部用了 <b>" + total + "</b> 個正方形，而輾轉相除法只做了 <b>" + log.length + "</b> 次除法。";
   }
   function draw(){
@@ -1289,7 +1289,7 @@ function isSquare(n){ var r = Math.round(Math.sqrt(n)); return r * r === n; }
       var arr = []; for (var j = 1; j <= N; j++) if (on[j]) arr.push(j);
       paint(0);
       msg.className = "msg good";
-      msg.innerHTML = "100 個人都走完了。亮著的是 <b>" + arr.join("、") + "</b> ——全部是完全平方數，共 " + arr.length + " 盞。" +
+      msg.innerHTML = "100 個人都走完了。亮著的是 <b>" + arr.join("、") + "</b>，全部是完全平方數，共 " + arr.length + " 盞。" +
         "因為第 n 盞被按的次數就是 n 的因數個數，而只有平方數的因數個數是奇數。";
     }
     return k < N;
@@ -1421,7 +1421,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g7a-ch2-skeleton", "chap": "七上2", "title": "拆開來看", "topic": "因數、倍數與質因數分解", "plain": "這座島上的數都可以拆開，拆到再也拆不開的零件，叫作質數。", "stations": {"lab1": {"mode": "predict", "q": "要找出 100 以內所有的質數，你覺得劃掉哪一個數的倍數之後，就可以停手了？", "obs": "劃到哪裡之後，就再也沒有新的數被劃掉？你覺得為什麼？"}, "lab2": {"mode": "predict", "q": "360 有幾個因數？先猜。有沒有辦法不用一個一個列出來？", "obs": "因數的個數，和骨架上那一排指數有什麼關係？"}, "lab3": {"mode": "predict", "q": "48 和 180 的最大公因數乘上最小公倍數，會等於什麼？", "obs": "把 min 那一列和 max 那一列加起來，每一欄得到什麼？"}, "lab4": {"mode": "predict", "q": "34 × 10 的長方形，一直切下最大的正方形，最後一個正方形的邊長是多少？", "obs": "最後那個正方形的邊長，跟 34 和 10 有什麼關係？換兩個數再試一次。"}, "lab5": {"mode": "predict", "q": "100 個人都走過之後，你猜哪幾盞燈是亮著的？", "obs": "亮著的燈號碼有什麼共同點？為什麼偏偏是它們？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}], "quiz": [{"q": "要判斷 221 是不是質數，最多只要試除到哪裡？", "opts": ["試到 13 就夠了", "要試到 110", "要試到 220", "一定要一路試到 221"], "ans": 0, "why": ["", "一半太多了。如果 221 有因數，一定有一個不超過 √221。", "如果 221 有因數，一定有一個不超過 √221，不必試到 220。", "回去第 1 站看看，劃到哪裡之後就再也劃不掉新的數。"], "exp": "√221 大約是 14.9，所以只要試不超過 14 的質數：2、3、5、7、11、13。試到 13 就發現 221 ＝ 13 × 17，不是質數。"}, {"q": "72 ＝ 2³ × 3²，72 有幾個因數？", "opts": ["5 個", "6 個", "12 個", "72 個"], "ans": 2, "why": ["3 ＋ 2 ＝ 5？因數個數是乘出來的，而且每個指數要先加 1。", "3 × 2 ＝ 6？別忘了指數可以選 0，所以每個指數要先加 1。", "", "不是每個比 72 小的數都是 72 的因數，例如 5 就不是。"], "exp": "2 的指數可以選 0、1、2、3（4 種），3 的指數可以選 0、1、2（3 種），所以 4 × 3 ＝ 12 個。"}, {"q": "兩個數的最大公因數是 6、最小公倍數是 360，其中一個是 24，另一個是多少？", "opts": ["15", "60", "90", "144"], "ans": 2, "why": ["15 不是 6 的倍數，最大公因數不可能是 6。", "24 和 60 的最大公因數是 12，不是 6。", "", "24 和 144 的最大公因數是 24，不是 6。"], "exp": "最大公因數 × 最小公倍數 ＝ 兩數相乘，所以另一個數是 6 × 360 ÷ 24 ＝ 90。"}]};</script>
+<script>window.ISLAND={"slug": "g7a-ch2-skeleton", "chap": "七上2", "title": "拆開來看", "topic": "因數、倍數與質因數分解", "plain": "這座島上的數都可以拆開，拆到再也拆不開的零件，叫作質數。", "stations": {"lab1": {"mode": "predict", "q": "要找出 100 以內所有的質數，你覺得劃掉哪一個數的倍數之後，就可以停手了？", "obs": "劃到哪裡之後，就再也沒有新的數被劃掉？你覺得為什麼？"}, "lab2": {"mode": "predict", "q": "360 有幾個因數？先猜。有沒有辦法不用一個一個列出來？", "obs": "因數的個數，和骨架上那一排指數有什麼關係？"}, "lab3": {"mode": "predict", "q": "48 和 180 的最大公因數乘上最小公倍數，會等於什麼？", "obs": "把 min 那一列和 max 那一列加起來，每一欄得到什麼？"}, "lab4": {"mode": "predict", "q": "34 × 10 的長方形，一直切下最大的正方形，最後一個正方形的邊長是多少？", "obs": "最後那個正方形的邊長，跟 34 和 10 有什麼關係？換兩個數再試一次。"}, "lab5": {"mode": "predict", "q": "100 個人都走過之後，你猜哪幾盞燈是亮著的？", "obs": "亮著的燈號碼有什麼共同點？為什麼？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab3"}], "quiz": [{"q": "要判斷 221 是不是質數，最多只要試除到哪裡？", "opts": ["試到 13 就夠了", "要試到 110", "要試到 220", "一定要一路試到 221"], "ans": 0, "why": ["", "一半太多了。如果 221 有因數，一定有一個不超過 √221。", "如果 221 有因數，一定有一個不超過 √221，不必試到 220。", "回去第 1 站看看，劃到哪裡之後就再也劃不掉新的數。"], "exp": "√221 大約是 14.9，所以只要試不超過 14 的質數：2、3、5、7、11、13。試到 13 就發現 221 ＝ 13 × 17，不是質數。"}, {"q": "72 ＝ 2³ × 3²，72 有幾個因數？", "opts": ["5 個", "6 個", "12 個", "72 個"], "ans": 2, "why": ["3 ＋ 2 ＝ 5？因數個數是乘出來的，而且每個指數要先加 1。", "3 × 2 ＝ 6？別忘了指數可以選 0，所以每個指數要先加 1。", "", "不是每個比 72 小的數都是 72 的因數，例如 5 就不是。"], "exp": "2 的指數可以選 0、1、2、3（4 種），3 的指數可以選 0、1、2（3 種），所以 4 × 3 ＝ 12 個。"}, {"q": "兩個數的最大公因數是 6、最小公倍數是 360，其中一個是 24，另一個是多少？", "opts": ["15", "60", "90", "144"], "ans": 2, "why": ["15 不是 6 的倍數，最大公因數不可能是 6。", "24 和 60 的最大公因數是 12，不是 6。", "", "24 和 144 的最大公因數是 24，不是 6。"], "exp": "最大公因數 × 最小公倍數 ＝ 兩數相乘，所以另一個數是 6 × 360 ÷ 24 ＝ 90。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

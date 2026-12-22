@@ -525,11 +525,11 @@ input[type=range]{accent-color:var(--ink)}
 <nav>
   <a href="#p1">① 命名</a>
   <a href="#p2">② 不變量</a>
-  <a href="#p3">③ 不准壞掉</a>
+  <a href="#p3">③ 等量公理</a>
   <a href="#lab1">天平</a>
   <a href="#lab2">代數機器</a>
   <a href="#lab3">檢查碼</a>
-  <a href="#lab4">三種命運</a>
+  <a href="#lab4">三種情形</a>
   <a href="#lab6">同類項</a>
   <a href="#lab7">去括號</a>
   <a href="#lab5">紅黑牌</a>
@@ -539,8 +539,8 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　命名</div>
   <h2>x 不是答案，x 是一個名字</h2>
-  <p class="lede">小學也會「假設」，假設全部都是雞。但小學的假設，假設完就得立刻算出來。代數的假設，可以先掛在那裡不算。</p>
-  <p>這個差別看起來很小，代價卻是全部。因為只要一個量還沒被算出來，它就可以繼續被加、被乘、被搬到等號另一邊，一路帶著走，直到最後一刻才落地。</p>
+  <p class="lede">小學也會「假設」，假設全部都是雞。但小學的假設，假設完就得立刻算出來。代數的假設，可以先不算。</p>
+  <p>用 x 表示還不知道的數，就可以先列式、先運算，最後再求出它。</p>
 
   <div class="callout">
     <div class="q">先想一分鐘</div>
@@ -548,7 +548,7 @@ input[type=range]{accent-color:var(--ink)}
   </div>
 
   <h3>有了名字，式子會變長</h3>
-  <p>命名的代價是式子開始長出括號和一堆項。所以緊接著要學的是<b>怎麼把它整理乾淨</b>——而「整理」也不是一套隨便的規矩，它背後撐著的是<b>分配律</b>，就是你在《一條數線，兩把尺》要求「不准壞掉」的那一條。</p>
+  <p>式子變長以後，要學會<b>整理式子</b>，用到的是<b>分配律</b>。</p>
 </section>
 
 <!-- LAB 6 : 同類項拼圖 -->
@@ -557,7 +557,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">同類項拼圖：拼得齊才能併</p>
-      <p class="lab-why">紙上只能被告知「不同類項不能合併」。這裡你可以親手試著拼，然後被彈回來。</p>
+      <p class="lab-why">試著把兩塊拼在一起，看哪些拼得起來。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -580,7 +580,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="tMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>拼得起來，是因為提出共同因式之後括號裡只剩純數字：3<em>x</em> ＋ 5<em>x</em> ＝ (3 ＋ 5)<em>x</em>。拼不起來，是因為提完之後裡面還留著名字。合併同類項不是新規則，它就是<b>分配律反過來用</b>。</div>
+  <div class="lab-foot"><b>統整　</b>拼得起來，是因為提出共同因式之後括號裡只剩數字：3<em>x</em> ＋ 5<em>x</em> ＝ (3 ＋ 5)<em>x</em>。拼不起來，是因為提完之後裡面還有 <em>x</em>。合併同類項就是<b>分配律反過來用</b>。</div>
 </div>
 
 <!-- LAB 7 : 去括號分配器 -->
@@ -589,7 +589,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">7</span>
     <div>
       <p class="lab-title">去括號分配器</p>
-      <p class="lab-why">全台灣七年級最常見的錯：<em>−2</em> 只分給了第一項。這裡可以把兩條路各走一次。</p>
+      <p class="lab-why">常見的錯：<em>−2</em> 只分給了第一項。把對的和錯的做法各走一次。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -608,14 +608,14 @@ input[type=range]{accent-color:var(--ink)}
     <div class="steps-log" id="dLog"></div>
     <div class="msg" id="dMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>括號前面那個數，連同它的符號，要分給括號裡的<b>每一項</b>。只分給第一項不是粗心，是把分配律只做了一半，而分配律，就是你在《一條數線，兩把尺》要求「不准壞掉」的那一條。</div>
+  <div class="lab-foot"><b>統整　</b>括號前面那個數，連同它的符號，要分給括號裡的<b>每一項</b>。只分給第一項，分配律就只做了一半。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　不變量</div>
-  <h2>找到怎麼變都不變的量，等號就出現了</h2>
-  <p class="lede">方程式不是憑空寫出來的。它永遠是「同一個量的兩種說法」，你得先找到那個兩邊都在講的東西。</p>
+  <h2>找到不變的量，列出等式</h2>
+  <p class="lede">先找出一個量，用兩種方式寫出來，中間放上等號，就是方程式。</p>
 </section>
 
 <!-- LAB 5 : 紅黑牌 -->
@@ -624,7 +624,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">紅黑牌：怎麼排都不變的那個差</p>
-      <p class="lab-why">紙上排一次牌要三分鐘。這裡按一下就重排，你可以看二十次。</p>
+      <p class="lab-why">多按幾次重排，看哪個數沒有變。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -645,9 +645,9 @@ input[type=range]{accent-color:var(--ink)}
       <div class="stat"><div class="k">短列的黑牌</div><div class="n" id="sSB">–</div></div>
       <div class="stat locked"><div class="k">兩者的差（＝ a − n）</div><div class="n" id="sDiff">–</div></div>
     </div>
-    <div class="msg" id="cMsg" style="margin-top:14px">左邊兩個數字一直在跳，右邊那個從來沒動過。</div>
+    <div class="msg" id="cMsg" style="margin-top:14px">重排幾次，看左邊兩個數字和右邊的差。</div>
   </div>
-  <div class="lab-foot"><b>統整　</b>長列紅 − 短列黑 ＝ <em>x</em> − [ <em>n</em> − (<em>a</em> − <em>x</em>) ] ＝ <em>a</em> − <em>n</em>。<em>x</em> 被消掉了，所以你怎麼排都沒用。把這個不變量寫下來，就是一個等號。</div>
+  <div class="lab-foot"><b>統整　</b>長列紅 − 短列黑 ＝ <em>x</em> − [ <em>n</em> − (<em>a</em> − <em>x</em>) ] ＝ <em>a</em> − <em>n</em>。<em>x</em> 被消掉了，所以怎麼排都一樣。把這個不變量寫下來，就得到等式。</div>
 </div>
 
 <!-- LAB 3 : 身分證 -->
@@ -656,7 +656,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">身分證檢查碼：人造的不變量</p>
-      <p class="lab-why">把任何一位改成 <b>?</b>，它會替你把那一位解出來，那就是解方程式。</p>
+      <p class="lab-why">把任何一位改成 <b>?</b>，看看怎麼求出那一位。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -668,21 +668,21 @@ input[type=range]{accent-color:var(--ink)}
     <div class="idgrid" id="idGrid"></div>
     <div class="msg" id="idMsg"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>「總和必須被 10 整除」就是那個不變量。所有數字都知道時，你順著算，這叫驗證；有一位不知道時，你倒著逼，這就叫解方程式。同一條規則，兩個方向。</div>
+  <div class="lab-foot"><b>統整　</b>「總和必須被 10 整除」就是那個不變量。所有數字都知道時，你順著算，這叫驗證；有一位不知道時，反過來求，就是解方程式。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　不准壞掉</div>
-  <h2>我們沒有規定移項要變號</h2>
-  <p class="lede">我們規定的是：等號不准壞掉。移項是被逼出來的，它只是等量公理的縮寫。</p>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　等量公理</div>
+  <h2>移項為什麼要變號？</h2>
+  <p class="lede">兩邊做同樣的運算，等號還是成立。移項是等量公理的簡寫。</p>
 
   <div class="chain">
-    <div><span class="rule">分配律不准壞掉</span><span class="arr">→</span><span>逼出「負負得正」<span style="color:var(--ink-3)">　七上・整數運算</span></span></div>
-    <div><span class="rule">指數律不准壞掉</span><span class="arr">→</span><span>逼出 <em>a</em><sup>0</sup> = 1、負指數<span style="color:var(--ink-3)">　七上・指數</span></span></div>
-    <div class="now"><span class="rule">等號不准壞掉</span><span class="arr">→</span><span>逼出等量公理與移項<span style="color:var(--ink-3)">　就是今天</span></span></div>
+    <div><span class="rule">讓分配律繼續成立</span><span class="arr">→</span><span>負負得正<span style="color:var(--ink-3)">　七上・整數運算</span></span></div>
+    <div><span class="rule">讓指數律繼續成立</span><span class="arr">→</span><span><em>a</em><sup>0</sup> = 1、負指數<span style="color:var(--ink-3)">　七上・指數</span></span></div>
+    <div class="now"><span class="rule">讓等號繼續成立</span><span class="arr">→</span><span>等量公理與移項<span style="color:var(--ink-3)">　就是今天</span></span></div>
   </div>
-  <p>你已經看過這一招三次了。下次遇到一條看起來莫名其妙的規定，先問一句：是哪條律不准壞？</p>
+  <p>遇到一條規定時，可以問：這樣規定有什麼理由？</p>
 </section>
 
 <!-- LAB 1 : 天平 -->
@@ -691,7 +691,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">等量公理天平</p>
-      <p class="lab-why">四個動作裡有一個藏了陷阱。紙上看不出來，這裡按下去就知道。</p>
+      <p class="lab-why">四個動作裡，有一個對數字有限制。試試看是哪一個。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -726,16 +726,16 @@ input[type=range]{accent-color:var(--ink)}
     <div class="msg" id="bMsg"></div>
     <div class="log" id="bLog"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>兩邊同乘 0 是「合法」的：等號還在，但你把所有資訊都碾平了，再也回不去。這就是為什麼不能除以 0：那是在要求把壓扁的東西攤回原狀。你在《一條數線，兩把尺》第 20 題已經遇過它一次。</div>
+  <div class="lab-foot"><b>統整　</b>兩邊同乘 0，等號還是成立，但會變成 0 ＝ 0，求不出 <em>x</em>。乘 0 沒辦法反過來做，所以不能除以 0。</div>
 </div>
 
-<!-- LAB 4 : 三種命運 -->
+<!-- LAB 4 : 三種情形 -->
 <div class="lab" id="lab4">
   <div class="lab-head">
     <span class="lab-no">4</span>
     <div>
-      <p class="lab-title">ax = b 的三種命運</p>
-      <p class="lab-why">把 <em>a</em> 滑過 0 的那一瞬間，解會整個消失或整條線亮起來。</p>
+      <p class="lab-title">ax = b 的三種情形</p>
+      <p class="lab-why">把 <em>a</em> 滑過 0，看解有什麼變化。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -749,7 +749,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="numline" id="fLine"></div>
     <div class="fate one" id="fOut"></div>
   </div>
-  <div class="lab-foot"><b>統整　</b>「無解」不是算錯了，是這個口供自相矛盾；「無限多解」也不是題目壞了，是這個口供什麼都沒說。兩者都是正當的答案。</div>
+  <div class="lab-foot"><b>統整　</b>「無解」表示沒有數符合；「無限多解」表示每個數都符合。兩種都是正確的答案。</div>
 </div>
 
 <!-- LAB 2 : 代數機器 -->
@@ -758,7 +758,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">代數機器：把魔術拆開</p>
-      <p class="lab-why">自己疊步驟，盯著 <em>x</em> 的係數看。它變成 0 的那一刻，魔術就換了一種。</p>
+      <p class="lab-why">自己加步驟，看 <em>x</em> 的係數什麼時候變成 0。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -789,19 +789,19 @@ input[type=range]{accent-color:var(--ink)}
       <span id="mTest" style="font-family:var(--math);font-size:18px"></span>
     </div>
   </div>
-  <div class="lab-foot"><b>統整　</b>每個步驟都是「乘一個數、再加一個數」，一串接起來，結果永遠還是 <em>ax</em> + <em>b</em>。分水嶺只有一個：<em>a</em> 是不是 0。這就是上面那張「三種命運」，換了個舞台再演一次。</div>
+  <div class="lab-foot"><b>統整　</b>每個步驟都是「乘一個數、再加一個數」，一串接起來，結果永遠還是 <em>ax</em> + <em>b</em>。看 <em>a</em> 是不是 0，就能對照上面的三種情形。</div>
 </div>
 
 <section>
   <h2>三句話，帶走就好</h2>
   <div class="chain">
-    <div><span class="rule">命名</span><span class="arr">·</span><span>不知道的東西，先給它一個名字。名字讓你可以「先不算」。</span></div>
-    <div><span class="rule">不變量</span><span class="arr">·</span><span>找到怎麼變都不變的量，用兩種方式說它，等號就出現了。</span></div>
-    <div><span class="rule">不准壞掉</span><span class="arr">·</span><span>等號不准壞掉，於是等量公理被逼了出來。移項只是它的縮寫。</span></div>
+    <div><span class="rule">命名</span><span class="arr">·</span><span>用 <em>x</em> 表示還不知道的數，先列式再求解。</span></div>
+    <div><span class="rule">不變量</span><span class="arr">·</span><span>找到不變的量，用兩種方式寫出來，就得到等號。</span></div>
+    <div><span class="rule">等量公理</span><span class="arr">·</span><span>兩邊做同樣的運算，等號還是成立。移項是簡寫。</span></div>
   </div>
 </section>
 
-<p class="foot">搭配學習單《先給它一個名字》與課堂簡報使用。這裡可以：會動的天平、可疊加的機器、會跳變的解、按一下就重排的牌。</p>
+<p class="foot">搭配學習單《先給它一個名字》與課堂簡報使用。</p>
 </div>
 
 <script>
@@ -840,8 +840,8 @@ function lin(a,b){ // ax+b 的字串
     beamEl.style.transform=crushed?"rotate(0deg) scaleY(.4)":"rotate(0deg)";
     // 解出來了嗎
     var solved=(L.a.d===1&&L.a.n===1&&isZ(L.b)&&isZ(R.a));
-    if(solved&&!crushed){msgEl.className="msg good";msgEl.textContent="解出來了：x = "+fs(R.b)+"。回頭看紀錄：你只用了「兩邊做同一件事」，沒有用過任何新規則。";}
-    else if(crushed){msgEl.className="msg bad";msgEl.textContent="兩邊同乘 0：等號還在（0 = 0），但 x 被碾平了。從這裡再也回不到原來的式子，這就是「不能除以 0」的理由。";}
+    if(solved&&!crushed){msgEl.className="msg good";msgEl.textContent="解出來了：x = "+fs(R.b)+"。回頭看紀錄：你只用了「兩邊做同一件事」。";}
+    else if(crushed){msgEl.className="msg bad";msgEl.textContent="兩邊同乘 0：等號還在（0 = 0），但 x 不見了，回不到原來的式子。所以不能除以 0。";}
     else if(isZ(L.a)&&isZ(R.a)){
       var same=(L.b.n===R.b.n&&L.b.d===R.b.d);
       msgEl.className="msg bad";
@@ -855,12 +855,12 @@ function lin(a,b){ // ax+b 的字串
     logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight;
   }
   function apply(op,v){
-    if(crushed){msgEl.className="msg bad";msgEl.textContent="已經壓扁了，這一步沒有意義。按「重設」重新開始。";return;}
+    if(crushed){msgEl.className="msg bad";msgEl.textContent="兩邊都是 0 了。按「重設」重新開始。";return;}
     if(!isFinite(v)){return;}
     var c=F(Math.round(v*1000),1000), label;
     if(op==="/"&&isZ(c)){
       msgEl.className="msg bad";
-      msgEl.textContent="除以 0：做不到。× 0 把整條數線壓成一個點，壓扁之後沒有辦法反過來做。這是四個動作裡唯一被禁止的那一個。";
+      msgEl.textContent="除以 0：做不到。× 0 把整條數線壓成一個點，沒有辦法反過來做。";
       return;
     }
     hist.push(snap());
@@ -936,7 +936,7 @@ function lin(a,b){ // ax+b 的字串
       vEl.innerHTML="<b>x 的係數是 0：答案跟你想的數完全無關</b>這是一個恆等式：不管誰來玩，答案永遠是 "+fs(last.b)+"。你猜不出他想什麼，因為那個資訊在中途被消掉了。對應「無限多解」。";
     }else{
       vEl.className="verdict leak";
-      vEl.innerHTML="<b>x 的係數是 "+fs(last.a)+" —— 答案洩漏了他想的數</b>答案 = "+lin(last.a,last.b)+"，所以 x =（答案 − "+fs(last.b)+"）÷ "+fs(last.a)+"。這是一個方程式，反過來解就能猜中。對應「唯一解」。";
+      vEl.innerHTML="<b>x 的係數是 "+fs(last.a)+" ，答案和他想的數有關</b>答案 = "+lin(last.a,last.b)+"，所以 x =（答案 − "+fs(last.b)+"）÷ "+fs(last.a)+"。這是一個方程式，反過來解就能猜中。對應「唯一解」。";
     }
     test();
   }
@@ -1048,7 +1048,7 @@ function lin(a,b){ // ax+b 的字串
           terms.splice(drop, 1);
           sel = null; render();
           msg.className = "msg good";
-          msg.innerHTML = "拼起來了：提出共同因式之後括號裡只剩純數字，" +
+          msg.innerHTML = "拼起來了：提出共同因式之後括號裡只剩數字，" +
             (a.c) + " + (" + (b.c) + ") = " + sum + "。";
         } else {
           bounces++;
@@ -1056,8 +1056,8 @@ function lin(a,b){ // ax+b 的字串
           var el = pool.children[i];
           if (el) { el.classList.add("bad"); setTimeout(function(){ el.classList.remove("bad"); }, 340); }
           msg.className = "msg bad";
-          msg.innerHTML = "高度不同，拼不起來。提出共同因式之後，括號裡還會留著一個名字……" +
-            "「純數字相加」那一步做不下去，所以併不了。";
+          msg.innerHTML = "高度不同，拼不起來。提出共同因式之後，括號裡還有 x，" +
+            "不能直接相加，所以不能合併。";
         }
       }
       d.addEventListener("click", pick);
@@ -1071,7 +1071,7 @@ function lin(a,b){ // ax+b 的字串
     if (done && merges > 0) {
       msg.className = "msg good";
       msg.innerHTML = "化簡完成：<b>" + exprText() + "</b>。每一種高度都只剩一塊，再也沒有可以合併的了。" +
-        (bounces ? "　（中途被彈回 " + bounces + " 次，那幾次就是「不同類項」。）" : "");
+        (bounces ? "　（有 " + bounces + " 次拼不起來，那幾次是「不同類項」。）" : "");
     }
   }
   function load(arr){
@@ -1214,9 +1214,9 @@ function lin(a,b){ // ax+b 的字串
     txt+="<b>x = "+roots.join(" 或 ")+"</b>。";
     if(unk===1){
       var sexOk=roots.filter(function(r){return r===1||r===2;});
-      txt+="　但第一位只能是 1（男）或 2（女），所以真正的答案是 <b>"+sexOk.join("、")+"</b>";
+      txt+="　但第一位只能是 1（男）或 2（女），所以答案是 <b>"+sexOk.join("、")+"</b>";
       txt+=sexOk.length===1?"　→　"+(sexOk[0]===1?"男性":"女性")+"。":"。";
-      txt+="<br><span style='color:var(--ink-2)'>注意這裡發生了什麼：方程式給了你兩個候選，是「現實世界的限制」幫你挑掉了一個。數學算出可能性，題目本身決定哪一個算數。</span>";
+      txt+="<br><span style='color:var(--ink-2)'>算出來有兩個候選，再用題目的條件選出答案。</span>";
     }else if(roots.length>1){
       txt+="　（mod 10 之下，權重是偶數時會有兩個候選。）";
     }
@@ -1228,7 +1228,7 @@ function lin(a,b){ // ax+b 的字串
   render();
 })();
 
-/* ================= LAB 4 三種命運 ================= */
+/* ================= LAB 4 三種情形 ================= */
 (function(){
   var aEl=document.getElementById("fA"),bEl=document.getElementById("fB"),
       avEl=document.getElementById("fAv"),bvEl=document.getElementById("fBv"),
@@ -1246,17 +1246,17 @@ function lin(a,b){ // ax+b 的字串
       for(var t=MIN;t<=MAX;t++){ html+='<div class="tick" style="left:'+pos(t)+'%"></div>'; if(t%2===0) html+='<div class="tlab" style="left:'+pos(t)+'%">'+t+'</div>'; }
       if(inRange) html+='<div class="sol" style="left:'+pos(x)+'%"></div>';
       cls="one";
-      txt="<b>唯一解</b>x = "+b+" ÷ "+a+" = "+(Math.round(x*1000)/1000)+(inRange?"":"（超出這條線的範圍，但它確實存在）")+"。口供把話講死了，只有一個數字能滿足它。";
+      txt="<b>唯一解</b>x = "+b+" ÷ "+a+" = "+(Math.round(x*1000)/1000)+(inRange?"":"（超出這條線的範圍，但它確實存在）")+"。只有一個數符合。";
     }else if(b!==0){
       html+='<div class="axis"></div>';
       for(var t2=MIN;t2<=MAX;t2++){ html+='<div class="tick" style="left:'+pos(t2)+'%"></div>'; if(t2%2===0) html+='<div class="tlab" style="left:'+pos(t2)+'%">'+t2+'</div>'; }
       cls="none";
-      txt="<b>無解</b>式子變成 0 = "+b+"，這是假的。整條數線上找不到任何一個點：口供自相矛盾。";
+      txt="<b>無解</b>式子變成 0 = "+b+"，這是假的。數線上沒有任何一個點符合。";
     }else{
       html+='<div class="axis all"></div>';
       for(var t3=MIN;t3<=MAX;t3++){ if(t3%2===0) html+='<div class="tlab" style="left:'+pos(t3)+'%">'+t3+'</div>'; }
       cls="inf";
-      txt="<b>無限多解</b>式子變成 0 = 0，永遠是真的。整條數線每一個點都符合：口供什麼都沒說。";
+      txt="<b>無限多解</b>式子變成 0 = 0，永遠是真的。數線上每一個點都符合。";
     }
     lineEl.innerHTML=html;
     outEl.className="fate "+cls; outEl.innerHTML=txt;
@@ -1319,7 +1319,7 @@ function lin(a,b){ // ax+b 的字串
       msg.textContent="（換了牌的組數之後，差當然會變成新的 a − n。在同一組設定裡它不會動。）";
     }else{
       msg.className="msg good";
-      msg.innerHTML="a − n = "+A.length+" − "+c.n+" = "+(A.length-c.n)+"　　左邊兩個數字一直在跳，右邊那個從來沒動過。這就是預言術的全部祕密。";
+      msg.innerHTML="a − n = "+A.length+" − "+c.n+" = "+(A.length-c.n)+"　　重排以後，差都沒有變。";
     }
   }
   document.getElementById("cShuffle").addEventListener("click",deal);
@@ -1444,7 +1444,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g7a-ch3-naming", "chap": "七上3", "title": "先給它一個名字", "topic": "一元一次方程式", "plain": "這座島上，還不知道的數可以先取個名字，帶著它一路算下去。", "stations": {"lab6": {"mode": "predict", "q": "3x ＋ 5x 能併成一項嗎？3x ＋ 5x² 呢？", "obs": "拼得起來和拼不起來的兩組，差在哪裡？"}, "lab7": {"mode": "predict", "q": "5 − 2(3 − x) 去括號之後是什麼？", "obs": "走一次「錯誤那條路」：錯在哪一步？"}, "lab5": {"mode": "predict", "q": "不管牌怎麼重排，長列的紅牌數減掉短列的黑牌數，你猜會怎樣？", "opts": ["每次都不一樣", "永遠是同一個數", "看運氣，有時一樣有時不一樣"], "multi": false, "obs": "那個差是多少？它跟哪些數有關、跟哪些數無關？"}, "lab3": {"mode": "predict", "q": "F?25791484 中間那個 ? 是多少？你打算怎麼把它找出來？", "obs": "機器找出了幾個答案？「驗證」和「解方程式」是同一條規則的哪兩個方向？"}, "lab1": {"mode": "predict", "q": "兩邊同時加、減、乘、除同一個數，這四個動作裡哪一個藏著陷阱？", "opts": ["加", "減", "乘", "除"], "multi": true, "obs": "按下那個動作之後，天平發生了什麼？還退得回來嗎？"}, "lab4": {"mode": "predict", "q": "a ＝ 0 的時候，ax ＝ b 有幾個解？", "opts": ["剛好一個", "沒有解", "無限多個", "要看 b 是多少"], "multi": false, "obs": "b 是 0 和 b 不是 0 的時候，各發生什麼事？"}, "lab2": {"mode": "predict", "q": "讀心術魔術最後「減去原先想的數」，答案就跟你想的數無關了。你覺得機器裡發生了什麼？", "obs": "x 的係數在哪一步變成 0？自己疊一組步驟試試。"}}, "gates": [], "quiz": [{"q": "3 − 4(2x − 1) 去括號之後是什麼？", "opts": ["7 − 8x", "−1 − 8x", "3 − 8x − 1", "−1 ＋ 8x"], "ans": 0, "why": ["", "−4 乘 −1 是 ＋4，不是 −4。", "−4 只分給了第一項。括號裡的每一項都要分到，連同符號。", "3 − 4 ＝ −1 先算了？乘法要先做，−4 是跟著括號走的。"], "exp": "−4 要分給括號裡的每一項：−4 × 2x ＝ −8x，−4 × (−1) ＝ ＋4，所以是 3 − 8x ＋ 4 ＝ 7 − 8x。"}, {"q": "3x ＋ 1 ＝ 3x ＋ 5 有幾個解？", "opts": ["一個", "沒有解", "無限多個", "x ＝ 0"], "ans": 1, "why": ["兩邊同減 3x 之後剩下 1 ＝ 5，x 不見了。", "", "兩邊同減 3x 剩下 1 ＝ 5，這句話不對，所以不是每個 x 都行。", "代 x ＝ 0 進去：左邊 1，右邊 5，不相等。"], "exp": "兩邊同減 3x，剩下 1 ＝ 5，這是一句錯的話，不管 x 是多少都不成立，所以沒有解。"}, {"q": "解方程式時，為什麼「移項要變號」？", "opts": ["因為兩邊同時加上或減去同一個數，等號才不會壞", "因為搬到另一邊，就要變成相反", "這是規定，背起來就好", "因為負負得正"], "ans": 0, "why": ["", "東西不會自己「搬家」。真正發生的事，是兩邊同時做了同一個動作。", "這條不是規定的，是等號不准壞掉逼出來的。回去第 1 站的天平看看。", "負負得正是乘法的事，移項跟它無關。"], "exp": "移項只是縮寫：兩邊同時減去（或加上）同一個數，天平還是平的，看起來就像那一項「換邊又變號」。"}]};</script>
+<script>window.ISLAND={"slug": "g7a-ch3-naming", "chap": "七上3", "title": "先給它一個名字", "topic": "一元一次方程式", "plain": "這座島上，還不知道的數可以先取個名字，帶著它一路算下去。", "stations": {"lab6": {"mode": "predict", "q": "3x ＋ 5x 能併成一項嗎？3x ＋ 5x² 呢？", "obs": "拼得起來和拼不起來的兩組，差在哪裡？"}, "lab7": {"mode": "predict", "q": "5 − 2(3 − x) 去括號之後是什麼？", "obs": "走一次「錯誤那條路」：錯在哪一步？"}, "lab5": {"mode": "predict", "q": "不管牌怎麼重排，長列的紅牌數減掉短列的黑牌數，你猜會怎樣？", "opts": ["每次都不一樣", "永遠是同一個數", "看運氣，有時一樣有時不一樣"], "multi": false, "obs": "那個差是多少？它跟哪些數有關、跟哪些數無關？"}, "lab3": {"mode": "predict", "q": "F?25791484 中間那個 ? 是多少？你打算怎麼把它找出來？", "obs": "機器找出了幾個答案？「驗證」和「解方程式」是同一條規則的哪兩個方向？"}, "lab1": {"mode": "predict", "q": "兩邊同時加、減、乘、除同一個數，這四個動作裡哪一個對數字有限制？", "opts": ["加", "減", "乘", "除"], "multi": true, "obs": "按下那個動作之後，天平發生了什麼？還退得回來嗎？"}, "lab4": {"mode": "predict", "q": "a ＝ 0 的時候，ax ＝ b 有幾個解？", "opts": ["剛好一個", "沒有解", "無限多個", "要看 b 是多少"], "multi": false, "obs": "b 是 0 和 b 不是 0 的時候，各發生什麼事？"}, "lab2": {"mode": "predict", "q": "讀心術魔術最後「減去原先想的數」，答案就跟你想的數無關了。你覺得機器裡發生了什麼？", "obs": "x 的係數在哪一步變成 0？自己疊一組步驟試試。"}}, "gates": [], "quiz": [{"q": "3 − 4(2x − 1) 去括號之後是什麼？", "opts": ["7 − 8x", "−1 − 8x", "3 − 8x − 1", "−1 ＋ 8x"], "ans": 0, "why": ["", "−4 乘 −1 是 ＋4，不是 −4。", "−4 只分給了第一項。括號裡的每一項都要分到，連同符號。", "3 − 4 ＝ −1 先算了？乘法要先做，−4 是跟著括號走的。"], "exp": "−4 要分給括號裡的每一項：−4 × 2x ＝ −8x，−4 × (−1) ＝ ＋4，所以是 3 − 8x ＋ 4 ＝ 7 − 8x。"}, {"q": "3x ＋ 1 ＝ 3x ＋ 5 有幾個解？", "opts": ["一個", "沒有解", "無限多個", "x ＝ 0"], "ans": 1, "why": ["兩邊同減 3x 之後剩下 1 ＝ 5，x 不見了。", "", "兩邊同減 3x 剩下 1 ＝ 5，這句話不對，所以不是每個 x 都行。", "代 x ＝ 0 進去：左邊 1，右邊 5，不相等。"], "exp": "兩邊同減 3x，剩下 1 ＝ 5，這是一句錯的話，不管 x 是多少都不成立，所以沒有解。"}, {"q": "解方程式時，為什麼「移項要變號」？", "opts": ["因為兩邊同時加上或減去同一個數，等號才不會壞", "因為搬到另一邊，就要變成相反", "這是規定，背起來就好", "因為負負得正"], "ans": 0, "why": ["", "東西不會自己「搬家」。移項是兩邊同時做了同一個動作。", "這條規則可以用等量公理說明。回去第 1 站的天平看看。", "負負得正是乘法的事，移項跟它無關。"], "exp": "移項只是縮寫：兩邊同時減去（或加上）同一個數，天平還是平的，看起來就像那一項「換邊又變號」。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。
