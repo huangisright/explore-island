@@ -3,6 +3,7 @@
 互動探索站的「預測 → 操作 → 紀錄」版本，名單上的學生用 Google 帳號登入後，紀錄存到雲端。
 
 - `index.html`：入口地圖
+- 首頁的「優心手札」卡片連到 GiftedMath 的 `affect/`（情意課）；同一個 Firebase 專案，登入狀態與名單共用（2026-12-23）
 - `passport.html`：探索紀錄本（同一張地圖，標出走完的島）
 - `kinmen.html`：金門有多大？入口（金門地圖，六個主題標在實際位置）；`km-*.html`：六個主題的紀錄版。原始頁在 `_原始碼/kinmen/`（2026-12-02 從 GiftedMath 搬來，之後改這裡，不改 GiftedMath；GiftedMath 的舊網址會轉到這裡），設定檔 `units_km*.py`
 - `geo.html`：幾何拾光入口（八道光，一道光一個單元）（做好紀錄版的節連到 `gp-u*.html`，其他節連 GiftedMath 的動態頁；星座圖 `geo-stars.html` 先拿掉，原檔留在 `_原始碼/`）；網址加 `#teacher` 開一次，這台電腦才會出現教師視角按鈕。原檔在 `_原始碼/`，build 時原樣複製
