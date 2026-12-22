@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一盒裡有幾顆｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元三自己的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="index.html">← 回目錄</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元三　·　互動探索站</div>
+<h1>一盒裡有幾顆</h1>
+<p class="sub">換元與一元一次方程式　·　從換珠子、替一盒取名字到差一顆的盒子</p>
+<p class="thesis">哪些量算得出來，哪些量還留著很多種可能？</p>
+</header>
+<nav><a href="#lab1">① 換了珠子</a><a href="#lab2">② 蓋上盒蓋</a><a href="#lab3">③ 差一顆的盒子</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　兩盒一樣的珠子</div>
+<h2>紅的換成藍的，整桌會不會變？</h2>
+<p class="lede">桌上有兩盒珠子，裝得一模一樣，盒子外面還有 3 顆。</p>
+</section>
+<div class="u3-key" aria-label="圖例"><span><i class="u3-bd r"></i>紅珠</span><span><i class="u3-bd b"></i>藍珠</span><span><i class="u3-bd o"></i>盒外散珠</span></div>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">換了珠子，什麼沒變</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u3-tray" id="t1"></div>
+<div class="u3-ctl"><span class="u3-step">每盒紅珠 <button id="rm" aria-label="每盒紅珠減 1">−</button><b id="rv"></b><button id="rp" aria-label="每盒紅珠加 1">＋</button></span><span class="u3-step">每盒藍珠 <button id="bm" aria-label="每盒藍珠減 1">−</button><b id="bv"></b><button id="bp" aria-label="每盒藍珠加 1">＋</button></span><div class="u3-btns"><button id="rb">每盒拿 1 紅換 1 藍</button><button id="br">每盒拿 1 藍換 1 紅</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f1" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="rec">記下這一種</button><button id="clr">清空紀錄</button></div>
+<table><thead><tr><th>紅 x</th><th>藍 y</th><th>每盒</th><th>整桌</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="say" id="s1" aria-live="polite">換一種裝法，按「記下這一種」。先從 1 紅 5 藍、2 紅 4 藍、2 紅 5 藍開始。</p>
+</aside></div><!--end--></div><div class="lab-foot">整桌 ＝ 2 ×（每盒總數）＋ 3。每盒加進幾顆紅珠、就拿走幾顆藍珠，<b>每盒的總數沒有變，整桌也就沒有變</b>。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　蓋著的盒子</div>
+<h2>看不到裡面，還算得出來嗎？</h2>
+<p class="lede">改成三盒一樣的珠子，盒蓋都蓋著。看不到幾紅幾藍，就先把每盒的總顆數叫作 <em>t</em>。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">蓋上盒蓋，替一盒取個名字</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u3-tray" id="t2"></div>
+<div class="u3-btns" style="margin-top:16px"><button class="primary" id="go1">1　拿掉散珠</button><button class="primary" id="go2">2　平分給每一盒</button><button class="primary" id="go3">3　打開盒蓋</button><button id="re2">重來</button></div>
+<div class="u3-ctl row"><span class="u3-h" style="width:100%;margin:0">換一張題面</span><label>盒數 <input type="number" id="n2" min="2" max="5" value="3"></label><label>散珠 <input type="number" id="e2" min="0" max="12" value="2"></label><label>整桌 <input type="number" id="k2" min="2" max="60" value="26"></label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<p class="say" id="s2" aria-live="polite"></p>
+<div id="open2" class="u3-ask" hidden>
+<p class="u3-h">找出所有裝法（數字是紅珠的顆數）</p>
+<div class="u3-ways" id="w2" role="group" aria-label="找到的裝法"></div>
+<label><input type="checkbox" id="both"> 規定兩種顏色都要有</label>
+<div class="u3-btns" style="align-items:center"><label>一共有 <input type="number" id="g2" min="0" max="61"> 種</label><button id="c2">核對</button></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">每盒 <em>t</em> 顆時，紅珠可以是 0 到 <em>t</em> 顆，一共 <em>t</em> ＋ 1 種。<b>總數決定了一整盒，還沒有決定紅珠</b>。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　差一顆的盒子</div>
+<h2>差一點就一樣，名字要怎麼取？</h2>
+<p class="lede">回到兩盒、盒外 3 顆。第 2 盒本來和第 1 盒一樣，後來被拿走了藍珠（虛線的圈）。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">這兩盒，能用同一個名字嗎</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u3-tray" id="t3"></div>
+<div class="u3-ctl"><span class="u3-step">第 1 盒紅珠 <button id="xm" aria-label="第 1 盒紅珠減 1">−</button><b id="xv"></b><button id="xp" aria-label="第 1 盒紅珠加 1">＋</button></span><span class="u3-step">第 1 盒藍珠 <button id="ym" aria-label="第 1 盒藍珠減 1">−</button><b id="yv"></b><button id="yp" aria-label="第 1 盒藍珠加 1">＋</button></span><br><label>第 2 盒少幾顆藍珠 <select id="d3"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p style="margin:0">替兩盒貼上名字：</p>
+<div id="nm" class="u3-btns"><button data-m="0">兩盒都叫 t</button><button data-m="1">第 1 盒叫 t</button><button data-m="2">第 2 盒叫 s</button></div>
+<div class="formula" id="f3"></div>
+<table class="u3-cmp"><tbody id="tb3"></tbody></table>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">換你算：整桌剛好 18 顆</p>
+<div class="u3-btns" style="align-items:center"><label>第 1 盒有 <input type="number" id="g3" min="0" max="30"> 顆</label><button class="primary" id="c3">放進去檢查</button></div>
+<p class="say" id="s3b" aria-live="polite">先列式算出第 1 盒的顆數，再放進盒子檢查。</p></div>
+</aside></div><!--end--></div><div class="lab-foot">少一顆藍珠時，第 1 盒 8 顆、第 2 盒 7 顆，兩種取名法都一樣。<b>名字可以換，盒裡的珠子不會跟著變；盒子差一顆，名字也要差一顆</b>。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元三</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const I=c=>'<i class="u3-bd '+c+'"></i>',rep=(c,n)=>I(c).repeat(Math.max(0,n));
+const V=s=>'<i>'+s+'</i>';
+const beads=(r,b,g=0)=>'<div class="u3-beads" aria-hidden="true">'+rep('r',r)+rep('b',b)+rep('g',g)+'</div>';
+const cup=(inner,nm,tag='',cl='')=>`<div class="u3-cup ${cl}">${inner}<span class="u3-nm">${nm}</span>${tag?`<span class="u3-tag">${tag}</span>`:''}</div>`;
+const loose=n=>n?`<div class="u3-loose"><div class="u3-beads" aria-hidden="true">${rep('o',n)}</div><span class="u3-nm" style="text-align:left">盒外 ${n} 顆</span></div>`:'';
+/* ---------- 第 1 站 ---------- */
+let r=1,b=5,rec=[];const MX=12;
+function draw1(){
+  $('t1').innerHTML=cup(beads(r,b),`第 1 盒：${r} 紅 ${b} 藍`)+cup(beads(r,b),`第 2 盒：${r} 紅 ${b} 藍`)+loose(3);
+  $('rv').textContent=r;$('bv').textContent=b;
+  $('f1').innerHTML=`整桌 ＝ 2 × (${r} ＋ ${b}) ＋ 3 ＝ ${2*(r+b)+3}`;
+  $('rm').disabled=r<1;$('bm').disabled=b<1;$('rp').disabled=r>=MX;$('bp').disabled=b>=MX;$('rb').disabled=r<1||b>=MX;$('br').disabled=b<1||r>=MX}
+const mv=(dr,db)=>()=>{r+=dr;b+=db;draw1()};
+$('rm').onclick=mv(-1,0);$('rp').onclick=mv(1,0);$('bm').onclick=mv(0,-1);$('bp').onclick=mv(0,1);$('rb').onclick=mv(-1,1);$('br').onclick=mv(1,-1);
+function table1(){
+  $('tb').innerHTML=rec.map(([x,y])=>`<tr class="${2*(x+y)+3===15?'best':''}"><td>${x}</td><td>${y}</td><td>${x+y}</td><td>${2*(x+y)+3}</td></tr>`).join('');
+  const k=rec.filter(([x,y])=>x+y===6).length;
+  $('s1').textContent=rec.length<3?'再記幾種。哪幾種的整桌總數一樣？':k<3?'標色的是整桌 15 顆的裝法。再找幾種，讓整桌維持 15 顆。':`整桌 15 顆的裝法已經找到 ${k} 種。它們有什麼共同的地方？`}
+$('rec').onclick=()=>{if(rec.some(([x,y])=>x===r&&y===b)){$('s1').textContent='這一種已經記過了，換一種再記。';return}rec.push([r,b]);table1()};
+$('clr').onclick=()=>{rec=[];table1();$('s1').textContent='紀錄已清空。'};
+draw1();
+/* ---------- 第 2 站 ---------- */
+let st=0,n=3,e=2,K=26,x2=0,found=new Set();
+const intIn=(id,lo,hi)=>{const v=$(id).valueAsNumber;return Number.isInteger(v)&&v>=lo&&v<=hi?v:null};
+function read2(){n=intIn('n2',2,5);e=intIn('e2',0,12);K=intIn('k2',2,60);st=0;x2=0;found=new Set();$('g2').value='';$('both').checked=false;$('s2b').textContent='點一點上面的數字，看每一種裝法。找齊了再填一共幾種。';draw2()}
+const T2=()=>(K-e)/n,ok2=()=>n!==null&&e!==null&&K!==null&&K>=e;
+const legal=x=>!$('both').checked||(x>0&&x<T2());
+function draw2(){
+  const good=ok2();$('go1').disabled=!good||st!==0;$('go2').disabled=!good||st!==1;$('go3').disabled=!good||st!==2||!Number.isInteger(T2());
+  $('open2').hidden=st!==3;
+  if(!good){$('t2').innerHTML='';$('f2').textContent='—';$('s2').textContent=(n===null||e===null||K===null)?'盒數填 2～5，散珠 0～12，整桌 2～60，都是整數。':'散珠比整桌還多，這張題面做不出來。';return}
+  const t=T2(),int=Number.isInteger(t);let h='';
+  for(let i=1;i<=n;i++)h+=st===3?cup(beads(x2,t-x2),`第 ${i} 盒：${x2} 紅 ${t-x2} 藍`):cup(`<div class="u3-q">${st>=2&&int?t:'t'}</div>`,'第 '+i+' 盒','','closed');
+  $('t2').innerHTML=h+(st===0?loose(e):'');
+  const L=[`${n}${V('t')} ＋ ${e} ＝ ${K}`];if(st>=1)L.push(`${n}${V('t')} ＝ ${K} − ${e} ＝ ${K-e}`);if(st>=2)L.push(int?`${V('t')} ＝ ${K-e} ÷ ${n} ＝ ${t}`:`${K-e} ÷ ${n} 除不盡`);
+  $('f2').innerHTML=L.join('<br>');
+  $('s2').textContent=st===0?`${n} 盒一樣的珠子，盒外 ${e} 顆，整桌 ${K} 顆。每盒的總顆數叫作 t。`:st===1?`盒裡的珠子合起來有 ${K-e} 顆。`:st===2?(int?`每一盒都是 ${t} 顆。盒蓋還蓋著，看得出幾紅幾藍嗎？`:'珠子不能切半，這張題面一種裝法都沒有。改一個數字再試。'):`每一盒都是 ${t} 顆，整桌一直是 ${K} 顆。紅珠可以是幾顆？`;
+  if(st===3){
+    $('w2').innerHTML=Array.from({length:t+1},(_,x)=>{const f=found.has(x);return `<button class="u3-way${x===x2?' on':''}${legal(x)?'':' no'}" data-x="${x}" aria-label="紅珠 ${x} 顆${f?'，已打開':''}">${f?rep('b',t-x)+rep('r',x):''}<b>${x}</b></button>`}).join('')}}
+$('w2').onclick=ev=>{const w=ev.target.closest('.u3-way');if(!w)return;x2=+w.dataset.x;found.add(x2);const sc=$('w2').scrollLeft;draw2();$('w2').scrollLeft=sc;$('w2').querySelector(`[data-x="${x2}"]`).focus({preventScroll:true})};
+$('go1').onclick=()=>{st=1;draw2()};$('go2').onclick=()=>{st=2;draw2()};$('go3').onclick=()=>{st=3;x2=0;found.add(0);draw2()};$('re2').onclick=read2;
+['n2','e2','k2'].forEach(id=>$(id).oninput=read2);
+$('both').onchange=()=>{$('s2b').textContent=$('both').checked?'現在兩種顏色都要有。變淡的是不合規定的裝法，一共剩幾種？':'一種顏色 0 顆也可以。';$('g2').value='';draw2()};
+$('c2').onclick=()=>{const g=$('g2').valueAsNumber,t=T2(),w=Array.from({length:t+1},(_,x)=>x).filter(legal).length;
+  if(!Number.isInteger(g)){$('s2b').textContent='先填一個整數。';return}
+  $('s2b').textContent=g===w?`對，每盒 ${t} 顆有 ${w} 種。換一個整桌總數再試：不一個一個數，也說得出有幾種嗎？`:g===w-1?'差一點。兩端的裝法都檢查過了嗎？':`還不是 ${g} 種。從紅珠最少的那一種開始，一顆一顆排過去。`};
+read2();
+/* ---------- 第 3 站 ---------- */
+let x3=2,y3=3,mode=0;
+function draw3(){
+  const d=+$('d3').value;if(y3<d)y3=d;const A=x3+y3,B=A-d,real=A+B+3;
+  const tag=[['t','t'],['t',d?'t − '+d:'t'],[d?'s ＋ '+d:'s','s']][mode];
+  $('t3').innerHTML=cup(beads(x3,y3),`第 1 盒：${A} 顆`,tag[0])+cup(beads(x3,y3-d,d),`第 2 盒：${B} 顆`,tag[1])+loose(3);
+  $('xv').textContent=x3;$('yv').textContent=y3;$('xm').disabled=x3<1;$('xp').disabled=x3>=MX;$('ym').disabled=y3<=d;$('yp').disabled=y3>=MX;
+  document.querySelectorAll('#nm button').forEach((q,i)=>q.setAttribute('aria-pressed',i===mode));
+  const tv=V('t'),sv=V('s'),ex=[`${tv} ＋ ${tv} ＋ 3`,`${tv} ＋ ${d?`(${tv} − ${d})`:tv} ＋ 3`,`${d?`(${sv} ＋ ${d})`:sv} ＋ ${sv} ＋ 3`][mode],val=mode===0?2*A+3:real,num=mode===2?`${V('s')} ＝ ${B}`:`${V('t')} ＝ ${A}`;
+  $('f3').innerHTML='整桌寫成：'+ex;
+  $('tb3').innerHTML=`<tr><td>一顆一顆數</td><td><b>${real}</b></td></tr><tr><td>把 ${num} 代進式子</td><td><b>${val}</b></td></tr>`;
+  $('s3').textContent=val===real?(mode===0?'第 2 盒沒有少，兩盒一樣，可以用同一個名字。':'兩個數一樣。改一改珠子，還會一樣嗎？'):`式子多算了 ${val-real} 顆。多算的是圖上的哪一顆${val-real>1?'、哪幾顆':''}？`}
+const m3=(a,c)=>()=>{x3+=a;y3+=c;draw3()};
+$('xm').onclick=m3(-1,0);$('xp').onclick=m3(1,0);$('ym').onclick=m3(0,-1);$('yp').onclick=m3(0,1);
+$('d3').onchange=()=>{draw3();$('s3b').textContent='先列式算出第 1 盒的顆數，再放進盒子檢查。'};
+$('nm').onclick=ev=>{const q=ev.target.closest('button');if(q){mode=+q.dataset.m;draw3()}};
+$('c3').onclick=()=>{const g=$('g3').valueAsNumber,d=+$('d3').value;
+  if(!Number.isInteger(g)||g<0){$('s3b').textContent='先填一個整數。';return}
+  if(g<d){$('s3b').textContent=`第 1 盒只有 ${g} 顆，第 2 盒沒辦法再少 ${d} 顆藍珠。`;return}
+  if(g>2*MX){$('s3b').textContent='太多了，盒子裝不下。';return}
+  y3=Math.min(MX,Math.max(d,g-x3));x3=g-y3;if(x3<0){x3=0;y3=g}if(x3>MX){x3=MX;y3=g-MX}draw3();
+  const tot=2*g-d+3;$('s3b').textContent=tot===18?`${g} ＋ ${g-d} ＋ 3 ＝ 18，放得剛好。第 1 盒的紅珠還可以是別的數嗎？`:`${g} ＋ ${g-d} ＋ 3 ＝ ${tot}，和 18 差 ${Math.abs(tot-18)}。`+((15+d)%2?(d?'兩盒合起來要 15 顆，第 2 盒又少 '+d+' 顆，這樣分得出整數嗎？':'兩盒一樣，合起來要 15 顆，這樣分得出整數嗎？'):'')};
+draw3();
+</script><a class="bk-fab" href="index.html">← 目錄</a>
+</body>
+</html>

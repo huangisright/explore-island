@@ -1,36 +1,356 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同一塊面積，兩種算法｜代數拾光</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f3e9;color:#163e45;font:16px/1.6 "PingFang TC","Noto Sans TC",sans-serif}main{max-width:1040px;margin:auto;padding:24px}header{border-bottom:1px solid #a8bfb4;margin-bottom:18px}small{color:#32726b}h1{font:600 clamp(30px,5vw,52px)/1.2 "Songti TC","Noto Serif TC",serif;margin:8px 0}h2{font:600 22px/1.3 "Songti TC","Noto Serif TC",serif;margin:0 0 6px}h2 small{font:500 14px "PingFang TC",sans-serif;margin-right:8px}
-.station{margin:0;display:grid;grid-template-columns:1.15fr 1fr;gap:20px;}article,aside{background:#fffdf5;border:1px solid #c4cfc2;border-radius:16px;padding:18px;min-width:0}svg{width:100%;height:auto;display:block}
-button,input,select,textarea{font:inherit;color:inherit;border:1px solid #a7bdb3;border-radius:7px;padding:5px 7px;background:#fff}button{cursor:pointer;margin:4px 4px 4px 0}button.primary{background:#175954;color:#fff;border-color:#175954}input[type=number]{width:74px}input[type=range]{width:100%;accent-color:#175954}textarea{width:100%;min-height:54px;resize:vertical}label{display:inline-block;margin:3px 10px 5px 0}
-.say{background:#eef3eb;border-radius:8px;padding:9px 11px;min-height:2.2em;margin:8px 0}.formula{font:18px/1.5 "Times New Roman",serif;background:#fff;border:1px dashed #a7bdb3;border-radius:8px;padding:8px 10px;margin:6px 0;overflow-x:auto}.formula i{font-style:italic}
-.predict{border-left:4px solid #d68937;padding:6px 10px;margin:10px 0;background:#fdf4e8;border-radius:0 8px 8px 0}.predict b{color:#984810}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid #dfe5da;padding:4px 6px;text-align:center}th{color:#32726b;font-weight:600}tr.best td{background:#e6f0e4;font-weight:600}
-.parts{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 8px;align-items:center}.parts select{padding:3px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d68937}
-footer{border-top:1px solid #a8bfb4;padding-top:10px;color:#32726b;font-size:14px}
-@media(max-width:760px){.station{margin:0;grid-template-columns:1fr}main{padding:14px}article,aside{padding:12px}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>同一塊面積，兩種算法｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元三自己的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+
+.station svg{width:100%;height:auto;display:block}.cap{font-size:14px;color:var(--ink-3);display:block;margin-top:8px}
+.station details{margin-top:16px;padding-top:12px;border-top:1.5px dashed var(--edge-soft)}.station summary{cursor:pointer;font-weight:700;font-size:15.5px}
+.station details p{font-size:15px;margin:8px 0}.station button{margin:4px 6px 4px 0}.station label{display:inline-block;margin:4px 12px 6px 0}
+.station select{font-size:16px;padding:4px 8px;color:var(--ink)}.station fieldset{border:0;padding:0;margin:14px 0}.station legend{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin-bottom:6px}
+.parts{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center;font-size:15.5px}
 </style>
 </head>
 <body>
 <style id="backnav">
-.bk-top{max-width:1040px;margin:0 auto;padding:14px 24px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
 .bk-top a{color:#175954;text-decoration:none;font-weight:600}
 .bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
 </style>
 <div class="bk-top"><a href="index.html">← 回目錄</a></div>
-<main class="wrap">
-<header><small>代數拾光　／　單元二</small><h1>同一塊面積，兩種算法</h1><p>同一塊面積，可以整塊算，也可以切開來算。兩種算法一定相等，相等的那條式子就是我們要找的。</p></header>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元二　·　互動探索站</div>
+<h1>同一塊面積，兩種算法</h1>
+<p class="sub">面積與代數式　·　從切開算、周長固定的面積表到搬一條過去</p>
+<p class="thesis">同一塊面積的兩種算法，中間一定可以放等號。</p>
+</header>
+<nav><a href="#lab1">① 切一刀</a><a href="#lab2">② 周長不變</a><a href="#lab3">③ 搬一條過去</a></nav>
 
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　整塊算與切開算</div>
+<h2>同一塊地，兩個人算法不同，結果呢？</h2>
+<p class="lede">一個人量整塊的長和寬，另一個人先切開，再一塊一塊加起來。</p>
+</section>
 <div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">切一刀，再切一刀</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
 <article>
+<p class="u3-h">動手</p>
+
 <svg id="f1" viewBox="0 0 440 320" role="img" aria-label="被切成四塊的長方形"></svg>
 <label>x ＝ <input type="range" id="xv" min="1" max="8" step="1" value="3" style="width:160px"> <b id="xs">3</b></label>
-<small>x 的長度可以拉動；換了 x，每一塊都跟著變。</small>
+<span class="cap">x 的長度可以拉動；換了 x，每一塊都跟著變。</span>
 </article>
 <aside>
+<p class="u3-h">看結果</p>
+
 <div class="parts">
 <span></span><b>第一段</b><b>第二段</b>
 <span>長</span><select id="l1"></select><select id="l2"></select>
@@ -39,46 +359,64 @@ footer{border-top:1px solid #a8bfb4;padding-top:10px;color:#32726b;font-size:14p
 <div class="formula" id="whole"></div>
 <div class="formula" id="pieces"></div>
 <p class="say" id="say1"></p>
-<details><summary>倒過來：給式子，拼出圖</summary><p>選長和寬，讓分塊的式子變成 <span class="formula" style="display:inline-block;padding:2px 8px">x² ＋ 5x ＋ 6</span>。</p><button id="t1">核對</button><span id="t1s"></span></details>
-</aside></div></div></div>
+<details><summary>倒過來：給式子，拼出圖</summary><p>選長和寬，讓分塊的式子變成 <span class="formula" style="display:inline;padding:0">x² ＋ 5x ＋ 6</span>。</p><button id="t1">核對</button><span id="t1s"></span></details>
+</aside></div></div><div class="lab-foot"><em>x</em> 前面的 7 ＝ 5 ＋ 2，是 5<em>x</em> 和 2<em>x</em> 那兩塊合起來的。拼 <em>x</em>² ＋ 5<em>x</em> ＋ 6 時，6 個小方塊排成 2 × 3，<b>兩邊的 2 和 3 加起來剛好是 5</b>。</div></div>
 
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　先不寫式子</div>
+<h2>繩子一樣長，圍出來一樣大嗎？</h2>
+<p class="lede">先記一張表，再從表裡自己找規律。</p>
+</section>
 <div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">周長不變，面積會變嗎</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
 <article>
+<p class="u3-h">動手</p>
+
 <svg id="f2" viewBox="0 0 440 300" role="img" aria-label="周長固定的長方形"></svg>
 <label>周長 <input type="number" id="per" min="4" max="60" step="2" value="20"></label>
 <label style="width:100%">長 <b id="ls"></b><input type="range" id="len" min="1" max="9" step="1" value="2"></label>
 <label><input type="checkbox" id="half"> 長可以是 0.5 的倍數</label>
 </article>
 <aside>
+<p class="u3-h">看結果</p>
+
 <button class="primary" id="rec">記下這一個</button><button id="all">一次記完整數長</button><button id="clr">清空紀錄</button>
 <table><thead><tr><th>長</th><th>寬</th><th>面積</th><th>和最大的差</th><th>和上一列的差</th></tr></thead><tbody id="tb"></tbody></table>
 <p class="say" id="say2">拉動長度，按「記下這一個」。記滿一張表，看看哪一欄最先讓人起疑。</p>
-</aside></div></div></div>
+</aside></div></div><div class="lab-foot">差是平方數。周長 22 時，正方形的邊長是 5.5，整數長找不到它，所以說法要改成：<b>和同周長的正方形相比，差是（長 − 中間值）的平方</b>。</div></div>
 
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　把規律寫成式子</div>
+<h2>剪下一條，補到上面會怎樣？</h2>
+<p class="lede">剛才從表裡看到的規律，用一次搬動就能說明。</p>
+</section>
 <div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">搬一條過去</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
 <article>
+<p class="u3-h">動手</p>
+
 <svg id="f3" viewBox="0 0 440 340" role="img" aria-label="長方形剪下一條補成缺角正方形"></svg>
 <label>中間值 m ＝ <b id="mv1"></b> <input type="range" id="mm" min="3" max="10" step="1" value="7"></label>
 <label>差距 d ＝ <b id="dv1"></b> <input type="range" id="dd" min="1" max="6" step="1" value="3"></label>
 <button class="primary" id="mv">搬過去</button><button id="back">搬回來</button>
 </article>
 <aside>
+<p class="u3-h">看結果</p>
+
 <div class="formula" id="f3t"></div>
 <p class="say" id="say3">長比 m 多 d、寬比 m 少 d。把多出來的那一條剪下來，補到上面去，看看變成什麼形狀。</p>
-<h2 style="font-size:18px;margin-top:14px">用它預測一個還沒試過的</h2>
+<div class="u3-ask"><p class="u3-h">用它預測一個還沒試過的</p></div>
 <label>周長 <input type="number" id="qp" value="30"></label><label>長 <input type="number" id="ql" value="11" step="0.5"></label>
 <p>中間值 m ＝ <input type="number" id="qm" step="0.5"> 　差距 d ＝ <input type="number" id="qd" step="0.5"><br>預測面積 ＝ <input type="number" id="qa" step="0.25" style="width:96px"></p>
 <button class="primary" id="qc">用長乘寬核對</button>
 <p class="say" id="say4">先用 m² − d² 算出預測，再按核對。</p>
-</aside></div></div></div>
+</aside></div></div><div class="lab-foot">缺的那一角邊長是 <em>d</em>，所以 (<em>m</em> ＋ <em>d</em>)(<em>m</em> − <em>d</em>) ＝ <em>m</em>² − <em>d</em>²。周長 30、長 11：7.5² − 3.5² ＝ 44，<b>和 11 × 4 一樣</b>。</div></div>
 <div id="end"></div>
 <footer>黃士祐 老師（IsRight）　｜　代數拾光　單元二</footer>
-</main>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem('al2-'+k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem('al2-'+k,v)}catch(e){}}};
 const fmt=v=>(Number.isInteger(v)?String(v):String(Math.round(v*100)/100)).replace("-","−");
-const svgT=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" dominant-baseline="middle" font-size="${o.s||16}" fill="${o.c||'#163e45'}"${o.i?' font-style="italic" font-family="Times New Roman,serif"':''}>${s}</text>`;
+const svgT=(x,y,s,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" dominant-baseline="middle" font-size="${o.s||16}" fill="${o.c||'var(--ink)'}"${o.i?' font-style="italic" font-family="Times New Roman,serif"':''}>${s}</text>`;
 /* ---------- 第 1 站 ---------- */
 const opts=['x','1','2','3','4','5','—'];
 [['l1','x'],['l2','5'],['w1','x'],['w2','2']].forEach(([id,v])=>{$(id).innerHTML=opts.map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')});
@@ -92,13 +430,13 @@ function draw1(){
   const L=[part($('l1').value),part($('l2').value)].filter(v=>v!==null),Wd=[part($('w1').value),part($('w2').value)].filter(v=>v!==null);
   const val=v=>v==='x'?X:+v;const totL=L.reduce((s,v)=>s+val(v),0),totW=Wd.reduce((s,v)=>s+val(v),0);
   const sc=Math.min(360/totL,240/totW),ox=50,oy=30;let g='',px=ox;
-  const cols=['#e6f0e4','#d8e8e2','#f6e6d2','#ece4c8'];
-  L.forEach((a,i)=>{let py=oy;Wd.forEach((b,j)=>{const w=val(a)*sc,h=val(b)*sc;g+=`<rect x="${px}" y="${py}" width="${w}" height="${h}" fill="${cols[(i*2+j)%4]}" stroke="#4a817c" stroke-width="2"/>`;
+  const cols=['var(--green-soft)','var(--indigo-soft)','var(--orange-soft)','var(--hl)'];
+  L.forEach((a,i)=>{let py=oy;Wd.forEach((b,j)=>{const w=val(a)*sc,h=val(b)*sc;g+=`<rect x="${px}" y="${py}" width="${w}" height="${h}" fill="${cols[(i*2+j)%4]}" stroke="var(--ink-2)" stroke-width="2"/>`;
     const lab=(a==='x'&&b==='x')?'<i>x</i>²':(a==='x'?(b+'<i>x</i>'):(b==='x'?(a+'<i>x</i>'):a*b));
     g+=svgT(px+w/2,py+h/2,(a==='x'||b==='x')?lab.replace(/<\/?i>/g,''):lab,{s:Math.max(12,Math.min(20,Math.min(w,h)/2.2)),i:true});py+=h});
-    g+=svgT(px+val(a)*sc/2,oy-14,a,{i:a==='x',c:'#984810'});px+=val(a)*sc});
-  let py=oy;Wd.forEach(b=>{g+=svgT(ox-16,py+val(b)*sc/2,b,{i:b==='x',c:'#984810'});py+=val(b)*sc});
-  g+=svgT(ox+totL*sc/2,oy+totW*sc+22,`整塊面積 ＝ ${totL} × ${totW} ＝ ${totL*totW}`,{s:15,c:'#32726b'});
+    g+=svgT(px+val(a)*sc/2,oy-14,a,{i:a==='x',c:'var(--orange)'});px+=val(a)*sc});
+  let py=oy;Wd.forEach(b=>{g+=svgT(ox-16,py+val(b)*sc/2,b,{i:b==='x',c:'var(--orange)'});py+=val(b)*sc});
+  g+=svgT(ox+totL*sc/2,oy+totW*sc+22,`整塊面積 ＝ ${totL} × ${totW} ＝ ${totL*totW}`,{s:15,c:'var(--ink-2)'});
   $('f1').innerHTML=g;
   const ps=[];L.forEach(a=>Wd.forEach(b=>ps.push([a,b])));const P=poly(ps);
   $('whole').innerHTML='整塊算：'+side(...[part($('l1').value),part($('l2').value)])+' × '+side(...[part($('w1').value),part($('w2').value)]);
@@ -114,10 +452,10 @@ let rec=[];
 function dims(){const P=+$('per').value,h=P/2;const st=$('half').checked?0.5:1;const l=$('len');l.step=st;l.min=st;l.max=h-st;if(+l.value>h-st)l.value=h-st;return {P,h,L:+l.value,W:h-+l.value}}
 function draw2(){const {P,h,L,W}=dims();$('ls').textContent=fmt(L)+'　寬 '+fmt(W)+'　面積 '+fmt(L*W);
   const sc=Math.min(380/h,230/h),ox=30,oy=20,sq=h/2;
-  $('f2').innerHTML=`<rect x="${ox}" y="${oy}" width="${sq*sc}" height="${sq*sc}" fill="none" stroke="#d68937" stroke-dasharray="6 5" stroke-width="2"/>`+
-   `<rect x="${ox}" y="${oy}" width="${L*sc}" height="${W*sc}" fill="#e6f0e4" fill-opacity=".85" stroke="#175954" stroke-width="3"/>`+
-   svgT(ox+L*sc/2,oy+W*sc/2,fmt(L*W),{s:22})+svgT(ox+L*sc/2,oy+W*sc+16,'長 '+fmt(L),{s:14,c:'#984810'})+svgT(ox+L*sc+8,oy+W*sc/2,'寬 '+fmt(W),{s:14,a:'start',c:'#984810'})+
-   svgT(430,290,'虛線：同周長的正方形',{s:13,a:'end',c:'#984810'})}
+  $('f2').innerHTML=`<rect x="${ox}" y="${oy}" width="${sq*sc}" height="${sq*sc}" fill="none" stroke="var(--orange)" stroke-dasharray="6 5" stroke-width="2"/>`+
+   `<rect x="${ox}" y="${oy}" width="${L*sc}" height="${W*sc}" fill="var(--green-soft)" fill-opacity=".85" stroke="var(--green)" stroke-width="3"/>`+
+   svgT(ox+L*sc/2,oy+W*sc/2,fmt(L*W),{s:22})+svgT(ox+L*sc/2,oy+W*sc+16,'長 '+fmt(L),{s:14,c:'var(--orange)'})+svgT(ox+L*sc+8,oy+W*sc/2,'寬 '+fmt(W),{s:14,a:'start',c:'var(--orange)'})+
+   svgT(430,290,'虛線：同周長的正方形',{s:13,a:'end',c:'var(--orange)'})}
 function table(){rec.sort((a,b)=>a[0]-b[0]);const mx=Math.max(...rec.map(r=>r[2]));
   $('tb').innerHTML=rec.map((r,i)=>`<tr class="${r[2]===mx?'best':''}"><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(mx-r[2])}</td><td>${i?fmt(r[2]-rec[i-1][2]):'—'}</td></tr>`).join('');
   $('say2').textContent=rec.length<4?'再多記幾個。':'「和最大的差」那一欄是什麼數？換周長 24、22 再記一次看看。'}
@@ -131,11 +469,11 @@ draw2();
 let moved=false;
 function draw3(){let m=+$('mm').value,d=+$('dd').value;if(d>=m){d=m-1;$('dd').value=d}$('dd').max=m-1;$('mv1').textContent=m;$('dv1').textContent=d;
   const sc=Math.min(300/(m+d),250/m),ox=40,base=310;let g='';
-  const R=(x,y,w,h,f,s='#4a817c')=>`<rect x="${ox+x*sc}" y="${base-(y+h)*sc}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
-  g+=R(0,0,m,m-d,'#e6f0e4');
-  if(!moved){g+=R(m,0,d,m-d,'#f6e6d2','#984810');g+=svgT(ox+(m+d)*sc/2,base+16,`長 m＋d ＝ ${m+d}`,{s:14,c:'#984810'});g+=svgT(ox-6,base-(m-d)*sc/2,`寬 ${m-d}`,{s:14,a:'end',c:'#984810'})}
-  else{g+=R(0,m-d,m-d,d,'#f6e6d2','#984810');g+=`<rect x="${ox+(m-d)*sc}" y="${base-m*sc}" width="${d*sc}" height="${d*sc}" fill="none" stroke="#d68937" stroke-dasharray="5 4" stroke-width="2"/>`+svgT(ox+(m-d/2)*sc,base-(m-d/2)*sc,'缺 d²',{s:13,c:'#984810'});
-    g+=svgT(ox+m*sc/2,base+16,`邊長 m ＝ ${m} 的正方形`,{s:14,c:'#984810'})}
+  const R=(x,y,w,h,f,s='var(--ink-2)')=>`<rect x="${ox+x*sc}" y="${base-(y+h)*sc}" width="${w*sc}" height="${h*sc}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+  g+=R(0,0,m,m-d,'var(--green-soft)');
+  if(!moved){g+=R(m,0,d,m-d,'var(--orange-soft)','var(--orange)');g+=svgT(ox+(m+d)*sc/2,base+16,`長 m＋d ＝ ${m+d}`,{s:14,c:'var(--orange)'});g+=svgT(ox-6,base-(m-d)*sc/2,`寬 ${m-d}`,{s:14,a:'end',c:'var(--orange)'})}
+  else{g+=R(0,m-d,m-d,d,'var(--orange-soft)','var(--orange)');g+=`<rect x="${ox+(m-d)*sc}" y="${base-m*sc}" width="${d*sc}" height="${d*sc}" fill="none" stroke="var(--orange)" stroke-dasharray="5 4" stroke-width="2"/>`+svgT(ox+(m-d/2)*sc,base-(m-d/2)*sc,'缺 d²',{s:13,c:'var(--orange)'});
+    g+=svgT(ox+m*sc/2,base+16,`邊長 m ＝ ${m} 的正方形`,{s:14,c:'var(--orange)'})}
   $('f3').innerHTML=g;
   $('f3t').innerHTML=moved?`(${m}＋${d})(${m}−${d}) ＝ ${m}² − ${d}² ＝ ${m*m} − ${d*d} ＝ ${m*m-d*d}<br>(<i>m</i>＋<i>d</i>)(<i>m</i>−<i>d</i>) ＝ <i>m</i>² − <i>d</i>²`:`${m+d} × ${m-d} ＝ ${(m+d)*(m-d)}`;
   $('say3').textContent=moved?'面積沒有變，形狀變成一個缺了一角的正方形。缺的那一角邊長是多少？':'長比 m 多 d、寬比 m 少 d。把多出來的那一條剪下來，補到上面去，看看變成什麼形狀。'}
