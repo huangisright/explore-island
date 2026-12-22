@@ -613,7 +613,7 @@ input[type=range]{accent-color:var(--ink)}
 <nav>
   <a href="#p1">① 變成 0</a>
   <a href="#p2">② 變成平方</a>
-  <a href="#p3">③ 公式是收據</a>
+  <a href="#p3">③ 公式來自配方</a>
   <a href="#lab1">＝0 才有效</a>
   <a href="#lab2">時鐘世界</a>
   <a href="#lab3">配方面積台</a>
@@ -625,9 +625,9 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ================= 支點一 ================= -->
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　變成 0</div>
-  <h2>你本來就會解的，只有兩種東西</h2>
-  <p class="lede">一種是 <span class="mono">乘積 ＝ 0</span>，另一種是 <span class="mono">（　）² ＝ 某數</span>。這一章所有的招，都只是在把式子逼回這兩種樣子。</p>
-  <p>第一條路靠的是<b>零因子律</b>：<span class="mono">ab ＝ 0</span> 就一定有一個是 0。但這條律<b>只對 0 成立</b>——<span class="mono">ab ＝ 4</span> 什麼都推不出來。所以每次解題的第一步「全部移到左邊、右邊留 0」不是格式規定，<b>是為了把那條律的開關打開</b>。</p>
+  <h2>已經會解的兩種樣子</h2>
+  <p class="lede">一種是 <span class="mono">乘積 ＝ 0</span>，另一種是 <span class="mono">（　）² ＝ 某數</span>。這一章的方法，都是把式子變成這兩種。</p>
+  <p>第一條路靠的是<b>零因子律</b>：<span class="mono">ab ＝ 0</span> 就一定有一個是 0。這條律<b>只適用於乘積是 0 的時候</b>，<span class="mono">ab ＝ 4</span> 決定不了 a、b 各是多少。所以用因式分解來解的時候，要<b>先全部移到左邊、右邊留 0</b>。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -900,7 +900,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">＝0 才有效：把「右邊不是 0」的後果算給你看</p>
-      <p class="lab-why">紙上你只能檢查一個 k。這裡拉一下滑桿，<b>錯誤解法的每個答案都會被代回原式驗證一次</b>——你會看到它有時候剛好對，那才是真正危險的地方。</p>
+      <p class="lab-why">拉滑桿改變 k，看<b>錯誤解法的答案代回原式對不對</b>。有時候會剛好對一個，要特別小心。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -923,7 +923,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div class="msg" id="g1msg"></div>
   </div>
-  <div class="lab-foot">把滑桿拉到 <b>k ＝ 0</b>：兩邊會變成同一件事。<b>只有這一個位置，零因子律才可以直接讀。</b>其他每一個位置，錯誤解法都至少弄丟一個真的解，即使它有時候剛好也答對一個。</div>
+  <div class="lab-foot">把滑桿拉到 <b>k ＝ 0</b>：兩邊會變成同一件事。<b>只有這一個位置，零因子律才可以直接讀。</b>其他位置只要有實數解，錯誤解法就至少漏掉一個，即使有時候剛好答對一個。</div>
 </div>
 
 <!-- LAB 2 -->
@@ -932,7 +932,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">時鐘世界：一元二次方程式可以有幾個解？</p>
-      <p class="lab-why">紙上把 12 個數全部代一次已經很累，換一個模數又要重來。這裡每一個 n 都幫你試完，<b>你可以直接看「解的個數」怎麼隨著 n 跳動</b>。</p>
+      <p class="lab-why">拉滑桿改變 n，看<b>解的個數怎麼變</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -949,15 +949,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g2stat"></div>
     <div class="msg" id="g2msg"></div>
   </div>
-  <div class="lab-foot">把 n 拉過一輪，只看解的個數：<b>n 是質數的時候永遠是 2 個</b>（<span class="mono">x² ≡ 0</span> 是 1 個），一旦 n 有零因子就可能爆開。「一元二次方程式最多兩個解」<b>不是式子的性質，是數系的性質</b>。</div>
+  <div class="lab-foot">把 n 拉過一輪，只看解的個數：<b>n 是質數的時候最多 2 個</b>，n 有零因子時就可能超過 2 個。「一元二次方程式最多兩個解」要成立，靠的是<b>數系沒有零因子</b>。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　變成平方</div>
-  <h2>配方法只有一句話</h2>
-  <p class="lede">把 <span class="mono">x² ＋ bx</span> 看成一個<b>缺了角的正方形</b>，補上 <span class="mono">(b ÷ 2)²</span>。補上去的要還回去，那就是七上那條「等號兩邊做一樣的事」。</p>
-  <p>這張 <span class="mono">(a＋b)²</span> 的面積圖，你已經看過好幾次了：八上《把十換成 x》的乘法公式、《把面積翻回邊長》裡的直式開方法與雙重根號、上一章的平方差剪貼，現在是配方法。<b>同一張圖，第五種用途。</b></p>
+  <h2>配方法</h2>
+  <p class="lede">把 <span class="mono">x² ＋ bx</span> 看成一個<b>缺了角的正方形</b>，補上 <span class="mono">(b ÷ 2)²</span>。左邊補多少，右邊也補多少，這就是七上的「等號兩邊做一樣的事」。</p>
+  <p>這張 <span class="mono">(a＋b)²</span> 的面積圖，之前用在《把十換成 x》的乘法公式、《把面積翻回邊長》的直式開方法與雙重根號，以及上一章的平方差剪貼，這裡用來配方。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -966,7 +966,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">配方面積台：缺的那一塊自己長出來</p>
-      <p class="lab-why">紙上的圖是靜止的，一次只能配一個式子。這裡拉 b 就看見<b>缺角跟著變大變小</b>，而且 b 是奇數時補的那塊會變成分數，親眼看過一次，就不會再覺得分數是「做錯了」。</p>
+      <p class="lab-why">拉 b，看<b>缺角跟著變大變小</b>。b 是奇數時，補的那一塊邊長是分數，這是正常的。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -980,15 +980,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g3stat"></div>
     <div class="msg" id="g3msg"></div>
   </div>
-  <div class="lab-foot">b 是負的時候圖畫不出來（長方形變成「減掉」），但<b>代數完全不變</b>：補的還是 <span class="mono">(b÷2)²</span>，因為 <span class="mono">(−3)² ＝ 9</span>。圖是理解的鷹架，不是規則的來源。</div>
+  <div class="lab-foot">b 是負的時候圖畫不出來（長方形變成「減掉」），但<b>代數完全不變</b>：補的還是 <span class="mono">(b÷2)²</span>，因為 <span class="mono">(−3)² ＝ 9</span>。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　公式是收據</div>
-  <h2>公式解不是第三招</h2>
-  <p class="lede">把配方法對一般的 <span class="mono">a、b、c</span> 做<b>一次</b>，以後誰都不必再配。公式就是那一次配方留下的<b>收據</b>。</p>
-  <p>而根號裡那塊 <span class="mono">b² − 4ac</span> 之所以重要，是因為最後一步要開方……<b>負數在實數裡開不了方，路就斷在那裡</b>。「沒有實數解」不是方程式壞了，是你的數不夠用。這件事之前遇過好幾次。</p>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　公式來自配方</div>
+  <h2>公式解從配方法來</h2>
+  <p class="lede">對一般的 <span class="mono">a、b、c</span> 配方<b>一次</b>，得到的結果就是公式解。公式就是那一次配方留下的<b>收據</b>。</p>
+  <p>公式裡有一步是開方，而<b>負數在實數裡不能開平方</b>，所以要看根號裡的 <span class="mono">b² − 4ac</span>。</p>
 </section>
 
 <!-- LAB 4 -->
@@ -997,7 +997,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">公式逐步機：你的數字和一般的 a、b、c 並排走</p>
-      <p class="lab-why">紙上推導只能寫一次，寫完就過去了。這裡<b>左右並排</b>：左邊是你自己的數字在配方，右邊是同一步的字母版本。一步一步按下去，你會看見兩邊做的<b>完全是同一件事</b>。</p>
+      <p class="lab-why"><b>左邊用數字配方，右邊是同一步的字母版本</b>。一步一步按，比較兩邊。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1013,7 +1013,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="steps8" id="g4steps"></div>
     <div class="msg" id="g4msg"></div>
   </div>
-  <div class="lab-foot">走到第 7 步之後換一組 a、b、c 再走一次。<b>右欄從頭到尾都沒變過</b>——那就是重點：你不是在學一個新方法，你只是把同一件事替所有人做完了。</div>
+  <div class="lab-foot">走到第 7 步之後換一組 a、b、c 再走一次。<b>右欄都沒有變</b>，所以這個結果對每一組 a、b、c 都能用。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -1022,7 +1022,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">和與積的地圖：哪些「和與積」根本不存在</p>
-      <p class="lab-why">紙上只能一組一組試。這裡把<b>所有的（和, 積）畫成一張地圖</b>，你會看見一條分界線，線的下面找得到那兩個數，線的上面永遠找不到。</p>
+      <p class="lab-why">把<b>所有的（和, 積）畫成一張地圖</b>。分界線的哪一邊找得到那兩個數？</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1038,7 +1038,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g5stat"></div>
     <div class="msg" id="g5msg"></div>
   </div>
-  <div class="lab-foot">那條分界線是 <span class="mono">p ＝ s² ÷ 4</span>，也就是 <span class="mono">s² − 4p ＝ 0</span>——<b>判別式</b>。所以判別式不只回答「解有幾個」，它還回答一個更根本的問題：<b>這一組和與積，存不存在。</b></div>
+  <div class="lab-foot">那條分界線是 <span class="mono">p ＝ s² ÷ 4</span>，也就是 <span class="mono">s² − 4p ＝ 0</span>，左邊就是<b>判別式</b>。所以判別式也能判斷<b>這一組和與積存不存在</b>。</div>
 </div>
 
 <!-- LAB 6 -->
@@ -1047,7 +1047,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">假根從哪來：平方那一步做了什麼</p>
-      <p class="lab-why">紙上你只能記住「要驗根」。這裡把平方前後的兩張圖疊在一起，<b>那個假的答案會當著你的面被製造出來</b>。</p>
+      <p class="lab-why">把平方前後的兩張圖疊在一起，看<b>假的答案在哪裡出現</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1061,13 +1061,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g6stat"></div>
     <div class="msg" id="g6msg"></div>
   </div>
-  <div class="lab-foot">平方把 <span class="mono">2</span> 和 <span class="mono">−2</span> 送到同一個地方，<b>走過去的時候把正負號的資訊弄丟了</b>；往回走時就分不出原來是哪一個。<span class="mono">√(a²) ＝ |a|</span> 是《把面積翻回邊長》整份的主題，在這裡變成一條實用規則：<b>只要平方過，就一定要驗根。</b></div>
+  <div class="lab-foot">平方把 <span class="mono">2</span> 和 <span class="mono">−2</span> 送到同一個地方，<b>平方後就分不出原來是哪一個</b>。這和《把面積翻回邊長》的 <span class="mono">√(a²) ＝ |a|</span> 是同一個道理。<b>兩邊平方過，就要驗根。</b></div>
 </div>
 
 <section id="end">
   <h2>回頭看那句話</h2>
-  <p class="lede">四次方程式被換元逼成二次、分式方程被乘開逼成二次、根號方程被平方逼成二次、剪紙盒被面積逼成二次……<b>沒有一次是在解一個新的方程式，每一次都是在搬運。</b></p>
-  <p>這一次你搬運的是式子的樣子。下一次，你會搬運一整個圖形，把拋物線移到原點上。</p>
+  <p class="lede">四次方程式用換元，分式方程式用同乘，根號方程式用平方，紙盒問題用面積列式，<b>全部化成二次方程式。</b></p>
+  <p>九年級會把同樣的想法用在圖形上，把拋物線的頂點移到原點。</p>
 </section>
 
 </div>
@@ -1310,13 +1310,13 @@ function statCard(k, n, locked) {
     const m = $("g3msg");
     if (b % 2 === 1) {
       m.className = "msg";
-      m.innerHTML = "<b>b 是奇數，補的那一塊邊長是 " + frac(b, 2) + "。</b>面積圖照樣成立：分數只是不好看，不是不能做。";
+      m.innerHTML = "<b>b 是奇數，補的那一塊邊長是 " + frac(b, 2) + "。</b>面積圖照樣成立：有分數也照樣能做。";
     } else if (D < 0) {
       m.className = "msg";
-      m.innerHTML = "右邊變成負的了：<b>一個平方不可能等於負數</b>，所以沒有實數解。路斷在開方那一步。";
+      m.innerHTML = "右邊變成負的了：<b>一個平方不可能等於負數</b>，所以沒有實數解。負數在實數裡不能開平方。";
     } else {
       m.className = "msg good";
-      m.innerHTML = "缺角補上 <b>" + frac(b * b, 4) + "</b>，左邊就收成一個完整的平方。<b>補上去的要還回去</b>——右邊也加了同樣多。";
+      m.innerHTML = "缺角補上 <b>" + frac(b * b, 4) + "</b>，左邊就收成一個完整的平方。<b>右邊也加同樣多。</b>";
     }
   }
   [bEl, cEl].forEach((e) => e.addEventListener("input", run));
@@ -1354,7 +1354,7 @@ function statCard(k, n, locked) {
         "x" + term(frac(b, 2 * a)) + " ＝ " + (D < 0 ? "± √(負數)　開不了方" : "± √" + D + " / " + (2 * a)),
         "x ＋ b/2a ＝ ± √(b² − 4ac) / 2a"],
       ["移項，整理成 x ＝ ……",
-        D < 0 ? "路斷在上一步，沒有實數解" : "x ＝ (" + neg(-b) + " ± √" + D + ") / " + (2 * a),
+        D < 0 ? "上一步遇到負數開平方，沒有實數解" : "x ＝ (" + neg(-b) + " ± √" + D + ") / " + (2 * a),
         "x ＝ ( −b ± √(b² − 4ac) ) / 2a"],
     ];
     let h = '<div class="st head on"><div class="no"></div><div class="num">你的數字</div><div class="gen">一般的 a、b、c</div></div>';
@@ -1371,12 +1371,12 @@ function statCard(k, n, locked) {
       m.innerHTML = "按「下一步」把兩欄一起往下走。走的時候問自己：<b>左邊這一步，我在配方法做過嗎？</b>";
     } else if (D < 0) {
       m.className = "msg";
-      m.innerHTML = "<b>b² − 4ac ＝ " + neg(D) + " < 0</b>，最後一步開不了方，路斷在這裡，沒有實數解。而右欄一個字都沒改過。";
+      m.innerHTML = "<b>b² − 4ac ＝ " + neg(D) + " < 0</b>，開方時遇到負數，沒有實數解。右欄還是一樣。";
     } else {
       const r = Math.sqrt(D);
       m.className = "msg good";
       m.innerHTML = "<b>x ＝ " + frac(-b - r, 2 * a) + " 或 " + frac(-b + r, 2 * a) + "</b>（b² − 4ac ＝ " + D + "）。" +
-        "右欄從頭到尾沒變過……<b>你剛剛替所有的 a、b、c 配了一次方。</b>";
+        "右欄都沒有變：<b>這就是對一般的 a、b、c 配方一次。</b>";
     }
   }
   $("g4next").addEventListener("click", () => { if (step < 7) step++; build(); });
@@ -1509,7 +1509,7 @@ function statCard(k, n, locked) {
       svg.appendChild(el("text", { x: X(-4.6), y: Y(8.6), fill: ORG, "font-size": 13, "font-family": "var(--math)" }, "y ＝ (x−1)²"));
       pts = [[4, 9, true], [-1, 4, false]];
       note1 = "平方之後多出一個交點：<b>x ＝ −1</b>。";
-      note2 = "平方把 x−1 ＝ −2 和 x−1 ＝ 2 送到同一個地方（都是 4），<b>正負號的資訊在那一步被丟掉了</b>。所以 x ＝ −1 是被製造出來的，不是原來就有的。";
+      note2 = "平方把 x−1 ＝ −2 和 x−1 ＝ 2 送到同一個地方（都是 4），<b>正負號的資訊在那一步被丟掉了</b>。所以 x ＝ −1 是平方之後才多出來的。";
     }
     pts.forEach(([x, y, real]) => {
       svg.appendChild(el("circle", { cx: X(x), cy: Y(y), r: 6.5, fill: real ? GRN : CRI, stroke: css("--card"), "stroke-width": 2 }));
@@ -1650,7 +1650,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8a-ch4-quadratic", "chap": "八上4", "title": "變回你會解的樣子", "topic": "一元二次方程式", "plain": "這座島上的每一招，都是把方程式搬回你本來就會解的樣子。", "stations": {"lab1": {"mode": "predict", "q": "(x − 1)(x − 4) ＝ 4。有人說「所以 x − 1 ＝ 4 或 x − 4 ＝ 4」，得到 x ＝ 5 或 x ＝ 8。這兩個答案對嗎？", "opts": ["兩個都對", "只有一個對", "兩個都不對"], "multi": false, "obs": "拉 k 看看：錯誤解法的答案代回去成立嗎？k 是多少的時候才可以直接讀？"}, "lab2": {"mode": "predict", "q": "在 12 小時的時鐘世界裡（mod 12），x² ≡ 1 有幾個解？", "obs": "模數換成質數時，解有幾個？什麼時候解的個數會爆開？"}, "lab3": {"mode": "predict", "q": "x² ＋ 6x 要補上多大的一塊，才會變成完整的正方形？", "obs": "b 是奇數的時候，補的那一塊變成什麼？"}, "lab4": {"mode": "predict", "q": "把配方法對一般的 a、b、c 做一次。你猜最後根號裡會出現哪一串字母？", "obs": "換一組 a、b、c 再走一次，右邊字母那一欄有沒有變？"}, "lab5": {"mode": "predict", "q": "有沒有兩個數，加起來是 5、乘起來是 7？", "opts": ["有", "沒有"], "multi": false, "obs": "地圖上那條分界線在哪裡？和與積滿足什麼關係，才會落在找得到的那一邊？"}, "lab6": {"mode": "predict", "q": "解 √(x ＋ 5) ＝ x − 1，兩邊平方之後得到兩個答案。兩個都對嗎？", "opts": ["兩個都對", "只有一個對", "兩個都不對"], "multi": false, "obs": "那個假的答案，是在哪一步被做出來的？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "x² − 6x ＋ 9 ＝ 0 有幾個不同的解？", "opts": ["沒有解", "1 個", "2 個", "無限多個"], "ans": 1, "why": ["x ＝ 3 代進去：9 − 18 ＋ 9 ＝ 0，有解。", "", "x² − 6x ＋ 9 ＝ (x − 3)²，兩個括號一模一樣，只會得到同一個數。", "二次方程式最多兩個解。"], "exp": "x² − 6x ＋ 9 ＝ (x − 3)² ＝ 0，只有 x ＝ 3 一個解（重根），判別式 36 − 36 ＝ 0。"}, {"q": "x² ＋ x ＋ 1 ＝ 0 有幾個實數解？", "opts": ["2 個", "1 個", "沒有實數解", "無限多個"], "ans": 2, "why": ["判別式 1 − 4 ＝ −3，比 0 小。", "判別式 1 − 4 ＝ −3，不是 0。", "", "二次方程式最多兩個解。"], "exp": "判別式 b² − 4ac ＝ 1 − 4 ＝ −3 ＜ 0，最後一步要對負數開根號，在實數裡走不下去，所以沒有實數解。"}, {"q": "x² ＋ 10x 要補上多少，才會變成完全平方？", "opts": ["5", "10", "25", "100"], "ans": 2, "why": ["5 是 10 的一半，還要再平方。", "補的是一個小正方形，邊長是 10 的一半。", "", "100 是 10²，邊長應該是 10 的一半。"], "exp": "把 10x 拆成兩條 5x，缺角是邊長 5 的正方形，補上 5² ＝ 25：x² ＋ 10x ＋ 25 ＝ (x ＋ 5)²。"}]};</script>
+<script>window.ISLAND={"slug": "g8a-ch4-quadratic", "chap": "八上4", "title": "變回你會解的樣子", "topic": "一元二次方程式", "plain": "這座島的方法，都是把方程式變回已經會解的樣子。", "stations": {"lab1": {"mode": "predict", "q": "(x − 1)(x − 4) ＝ 4。有人說「所以 x − 1 ＝ 4 或 x − 4 ＝ 4」，得到 x ＝ 5 或 x ＝ 8。這兩個答案對嗎？", "opts": ["兩個都對", "只有一個對", "兩個都不對"], "multi": false, "obs": "拉 k 看看：錯誤解法的答案代回去成立嗎？k 是多少的時候才可以直接讀？"}, "lab2": {"mode": "predict", "q": "在 12 小時的時鐘世界裡（mod 12），x² ≡ 1 有幾個解？", "obs": "模數換成質數時，解有幾個？什麼時候解會超過 2 個？"}, "lab3": {"mode": "predict", "q": "x² ＋ 6x 要補上多大的一塊，才會變成完整的正方形？", "obs": "b 是奇數的時候，補的那一塊變成什麼？"}, "lab4": {"mode": "predict", "q": "把配方法對一般的 a、b、c 做一次。你猜最後根號裡會出現哪一串字母？", "obs": "換一組 a、b、c 再走一次，右邊字母那一欄有沒有變？"}, "lab5": {"mode": "predict", "q": "有沒有兩個數，加起來是 5、乘起來是 7？", "opts": ["有", "沒有"], "multi": false, "obs": "地圖上那條分界線在哪裡？和與積滿足什麼關係，才會落在找得到的那一邊？"}, "lab6": {"mode": "predict", "q": "解 √(x ＋ 5) ＝ x − 1，兩邊平方之後得到兩個答案。兩個都對嗎？", "opts": ["兩個都對", "只有一個對", "兩個都不對"], "multi": false, "obs": "那個假的答案，是在哪一步被做出來的？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "x² − 6x ＋ 9 ＝ 0 有幾個不同的解？", "opts": ["沒有解", "1 個", "2 個", "無限多個"], "ans": 1, "why": ["x ＝ 3 代進去：9 − 18 ＋ 9 ＝ 0，有解。", "", "x² − 6x ＋ 9 ＝ (x − 3)²，兩個括號一模一樣，只會得到同一個數。", "二次方程式最多兩個解。"], "exp": "x² − 6x ＋ 9 ＝ (x − 3)² ＝ 0，只有 x ＝ 3 一個解（重根），判別式 36 − 36 ＝ 0。"}, {"q": "x² ＋ x ＋ 1 ＝ 0 有幾個實數解？", "opts": ["2 個", "1 個", "沒有實數解", "無限多個"], "ans": 2, "why": ["判別式 1 − 4 ＝ −3，比 0 小。", "判別式 1 − 4 ＝ −3，不是 0。", "", "二次方程式最多兩個解。"], "exp": "判別式 b² − 4ac ＝ 1 − 4 ＝ −3 ＜ 0，公式裡要對負數開平方，在實數裡做不到，所以沒有實數解。"}, {"q": "x² ＋ 10x 要補上多少，才會變成完全平方？", "opts": ["5", "10", "25", "100"], "ans": 2, "why": ["5 是 10 的一半，還要再平方。", "補的是一個小正方形，邊長是 10 的一半。", "", "100 是 10²，邊長應該是 10 的一半。"], "exp": "把 10x 拆成兩條 5x，缺角是邊長 5 的正方形，補上 5² ＝ 25：x² ＋ 10x ＋ 25 ＝ (x ＋ 5)²。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。
