@@ -1,0 +1,77 @@
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元四　·　互動探索站</div>
+<h1>六顆珠子有多重</h1>
+<p class="sub">二元一次聯立方程式　·　從一次換一顆、秤一次重量到兩條線索能剩幾種</p>
+<p class="thesis">知道有幾顆，也知道有多重，袋裡的裝法就確定了嗎？</p>
+</header>
+<nav><a href="#lab1">① 一次換一顆</a><a href="#lab2">② 秤上是 20 克</a><a href="#lab3">③ 還剩幾種</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　6 顆珠子</div>
+<h2>換一顆，秤上會動多少？</h2>
+<p class="lede">紅珠每顆 2 克，藍珠每顆 4 克。袋裡一直是 6 顆，袋子本身的重量不算。</p>
+</section>
+<div class="u3-key" aria-label="圖例"><span><i class="u3-bd r"></i>紅珠 2 克</span><span><i class="u3-bd b"></i>藍珠 4 克</span></div>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">一次換一顆，秤上怎麼變</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u4-side" id="t1"></div>
+<div class="u3-btns" style="margin-top:16px"><button class="primary" id="rb">拿走 1 紅，放進 1 藍</button><button id="br">拿走 1 藍，放進 1 紅</button></div>
+<p class="say" id="s1" aria-live="polite"></p>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f1" aria-live="polite"></div>
+<table><thead><tr><th>藍 y</th><th>紅 x</th><th>整袋（克）</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="u3-btns"><button id="clr">清空紀錄，從全紅開始</button></div>
+</aside></div><!--end--></div><div class="lab-foot">放進 4 克，同時拿走 2 克，所以每換一顆只多 2 克。袋裡有 <em>y</em> 顆藍珠時，<b>整袋 ＝ 12 ＋ 2<em>y</em></b>。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　封起來的袋子</div>
+<h2>看不到裡面，要怎麼找？</h2>
+<p class="lede">袋子封起來了，只知道兩件事：一共 6 顆，整袋 20 克。先在旁邊想像一袋，再慢慢換到一樣重。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">袋子封起來，秤上是 20 克</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<p style="margin:0">先想像袋裡全部都是：</p>
+<div id="dir4" class="u3-btns"><button data-d="0">紅珠</button><button data-d="1">藍珠</button></div>
+<div class="u4-side" id="t2"></div>
+<div class="u3-btns" style="margin-top:16px"><button class="primary" id="ch"></button><button id="un">退回一次</button></div>
+<div class="u3-ctl"><label>換一個整袋重量 <input type="number" id="w2" min="10" max="26" value="20"> 克</label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s2" aria-live="polite" style="margin-top:0"></p>
+<table class="u3-cmp"><tbody id="tb2"></tbody></table>
+<div class="u3-ask"><p class="u3-h">寫成式子</p>
+<div class="formula" id="f2"></div>
+<div class="u3-btns"><button id="sub">兩式相減</button></div>
+<p class="say" id="s2b" aria-live="polite" hidden></p></div>
+</aside></div><!--end--></div><div class="lab-foot">全部紅珠是 12 克，還差 8 克；每換一顆多 2 克，要換 4 次：2 紅 4 藍。<b>兩式相減留下的 2<em>y</em> ＝ 8，就是「每換一顆多 2 克，一共多 8 克」</b>。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　換一種珠子</div>
+<h2>兩條線索，一定剩一種嗎？</h2>
+<p class="lede">一樣是 6 顆，紅珠 2 克。這次藍珠的單重和整袋的重量都可以改。線上的每一個點，是一種裝法的重量。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">有兩條線索，就一定剩一種嗎</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u3-ctl" style="margin-top:0;padding-top:0;border-top:0"><span class="u3-step">藍珠每顆 <button id="bm" aria-label="藍珠單重減 1 克">−</button><b id="bv"></b><button id="bp" aria-label="藍珠單重加 1 克">＋</button> 克</span><span class="u3-step">整袋 <button id="wm" aria-label="整袋減 1 克">−</button><b id="wv"></b><button id="wp" aria-label="整袋加 1 克">＋</button> 克</span></div>
+<p class="u3-h" style="margin-top:14px">先猜有幾種裝法</p>
+<div id="way4" class="u3-btns"><button data-g="0">0 種</button><button data-g="1">1 種</button><button data-g="2">2 到 6 種</button><button data-g="7">7 種</button></div>
+<div class="u4-line" id="ln"></div>
+<label id="cutl" hidden><input type="checkbox" id="cut"> 珠子可以切開（不一定要整顆）</label>
+<div class="u3-btns" id="pre"><button data-p="2,12">甲袋：藍 2 克、12 克</button><button data-p="2,14">乙袋：藍 2 克、14 克</button><button data-p="4,19">丙袋：藍 4 克、19 克</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<div class="formula" id="f3"></div>
+<table><thead><tr><th>藍珠</th><th>整袋</th><th>猜</th><th>裝法</th></tr></thead><tbody id="tb3"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">兩種珠子不一樣重，每個點都分開，<b>一個重量最多對到一種裝法</b>。一樣重時 7 個點疊在一起：剛好是那個重量就 7 種都可以，不是的話，珠子切開也裝不出來。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元四</footer>
+</div>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六顆珠子有多重｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元四自己的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+/* 單元四：秤、直行圖、重量線 */
+.u4-bag{background:var(--card);border:2px solid var(--ink);border-radius:26px 26px 14px 14px;padding:18px 16px 12px;position:relative;margin-top:14px}
+.u4-bag::before{content:"";position:absolute;top:-13px;left:50%;width:46px;height:9px;margin-left:-25px;border:2px solid var(--ink);border-bottom:0;border-radius:8px 8px 0 0}
+.u4-bag .u3-beads{max-width:100px;min-height:52px;gap:8px;justify-content:center;margin:0 auto}.u4-bag .u3-bd{width:24px;height:24px}
+.u4-bag .u3-q{min-width:100px}
+.u4-g{width:max-content;margin:12px auto 0;padding:2px 16px;border:2px solid var(--ink-3);border-radius:4px;background:var(--card);font:20px/1.5 var(--math)}
+.u4-side{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u4-side svg,.u4-line svg{display:block;max-width:100%;height:auto}.u4-side svg{flex:1 1 220px;min-width:0;max-width:330px}
+svg .r{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.6}svg .b{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:1.6}svg .m{fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-dasharray:4 3}
+svg text{font-size:13px;fill:var(--ink-2);text-anchor:middle}svg .dot{fill:var(--card);stroke:var(--indigo);stroke-width:2.6}svg .dot.hit{fill:var(--indigo)}svg .ax{stroke:var(--edge);stroke-width:2}svg .cut{stroke:var(--indigo);stroke-width:7;opacity:.28;stroke-linecap:round}svg .ar{fill:var(--orange)}
+.u4-line{padding:14px 8px;background:var(--sand);border-radius:8px}
+#way4 button[aria-pressed=true],#dir4 button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+input[type=range]{width:min(260px,60vw);vertical-align:middle}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="index.html">← 回目錄</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元四　·　互動探索站</div>
+<h1>六顆珠子有多重</h1>
+<p class="sub">二元一次聯立方程式　·　從一次換一顆、秤一次重量到兩條線索能剩幾種</p>
+<p class="thesis">知道有幾顆，也知道有多重，袋裡的裝法就確定了嗎？</p>
+</header>
+<nav><a href="#lab1">① 一次換一顆</a><a href="#lab2">② 秤上是 20 克</a><a href="#lab3">③ 還剩幾種</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　6 顆珠子</div>
+<h2>換一顆，秤上會動多少？</h2>
+<p class="lede">紅珠每顆 2 克，藍珠每顆 4 克。袋裡一直是 6 顆，袋子本身的重量不算。</p>
+</section>
+<div class="u3-key" aria-label="圖例"><span><i class="u3-bd r"></i>紅珠 2 克</span><span><i class="u3-bd b"></i>藍珠 4 克</span></div>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">一次換一顆，秤上怎麼變</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u4-side" id="t1"></div>
+<div class="u3-btns" style="margin-top:16px"><button class="primary" id="rb">拿走 1 紅，放進 1 藍</button><button id="br">拿走 1 藍，放進 1 紅</button></div>
+<p class="say" id="s1" aria-live="polite"></p>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f1" aria-live="polite"></div>
+<table><thead><tr><th>藍 y</th><th>紅 x</th><th>整袋（克）</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="u3-btns"><button id="clr">清空紀錄，從全紅開始</button></div>
+</aside></div><!--end--></div><div class="lab-foot">放進 4 克，同時拿走 2 克，所以每換一顆只多 2 克。袋裡有 <em>y</em> 顆藍珠時，<b>整袋 ＝ 12 ＋ 2<em>y</em></b>。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　封起來的袋子</div>
+<h2>看不到裡面，要怎麼找？</h2>
+<p class="lede">袋子封起來了，只知道兩件事：一共 6 顆，整袋 20 克。先在旁邊想像一袋，再慢慢換到一樣重。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">袋子封起來，秤上是 20 克</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<p style="margin:0">先想像袋裡全部都是：</p>
+<div id="dir4" class="u3-btns"><button data-d="0">紅珠</button><button data-d="1">藍珠</button></div>
+<div class="u4-side" id="t2"></div>
+<div class="u3-btns" style="margin-top:16px"><button class="primary" id="ch"></button><button id="un">退回一次</button></div>
+<div class="u3-ctl"><label>換一個整袋重量 <input type="number" id="w2" min="10" max="26" value="20"> 克</label></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s2" aria-live="polite" style="margin-top:0"></p>
+<table class="u3-cmp"><tbody id="tb2"></tbody></table>
+<div class="u3-ask"><p class="u3-h">寫成式子</p>
+<div class="formula" id="f2"></div>
+<div class="u3-btns"><button id="sub">兩式相減</button></div>
+<p class="say" id="s2b" aria-live="polite" hidden></p></div>
+</aside></div><!--end--></div><div class="lab-foot">全部紅珠是 12 克，還差 8 克；每換一顆多 2 克，要換 4 次：2 紅 4 藍。<b>兩式相減留下的 2<em>y</em> ＝ 8，就是「每換一顆多 2 克，一共多 8 克」</b>。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　換一種珠子</div>
+<h2>兩條線索，一定剩一種嗎？</h2>
+<p class="lede">一樣是 6 顆，紅珠 2 克。這次藍珠的單重和整袋的重量都可以改。線上的每一個點，是一種裝法的重量。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">有兩條線索，就一定剩一種嗎</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手</p>
+<div class="u3-ctl" style="margin-top:0;padding-top:0;border-top:0"><span class="u3-step">藍珠每顆 <button id="bm" aria-label="藍珠單重減 1 克">−</button><b id="bv"></b><button id="bp" aria-label="藍珠單重加 1 克">＋</button> 克</span><span class="u3-step">整袋 <button id="wm" aria-label="整袋減 1 克">−</button><b id="wv"></b><button id="wp" aria-label="整袋加 1 克">＋</button> 克</span></div>
+<p class="u3-h" style="margin-top:14px">先猜有幾種裝法</p>
+<div id="way4" class="u3-btns"><button data-g="0">0 種</button><button data-g="1">1 種</button><button data-g="2">2 到 6 種</button><button data-g="7">7 種</button></div>
+<div class="u4-line" id="ln"></div>
+<label id="cutl" hidden><input type="checkbox" id="cut"> 珠子可以切開（不一定要整顆）</label>
+<div class="u3-btns" id="pre"><button data-p="2,12">甲袋：藍 2 克、12 克</button><button data-p="2,14">乙袋：藍 2 克、14 克</button><button data-p="4,19">丙袋：藍 4 克、19 克</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<div class="formula" id="f3"></div>
+<table><thead><tr><th>藍珠</th><th>整袋</th><th>猜</th><th>裝法</th></tr></thead><tbody id="tb3"></tbody></table>
+</aside></div><!--end--></div><div class="lab-foot">兩種珠子不一樣重，每個點都分開，<b>一個重量最多對到一種裝法</b>。一樣重時 7 個點疊在一起：剛好是那個重量就 7 種都可以，不是的話，珠子切開也裝不出來。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元四</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),N=6,A=2;
+const I=c=>'<i class="u3-bd '+c+'"></i>',V=s=>'<i>'+s+'</i>';
+const bag=(x,y,g)=>`<div><div class="u4-bag"><div class="u3-beads" aria-hidden="true">${I('r').repeat(x)}${I('b').repeat(y)}</div><span class="u3-nm">${x} 紅 ${y} 藍</span></div><div class="u4-g">${g} 克</div></div>`;
+/* 直行圖：每一直行是一顆珠子，高是重量；target 用虛線補上還差的部分 */
+function cols(y,b,miss=0,over=0){const u=38,k=22,H=b*k+30,W=N*u+4;let h='';
+  for(let i=0;i<N;i++){const X=2+i*u,Y=H-24;h+=`<rect class="r" x="${X}" y="${Y-A*k}" width="${u}" height="${A*k}"/><text x="${X+u/2}" y="${Y-A*k/2+5}">${A}</text>`;
+    if(i<y){const c=over&&i>=y-over;h+=`<rect class="b" x="${X}" y="${Y-b*k}" width="${u}" height="${(b-A)*k}"${c?' style="stroke-dasharray:4 3"':''}/><text x="${X+u/2}" y="${Y-(A+b)/2*k+5}">＋${b-A}</text>`}
+    else if(i<y+miss)h+=`<rect class="m" x="${X}" y="${Y-b*k}" width="${u}" height="${(b-A)*k}"/>`}
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="六顆珠子的重量直行圖，藍珠 ${y} 顆">${h}<text x="${W/2}" y="${H-6}">一直行是一顆，高是幾克</text></svg>`}
+/* ---------- 第 1 站 ---------- */
+let y1=0,rec=[0];
+function draw1(m){const g=12+2*y1;
+  $('t1').innerHTML=bag(N-y1,y1,g)+cols(y1,4);
+  $('f1').innerHTML=`${N-y1} × 2 ＋ ${y1} × 4 ＝ ${g}`;
+  $('rb').disabled=y1>=N;$('br').disabled=y1<1;
+  $('tb').innerHTML=[...rec].sort((a,b)=>a-b).map(y=>`<tr class="${y===y1?'best':''}"><td>${y}</td><td>${N-y}</td><td>${12+2*y}</td></tr>`).join('');
+  $('s1').textContent=rec.length===7?'七種裝法都記下來了。有沒有哪兩種一樣重？':m||'從 6 顆紅珠開始，一次換一顆。每一種裝法會自動記在表裡。'}
+const mv1=d=>()=>{const o=12+2*y1;y1+=d;if(!rec.includes(y1))rec.push(y1);draw1(`秤上從 ${o} 克變成 ${12+2*y1} 克。拿走的那一顆幾克？放進的那一顆幾克？`)};
+$('rb').onclick=mv1(1);$('br').onclick=mv1(-1);$('clr').onclick=()=>{y1=0;rec=[0];draw1()};draw1();
+/* ---------- 第 2 站 ---------- */
+let d2=0,k2=0,W2=20,subd=false;
+function draw2(){
+  document.querySelectorAll('#dir4 button').forEach((q,i)=>q.setAttribute('aria-pressed',i===d2));
+  const ok=W2!==null,y=d2?N-k2:k2,g=12+2*y;$('ch').textContent=d2?'把 1 顆藍珠換成紅珠':'把 1 顆紅珠換成藍珠';
+  $('ch').disabled=!ok||k2>=N;$('un').disabled=!ok||k2<1;$('sub').disabled=!ok||subd;
+  if(!ok){$('t2').innerHTML='';$('tb2').innerHTML='';$('f2').textContent='—';$('s2').textContent='整袋重量填 10～26 的整數。';$('s2b').hidden=true;return}
+  const df=W2-g;
+  $('t2').innerHTML=bag(N-y,y,g)+cols(y,4);
+  $('tb2').innerHTML=`<tr><td>想像的這一袋</td><td><b>${g} 克</b></td></tr><tr><td>封起來的那一袋</td><td><b>${W2} 克</b></td></tr><tr><td>${df===0?'一樣重':df>0?'還差':'多了'}</td><td><b>${Math.abs(df)} 克</b></td></tr>`;
+  const back=d2?df>0:df<0,far=d2?W2<12:W2>24;
+  $('s2').textContent=df===0?`一樣重，也是 6 顆。換了 ${k2} 次：${N-y} 紅 ${y} 藍，兩條線索都符合。`:(d2?W2>24:W2<12)&&k2===0?(d2?'全部都是藍珠也只有 24 克，再換回紅珠只會更輕。這個重量裝得出來嗎？':'全部都是紅珠就有 12 克了，再換成藍珠只會更重。這個重量裝得出來嗎？'):back?(Math.abs(df)%2?'剛才還不夠，換一次就過頭了。中間那個重量裝得出來嗎？':'換過頭了，退回去看看。'):k2>=N&&far?'六顆都換完了還是不夠。這個重量裝得出來嗎？':k2===0?`先不要急著按。相差 ${Math.abs(df)} 克，要換幾次才會剛好？`:`換了 ${k2} 次。每換一次，相差的重量少幾克？`;
+  const x=V('x'),yy=V('y');
+  $('f2').innerHTML=`${x} ＋ ${yy} ＝ 6<br>2${x} ＋ 4${yy} ＝ ${W2}<br>全部都是${d2?'藍':'紅'}珠：${d2?4:2}${x} ＋ ${d2?4:2}${yy} ＝ ${d2?24:12}`+(subd?`<br><b>${d2?`2${x} ＝ 24 − ${W2} ＝ ${24-W2}`:`2${yy} ＝ ${W2} − 12 ＝ ${W2-12}`}</b>`:'');
+  $('s2b').hidden=!subd;const r=d2?24-W2:W2-12;
+  $('s2b').textContent=r<0?'右邊是負的，顆數不會是負的，這個重量裝不出來。':`左邊的 2 是換一顆差幾克，右邊的 ${r} 是一共差幾克。${r%2?r+' ÷ 2 不是整數，整顆的珠子裝不出來。':r/2>N?`算出來是 ${r/2} 顆，比 6 顆還多。`:`和剛才換的次數比一比：${r} ÷ 2 是幾次？`}`}
+$('dir4').onclick=e=>{const q=e.target.closest('button');if(q){d2=+q.dataset.d;k2=0;subd=false;draw2()}};
+$('ch').onclick=()=>{k2++;draw2()};$('un').onclick=()=>{k2--;draw2()};$('sub').onclick=()=>{subd=true;draw2()};
+$('w2').oninput=()=>{const v=$('w2').valueAsNumber;W2=Number.isInteger(v)&&v>=10&&v<=26?v:null;k2=0;subd=false;draw2()};draw2();
+/* ---------- 第 3 站 ---------- */
+let b3=4,w3=16,g3=null,log=[];const WL=5,WH=38;
+const fit=()=>Array.from({length:N+1},(_,y)=>y).filter(y=>A*(N-y)+b3*y===w3);
+function draw3(){
+  $('bv').textContent=b3;$('wv').textContent=w3;$('bm').disabled=b3<=1;$('bp').disabled=b3>=6;$('wm').disabled=w3<=WL+1;$('wp').disabled=w3>=WH-1;
+  document.querySelectorAll('#way4 button').forEach(q=>q.setAttribute('aria-pressed',g3===+q.dataset.g));
+  const X=v=>14+(v-WL)*(500-28)/(WH-WL),ws=Array.from({length:N+1},(_,y)=>A*(N-y)+b3*y),f=fit(),open=g3!==null;let h=`<line class="ax" x1="${X(WL)}" y1="66" x2="${X(WH)}" y2="66"/>`;
+  for(let v=6;v<=36;v+=3)h+=`<line class="ax" x1="${X(v)}" y1="62" x2="${X(v)}" y2="70"/><text x="${X(v)}" y="90">${v}</text>`;
+  if(open){if($('cut').checked&&b3!==A)h+=`<line class="cut" x1="${X(ws[0])}" y1="66" x2="${X(ws[6])}" y2="66"/>`;
+    ws.forEach((v,y)=>h+=`<circle class="dot${v===w3?' hit':''}" cx="${X(v)}" cy="66" r="7"/>`+(b3===A?'':`<text x="${X(v)}" y="112" style="fill:var(--indigo)">${y}</text>`));
+    h+=b3===A?`<text x="${X(12)}" y="112" style="fill:var(--indigo)">7 種都在這裡</text>`:`<text x="${X((ws[0]+ws[6])/2)}" y="132" style="fill:var(--indigo)">點下面的數：藍珠幾顆</text>`}
+  h+=`<path class="ar" d="M${X(w3)} 54l-8 -14h5v-14h6v14h5z"/><text x="${X(w3)}" y="18">秤上 ${w3} 克</text>`;
+  $('ln').innerHTML=`<svg viewBox="0 0 500 ${open?140:98}" role="img" aria-label="重量線，箭頭在 ${w3} 克${open?'，裝法的重量是 '+[...new Set(ws)].join('、')+' 克':''}">${h}</svg>`;
+  $('cutl').hidden=!open;const c=f.length;
+  if(!open){$('s3').textContent='先猜有幾種，猜了才會點上七種裝法的重量。';$('f3').textContent=''}
+  else{const df=b3-A,r=w3-12,yv=df?r/df:null,inr=df&&yv>=0&&yv<=N;
+    const cutm=$('cut').checked?(c?'':b3===A?'切開也沒有用：不管怎麼切，合起來 6 顆就一定是 12 克。':inr?`切開的話，藍珠 ${Number.isInteger(yv*2)?yv:r+'/'+df+' '} 顆、紅珠 ${Number.isInteger(yv*2)?N-yv:(N*df-r)+'/'+df+' '} 顆就剛好。`:'切開也沒有用：箭頭在所有的點外面。'):'';
+    $('s3').textContent=(c===7?'7 種都是這個重量。':c===1?`剛好 1 種：${N-f[0]} 紅 ${f[0]} 藍。`:'0 種，箭頭沒有落在點上。')+cutm;
+    $('f3').innerHTML=df===0?'換一顆，整袋不變':`換一顆，整袋${df>0?'多':'少'} ${Math.abs(df)} 克<br>${df>0?`${w3} − 12`:`12 − ${w3}`} ＝ ${df>0?r:-r}`}
+  $('tb3').innerHTML=log.map(l=>`<tr><td>${l[0]} 克</td><td>${l[1]} 克</td><td>${l[2]}</td><td>${l[3]} 種</td></tr>`).join('')}
+const reset=()=>{g3=null;$('cut').checked=false;draw3()},st3=(db,dw)=>()=>{b3+=db;w3+=dw;reset()};
+$('bm').onclick=st3(-1,0);$('bp').onclick=st3(1,0);$('wm').onclick=st3(0,-1);$('wp').onclick=st3(0,1);
+$('way4').onclick=e=>{const q=e.target.closest('button');if(!q||g3!==null)return;g3=+q.dataset.g;log=log.filter(l=>l[0]!==b3||l[1]!==w3);log.unshift([b3,w3,q.textContent,fit().length]);log=log.slice(0,8);draw3()};
+$('pre').onclick=e=>{const q=e.target.closest('button');if(q){[b3,w3]=q.dataset.p.split(',').map(Number);reset()}};
+$('cut').onchange=draw3;draw3();
+</script><a class="bk-fab" href="index.html">← 目錄</a>
+</body>
+</html>
