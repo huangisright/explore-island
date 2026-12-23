@@ -707,51 +707,10 @@ function pending_(y, sem) {
   return out;
 }
 
-/** 每天早上由時間觸發器呼叫：今天剛好是期限前 N 天（設定「提醒天數」）就寄 */
-function dailyReminder() {
-  var cfg = cfg_(), now = new Date();
-  if (!cfg.remind) return;
-  var dl = deadlineDate_(cfg.deadline, now);
-  if (!dl) return;
-  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var days = Math.round((dl - today) / 86400000);
-  var list = cfg.remindDays.split(/[,，\s]+/).map(Number).filter(function (n) { return n >= 0; });
-  if (list.indexOf(days) < 0) return;
-  sendReminders_(cfg, days, null);
-}
-
-function sendReminders_(cfg, days, onlyTo) {
-  var p = pending_(cfg.year, cfg.semester), sent = [];
-  Object.keys(p).forEach(function (em) {
-    if (onlyTo && em !== onlyTo) return;
-    var x = p[em];
-    var body = x.name + ' 老師您好：\n\n' + '金城國中數理資優班 ' + cfg.year + ' 學年' + cfg.semester + '的課程評語' +
-      (cfg.deadline ? '，繳交期限是 ' + cfg.deadline + (days > 0 ? '（還有 ' + days + ' 天）' : days === 0 ? '（就是今天）' : '') : '') + '。\n' +
-      '您目前還有：\n・' + x.items.join('\n・') + '\n\n請到課程評語系統填寫：\n' + cfg.url + '\n\n' +
-      '舊生會自動帶出去年的評語當底稿，改一改就好；草稿會自動存檔，可以分好幾次寫完。\n已經寫完的話，記得按「✓ 完成」，系統才不會再提醒您。\n\n（這封信由課程評語系統自動寄出）';
-    var opt = { name: '金城國中數理資優班 課程評語系統' };
-    var subj = '【資優班課程評語】' + cfg.semester + '評語提醒' + (cfg.deadline ? '（期限 ' + cfg.deadline + '）' : '');
-    try { MailApp.sendEmail(em, subj, body, { name: opt.name, noReply: true }); }
-    catch (e) { MailApp.sendEmail(em, subj, body, opt); }   // 個人帳號不支援 noReply
-    sent.push(em);
-  });
-  return sent;
-}
-
-/** 在 Apps Script 編輯器執行一次：授權寄信，並建立「每天早上 8 點」的觸發器 */
-function enableReminders() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyReminder') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('dailyReminder').timeBased().everyDays(1).atHour(8).inTimezone('Asia/Taipei').create();
-  var me = Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail(me, '【資優班課程評語】自動提醒已啟用', '每天早上 8 點檢查一次，期限前「提醒天數」那幾天會寄信給還沒寫完的老師。\n要停掉：把試算表「設定」的「自動提醒」改成「關」。');
-  try { SpreadsheetApp.getUi().alert('自動提醒已啟用，剛寄了一封確認信給您。'); } catch (e) {}
-}
-
 /** 管理者在網頁上看「目前會提醒誰」（不寄信） */
 function remindPreview_(cfg) {
   var dl = deadlineDate_(cfg.deadline, new Date()), p = pending_(cfg.year, cfg.semester);
   var trig = false;
-  try { trig = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'dailyReminder'; }); } catch (e) {}
   return { enabled: cfg.remind, trigger: trig, days: cfg.remindDays, deadline: dl ? dl.toISOString() : '',
     list: Object.keys(p).map(function (em) { return { email: em, name: p[em].name, items: p[em].items }; }) };
 }
