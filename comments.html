@@ -295,6 +295,7 @@ async function start(mode) {
   $("whoName").textContent = S.myName + "（" + S.email + "）";
   S.tab = myCourses().length || S.role !== "admin" ? "mine" : "prog";
   draw();
+  if (!S.history) loadHistory();      // 先在背景抓歷年評語，點進課程時就不用再等
   poll = setInterval(refreshComments, 30000);
 }
 

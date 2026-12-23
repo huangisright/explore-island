@@ -81,8 +81,51 @@ function sheet_(key) {
   return sh;
 }
 
-/** 整張表讀成物件陣列（每列帶 _row = 試算表列號） */
+// ---------- 讀取快取：試算表每讀一張要 0.3～0.5 秒，讀取類的動作改從 CacheService 拿 ----------
+// 每次寫入（任何非讀取動作、或有人直接改試算表）就換一個 gen，舊快取自動作廢；
+// 快取裡記著讀取「開始時」的 gen，所以讀到一半有人寫入，也不會把舊資料當成新的存起來。
+var RC_ = null;      // 這次請求的快取狀態；null = 不用快取（寫入動作一律直接讀試算表）
+var RC_TTL = 600;
+function rcStart_() {
+  var c = CacheService.getScriptCache(), keys = ['gen'];
+  Object.keys(SHEETS).forEach(function (k) { keys.push('rows:' + k); });
+  var got = {};
+  try { got = c.getAll(keys) || {}; } catch (e) {}
+  var gen = got.gen;
+  if (!gen) { gen = Utilities.getUuid(); try { c.put('gen', gen, 21600); } catch (e) {} }
+  RC_ = { c: c, gen: gen, got: got, memo: {} };
+}
+function rcBump_() {
+  try { CacheService.getScriptCache().put('gen', Utilities.getUuid(), 21600); } catch (e) {}
+}
+/** 有人直接在試算表上修改：讓快取作廢（簡單觸發器，不需要另外授權） */
+function onEdit() { rcBump_(); }
+
+/** 整張表讀成物件陣列（每列帶 _row = 試算表列號）。讀取動作會用快取，呼叫端不要改回傳的物件。 */
 function rows_(key) {
+  if (RC_) {
+    if (RC_.memo[key]) return RC_.memo[key];
+    var hit = RC_.got['rows:' + key];
+    if (hit) {
+      try {
+        var h = JSON.parse(hit);
+        if (h.g === RC_.gen) {
+          var ks = []; for (var i = 0; i < h.n; i++) ks.push('rows:' + key + ':' + h.g + ':' + i);
+          var parts = RC_.c.getAll(ks), txt = '';
+          for (var i2 = 0; i2 < ks.length; i2++) { if (parts[ks[i2]] == null) { txt = null; break; } txt += parts[ks[i2]]; }
+          if (txt !== null) return (RC_.memo[key] = JSON.parse(txt));
+        }
+      } catch (e) {}
+    }
+    var fresh = rowsRaw_(key), js = JSON.stringify(fresh), put = {}, n = 0;
+    for (var p = 0; p < js.length; p += 30000) put['rows:' + key + ':' + RC_.gen + ':' + (n++)] = js.slice(p, p + 30000);   // 一格上限 100KB，中文一字 3 bytes
+    put['rows:' + key] = JSON.stringify({ g: RC_.gen, n: n });
+    if (n <= 20) { try { RC_.c.putAll(put, RC_TTL); } catch (e) {} }
+    return (RC_.memo[key] = fresh);
+  }
+  return rowsRaw_(key);
+}
+function rowsRaw_(key) {
   var def = SHEETS[key], sh = sheet_(key), last = sh.getLastRow();
   if (last < 2) return [];
   var vals = sh.getRange(2, 1, last - 1, def.headers.length).getValues(), out = [];
@@ -260,6 +303,9 @@ function doPost(e) {
   var out;
   try {
     var req = JSON.parse(e.postData.contents), me;
+    var READ = { load: 1, comments: 1, history: 1, notes: 1, remindPreview: 1 };
+    var isRead = READ[req.action] === 1;
+    if (isRead) rcStart_(); else RC_ = null;
     if (/^code:/.test(String(req.token || ''))) throw new Error('已改用學校 Google 帳號登入，請重新整理頁面');
     var email = verify_(req.token);
     me = who_(email);
@@ -268,6 +314,7 @@ function doPost(e) {
   } catch (err) {
     out = { error: String(err && err.message || err) };
   }
+  if (!isRead) rcBump_();     // 寫入（或寫入失敗）都讓快取作廢，下一次讀取會重新讀試算表
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
