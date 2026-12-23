@@ -214,5 +214,96 @@ service cloud.firestore {
         allow delete: if isTeacher();
       }
     }
+  
+    // ===== 資優班課程評語（comments.html）=====
+    //   和一線數光的名單（roster、staff）完全分開：只有 cm_teachers 裡的帳號（和主管理者）讀得到。
+    //   cm_teachers/{email}  老師 { name, bare(去掉「老師」的姓名), role:'老師'|'管理者', joinCode, at }
+    //                        自己登記：要帶對的首次登入碼，角色只能是「老師」；之後只有管理者能改
+    //   cm_names/{bare}      姓名登記 { email }：同一個姓名只能接一個帳號，別人不能冒名接手課程
+    //   cm_secret/join       首次登入碼 { code }：只有管理者讀寫
+    //   cm_pub/{d}           join { open }：有沒有開放登記（登入就能讀）
+    //   cm_cfg/main、cm_phrases/main、cm_roster/{學年}（學生名冊）、cm_history/{學年}（歷年評語）：老師讀、管理者寫
+    //   cm_courses/{cid}     一門課 { year, name, semester, grade, teachers:[email 或姓名], order, enroll:{sid:{status, adv}}, comments:{sid:{…}} }
+    //                        授課老師可以改名、勾學生、寫評語；任何老師可以把「自己」加進或移出 teachers
+    //   cm_notes/{id}        晤談紀錄 { owner, … }：只有寫的人自己讀得到、改得到（管理者也不行）
+    //   cm_trash/{id}        刪掉的課程備份：管理者
+    function cmEmail() { return request.auth.token.email.lower(); }
+    function cmOwner() { return verified() && cmEmail() == 'kb5936@cnc.km.edu.tw'; }
+    function cmTPath() { return /databases/$(db)/documents/cm_teachers/$(cmEmail()); }
+    function cmMember() { return cmOwner() || (verified() && exists(cmTPath())); }
+    function cmAdmin() { return cmOwner() || (verified() && exists(cmTPath()) && get(cmTPath()).data.role == '管理者'); }
+    function cmKeys() { return exists(cmTPath())
+      ? [cmEmail(), get(cmTPath()).data.bare.lower(), (get(cmTPath()).data.bare + '老師').lower()]
+      : [cmEmail()]; }
+    function cmChanged() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function cmMineOnly(a, b) { return b.toSet().difference(a.toSet()).hasOnly(cmKeys()) && a.toSet().difference(b.toSet()).hasOnly(cmKeys()); }
+    function cmCourseOk(d) {
+      return d.keys().hasOnly(['year', 'name', 'semester', 'grade', 'teachers', 'order', 'enroll', 'comments'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.teachers is list && d.teachers.size() <= 20
+        && d.enroll is map && d.comments is map;
+    }
+    function cmNameOk(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 12 && !d.name.matches('.*\\s.*')
+        && d.bare is string && d.bare.size() > 0 && !d.bare.matches('.*老師')
+        && (d.name == d.bare || d.name == d.bare + '老師');
+    }
+    function cmJoin() { return /databases/$(db)/documents/cm_secret/join; }
+
+    match /cm_teachers/{email} {
+      allow read: if cmMember() || (verified() && email == cmEmail());
+      allow write: if cmAdmin();
+      allow create: if verified() && email == cmEmail()
+        && request.resource.data.keys().hasOnly(['name', 'bare', 'role', 'joinCode', 'at'])
+        && request.resource.data.role == '老師' && cmNameOk(request.resource.data)
+        && exists(cmJoin()) && get(cmJoin()).data.code.size() >= 6
+        && request.resource.data.joinCode == get(cmJoin()).data.code
+        && getAfter(/databases/$(db)/documents/cm_names/$(request.resource.data.bare)).data.email == email;
+    }
+    match /cm_names/{bare} {
+      allow read: if cmMember();
+      allow write: if cmAdmin();
+      allow create: if verified() && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == cmEmail()
+        && getAfter(cmTPath()).data.bare == bare;
+    }
+    match /cm_secret/{d} { allow read, write: if cmAdmin(); }
+    match /cm_pub/{d} { allow read: if verified(); allow write: if cmAdmin(); }
+    match /cm_cfg/{d} { allow read: if cmMember(); allow write: if cmAdmin(); }
+    match /cm_phrases/{d} { allow read: if cmMember(); allow write: if cmAdmin(); }
+    match /cm_roster/{y} { allow read: if cmMember(); allow write: if cmAdmin(); }
+    match /cm_history/{y} { allow read: if cmMember(); allow write: if cmAdmin(); }
+    match /cm_trash/{d} { allow read, write: if cmAdmin(); }
+
+    match /cm_courses/{cid} {
+      allow read: if cmMember();
+      allow create, update: if cmAdmin() && cmCourseOk(request.resource.data);
+      allow delete: if cmAdmin();
+      // 認領／取消：只動 teachers，而且只加減自己
+      allow update: if cmMember() && cmChanged().hasOnly(['teachers'])
+        && request.resource.data.teachers is list && request.resource.data.teachers.size() <= 20
+        && cmMineOnly(resource.data.teachers, request.resource.data.teachers);
+      // 授課老師：改名、勾學生、寫評語
+      allow update: if cmMember() && resource.data.teachers.hasAny(cmKeys())
+        && cmChanged().hasOnly(['name', 'enroll', 'comments']) && cmCourseOk(request.resource.data);
+      // 資優班導師登記年段：建立「綜合評述」，老師只有自己，還沒有評語
+      allow create: if cmMember() && cmCourseOk(request.resource.data)
+        && request.resource.data.name.matches('綜合評述.*')
+        && request.resource.data.teachers.toSet().hasOnly(cmKeys())
+        && request.resource.data.comments.size() == 0;
+    }
+
+    match /cm_notes/{id} {
+      allow read, delete: if verified() && (resource == null || resource.data.owner == cmEmail());
+      allow create: if cmMember() && cmNoteOk(request.resource.data) && request.resource.data.owner == cmEmail();
+      allow update: if cmMember() && resource.data.owner == cmEmail() && cmNoteOk(request.resource.data) && request.resource.data.owner == cmEmail();
+      // 從試算表搬家時，管理者替每位老師建立（只能建立，讀不到）
+      allow create: if cmAdmin() && cmNoteOk(request.resource.data);
+    }
+    function cmNoteOk(d) {
+      return d.keys().hasOnly(['owner', 'byName', 'year', 'sid', 'grade', 'name', 'date', 'topic', 'text', 'next', 'created', 'updated'])
+        && d.owner is string && d.text is string && d.text.size() <= 5000 && d.next is string && d.next.size() <= 1000
+        && d.topic is string && d.topic.size() <= 20;
+    }
   }
 }

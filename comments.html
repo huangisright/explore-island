@@ -113,20 +113,15 @@ kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;
 </div>
 <div class="toast" id="toast"></div>
 <script src="firebase-config.js"></script>
-<script>
-/* 部署好 Apps Script（_原始碼/comments-api.gs）後，把網址貼在這裡 */
-window.CM_API = "https://script.google.com/macros/s/AKfycbwV2OThSfQfjHg7idjDHzdBouAOZOvVvtbH23Edp94lrGSJc_hpjG1vXdf1MkCvV9KY/exec";
-</script>
 <script type="module">
-import { auth, login, logout, emailOf } from "./island-cloud.js";
+import { auth, login, logout as fbLogout, emailOf } from "./island-cloud.js";
+import { fsApi, onData, reset as resetData } from "./comments-fs.js";
+const logout = () => { resetData(); return fbLogout(); };
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-/* 後端：Google Apps Script 網頁應用程式的網址（部署方式見 _原始碼/comments-api.gs 開頭）。資料都存在那份試算表裡。 */
-const CM_API = window.CM_API || "";
-
-/* ===== 資料：都在 Apps Script 後端的那份試算表（設定、老師帳號、課程、學生、修課、評語、片語庫、歷年評語）=====
-   登入用同一個 Firebase 專案（giftedmath-island）的學校 Google 帳號；每個請求帶 ID token，後端驗證後才讀寫。
-   老師名單在試算表的「老師帳號」工作表；課程的授課老師欄有自己的 email 才能寫那門課。 */
+/* ===== 資料：存在 Firebase（giftedmath-island 的 Firestore，cm_ 開頭的集合），由 comments-fs.js 讀寫 =====
+   登入用學校 Google 帳號；誰能讀寫什麼由 firestore.rules 的「資優班課程評語」區段決定
+   （和一線數光的名單分開；晤談紀錄只有本人讀得到）。 */
 
 const DEF = {
   year: "115", semester: "上學期", deadline: "", minLen: 40, maxLen: 150,
@@ -201,19 +196,12 @@ function errBox(m) { app.insertAdjacentHTML("afterbegin", '<div class="banner">'
 
 /* ---------- 和後端溝通 ---------- */
 async function api(action, data = {}) {
-  if (!CM_API) throw new Error("還沒設定後端網址（CM_API）");
-  const u = auth.currentUser; if (!u) throw new Error("請先登入");
-  const token = await u.getIdToken();
-  const body = JSON.stringify({ action, token, ...data });
-  let r, j;
-  for (let i = 0; ; i++) {             // 網路一時不穩（Failed to fetch）自動再試兩次；後端的動作重送也不會重複
-    try { r = await fetch(CM_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); if (r.ok) j = JSON.parse(await r.text()); break; }   // Google 偶爾回傳不是 JSON 的內容，也當成連線不穩重試
-    catch (e) { if (i >= 2) throw new Error("連不上評語系統的後端（網路不穩或被學校網路擋住），請稍後再試一次；一直不行請換個網路或瀏覽器"); await new Promise(res => setTimeout(res, 1500 * (i + 1))); }
+  try { return await fsApi(action, data); }
+  catch (e) {
+    if (e.code === "not_registered") throw e;
+    if (e.code === "unavailable" || /offline|network/i.test(e.message || "")) throw new Error("連不上資料庫（網路不穩或被學校網路擋住），請稍後再試一次");
+    throw new Error(e.message || String(e));
   }
-  if (!r.ok) throw new Error("連線失敗（" + r.status + "）");
-  if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; e.join = j.join; throw e; }
-  if (j.error) throw new Error(j.error);
-  return j;
 }
 
 /* ---------- 使用說明（給老師） ---------- */
@@ -297,6 +285,7 @@ async function start(mode) {
   draw();
   if (!S.history) loadHistory();      // 先在背景抓歷年評語，點進課程時就不用再等
   poll = setInterval(refreshComments, 30000);
+  if (!S.offData) S.offData = onData(() => { clearTimeout(S.dataT); S.dataT = setTimeout(refreshComments, 300); });   // 別的老師存檔，馬上更新
 }
 
 onAuthStateChanged(auth, u => {
@@ -1036,7 +1025,7 @@ function setupCourses() {
   sp.querySelectorAll("button[data-cd]").forEach(b => b.onclick = async () => {
     const c = list[+b.dataset.cd];
     const n = Object.values(S.comments).filter(m => m.cid === c.id && m.text).length;
-    if (!confirm("刪除「" + c.name + "（" + c.semester + "）」？" + (n ? "\n這門課已經有 " + n + " 則評語，評語會保留在試算表，但不會再顯示。" : ""))) return;
+    if (!confirm("刪除「" + c.name + "（" + c.semester + "）」？" + (n ? "\n這門課已經有 " + n + " 則評語，評語會另外備份，但不會再顯示。" : ""))) return;
     try {
       await api("deleteCourse", { cid: c.id }); await loadAll2(); drawSetup();
     } catch (e) { errBox("刪除失敗：" + e.message); }
@@ -1049,7 +1038,7 @@ function setupTeachers() {
   let h = '<div class="card"><b>首次登入碼（全體老師共用）</b><p class="muted">老師第一次用自己的學校 Google 帳號登入時，輸入這組碼和姓名，就會自動登記成老師；之後直接用 Google 登入，不用再輸入。這組碼只能用來登記，不能拿來看資料。登記的人都會出現在下面的名單，不認識的可以刪除；碼外流了就換一組，已登記的老師不受影響。</p>' +
     '<div class="row"><input id="jcIn" autocomplete="off" spellcheck="false" style="width:170px;letter-spacing:.12em;text-transform:uppercase" value="' + esc(fmtCode(S.joinCode)) + '" placeholder="（未開放）">' +
     '<button id="jcNew">產生一組</button><button class="p" id="jcSave">儲存</button><button id="jcOff">停用</button><button id="jcCopy">複製給老師的通知</button><span class="muted" id="jcMsg">' + (S.joinCode ? "目前開放登記" : "目前沒有開放自行登記") + '</span></div></div>';
-  h += '<div class="card"><b>新增老師</b><p class="muted">一般不用手動加，老師用首次登入碼就會自己登記。要預先設定時，從試算表複製貼上：<b>姓名、Email、角色</b>。Email 可以空白，老師第一次登入時填一樣的姓名就會接上這一列；角色寫「管理者」才有設定權限，其他都當老師。同一位再貼一次就是更新。</p>' +
+  h += '<div class="card"><b>新增老師</b><p class="muted">一般不用手動加，老師用首次登入碼就會自己登記。要預先設定時，從試算表複製貼上：<b>姓名、Email、角色</b>（Email 要填學校 Google 帳號）；角色寫「管理者」才有設定權限，其他都當老師。同一位再貼一次就是更新。同一個姓名只能對到一個帳號，避免有人冒名。</p>' +
     '<textarea class="code" id="tIn" placeholder="林老師\tlin@cnc.km.edu.tw\t老師\n陳老師\t\t老師"></textarea><div class="row" style="margin-top:8px"><button class="p" id="tAdd">加入</button><span class="muted" id="tMsg"></span></div></div>';
   h += '<div class="card scroll"><b>老師（' + list.length + "）</b>" +
     "<table><thead><tr><th>姓名</th><th>Email</th><th>角色</th><th></th></tr></thead><tbody>" +
@@ -1262,7 +1251,7 @@ function setupStudents() {
   });
   sp.querySelectorAll("button[data-sd]").forEach(b => b.onclick = async () => {
     const s = S.students[+b.dataset.sd];
-    if (!confirm("刪除學生「" + s.name + "」？已寫的評語會保留在試算表，但不會再顯示。")) return;
+    if (!confirm("刪除學生「" + s.name + "」？已寫的評語會另外備份，但不會再顯示。")) return;
     try { await api("deleteStudent", { sid: s.id }); await loadAll2(); drawSetup(); } catch (e) { errBox("失敗：" + e.message); }
   });
 }
