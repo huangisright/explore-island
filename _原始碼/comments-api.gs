@@ -17,6 +17,7 @@
  * 只有「老師帳號」工作表裡的人（或試算表擁有者）能讀寫；只有該課程的授課老師能寫那門課的評語。
  * 課程的授課老師欄可以寫 Email 或姓名（和「老師帳號」的姓名一樣）。
  * 學生資料只在這份試算表裡，不在公開的程式碼中。
+ * 「晤談紀錄」只回傳給寫的人自己，管理者在網頁上也讀不到別人的；但能打開這份試算表的人看得到全部，請不要把試算表分享出去。
  */
 
 var FIREBASE_API_KEY = 'AIzaSyADSoa44HY5q0mM42Ezuomw5FmnFRA5JRM';   // giftedmath-island（本來就公開在網頁上，不是密碼）
@@ -30,7 +31,8 @@ var SHEETS = {
   enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態', '指導老師'] },
   comments: { name: '評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語', '狀態', '最後編輯者', 'Email', '更新時間'] },
   phrases: { name: '片語庫', headers: ['面向', '程度', '片語'] },
-  history: { name: '歷年評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語'] }
+  history: { name: '歷年評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語'] },
+  notes: { name: '晤談紀錄', headers: ['編號', '學年', '班別', '姓名', '日期', '主題', '談話內容', '後續', '記錄者', '記錄者帳號', '建立時間', '更新時間'] }
 };
 
 var DEFAULT_SETTINGS = [
@@ -283,6 +285,7 @@ function handle_(req, me) {
   if (a === 'renameCourse') return rename_(req, me, y);
   if (a === 'remindPreview') { if (me.role !== 'admin') throw new Error('只有管理者可以看'); return remindPreview_(cfg); }
   if (a === 'setEnroll') return setEnroll_(req, me, y);
+  if (a === 'notes' || a === 'saveNote' || a === 'deleteNote') return notes_(req, me, y);
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -445,6 +448,44 @@ function save_(req, me, y) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** 晤談紀錄：只有寫的人自己能讀、改、刪（管理者也不例外）。編號由前端產生，網路重送不會多出一筆。 */
+function notes_(req, me, y) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var all = rows_('notes'), mine = function (r) { return r['記錄者帳號'] === me.id; };
+    if (req.action === 'notes') return { notes: all.filter(mine).map(note_) };
+
+    var id = str_(req.id);
+    if (!/^[\w-]{8,64}$/.test(id)) throw new Error('紀錄編號不正確');
+    var ex = all.filter(function (r) { return r['編號'] === id; })[0];
+    if (ex && !mine(ex)) throw new Error('這不是您寫的紀錄');
+    if (req.action === 'deleteNote') {
+      if (ex) deleteRows_('notes', [ex._row]);
+      return { ok: true };
+    }
+    var date = str_(req.date), text = str_(req.text).replace(/\r\n/g, '\n'), next = str_(req.next).replace(/\r\n/g, '\n');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('請選談話日期');
+    if (!text) throw new Error('請寫談話內容');
+    if (text.length > 5000 || next.length > 1000) throw new Error('內容太長了（談話內容上限 5000 字，後續上限 1000 字）');
+    var st = students_(y).filter(function (x) { return x.id === req.sid; })[0];
+    // 修改舊紀錄時可以不換學生，這樣學生畢業或離開名冊後仍然改得了
+    var who = st ? [y, st.grade, st.name] : ex && !req.sid ? [ex['學年'], ex['班別'], ex['姓名']] : null;
+    if (!who) throw new Error('找不到學生');
+    var now = new Date().toISOString();
+    var vals = [id].concat(who, [date, str_(req.topic).slice(0, 20), text, next, me.name, me.id, ex ? ex['建立時間'] : now, now]);
+    if (ex) writeRow_('notes', ex._row, vals); else append_('notes', [vals]);
+    var o = {};
+    SHEETS.notes.headers.forEach(function (h, i) { o[h] = vals[i]; });
+    return { ok: true, note: note_(o) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+function note_(r) {
+  return { id: r['編號'], year: r['學年'], grade: r['班別'], name: r['姓名'], date: r['日期'], topic: r['主題'], text: r['談話內容'], next: r['後續'], created: r['建立時間'], updated: r['更新時間'] };
 }
 
 /** 老師自己認領（或取消）一門課。同一門課可以有好幾位老師。 */
