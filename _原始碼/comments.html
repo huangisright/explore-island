@@ -219,7 +219,7 @@ async function api(action, data = {}) {
 
 /* ---------- 使用說明（給老師） ---------- */
 const HELP = [
-  ["登入", "打開課程評語網頁，用學校 Google 帳號（縣網 @cnc.km.edu.tw）登入；或輸入召集人私訊給您的 8 碼登入代碼。代碼等於密碼，請不要外流；這台電腦會記住，按「登出」就會清掉。"],
+  ["登入", "打開課程評語網頁，用學校 Google 帳號（縣網 @cnc.km.edu.tw）登入；或輸入系統管理者私訊給您的 8 碼登入代碼。代碼等於密碼，請不要外流；這台電腦會記住，按「登出」就會清掉。"],
   ["1. 認領您的課程", "第一次進來，在「我的課程」下方打開「＋ 新增我有上的課程」，在您的年段區塊勾選這學期有上的課。和其他老師合開的課，兩位都勾。擔任資優班導師的，在自己帶的年段勾「我是○年級資優班導師」（七、八、九年級、語資都可以）。"],
   ["2. 勾選您帶的學生", "點進課程，按「勾選我帶的學生」，從名冊勾選。去年資料推算的已經先勾好，改成實際名單後按「儲存名單」。合開課每位老師只勾自己帶的；兩位都帶的學生，兩位都勾。取消勾選不會刪掉已寫的評語。"],
   ["3. 寫評語", "左邊點學生，右邊寫。打字就會自動存檔，可以分好幾次寫完。寫好按「✓ 完成，下一位」（Ctrl+Enter）。圓點：空心＝未寫、半滿＝草稿、實心＝完成。"],
@@ -227,8 +227,8 @@ const HELP = [
   ["寫不出來的時候", "「快速組句」：每個面向點 優／良／加油，按「產生草稿」，再改成您的話。「片語庫」：點一下插入到游標位置。「參考」：看這位學生其他課程和歷年的評語。"],
   ["合開課程", "預設只列出您帶的學生，可以切到「全部」看整門課。共同帶的學生只有一則評語，兩位一起修改；如果同時在改，會提醒您選要用哪一版。"],
   ["綜合評述（資優班導師，選填）", "綜合評述不是一門課，是導師對學生本學期的整體評語，選填，不寫不影響進度，列印時沒寫就不會出現。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
-  ["晤談紀錄（選用）", "偶爾和學生談話後，可以在「晤談紀錄」記下日期、主題、內容和後續。別的老師和召集人在這個網頁上都看不到您寫的，也不會出現在評語或匯出檔；但資料存在召集人的試算表裡，能打開試算表的人看得到，特別敏感的事請循學校輔導管道處理。"],
-  ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找召集人。"]
+  ["晤談紀錄（選用）", "偶爾和學生談話後，可以在「晤談紀錄」記下日期、主題、內容和後續。別的老師和系統管理者在這個網頁上都看不到您寫的，也不會出現在評語或匯出檔；但資料存在系統管理者的試算表裡，能打開試算表的人看得到，特別敏感的事請循學校輔導管道處理。"],
+  ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找負責這個系統的老師（系統管理者）。"]
 ];
 function helpText() { return "【金城國中數理資優班 課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
 function toggleHelp(force) {
@@ -243,7 +243,7 @@ function toggleHelp(force) {
 }
 $("helpBtn").onclick = () => toggleHelp();
 
-/* ---------- 登入：學校 Google 帳號，或召集人發的個人代碼（記在這台電腦，登出就清掉） ---------- */
+/* ---------- 登入：學校 Google 帳號，或系統管理者發的個人代碼（記在這台電腦，登出就清掉） ---------- */
 let poll = null;
 const CODE_KEY = "cm-code";
 function savedCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } }
@@ -255,7 +255,7 @@ function showLogin(msg) {
   $("who").innerHTML = "";
   app.innerHTML = '<div class="gate"><p><b>金城國中數理資優班</b> 特殊需求課程評語</p><p>請登入，填寫學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
     '<p><button class="p" id="li">用學校 Google 帳號登入</button></p>' +
-    '<p class="muted" style="margin:22px 0 8px">或輸入召集人給您的登入代碼</p>' +
+    '<p class="muted" style="margin:22px 0 8px">或輸入系統管理者給您的登入代碼</p>' +
     '<form id="codeF" class="row" style="justify-content:center"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7QM-2XPA" style="width:170px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button class="g">登入</button></form></div>';
   $("li").onclick = () => login().catch(e => errBox("登入失敗：" + e.message));
   $("codeF").onsubmit = ev => {
@@ -279,7 +279,7 @@ async function start(mode) {
   try { await loadAll(); }
   catch (e) {
     if (e.code === "bad_code") { setSavedCode(""); showLogin("代碼不正確，請再確認一次（大小寫不拘）。"); return; }
-    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴資優班召集人，加到評語試算表的「老師帳號」後重新整理即可；或請召集人給您登入代碼。</p><button id="back">改用代碼登入</button></div>'; $("back").onclick = () => logout(); return; }
+    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴系統管理者，加到評語試算表的「老師帳號」後重新整理即可；或請系統管理者給您登入代碼。</p><button id="back">改用代碼登入</button></div>'; $("back").onclick = () => logout(); return; }
     if (S.mode === "code" && /太多次/.test(e.message)) { showLogin(e.message); return; }
     app.innerHTML = ""; errBox("讀取失敗：" + e.message); return;
   }
@@ -486,7 +486,7 @@ async function drawNotes() {
   if (!S.note) S.note = newNote();
   const n = S.note;
   const grades = [...new Set(S.students.map(s => s.grade))];
-  p.innerHTML = '<div class="card"><div class="row"><h2>' + (n.old ? "修改紀錄" : "新增晤談紀錄") + '</h2><span class="muted">別的老師和召集人在這裡都看不到您寫的紀錄。</span></div>' +
+  p.innerHTML = '<div class="card"><div class="row"><h2>' + (n.old ? "修改紀錄" : "新增晤談紀錄") + '</h2><span class="muted">別的老師和系統管理者在這裡都看不到您寫的紀錄。</span></div>' +
     '<div class="row"><select id="nS" aria-label="學生"><option value="">' + (n.old ? esc(n.old.name + "（" + n.old.grade + "）") : "選擇學生") + "</option>" +
     grades.map(g => '<optgroup label="' + esc(g) + '">' + S.students.filter(s => s.grade === g).map(s => '<option value="' + esc(s.id) + '"' + (s.id === n.sid ? " selected" : "") + ">" + esc(s.name) + "</option>").join("") + "</optgroup>").join("") + "</select>" +
     '<input type="date" id="nD" aria-label="談話日期" value="' + esc(n.date) + '" style="padding:5px 10px;border:1px solid var(--edge);border-radius:5px;background:var(--card)">' +
@@ -643,7 +643,7 @@ function drawEditor() {
   drawList();
   drawMain();
 }
-/* 授課老師勾選修課學生（名單來自召集人建好的學生名冊） */
+/* 授課老師勾選修課學生（名單來自系統管理者建好的學生名冊） */
 async function drawPicker() {
   await flush();
   const c = S.course;
@@ -652,7 +652,7 @@ async function drawPicker() {
   const others = s => s.enroll && s.enroll[c.id] ? advOf(s, c).filter(k => !(S.keys || []).includes(k)).map(nameOfEmail) : [];
   let h = '<div class="row"><button id="back">← 回課程列表</button><h2>' + esc(cName(c)) + '</h2><span class="muted">' + esc(c.semester) + (c.grade ? "・" + esc(c.grade) : "") + "</span></div>" +
     '<div class="card"><b>勾選您帶的學生</b><p class="muted">去年資料推算的已經先勾好，請改成實際名單。' + (coTaught(c) ? "這門課是合開的：每位老師勾自己帶的學生，兩位都帶的學生兩位都勾；名字旁邊會顯示其他老師帶的。" : "") +
-    "取消勾選＝您不帶這位學生，沒有任何老師帶就會從這門課移除，已寫的評語不會刪掉。名冊裡沒有的學生，請告訴召集人。</p>";
+    "取消勾選＝您不帶這位學生，沒有任何老師帶就會從這門課移除，已寫的評語不會刪掉。名冊裡沒有的學生，請告訴系統管理者。</p>";
   grades.forEach(g => {
     const ss = S.students.filter(s => s.grade === g);
     h += '<div style="margin:12px 0 4px"><b>' + esc(g) + '</b> <button class="link sm" data-all="' + esc(g) + '">全選</button><button class="link sm" data-none="' + esc(g) + '">全不選</button></div><div class="chips">' +
@@ -1293,7 +1293,7 @@ function setupHistory() {
   };
 }
 
-/* 自動提醒：系統在期限前幾天自己寄 email 給還沒寫完的老師，不用召集人催 */
+/* 自動提醒：系統在期限前幾天自己寄 email 給還沒寫完的老師，不用有人催 */
 async function setupRemind() {
   const sp = $("sp"), c = S.cfg;
   sp.innerHTML = '<p class="muted">讀取中…</p>';

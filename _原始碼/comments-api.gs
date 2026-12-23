@@ -694,7 +694,7 @@ function setup() {
   var have = rows_('settings').map(function (r) { return r['項目']; });
   append_('settings', DEFAULT_SETTINGS.filter(function (r) { return have.indexOf(r[0]) < 0; }));
   var owner = Session.getEffectiveUser().getEmail();
-  if (!rows_('teachers').length && owner) append_('teachers', [[owner, '召集人', '管理者', '']]);
+  if (!rows_('teachers').length && owner) append_('teachers', [[owner, '系統管理者', '管理者', '']]);
   if (!rows_('phrases').length) append_('phrases', DEFAULT_PHRASES);
   ['工作表1', 'Sheet1'].forEach(function (n) {
     var d = ss_().getSheetByName(n);
