@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>讀本紀錄｜一線數光</title>
+<style>
+:root{color-scheme:light;--paper:#FEFDF8;--card:#FFFFFC;--ink:#1D1D1B;--ink2:#55534C;--mute:#77736A;--line:#DAD6CA;--sun:#F6CF86;--good:#2E6B45;--warn:#9A4A1E;--sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#1B1C1E;--card:#232426;--ink:#ECEBE6;--ink2:#C4C2BB;--mute:#A09D95;--line:#45464A;--sun:#B98A35;--good:#8CCB9D;--warn:#F0A27A}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans)}
+.w{max-width:900px;margin:0 auto;padding:26px 18px 70px}h1{font-size:28px;margin:0 0 4px}.m{color:var(--mute);font-size:14px}
+button{font:600 15px var(--sans);padding:8px 16px;border:1.5px solid var(--ink);border-radius:7px;background:none;color:var(--ink);cursor:pointer}
+.who{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 0 18px;font-size:14.5px;color:var(--ink2)}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 2px;display:grid;grid-template-columns:minmax(110px,1fr) minmax(150px,2fr) 96px 110px;gap:4px 14px;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}
+summary b{font-size:17px}.bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+.late{color:var(--warn);font-weight:700}.tw{overflow-x:auto;padding-bottom:14px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:7px 8px;border-top:1px solid var(--line)}td:nth-child(2){min-width:180px;overflow-wrap:anywhere}td:first-child,td:nth-child(3),th{white-space:nowrap}.ok{color:var(--good)}
+@media(max-width:620px){summary{grid-template-columns:1fr auto}summary .st{grid-column:1/-1}}
+</style></head><body><div class="w"><h1>讀本紀錄</h1><p class="m">進階專題讀本 1A《骨架決定一切》　點姓名看作答</p><div class="who" id="who"></div><div id="app"><p class="m">載入中…</p></div></div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import { auth, db, login, logout, ROLES, staffRole } from "./island-cloud.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { collection, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const $ = i => document.getElementById(i), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SLUG = "rd-1a", N = { s1: "第 1 題", s2: "第 2 題", s3: "第 3 題", s4: "第 4 題", s5: "第 5 題", i1: "第 6 題", i2: "第 7 題", i3: "第 8 題", k1: "第 9 題", b1: "看法一", b2: "看法二", b3: "回看第 7 題", b4: "看法三", b5: "範例" };
+const AT = { intro: "開頭", sr: "快篩的對照結果", end: "入口讀完，還沒進卡關", k1: "卡關（第 9 題）", fin: "骨架讀完了" };
+const TR = ["從 50 的倍數一個一個數", "先分解 50 再想乘什麼", "從因數個數往回推", "其他"];
+onAuthStateChanged(auth, async u => {
+  if (!u) { $("who").innerHTML = ""; $("app").innerHTML = '<p>用老師帳號登入。</p><button id="li">用 Google 登入</button>'; $("li").onclick = () => login().catch(e => { $("app").insertAdjacentHTML("beforeend", "<p>登入沒有完成：" + esc(e.code || e.message) + "</p>"); }); return; }
+  const role = await staffRole(u);
+  $("who").innerHTML = esc(u.email) + (role ? "　" + ROLES[role] : "") + ' <button id="lo">登出</button>'; $("lo").onclick = () => logout();
+  if (!role) { $("app").innerHTML = "<p>這個頁面只有老師帳號能看。</p>"; return; }
+  await load();
+});
+async function load() {
+  $("app").innerHTML = '<p class="m">讀取中…</p>';
+  try {
+    const rs = await getDocs(collection(db, "roster")), rec = await getDocs(collection(db, "records")), who = {}, L = [], bad = [];
+    rs.forEach(d => { who[d.id] = d.data(); });
+    const ids = []; rec.forEach(d => { const e = (d.data().email || "").toLowerCase(); if (who[e]) ids.push([d.id, who[e]]); });
+    await Promise.all(ids.map(async ([uid, r]) => { const d = await getDoc(doc(db, "records", uid, "units", SLUG)); if (!d.exists()) return; try { L.push({ r, s: JSON.parse(d.data().data) }); } catch (e) { bad.push(r.name); } }));
+    L.sort((a, b) => (b.s.updated || "").localeCompare(a.s.updated || ""));
+    $("app").innerHTML = '<p><button id="re">重新讀取</button>　' + (L.length ? L.length + " 人開始讀" : "還沒有人開始讀。") + (bad.length ? '　<span class="late">紀錄讀不出來：' + bad.map(esc).join("、") + "</span>" : "") + "</p>" + L.map(row).join("");
+    $("re").onclick = load;
+  } catch (e) { $("app").innerHTML = '<p class="late">讀不到：' + esc(e.code || e.message) + '</p><button id="re">再試一次</button>'; $("re").onclick = load; }
+}
+function row({ r, s }) {
+  const v = s.v || {}, at = s.at || "intro", t = new Date(s.updated || 0), days = Math.floor((Date.now() - t) / 864e5), fin = at === "fin";
+  return "<details><summary><b>" + esc(r.name) + '</b><span class="st">' + (fin ? AT.fin : "停在 " + (AT[at] || N[at] || "")) + '</span><span class="bar" title="' + (s.nd || 0) + " / " + (s.n || 14) + '"><i style="width:' + Math.round((s.nd || 0) / (s.n || 14) * 100) + '%"></i></span><span class="' + (!fin && days >= 7 ? "late" : "m") + '">' + (days < 1 ? "今天" : days + " 天前") + "</span></summary>" +
+    '<div class="tw"><table><tr><th>位置</th><th>作答</th><th>結果</th><th>過程</th></tr>' + Object.keys(N).map(k => line(k, v[k] || {})).join("") + "</table></div></details>";
+}
+function line(k, v) {
+  let a = "";
+  if (k === "i2") a = v.t1 || v.t2 || v.t3 ? "甲：" + esc(v.t1) + "<br>乙：" + esc(v.t2) + "<br>猜測：" + esc(v.t3) : "";
+  else if (k === "k1") a = v.at ? "試過：" + (v.tr || []).map(i => TR[i] + (i === 3 ? "（" + esc(v.oth) + "）" : "")).join("；") + "<br>卡在：" + (esc(v.stuck) || "—") + (v.ans ? "<br>答案：" + esc(v.ans) : "") : (v.open ? "打開過紀錄，還沒寫完" : "");
+  else if (k === "b3") a = esc(v.re) || (v.same ? "選了「原本就對」" : "");
+  else if (k[0] === "i") a = esc((v.sel || []).join("、")) + (k === "i3" && v.t ? "<br>共同點：" + esc(v.t) : "") + (v.first && v.first.join() !== (v.sel || []).join() ? '<br><span class="m">第一次選：' + esc(v.first.join("、")) + "</span>" : "");
+  else if (k[0] === "s") a = esc(v.t);
+  const read = k === "s5" || k === "k1" || k === "b3", st = v.ok ? (k === "b5" ? "讀完了" : '<span class="ok">對</span>') : v.skip ? "先空著" : read ? (v.sent ? "請讀這一句" : "還沒做") : v.sent || v.tries ? "還沒有" : "還沒做";
+  const o = []; if (v.tries) o.push("檢查 " + (+v.tries) + " 次"); if (v.hint) o.push("看了提示" + (v.hint > 1 ? "一、二" : "一")); if (v.marked) o.push("圈過不該選的");
+  return "<tr><td>" + N[k] + "</td><td>" + (a || "—") + "</td><td>" + st + "</td><td>" + (o.join("、") || "—") + "</td></tr>";
+}
+</script></body></html>

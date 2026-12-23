@@ -282,7 +282,19 @@ function unitPage(gated) {
     unitRef = doc(db, "records", u.uid, "units", C.slug);
     const myKey = "isl:" + u.uid + ":" + C.slug;
     let remote = null, local = null, anon = null;
-    try { const d = await getDoc(unitRef); if (d.exists()) remote = JSON.parse(d.data().data); } catch (e) { status = "讀不到雲端紀錄，先用這台電腦的"; }
+    // 讀不到雲端紀錄時不能往下走：往下會把空白或舊的內容存上去，蓋掉雲端那一份（2026-12-23）
+    let got = false;
+    for (let i = 0; i < 3 && !got; i++) {
+      try { const d = await getDoc(unitRef); if (d.exists()) remote = JSON.parse(d.data().data); got = true; }
+      catch (e) { await new Promise(res => setTimeout(res, 1200)); }
+      if (user !== u) return;
+    }
+    if (!got) {
+      unitRef = null; profRef = null;
+      bar.innerHTML = '<span class="warn">雲端紀錄讀不到，可能是網路不穩。先不要作答，以免蓋掉之前的紀錄。</span><button>重新讀取</button>';
+      bar.querySelector("button").onclick = () => location.reload();
+      return;
+    }
     try { local = JSON.parse(store.get(myKey)); } catch (e) {}
     try { anon = JSON.parse(store.get(anonKey)); } catch (e) {}
     let pick = newer(remote, local) || null;
