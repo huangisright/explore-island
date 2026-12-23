@@ -826,7 +826,6 @@ function updMeta() {
   const ta = $("txt"); if (!ta) return;
   const n = ta.value.replace(/\s/g, "").length, mn = +S.cfg.minLen || 0, mx = +S.cfg.maxLen || 0;
   let t = n + " 字";
-  if (n && mn && n < mn) t += '<span class="warn">（建議 ' + mn + " 字以上）</span>";
   if (mx && n > mx) t += '<span class="warn">（建議 ' + mx + " 字以內）</span>";
   $("cnt").innerHTML = t;
   const same = enrolled(S.course).filter(s => s.id !== cur.sid && n && ((S.comments[keyOf(s.id, S.course.id)] || {}).text || "").trim() === ta.value.trim()).map(s => s.name);
