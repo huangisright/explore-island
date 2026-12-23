@@ -44,14 +44,21 @@ svg.map a:focus-visible .isle{stroke:var(--blue);stroke-width:3.5}
 footer{margin-top:36px;text-align:center;color:var(--ink-3);font-size:14px}
 .isl-auth{font-family:var(--hand)!important}
 .sea2{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:22px;border:2.5px solid var(--ink);border-radius:14px 255px 14px 225px/225px 14px 255px 14px;background:var(--card);padding:16px 22px;color:var(--ink);text-decoration:none}
-/* 優心手札：情意課的空間，放在首頁最下面，底色和數學的光分開 */
-.yx{background:#fdf3ea}
-.sea2:hover,.yx:hover{background:#f6f1e2}
+.sea2:hover{background:#f6f1e2}
 .sea2:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .sea2 svg{flex:0 0 auto;width:96px;height:64px}
 .sea2 b{font-size:24px;display:block;letter-spacing:.06em}
 .sea2 p{margin:2px 0 0;color:var(--ink-2);font-size:15.5px}
 .sea2 .go{margin-left:auto;color:var(--blue);font-size:17px;white-space:nowrap}
+/* 優心手札：情意課的空間。放在首頁最下面，用分隔線和筆記本外觀跟數學的光分開；暖色和 GiftedMath/affect/warm.css 同一組 */
+.yx-sep{display:flex;align-items:center;gap:16px;margin:64px 0 0;color:#a5492f;font-size:18px;letter-spacing:.14em}
+.yx-sep::before,.yx-sep::after{content:"";flex:1;border-top:2px dashed #d9a58f}
+.sea2.yx{border:2.5px solid #a5492f;border-radius:6px 20px 20px 6px;padding:22px 24px 22px 54px;position:relative;
+  background:linear-gradient(90deg,transparent 38px,#e7a893 38px,#e7a893 40px,transparent 40px),repeating-linear-gradient(#fdf1e7 0 31px,#f3dccd 31px 32px)}
+.sea2.yx::before{content:"";position:absolute;left:14px;top:18px;bottom:18px;width:11px;background:radial-gradient(circle at 50% 50%,#fdfcf8 0 4px,#a5492f 4px 5.5px,transparent 6px) 0 0/11px 26px repeat-y}
+.sea2.yx:hover{filter:brightness(.98)}
+.sea2.yx .go{color:#a5492f}
+@media (max-width:560px){.sea2.yx{padding-right:16px}}
 
 [hidden]{display:none!important}
 .entry{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 18px 30px}
@@ -108,6 +115,7 @@ footer{margin-top:36px;text-align:center;color:var(--ink-3);font-size:14px}
   <span class="go">走進去 →</span>
 </a>
 <!-- 2026-12-23 優心手札（GiftedMath/affect）：同一個網域、同一個 Firebase 專案，這裡登入過就直接進得去 -->
+<div class="yx-sep">數學之外，寫寫自己</div>
 <a class="sea2 yx" href="/GiftedMath/affect/">
   <svg viewBox="0 0 96 64" aria-hidden="true" fill="none" stroke="#1d1d1d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M48 16c-8-6-20-6-32-3v38c12-3 24-3 32 3 8-6 20-6 32-3V13c-12-3-24-3-32 3z" fill="#fffefa"/><path d="M48 16v38M24 23c6-1 12-1 16 1M24 31c6-1 12-1 16 1M24 39c5-1 9-1 12 0"/><path d="M64 41c-11-7-7-16-2-14 2 0 2 3 2 3s1-3 3-3c5-2 8 7-3 14z" fill="#e2674f"/></svg>
   <div><b>優心手札</b><p>情意課寫的都收在這裡。三年寫下來，畢業時可以帶走一整本。</p></div>
