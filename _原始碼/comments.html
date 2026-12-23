@@ -1302,9 +1302,9 @@ async function setupRemind() {
   let pv;
   try { pv = await api("remindPreview"); } catch (e) { sp.innerHTML = ""; errBox("讀取失敗：" + e.message); return; }
   const dl = pv.deadline ? new Date(pv.deadline) : null;
-  let h = '<div class="card"><b>自動提醒</b><p class="muted">開啟後，系統每天早上 8 點檢查一次；在「繳交期限」前的指定天數，自動寄 email 給還沒寫完的老師，信裡列出哪幾門課還差幾位，並附上網址。已經寫完（按了「完成」）的老師不會收到。綜合評述是選填，不會提醒。只用代碼登入、沒有 Email 的老師收不到信。</p>' +
-    (pv.trigger ? '<div class="banner ok-msg">自動提醒已啟用（每天早上 8 點檢查）。</div>'
-      : '<div class="banner"><b>還差一步：</b>第一次要由試算表擁有者在 Apps Script 編輯器選函式 <code>enableReminders</code> → 執行，並同意「寄送電子郵件」的授權。之後就會自動運作。</div>') +
+  let h = '<div class="card"><b>自動提醒</b><p class="muted">開啟後，系統每天早上 8 點檢查一次；在「繳交期限」前的指定天數，自動寄 email 給還沒寫完的老師，信裡列出哪幾門課還差幾位，並附上網址。已經寫完（按了「完成」）的老師不會收到。綜合評述是選填，不會提醒。同一個時間，系統也會把所有評語資料備份一份到 Google 試算表。</p>' +
+    (pv.trigger ? '<div class="banner ok-msg">每日備份與自動提醒已啟用（每天早上 8 點）。</div>'
+      : '<div class="banner"><b>還差一步：</b>第一次要由試算表擁有者在 Apps Script 編輯器選函式 <code>enableReminders</code> → 執行，並同意授權（讀取 Firebase、寫入試算表、寄送電子郵件）。之後就會每天自動備份和提醒。</div>') +
     '<div class="qc" style="max-width:720px;margin-top:10px">' +
     '<span>自動提醒</span><span class="seg" id="rOn"><button data-v="1" class="' + (pv.enabled ? "on" : "") + '">開</button><button data-v="0" class="' + (pv.enabled ? "" : "on") + '">關</button></span>' +
     '<span>繳交期限</span><span><input id="rD" value="' + esc(c.deadline) + '" placeholder="例如 1/15（五）" style="width:160px"> <span class="muted">' + (dl ? "系統讀成 " + (dl.getMonth() + 1) + "/" + dl.getDate() : c.deadline ? "看不懂這個日期，請寫成 1/15" : "還沒設定，不會寄") + "</span></span>" +

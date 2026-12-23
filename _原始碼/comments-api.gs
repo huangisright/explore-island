@@ -707,18 +707,109 @@ function pending_(y, sem) {
   return out;
 }
 
-/** 每天早上由時間觸發器呼叫：今天剛好是期限前 N 天（設定「提醒天數」）就寄 */
-function dailyReminder() {
-  var cfg = cfg_(), now = new Date();
-  if (!cfg.remind) return;
-  var dl = deadlineDate_(cfg.deadline, now);
-  if (!dl) return;
-  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var days = Math.round((dl - today) / 86400000);
-  var list = cfg.remindDays.split(/[,，\s]+/).map(Number).filter(function (n) { return n >= 0; });
-  if (list.indexOf(days) < 0) return;
-  sendReminders_(cfg, days, null);
+// ---------- 2026-12-23 起資料存在 Firebase（Firestore）。這裡每天早上把資料抄回試算表當備份，再依備份寄提醒 ----------
+
+var FS_PROJECT = 'giftedmath-island';
+function fsFetch_(method, path, body) {
+  var url = 'https://firestore.googleapis.com/v1/projects/' + FS_PROJECT + '/databases/(default)/documents/' + path;
+  var opt = { method: method, muteHttpExceptions: true, contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'x-goog-user-project': FS_PROJECT } };
+  if (body) opt.payload = JSON.stringify(body);
+  var r = UrlFetchApp.fetch(url, opt);
+  if (r.getResponseCode() === 404) return null;
+  if (r.getResponseCode() !== 200) throw new Error('Firestore ' + method + ' ' + path + ' 失敗（' + r.getResponseCode() + '）：' + r.getContentText().slice(0, 300));
+  return JSON.parse(r.getContentText());
 }
+function fsVal_(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('nullValue' in v) return null;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fsVal_);
+  if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; Object.keys(f).forEach(function (k) { o[k] = fsVal_(f[k]); }); return o; }
+  return null;
+}
+function fsGet_(path) { var d = fsFetch_('get', path); return d ? fsVal_({ mapValue: { fields: d.fields || {} } }) : null; }
+function fsList_(coll) {
+  var out = [], tok = '';
+  do {
+    var d = fsFetch_('get', coll + '?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')) || {};
+    (d.documents || []).forEach(function (x) { out.push({ id: x.name.split('/').pop(), data: fsVal_({ mapValue: { fields: x.fields || {} } }) }); });
+    tok = d.nextPageToken || '';
+  } while (tok);
+  return out;
+}
+function rewrite_(key, rows) {
+  var def = SHEETS[key], sh = sheet_(key), last = sh.getLastRow();
+  if (last > 1) sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), def.headers.length)).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, def.headers.length).setNumberFormat('@').setValues(rows.map(function (r) {
+    return def.headers.map(function (h, i) { return str_(r[i]); });
+  }));
+}
+
+/** 把 Firestore 的評語資料整份抄回試算表（覆蓋各工作表；試算表只是備份，不要在試算表上改） */
+function syncFromFirestore() {
+  var cfg = fsGet_('cm_cfg/main') || {}, y = str_(cfg.year || '115');
+  var teachers = fsList_('cm_teachers'), courses = fsList_('cm_courses').filter(function (c) { return str_(c.data.year) === y; });
+  var roster = (fsGet_('cm_roster/' + y) || {}).students || {}, notes = fsList_('cm_notes'), hist = fsList_('cm_history');
+  var phrases = (fsGet_('cm_phrases/main') || {}).list || [];
+  // 設定
+  var set = { '學年': y, '預設學期': cfg.semester, '繳交期限': cfg.deadline, '建議字數下限': cfg.minLen, '建議字數上限': cfg.maxLen,
+    '班別順序': (cfg.gradeOrder || []).join(','), '文件標題': cfg.title, '自動提醒': cfg.remind === false ? '關' : '開', '提醒天數': cfg.remindDays };
+  Object.keys(cfg.titles || {}).forEach(function (g) { set['文件標題:' + g] = cfg.titles[g]; });
+  var have = {}; rows_('settings').forEach(function (r) { have[r['項目']] = r; });
+  var add = [];
+  Object.keys(set).forEach(function (k) {
+    if (set[k] === undefined || set[k] === null || set[k] === '') { if (k !== '繳交期限') return; }
+    if (have[k]) writeRow_('settings', have[k]._row, [k, str_(set[k]), have[k]['說明']]); else add.push([k, str_(set[k]), '']);
+  });
+  append_('settings', add);
+  // 老師：姓名寫法對到 Email，課程與指導老師都換成 Email，提醒才對得到人
+  var byKey = {};
+  teachers.forEach(function (t) { var b = str_(t.data.bare).toLowerCase(); byKey[t.id] = t.id; if (b) { byKey[b] = t.id; byKey[b + '老師'] = t.id; } });
+  var mapKeys = function (list) { return (list || []).map(function (k) { k = str_(k).toLowerCase(); return byKey[k] || k; }).join(', '); };
+  rewrite_('teachers', teachers.map(function (t) { return [t.id, t.data.name, t.data.role, '']; }));
+  courses.sort(function (a, b) { return (Number(a.data.order) || 0) - (Number(b.data.order) || 0); });
+  rewrite_('courses', courses.map(function (c) { var d = c.data; return [y, d.name, d.semester, d.grade, mapKeys(d.teachers), d.order]; }));
+  var sids = Object.keys(roster).sort(function (a, b) { return String(roster[a].order).localeCompare(String(roster[b].order), undefined, { numeric: true }); });
+  rewrite_('students', sids.map(function (id) { var s = roster[id]; return [y, s.grade, s.name, s.order]; }));
+  var en = [], cm = [];
+  courses.forEach(function (c) {
+    var d = c.data;
+    Object.keys(d.enroll || {}).forEach(function (sid) { var s = roster[sid]; if (!s) return; var e = d.enroll[sid]; en.push([y, s.grade, s.name, d.name, d.semester, e.status, mapKeys(e.adv)]); });
+    Object.keys(d.comments || {}).forEach(function (sid) {
+      var s = roster[sid] || { grade: sid.split('-')[1] || '', name: sid.split('-').slice(2).join('-') }, m = d.comments[sid];
+      if (!m || !m.text) return;
+      cm.push([y, s.grade, s.name, d.name, d.semester, m.text, m.status, m.byName, m.by, m.updated]);
+    });
+  });
+  rewrite_('enroll', en);
+  rewrite_('comments', cm);
+  rewrite_('phrases', phrases.map(function (p) { return [p.a, p.l, p.t]; }));
+  var hr = []; hist.forEach(function (h) { (h.data.rows || []).forEach(function (r) { hr.push([r.year, r.grade, r.name, r.course, r.semester, r.text]); }); });
+  rewrite_('history', hr);
+  rewrite_('notes', notes.map(function (n) { var d = n.data; return [n.id, d.year, d.grade, d.name, d.date, d.topic, d.text, d.next, d.byName, d.owner, d.created, d.updated]; }));
+  rcBump_();
+  return { courses: courses.length, students: sids.length, enroll: en.length, comments: cm.length, notes: notes.length, history: hr.length };
+}
+
+/** 每天早上 8 點：先備份，再看今天要不要寄提醒；最後在 Firestore 留下「上次執行時間」給設定頁顯示 */
+function nightly() {
+  var info = syncFromFirestore(), sent = [];
+  var cfg = cfg_(), now = new Date(), dl = deadlineDate_(cfg.deadline, now);
+  if (cfg.remind && dl) {
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((dl - today) / 86400000);
+    var list = cfg.remindDays.split(/[,，\s]+/).map(Number).filter(function (n) { return n >= 0; });
+    if (list.indexOf(days) >= 0) sent = sendReminders_(cfg, days, null);
+  }
+  fsFetch_('patch', 'cm_pub/remind', { fields: { last: { stringValue: now.toISOString() }, sent: { integerValue: String(sent.length) } } });
+  return { backup: info, sent: sent.length };
+}
+function dailyReminder() { return nightly(); }   // 舊的觸發器名稱也導到這裡
 
 function sendReminders_(cfg, days, onlyTo) {
   var p = pending_(cfg.year, cfg.semester), sent = [];
@@ -738,13 +829,15 @@ function sendReminders_(cfg, days, onlyTo) {
   return sent;
 }
 
-/** 在 Apps Script 編輯器執行一次：授權寄信，並建立「每天早上 8 點」的觸發器 */
+/** 在 Apps Script 編輯器執行一次：授權（讀 Firebase、寫試算表、寄信），建立「每天早上 8 點」的觸發器，並馬上備份一次 */
 function enableReminders() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyReminder') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('dailyReminder').timeBased().everyDays(1).atHour(8).inTimezone('Asia/Taipei').create();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (/^(dailyReminder|nightly)$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('nightly').timeBased().everyDays(1).atHour(8).inTimezone('Asia/Taipei').create();
+  var info = syncFromFirestore();
+  fsFetch_('patch', 'cm_pub/remind', { fields: { last: { stringValue: new Date().toISOString() }, sent: { integerValue: '0' } } });
   var me = Session.getEffectiveUser().getEmail();
-  MailApp.sendEmail(me, '【資優班課程評語】自動提醒已啟用', '每天早上 8 點檢查一次，期限前「提醒天數」那幾天會寄信給還沒寫完的老師。\n要停掉：把試算表「設定」的「自動提醒」改成「關」。');
-  try { SpreadsheetApp.getUi().alert('自動提醒已啟用，剛寄了一封確認信給您。'); } catch (e) {}
+  MailApp.sendEmail(me, '【資優班課程評語】每日備份與自動提醒已啟用', '每天早上 8 點：先把 Firebase 上的評語資料備份到試算表，期限前「提醒天數」那幾天再寄信給還沒寫完的老師。\n剛剛備份了：' + JSON.stringify(info) + '\n要停掉提醒：在評語網頁「設定 → 自動提醒」關掉。');
+  try { SpreadsheetApp.getUi().alert('已啟用，剛備份了一次並寄了一封確認信給您。'); } catch (e) {}
 }
 
 /** 管理者在網頁上看「目前會提醒誰」（不寄信） */
