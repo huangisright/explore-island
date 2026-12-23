@@ -233,8 +233,15 @@ A.setEnroll = async req => {
   });
 };
 
-/* 晤談紀錄：規則只讓本人讀寫 */
-const noteOut = (id, n) => ({ id, year: n.year, grade: n.grade, name: n.name, date: n.date, topic: n.topic, text: n.text, next: n.next, created: n.created, updated: n.updated });
+/* 晤談紀錄：規則只讓本人讀寫。一筆可以有好幾位學生：
+   sid 是學生編號的陣列，name、grade 是給人看的文字（「甲、乙」），每天備份到試算表時直接就是一格。
+   較早的單人紀錄 sid 是一個字串，讀的時候當成一位；下次修改時才換成陣列。 */
+const noteStudents = n => {
+  if (!Array.isArray(n.sid)) return [{ sid: n.sid || sidOf(n.year, n.grade, n.name), grade: n.grade, name: n.name }];
+  const names = str(n.name).split("、");
+  return n.sid.map((sid, i) => ({ sid, grade: sid.split("-")[1] || "", name: names[i] || sid.split("-").slice(2).join("-") }));
+};
+const noteOut = (id, n) => ({ id, year: n.year, grade: n.grade, name: n.name, students: noteStudents(n), date: n.date, topic: n.topic, text: n.text, next: n.next, created: n.created, updated: n.updated });
 A.notes = async () => {
   const s = await getDocs(query(collection(db, "cm_notes"), where("owner", "==", F.email)));
   return { notes: s.docs.map(d => noteOut(d.id, d.data())) };
@@ -248,9 +255,10 @@ A.saveNote = async req => {
   if (text.length > 5000 || next.length > 1000) fail("內容太長了（談話內容上限 5000 字，後續上限 1000 字）");
   let ex = null;
   try { const s = await getDoc(doc(db, "cm_notes", id)); ex = s.exists() ? s.data() : null; } catch (e) { fail("這不是您寫的紀錄"); }
-  const st = F.roster[req.sid];
-  const who = st ? { year: F.year, sid: req.sid, grade: st.grade, name: st.name } : ex && !req.sid ? { year: ex.year, sid: ex.sid, grade: ex.grade, name: ex.name } : null;
-  if (!who) fail("找不到學生");
+  const had = ex ? noteStudents(ex) : [];        // 已經離開名冊的學生（例如畢業），舊紀錄裡照樣留著
+  const list = [...new Set(req.sids || [])].map(sid => F.roster[sid] ? { sid, grade: F.roster[sid].grade, name: F.roster[sid].name } : had.find(x => x.sid === sid) || fail("找不到學生"));
+  if (!list.length) fail("請選學生");
+  const who = { year: ex ? ex.year : F.year, sid: list.map(x => x.sid), grade: [...new Set(list.map(x => x.grade))].join("、"), name: list.map(x => x.name).join("、") };
   const t = now(), me = meOf();
   const n = { owner: F.email, byName: me.name, ...who, date, topic: str(req.topic).slice(0, 20), text, next, created: ex ? ex.created : t, updated: t };
   await setDoc(doc(db, "cm_notes", id), n);

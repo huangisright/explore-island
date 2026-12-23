@@ -115,7 +115,7 @@ kbd{font-size:11px;border:1px solid var(--edge);border-radius:3px;padding:0 4px;
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, login, logout as fbLogout, emailOf } from "./island-cloud.js";
-import { fsApi, onData, reset as resetData } from "./comments-fs.js";
+import { fsApi, onData, reset as resetData } from "./comments-fs.js?v=2";
 const logout = () => { resetData(); return fbLogout(); };
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
@@ -214,7 +214,7 @@ const HELP = [
   ["寫不出來的時候", "「快速組句」：每個面向點 優／良／加油，按「產生草稿」，再改成您的話。「片語庫」：點一下插入到游標位置。「參考」：看這位學生其他課程和歷年的評語。"],
   ["合開課程", "預設只列出您帶的學生，可以切到「全部」看整門課。共同帶的學生只有一則評語，兩位一起修改；如果同時在改，會提醒您選要用哪一版。"],
   ["綜合評述（資優班導師，選填）", "綜合評述不是一門課，是導師對學生本學期的整體評語，選填，不寫不影響進度，列印時沒寫就不會出現。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
-  ["晤談紀錄（選用）", "偶爾和學生談話後，可以在「晤談紀錄」記下日期、主題、內容和後續。別的老師和系統管理者在這個網頁上都看不到您寫的，也不會出現在評語或匯出檔；但資料存在系統管理者的試算表裡，能打開試算表的人看得到，特別敏感的事請循學校輔導管道處理。"],
+  ["晤談紀錄（選用）", "偶爾和學生談話後，可以在「晤談紀錄」記下日期、主題、內容和後續；一次和好幾位學生談，可以選在同一筆。別的老師和系統管理者在這個網頁上都看不到您寫的，也不會出現在評語或匯出檔；但資料存在系統管理者的試算表裡，能打開試算表的人看得到，特別敏感的事請循學校輔導管道處理。"],
   ["有問題", "看不到課程、名冊裡少了學生、首次登入碼忘了，請找負責這個系統的老師（系統管理者）。"]
 ];
 function helpText() { return "【金城國中數理資優班 課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
@@ -462,10 +462,11 @@ function drawMine() {
 /* ---------- 晤談紀錄：只有寫的人自己看得到（後端只回傳本人的） ---------- */
 const TOPICS = ["學習", "人際", "情緒", "家庭", "生涯", "其他"];
 const noteDate = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const newNote = (sid = "") => ({ id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), sid, date: noteDate(), topic: "", text: "", next: "", old: null });
+const newNote = () => ({ id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""), who: [], date: noteDate(), topic: "", text: "", next: "", old: null });
 /* 沒存的內容只放在記憶體，不寫進這台電腦（可能是共用電腦）；登出就清掉 */
 function resetNotes() { S.notes = null; S.note = null; S.noteQ = ""; S.noteWho = ""; }
-const noteDirty = () => { const n = S.note; return !!n && (n.old ? n.text !== n.old.text || n.next !== n.old.next || n.topic !== n.old.topic || n.date !== n.old.date || !!n.sid : !!(n.text.trim() || n.next.trim())); };
+const sidsOf = list => list.map(x => x.sid).sort().join("|");
+const noteDirty = () => { const n = S.note; return !!n && (n.old ? n.text !== n.old.text || n.next !== n.old.next || n.topic !== n.old.topic || n.date !== n.old.date || sidsOf(n.who) !== sidsOf(n.old.students) : !!(n.text.trim() || n.next.trim())); };
 
 async function drawNotes() {
   const p = $("pane");
@@ -481,15 +482,23 @@ async function drawNotes() {
   const n = S.note;
   const grades = [...new Set(S.students.map(s => s.grade))];
   p.innerHTML = '<div class="card"><div class="row"><h2>' + (n.old ? "修改紀錄" : "新增晤談紀錄") + '</h2><span class="muted">別的老師和系統管理者在這裡都看不到您寫的紀錄。</span></div>' +
-    '<div class="row"><select id="nS" aria-label="學生"><option value="">' + (n.old ? esc(n.old.name + "（" + n.old.grade + "）") : "選擇學生") + "</option>" +
-    grades.map(g => '<optgroup label="' + esc(g) + '">' + S.students.filter(s => s.grade === g).map(s => '<option value="' + esc(s.id) + '"' + (s.id === n.sid ? " selected" : "") + ">" + esc(s.name) + "</option>").join("") + "</optgroup>").join("") + "</select>" +
+    '<div class="row" id="nWho"></div><div class="row">' +
     '<input type="date" id="nD" aria-label="談話日期" value="' + esc(n.date) + '" style="padding:5px 10px;border:1px solid var(--edge);border-radius:5px;background:var(--card)">' +
     '<span class="seg" id="nT">' + TOPICS.map(t => '<button data-v="' + t + '" class="' + (t === n.topic ? "on" : "") + '">' + t + "</button>").join("") + "</span></div>" +
     '<textarea id="nX" aria-label="談話內容" maxlength="5000" style="min-height:130px" placeholder="談了什麼？學生說了什麼、您的觀察…">' + esc(n.text) + "</textarea>" +
     '<textarea id="nN" aria-label="後續" maxlength="1000" style="min-height:56px;margin-top:8px" placeholder="後續（選填）：要追蹤的事、答應學生的事、下次想再問的…">' + esc(n.next) + "</textarea>" +
     '<div class="row" style="margin:10px 0 0"><button class="p" id="nSave">' + (n.old ? "儲存修改" : "儲存紀錄") + "</button>" + (n.old ? '<button id="nCancel">取消修改</button>' : "") + '<span class="muted" id="nMsg"></span></div></div>' +
     '<div class="card"><div class="row"><h2>我的紀錄</h2><select id="nW" aria-label="篩選學生" style="margin-left:auto"></select><input type="text" id="nQ" aria-label="搜尋紀錄" placeholder="搜尋內容" value="' + esc(S.noteQ) + '"></div><div id="nList"></div></div>';
-  $("nS").onchange = () => { n.sid = $("nS").value; };
+  /* 選學生：一次談話可以有好幾位，選一位加一位 */
+  const drawWho = () => {
+    const left = S.students.filter(s => !n.who.some(x => x.sid === s.id));
+    $("nWho").innerHTML = n.who.map((x, i) => '<span class="tag in" style="font-size:14px;padding:3px 4px 3px 12px">' + esc(x.name) + ' <button class="link sm" data-wx="' + i + '" aria-label="移除' + esc(x.name) + '">×</button></span>').join("") +
+      '<select id="nS" aria-label="學生"><option value="">' + (n.who.length ? "＋ 再加一位學生" : "選擇學生（可以選好幾位）") + "</option>" +
+      grades.map(g => { const ss = left.filter(s => s.grade === g); return ss.length ? '<optgroup label="' + esc(g) + '">' + ss.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>").join("") + "</optgroup>" : ""; }).join("") + "</select>";
+    $("nS").onchange = () => { const s = S.students.find(x => x.id === $("nS").value); if (!s) return; n.who = n.who.concat({ sid: s.id, grade: s.grade, name: s.name }); drawWho(); $("nS").focus(); };
+    $("nWho").querySelectorAll("[data-wx]").forEach(b => b.onclick = () => { n.who = n.who.filter((x, i) => i !== +b.dataset.wx); drawWho(); });
+  };
+  drawWho();
   $("nD").onchange = () => { n.date = $("nD").value; };
   $("nX").oninput = () => { n.text = $("nX").value; };
   $("nN").oninput = () => { n.next = $("nN").value; };
@@ -497,19 +506,19 @@ async function drawNotes() {
   seg.forEach(b => b.onclick = () => { n.topic = n.topic === b.dataset.v ? "" : b.dataset.v; seg.forEach(x => x.classList.toggle("on", x.dataset.v === n.topic)); });
   if ($("nCancel")) $("nCancel").onclick = () => { if (noteDirty() && !confirm("放棄這次的修改？")) return; S.note = null; drawNotes(); };
   $("nSave").onclick = async () => {
-    const miss = !n.sid && !n.old ? "請選學生" : !n.date ? "請選日期" : !n.text.trim() ? "請寫談話內容" : "";
+    const miss = !n.who.length ? "請選學生" : !n.date ? "請選日期" : !n.text.trim() ? "請寫談話內容" : "";
     if (miss) { $("nMsg").textContent = miss; return; }
     const off = v => p.querySelectorAll("button,input,select,textarea").forEach(x => { x.disabled = v; });
     off(true); $("nMsg").textContent = "儲存中…";
     try {
-      const r = await api("saveNote", { id: n.id, sid: n.sid, date: n.date, topic: n.topic, text: n.text, next: n.next });
+      const r = await api("saveNote", { id: n.id, sids: n.who.map(x => x.sid), date: n.date, topic: n.topic, text: n.text, next: n.next });
       if (S.note !== n) return;            // 儲存途中登出了
       S.notes = S.notes.filter(x => x.id !== r.note.id).concat(r.note);
       S.note = null; toast("已儲存");
       if (S.tab === "notes" && !S.course) drawNotes();
     } catch (e) { if ($("pane") === p) { off(false); $("nMsg").textContent = "失敗：" + e.message; } else toast("晤談紀錄沒有存成功，內容還在「晤談紀錄」分頁"); }
   };
-  const names = [...new Set(S.notes.map(x => x.name))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  const names = [...new Set(S.notes.flatMap(x => x.students.map(s => s.name)))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
   if (!names.includes(S.noteWho)) S.noteWho = "";
   $("nW").innerHTML = '<option value="">全部學生</option>' + names.map(x => "<option" + (x === S.noteWho ? " selected" : "") + ">" + esc(x) + "</option>").join("");
   $("nW").onchange = () => { S.noteWho = $("nW").value; drawNoteList(); };
@@ -518,7 +527,7 @@ async function drawNotes() {
 }
 function drawNoteList() {
   const q = S.noteQ.trim().toLowerCase(), box = $("nList");
-  const list = S.notes.filter(x => (!S.noteWho || x.name === S.noteWho) && (!q || [x.name, x.topic, x.text, x.next].join("\n").toLowerCase().includes(q)))
+  const list = S.notes.filter(x => (!S.noteWho || x.students.some(s => s.name === S.noteWho)) && (!q || [x.name, x.topic, x.text, x.next].join("\n").toLowerCase().includes(q)))
     .sort((a, b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
   box.innerHTML = list.map(x => '<div class="note"><div class="row" style="margin:0"><b>' + esc(x.name) + '</b><span class="muted">' + esc(x.date.replace(/-/g, "/")) + "・" + esc(x.year) + " 學年 " + esc(x.grade) + "</span>" + (x.topic ? '<span class="tag in">' + esc(x.topic) + "</span>" : "") +
     '<span style="margin-left:auto"><button class="link sm" data-ne="' + esc(x.id) + '">修改</button><button class="link sm" data-nd="' + esc(x.id) + '">刪除</button></span></div><div class="tx">' + esc(x.text) + "</div>" + (x.next ? '<div class="nx">後續：' + esc(x.next) + "</div>" : "") + "</div>").join("") ||
@@ -526,7 +535,7 @@ function drawNoteList() {
   box.querySelectorAll("[data-ne]").forEach(b => b.onclick = () => {
     if (noteDirty() && !confirm("上面還有沒儲存的內容，要放棄嗎？")) return;
     const x = S.notes.find(y => y.id === b.dataset.ne);
-    S.note = { id: x.id, sid: "", date: x.date, topic: x.topic, text: x.text, next: x.next, old: x };
+    S.note = { id: x.id, who: x.students, date: x.date, topic: x.topic, text: x.text, next: x.next, old: x };
     drawNotes(); window.scrollTo(0, 0); $("nX").focus();
   });
   box.querySelectorAll("[data-nd]").forEach(b => b.onclick = async () => {
