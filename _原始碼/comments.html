@@ -202,9 +202,8 @@ function errBox(m) { app.insertAdjacentHTML("afterbegin", '<div class="banner">'
 /* ---------- 和後端溝通 ---------- */
 async function api(action, data = {}) {
   if (!CM_API) throw new Error("還沒設定後端網址（CM_API）");
-  let token;
-  if (S.mode === "code") token = "code:" + S.code;
-  else { const u = auth.currentUser; if (!u) throw new Error("請先登入"); token = await u.getIdToken(); }
+  const u = auth.currentUser; if (!u) throw new Error("請先登入");
+  const token = await u.getIdToken();
   const body = JSON.stringify({ action, token, ...data });
   let r, j;
   for (let i = 0; ; i++) {             // 網路一時不穩（Failed to fetch）自動再試兩次；後端的動作重送也不會重複
@@ -212,14 +211,14 @@ async function api(action, data = {}) {
     catch (e) { if (i >= 2) throw new Error("連不上評語系統的後端（網路不穩或被學校網路擋住），請稍後再試一次；一直不行請換個網路或瀏覽器"); await new Promise(res => setTimeout(res, 1500 * (i + 1))); }
   }
   if (!r.ok) throw new Error("連線失敗（" + r.status + "）");
-  if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; throw e; }
-  if (j.error) { const e = new Error(j.error); if (S.mode === "code" && /代碼不正確/.test(j.error)) e.code = "bad_code"; throw e; }
+  if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; e.join = j.join; throw e; }
+  if (j.error) throw new Error(j.error);
   return j;
 }
 
 /* ---------- 使用說明（給老師） ---------- */
 const HELP = [
-  ["登入", "打開課程評語網頁，用學校 Google 帳號（縣網 @cnc.km.edu.tw）登入；或輸入系統管理者私訊給您的 8 碼登入代碼。代碼等於密碼，請不要外流；這台電腦會記住，按「登出」就會清掉。"],
+  ["登入", "打開課程評語網頁，用自己的學校 Google 帳號（縣網 @cnc.km.edu.tw）登入。第一次登入時，請輸入大家共用的「首次登入碼」和您的姓名，登記好之後，以後直接用 Google 登入就好，不用再輸入碼。"],
   ["1. 認領您的課程", "第一次進來，在「我的課程」下方打開「＋ 新增我有上的課程」，在您的年段區塊勾選這學期有上的課。和其他老師合開的課，兩位都勾。擔任資優班導師的，在自己帶的年段勾「我是○年級資優班導師」（七、八、九年級、語資都可以）。"],
   ["2. 勾選您帶的學生", "點進課程，按「勾選我帶的學生」，從名冊勾選。去年資料推算的已經先勾好，改成實際名單後按「儲存名單」。合開課每位老師只勾自己帶的；兩位都帶的學生，兩位都勾。取消勾選不會刪掉已寫的評語。"],
   ["3. 寫評語", "左邊點學生，右邊寫。打字就會自動存檔，可以分好幾次寫完。寫好按「✓ 完成，下一位」（Ctrl+Enter）。圓點：空心＝未寫、半滿＝草稿、實心＝完成。"],
@@ -228,7 +227,7 @@ const HELP = [
   ["合開課程", "預設只列出您帶的學生，可以切到「全部」看整門課。共同帶的學生只有一則評語，兩位一起修改；如果同時在改，會提醒您選要用哪一版。"],
   ["綜合評述（資優班導師，選填）", "綜合評述不是一門課，是導師對學生本學期的整體評語，選填，不寫不影響進度，列印時沒寫就不會出現。寫的時候，框框上方會列出這位學生本學期各課程的評語，可以參考後再寫一段整體的觀察與期許。建議等各課程大致寫完再寫。"],
   ["晤談紀錄（選用）", "偶爾和學生談話後，可以在「晤談紀錄」記下日期、主題、內容和後續。別的老師和系統管理者在這個網頁上都看不到您寫的，也不會出現在評語或匯出檔；但資料存在系統管理者的試算表裡，能打開試算表的人看得到，特別敏感的事請循學校輔導管道處理。"],
-  ["有問題", "看不到課程、名冊裡少了學生、代碼忘了，請找負責這個系統的老師（系統管理者）。"]
+  ["有問題", "看不到課程、名冊裡少了學生、首次登入碼忘了，請找負責這個系統的老師（系統管理者）。"]
 ];
 function helpText() { return "【金城國中數理資優班 課程評語系統 使用說明】\n" + location.href.replace(/[?#].*$/, "") + "\n\n" + HELP.map(([t, d]) => "■ " + t + "\n" + d).join("\n\n"); }
 function toggleHelp(force) {
@@ -243,26 +242,40 @@ function toggleHelp(force) {
 }
 $("helpBtn").onclick = () => toggleHelp();
 
-/* ---------- 登入：學校 Google 帳號，或系統管理者發的個人代碼（記在這台電腦，登出就清掉） ---------- */
+/* ---------- 登入：一律用自己的學校 Google 帳號。第一次登入輸入大家共用的「首次登入碼」＋姓名，登記成老師 ---------- */
 let poll = null;
-const CODE_KEY = "cm-code";
-function savedCode() { try { return localStorage.getItem(CODE_KEY) || ""; } catch (e) { return ""; } }
-function setSavedCode(c) { try { c ? localStorage.setItem(CODE_KEY, c) : localStorage.removeItem(CODE_KEY); } catch (e) {} }
 
 function showLogin(msg) {
   clearInterval(poll); poll = null;
-  S.user = null; S.mode = ""; S.code = ""; resetNotes();
+  S.user = null; S.mode = ""; resetNotes();
   $("who").innerHTML = "";
-  app.innerHTML = '<div class="gate"><p><b>金城國中數理資優班</b> 特殊需求課程評語</p><p>請登入，填寫學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
+  app.innerHTML = '<div class="gate"><p><b>金城國中數理資優班</b> 特殊需求課程評語</p><p>請用自己的學校 Google 帳號登入，填寫學生評語。</p>' + (msg ? '<div class="banner" style="display:inline-block">' + esc(msg) + "</div>" : "") +
     '<p><button class="p" id="li">用學校 Google 帳號登入</button></p>' +
-    '<p class="muted" style="margin:22px 0 8px">或輸入系統管理者給您的登入代碼</p>' +
-    '<form id="codeF" class="row" style="justify-content:center"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7QM-2XPA" style="width:170px;text-align:center;letter-spacing:.12em;text-transform:uppercase"><button class="g">登入</button></form></div>';
+    '<p class="muted" style="margin-top:18px">第一次登入時，會請您輸入大家共用的「首次登入碼」。</p></div>';
   $("li").onclick = () => login().catch(e => errBox("登入失敗：" + e.message));
-  $("codeF").onsubmit = ev => {
+}
+
+/* 這個 Google 帳號還沒在「老師帳號」：輸入首次登入碼＋姓名登記 */
+function showRegister(join) {
+  if (!join) {
+    app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請系統管理者把您的學校 Google 帳號加到「老師帳號」，或給您首次登入碼，再重新整理。</p><button id="back">換一個帳號</button></div>';
+    $("back").onclick = () => logout(); return;
+  }
+  app.innerHTML = '<div class="gate"><p><b>第一次登入</b></p><p class="muted">帳號：' + esc(S.email) + '<br>輸入大家共用的首次登入碼和您的姓名，登記一次就好，以後直接用 Google 登入。</p>' +
+    '<form id="regF" style="display:inline-grid;gap:8px;text-align:left">' +
+    '<label>首次登入碼 <input id="regCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 K7QM-2XPA" style="width:170px;letter-spacing:.12em;text-transform:uppercase"></label>' +
+    '<label>您的姓名 <input id="regName" autocomplete="name" placeholder="例如 王小明" style="width:170px"></label>' +
+    '<div class="row"><button class="p">登記並進入</button><button type="button" id="back">換一個帳號</button></div><span class="muted" id="regMsg"></span></form>' +
+    '<p class="muted" style="font-size:13px;margin-top:14px">姓名請寫和課表上一樣的全名，系統會用它對到您的課程。</p></div>';
+  $("back").onclick = () => logout();
+  $("regF").onsubmit = async ev => {
     ev.preventDefault();
-    const c = $("codeIn").value.toUpperCase().replace(/[\s-]+/g, "");
-    if (c.length < 6) { $("codeIn").focus(); return; }
-    startCode(c);
+    const joinCode = $("regCode").value.toUpperCase().replace(/[\s-]+/g, ""), name = $("regName").value.trim();
+    if (joinCode.length < 4) { $("regCode").focus(); return; }
+    if (!name) { $("regName").focus(); return; }
+    $("regMsg").textContent = "登記中…";
+    try { await api("register", { joinCode, name }); toast("登記完成，歡迎！"); start("google"); }
+    catch (e) { $("regMsg").textContent = e.message; }
   };
 }
 
@@ -270,40 +283,31 @@ async function start(mode) {
   clearInterval(poll); poll = null;
   S.mode = mode; resetNotes();
   $("who").innerHTML = '<span id="whoName"></span> <button class="sm" id="lo">登出</button>';
-  $("whoName").textContent = mode === "code" ? "（代碼登入）" : S.email;
-  $("lo").onclick = () => {
-    if (S.mode === "code") { setSavedCode(""); showLogin(); }
-    else logout();
-  };
+  $("whoName").textContent = S.email;
+  $("lo").onclick = () => logout();
   app.innerHTML = '<p class="gate muted">讀取資料中…</p>';
   try { await loadAll(); }
   catch (e) {
-    if (e.code === "bad_code") { setSavedCode(""); showLogin("代碼不正確，請再確認一次（大小寫不拘）。"); return; }
-    if (e.code === "not_registered") { app.innerHTML = '<div class="gate"><p>這個帳號（' + esc(S.email) + '）還沒開通。</p><p class="muted">請把您的學校 Google 帳號告訴系統管理者，加到評語試算表的「老師帳號」後重新整理即可；或請系統管理者給您登入代碼。</p><button id="back">改用代碼登入</button></div>'; $("back").onclick = () => logout(); return; }
-    if (S.mode === "code" && /太多次/.test(e.message)) { showLogin(e.message); return; }
+    if (e.code === "not_registered") { showRegister(e.join); return; }
     app.innerHTML = ""; errBox("讀取失敗：" + e.message); return;
   }
   S.user = true;
-  if (mode === "code") setSavedCode(S.code);
-  $("whoName").textContent = S.myName + (mode === "code" ? "" : "（" + S.email + "）");
+  $("whoName").textContent = S.myName + "（" + S.email + "）";
   S.tab = myCourses().length || S.role !== "admin" ? "mine" : "prog";
   draw();
   poll = setInterval(refreshComments, 30000);
 }
-function startCode(c) { S.code = c; S.email = ""; return start("code"); }
 
 onAuthStateChanged(auth, u => {
-  if (u) { S.email = emailOf(u); setSavedCode(""); return start("google"); }
-  if (S.mode === "code") return;          // 用代碼登入中，Google 狀態變化不影響
-  const c = savedCode();
-  if (c) return startCode(c);
+  try { localStorage.removeItem("cm-code"); } catch (e) {}   // 舊版代碼登入留下的
+  if (u) { S.email = emailOf(u); return start("google"); }
   showLogin();
 });
 
 async function loadAll() {
   const d = await api("load");
   S.role = d.me.role; S.myName = d.me.name; S.names = d.names || {};
-  S.me = d.me; S.keys = (d.me.keys || [d.me.email]).map(x => String(x).toLowerCase()); S.teachers = d.teachers || [];
+  S.me = d.me; S.keys = (d.me.keys || [d.me.email]).map(x => String(x).toLowerCase()); S.teachers = d.teachers || []; S.joinCode = d.joinCode || "";
   S.cfg = { ...DEF, ...d.cfg };
   if (!S.cfg.title) S.cfg.title = DEF.title;
   S.sem = S.sem ?? S.cfg.semester;
@@ -1041,13 +1045,14 @@ function setupTeachers() {
   const sp = $("sp");
   const list = S.teachers || [];
   const url = location.href.replace(/[?#].*$/, "");
-  let h = '<div class="card"><b>新增老師</b><p class="muted">從試算表複製貼上：<b>姓名、Email、角色</b>。Email 可以空白（只用代碼登入的老師）；角色寫「管理者」才有設定權限，其他都當老師。同一位再貼一次就是更新。</p>' +
+  let h = '<div class="card"><b>首次登入碼（全體老師共用）</b><p class="muted">老師第一次用自己的學校 Google 帳號登入時，輸入這組碼和姓名，就會自動登記成老師；之後直接用 Google 登入，不用再輸入。這組碼只能用來登記，不能拿來看資料。登記的人都會出現在下面的名單，不認識的可以刪除；碼外流了就換一組，已登記的老師不受影響。</p>' +
+    '<div class="row"><input id="jcIn" autocomplete="off" spellcheck="false" style="width:170px;letter-spacing:.12em;text-transform:uppercase" value="' + esc(fmtCode(S.joinCode)) + '" placeholder="（未開放）">' +
+    '<button id="jcNew">產生一組</button><button class="p" id="jcSave">儲存</button><button id="jcOff">停用</button><button id="jcCopy">複製給老師的通知</button><span class="muted" id="jcMsg">' + (S.joinCode ? "目前開放登記" : "目前沒有開放自行登記") + '</span></div></div>';
+  h += '<div class="card"><b>新增老師</b><p class="muted">一般不用手動加，老師用首次登入碼就會自己登記。要預先設定時，從試算表複製貼上：<b>姓名、Email、角色</b>。Email 可以空白，老師第一次登入時填一樣的姓名就會接上這一列；角色寫「管理者」才有設定權限，其他都當老師。同一位再貼一次就是更新。</p>' +
     '<textarea class="code" id="tIn" placeholder="林老師\tlin@cnc.km.edu.tw\t老師\n陳老師\t\t老師"></textarea><div class="row" style="margin-top:8px"><button class="p" id="tAdd">加入</button><span class="muted" id="tMsg"></span></div></div>';
-  h += '<div class="card scroll"><div class="row" style="justify-content:space-between"><b>老師（' + list.length + "）</b><span class=\"row\" style=\"margin:0\">" +
-    '<button id="tGen">替沒有代碼的老師產生代碼（管理者除外）</button><button id="tCopy">複製代碼通知</button></span></div>' +
-    '<p class="muted">老師可以用學校 Google 帳號登入（要有 Email），也可以用代碼登入。代碼等於密碼，請個別私訊給老師；外流了就按「重發」，舊代碼立刻失效。</p>' +
-    "<table><thead><tr><th>姓名</th><th>Email</th><th>角色</th><th>登入代碼</th><th></th></tr></thead><tbody>" +
-    list.map((t, i) => "<tr><td>" + esc(t.name) + "</td><td>" + esc(t.email || "—") + "</td><td>" + esc(t.role || "老師") + '</td><td><code style="letter-spacing:.1em">' + esc(fmtCode(t.code) || "—") + '</code></td><td style="white-space:nowrap"><button class="sm" data-tg="' + i + '">' + (t.code ? "重發" : "產生") + '</button> <button class="sm" data-td="' + i + '">刪除</button></td></tr>').join("") +
+  h += '<div class="card scroll"><b>老師（' + list.length + "）</b>" +
+    "<table><thead><tr><th>姓名</th><th>Email</th><th>角色</th><th></th></tr></thead><tbody>" +
+    list.map((t, i) => "<tr><td>" + esc(t.name) + "</td><td>" + esc(t.email || "—（還沒登入過）") + "</td><td>" + esc(t.role || "老師") + '</td><td style="white-space:nowrap"><button class="sm" data-td="' + i + '">刪除</button></td></tr>').join("") +
     "</tbody></table></div>";
   sp.innerHTML = h;
   const reload = async m => { await loadAll2(); if (m) toast(m); drawSetup(); };
@@ -1061,17 +1066,24 @@ function setupTeachers() {
     $("tMsg").textContent = "儲存中…";
     try { await api("upsertTeachers", { rows: ops }); await reload("已更新 " + ops.length + " 位老師"); } catch (e) { $("tMsg").textContent = "失敗：" + e.message; }
   };
-  $("tGen").onclick = async () => { try { const r = await api("genCodes"); await reload(r.count ? "已產生 " + r.count + " 組代碼" : "每位老師都有代碼了"); } catch (e) { errBox("失敗：" + e.message); } };
-  $("tCopy").onclick = () => {
-    const txt = list.filter(t => t.code).map(t => t.name + " 老師您好，金城國中數理資優班課程評語系統：" + url + "\n登入代碼：" + fmtCode(t.code) + "（請勿外流；也可以用學校 Google 帳號登入）").join("\n\n");
-    if (!txt) { toast("還沒有老師有代碼"); return; }
-    copyText(txt).then(() => toast("已複製，可以分別貼給每位老師"));
+  const saveJoin = async (v, m) => {
+    try { await api("saveConfig", { cfg: { joinCode: v } }); S.joinCode = v; await reload(m); } catch (e) { $("jcMsg").textContent = "失敗：" + e.message; }
   };
-  sp.querySelectorAll("button[data-tg]").forEach(b => b.onclick = async () => {
-    const t = list[+b.dataset.tg];
-    if (t.code && !confirm("重發「" + t.name + "」的代碼？舊代碼會立刻失效。")) return;
-    try { await api("genCodes", { key: t.email || t.name }); await reload("已產生新代碼"); } catch (e) { errBox("失敗：" + e.message); }
-  });
+  $("jcNew").onclick = () => {
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = crypto.getRandomValues(new Uint8Array(8));
+    $("jcIn").value = fmtCode(Array.from(r, x => abc[x % 32]).join("")); $("jcMsg").textContent = "按「儲存」才會生效";
+  };
+  $("jcSave").onclick = () => {
+    const v = $("jcIn").value.toUpperCase().replace(/[\s-]+/g, "");
+    if (v.length < 6) { $("jcMsg").textContent = "至少 6 個字（英文或數字）"; return; }
+    saveJoin(v, "首次登入碼已更新");
+  };
+  $("jcOff").onclick = () => { if (confirm("停用首次登入碼？已登記的老師照常登入，新老師就不能自己登記。")) saveJoin("", "已停用首次登入碼"); };
+  $("jcCopy").onclick = () => {
+    if (!S.joinCode) { toast("先設定並儲存首次登入碼"); return; }
+    copyText("各位老師好，資優班課程評語改用網頁填寫：" + url + "\n請用自己的學校 Google 帳號登入。第一次登入時輸入首次登入碼：" + fmtCode(S.joinCode) + "，再填您的姓名，之後直接用 Google 登入即可。\n首次登入碼請只在老師之間流通，謝謝！")
+      .then(() => toast("已複製，可以貼到老師群組"));
+  };
   sp.querySelectorAll("button[data-td]").forEach(b => b.onclick = async () => {
     const t = list[+b.dataset.td];
     if (!confirm("從老師帳號刪除「" + t.name + "」？（已寫的評語會保留）")) return;

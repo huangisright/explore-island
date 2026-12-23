@@ -46,6 +46,7 @@ var DEFAULT_SETTINGS = [
   ['文件標題:語資', '{學年}金城國中 語文資優生 校本資優課程學習評量紀錄', '個別班別的標題：項目寫「文件標題:班別」'],
   ['自動提醒', '開', '開／關。開了之後，系統會在期限前幾天寄 email 給還沒寫完的老師（要先在 Apps Script 執行一次 enableReminders）'],
   ['提醒天數', '7,3,1', '期限前幾天寄提醒，用逗號分開'],
+  ['首次登入碼', '', '全體老師共用。老師第一次用學校 Google 帳號登入時輸入這組碼和姓名，就會登記成老師；之後直接用 Google 登入。空白＝不開放自行登記'],
   ['網頁網址', 'https://huangisright.github.io/explore-island/comments.html', '提醒信裡的連結']
 ];
 
@@ -166,7 +167,32 @@ function who_(email) {
 var CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 去掉容易看錯的 I O 0 1
 function normCode_(c) { return str_(c).toUpperCase().replace(/[\s-]+/g, ''); }
 
-/** 用代碼登入。錯太多次（10 分鐘內 30 次）就暫停代碼登入，防止有人亂猜。 */
+/** 第一次登入：Google 帳號還不在「老師帳號」，輸入全體共用的首次登入碼＋姓名，登記成一般老師。
+ *  這組碼只能用來登記，不能拿來看資料；錯太多次（10 分鐘內 30 次）就暫停。
+ *  「老師帳號」裡已經有同名、還沒綁 Email 的一列（例如只寫了姓名的老師），就接到那一列，課程和評語跟著走；
+ *  同名那一列已經綁了別的 Email，或是管理者，就不接，請找系統管理者。 */
+function register_(req, email) {
+  var join = normCode_(settings_()['首次登入碼']);
+  if (!join) throw new Error('目前沒有開放自行登記，請找系統管理者把您的學校 Google 帳號加到「老師帳號」');
+  var cache = CacheService.getScriptCache(), fails = Number(cache.get('joinfail') || 0);
+  if (fails >= 30) throw new Error('首次登入碼錯太多次，請 10 分鐘後再試');
+  if (normCode_(req.joinCode) !== join) { cache.put('joinfail', String(fails + 1), 600); throw new Error('首次登入碼不正確，請再確認一次'); }
+  var nm = str_(req.name).replace(/\s+/g, ''), bare = function (x) { return str_(x).replace(/\s+/g, '').replace(/老師$/, ''); };
+  if (!bare(nm) || nm.length > 12) throw new Error('請填您的姓名');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var tr = rows_('teachers');
+    if (tr.some(function (t) { return t['Email'].toLowerCase() === email; })) return { ok: true };
+    var ex = tr.filter(function (t) { return bare(t['姓名']) === bare(nm); })[0];
+    if (ex && (ex['Email'] || /管理/.test(ex['角色']))) throw new Error('「' + nm + '」已經登記過其他帳號。如果是您本人，請找系統管理者處理');
+    if (ex) writeRow_('teachers', ex._row, [email, ex['姓名'], ex['角色'] || '老師', '']);
+    else append_('teachers', [[email, nm, '老師', '']]);
+    return { ok: true, linked: !!ex };
+  } finally { lock.releaseLock(); }
+}
+
+/** （已停用）用代碼登入。錯太多次（10 分鐘內 30 次）就暫停代碼登入，防止有人亂猜。 */
 function whoByCode_(code) {
   code = normCode_(code);
   var cache = CacheService.getScriptCache();
@@ -234,12 +260,10 @@ function doPost(e) {
   var out;
   try {
     var req = JSON.parse(e.postData.contents), me;
-    if (/^code:/.test(String(req.token || ''))) me = whoByCode_(String(req.token).slice(5));
-    else {
-      var email = verify_(req.token);
-      me = who_(email);
-      if (!me) out = { error: 'not_registered', email: email };
-    }
+    if (/^code:/.test(String(req.token || ''))) throw new Error('已改用學校 Google 帳號登入，請重新整理頁面');
+    var email = verify_(req.token);
+    me = who_(email);
+    if (!me) out = req.action === 'register' ? register_(req, email) : { error: 'not_registered', email: email, join: !!normCode_(settings_()['首次登入碼']) };
     if (me) out = handle_(req, me);
   } catch (err) {
     out = { error: String(err && err.message || err) };
@@ -264,6 +288,7 @@ function handle_(req, me) {
     Object.keys(cm).forEach(function (k) { cmOut[k] = strip_(cm[k]); });
     return {
       me: me, cfg: cfg, names: names,
+      joinCode: me.role === 'admin' ? normCode_(settings_()['首次登入碼']) : undefined,
       teachers: me.role === 'admin' ? trs.map(function (t) { return { email: t['Email'], name: t['姓名'], role: t['角色'], code: normCode_(t['代碼']) }; }) : undefined,
       phrases: rows_('phrases').map(function (p) { return { a: p['面向'], l: p['程度'], t: p['片語'] }; }).filter(function (p) { return p.t; }),
       courses: strip_(courses_(y)), students: strip_(students_(y)), comments: cmOut
@@ -294,7 +319,8 @@ function handle_(req, me) {
       var c = req.cfg || {}, set = {
         '學年': c.year, '預設學期': c.semester, '繳交期限': c.deadline, '建議字數下限': c.minLen, '建議字數上限': c.maxLen,
         '班別順序': c.gradeOrder ? c.gradeOrder.join(',') : undefined, '文件標題': c.title,
-        '自動提醒': c.remind === undefined ? undefined : (c.remind ? '開' : '關'), '提醒天數': c.remindDays
+        '自動提醒': c.remind === undefined ? undefined : (c.remind ? '開' : '關'), '提醒天數': c.remindDays,
+        '首次登入碼': c.joinCode === undefined ? undefined : normCode_(c.joinCode)
       };
       Object.keys(c.titles || {}).forEach(function (g) { set['文件標題:' + g] = c.titles[g]; });
       var have = {};
