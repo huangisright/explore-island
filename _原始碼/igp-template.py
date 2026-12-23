@@ -121,6 +121,16 @@ assert tbl.tag == W + "tbl" and "課程設計" in text(tbl)
 hold = etree.Element(W + "p")
 head.addprevious(hold)
 blank = fragment(head) + fragment(tbl)
+# 週次列的最上面多一列「全學期」，寫這門課大方向的教育目標與輔導重點（表格沒有專屬欄位）
+gr = copy.deepcopy(rows(tbl)[1])
+grow(gr)
+gc = cells(gr)
+for tc in gc:
+    for p in tc.findall(W + "p")[1:]:
+        tc.remove(p)
+put(gc[0], "全學期", 22, True)
+put(gc[1], "⟦GOAL⟧", 22)
+rows(tbl)[1].addprevious(gr)
 ts = [x for x in head.iter(W + "t")]
 ts[0].text = "⟦COURSE⟧"
 for x in ts[1:]:

@@ -64,18 +64,40 @@ export function needs(names) {
   return { sure, maybe };
 }
 
+/* ---------- 五、課程方案：每門課大方向的教育目標與輔導重點 ----------
+   目標依課程類別給一份通用初稿（由上往下比，用第一個符合的）；輔導重點來自這位學生同一系列課程的評語裡，建議加強的面向 */
+const GOALS = [
+  [/獨立研究/, ["能從興趣出發，提出並聚焦可以探究的問題", "能運用合適的研究方法蒐集、分析資料，完成研究並發表成果"]],
+  [/領導/, ["能認識自己的領導特質，在團隊中溝通協調、承擔責任", "能規劃並帶領活動，從經驗中反思與調整"]],
+  [/情意/, ["能覺察並接納自己的特質與情緒，建立適切的自我期待", "能同理他人，發展良好的人際互動與生涯探索"]],
+  [/學習策略/, ["能認識自己的學習方式，選用合適的學習策略", "能規劃、執行並檢核自己的學習計畫"]],
+  [/創造|創意|STEAM|ＳＴＥＡＭ/i, ["能從不同角度發想，提出有創意的構想", "能整合跨領域知識動手實作，並測試、改良作品"]],
+  [/數學/, ["能深化數學概念，靈活運用多元策略解決問題", "能推理、論證並清楚表達自己的數學想法"]],
+  [/自然|物理|化學|生物|地科|實驗|科學/, ["能透過觀察與實驗探究自然現象，培養科學思考", "能分析實驗結果，提出有根據的解釋並與他人討論"]],
+  [/英文|英語/, ["能加深加廣英語文的閱讀與表達能力", "能運用英語文認識不同文化並分享想法"]],
+  [/國文|國語文|語文|閱讀|寫作/, ["能廣泛閱讀並深入理解、評析文本", "能以口語和寫作清楚、有創意地表達想法"]],
+  [/資訊|程式|科技/, ["能運用運算思維與科技工具分析、解決問題", "能設計、實作並改良自己的作品"]]
+];
+const series = n => String(n || "").split(/[-－]/)[0].trim();
+export function goalText(course, sources) {
+  const hit = GOALS.find(([re]) => re.test(course)), focus = new Set();
+  sources.filter(x => x.course === course || series(x.course) === series(course))
+    .forEach(x => sentences(x.text).forEach(s => { if (s.kind === "弱") s.traits.forEach(t => focus.add(t.split("|")[1])); }));
+  return "教育目標：\n" + (hit ? hit[1].map((t, i) => (i + 1) + ". " + t).join("\n") : "") + "\n輔導重點：" + [...focus].join("、");
+}
+
 /* ---------- 產生 .docx ---------- */
 const xe = s => String(s ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const lines = s => xe(s).replace(/\r\n?/g, "\n").split("\n").join('</w:t><w:br/><w:t xml:space="preserve">');
 const NUM = "一二三四五六七八九";
 const cn = n => n < 10 ? NUM[n - 1] : n < 20 ? "十" + (n % 10 ? NUM[n % 10 - 1] : "") : String(n);
 const fill = (xml, map) => xml.replace(/⟦([A-Z_]+)⟧/g, (m, k) => k in map ? map[k] : m);
-/* d: { name, school, on:Set(勾選框編號), strong, weak, courses:[課名], notes:[{date, who, topic, text, by}] } */
+/* d: { name, school, on:Set(勾選框編號), strong, weak, courses:[{ name, goal }], notes:[{date, who, topic, text, by}] } */
 export function documentXml(T, d) {
   const on = new Set(d.on);
   [...on].forEach(k => { const p = k.split("|"); if (p.length === 3 && T.boxes.includes(p[0] + "|" + p[1])) on.add(p[0] + "|" + p[1]); });    // 勾了細項，大項也要勾
   const courses = d.courses.length ? d.courses.map((n, i) => {
-    const x = fill(T.course, { COURSE: "(" + cn(i + 1) + ")" + xe(n) });
+    const x = fill(T.course, { COURSE: "(" + cn(i + 1) + ")" + xe(n.name), GOAL: lines(n.goal) });
     return i ? x.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>") : x;
   }).join("") : T.courseBlank;
   const notes = d.notes.map(n => fill(T.note, { N_DATE: lines(n.date), N_WHO: lines(n.who), N_TOPIC: xe(n.topic), N_TEXT: lines(n.text), N_BY: xe(n.by) })).join("") +
@@ -112,11 +134,11 @@ export function buildDocx(T, d) {
 /* ---------- 畫面 ---------- */
 let TPL = null;
 const loadTpl = () => TPL ||= fetch(new URL("./igp-template.json?v=1", import.meta.url)).then(r => { if (!r.ok) throw new Error("讀不到 IGP 表格範本"); return r.json(); }).catch(e => { TPL = null; throw e; });
-const MANUAL = ["一、基本資料、家庭成員、家庭狀況", "一（四）教育轉銜紀錄（只先填國中校名）", "二、鑑定資料、測驗、興趣分析、得獎紀錄", "三、學科能力的勾選（評語看不出來，請老師判斷）", "五、各課程的週次、課程設計、教學與評量方式", "六、會議紀錄；七、重新安置紀錄"];
+const MANUAL = ["一、基本資料、家庭成員、家庭狀況", "一（四）教育轉銜紀錄（只先填國中校名）", "二、鑑定資料、測驗、興趣分析、得獎紀錄", "三、學科能力的勾選（評語看不出來，請老師判斷）", "五、各課程每週的課程設計、教學與評量方式", "六、會議紀錄；七、重新安置紀錄"];
 const CSS = `.igp h3{font-size:15px;margin:14px 0 6px}.igp .bx{display:flex;flex-wrap:wrap;gap:6px}.igp .bx label{border:1px solid var(--edge);border-radius:5px;padding:3px 10px 3px 7px;font-size:14px;background:var(--paper);cursor:pointer}
 .igp .bx label.on{border-color:var(--green);background:var(--green-soft)}.igp .bx label.sg:not(.on){border:1px dashed var(--orange);background:var(--orange-soft)}
 .igp .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.igp .two{grid-template-columns:1fr}}
-.igp .src{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--edge-soft);font-size:14px}.igp .src input{margin-top:6px}.igp .src b{display:block;font-size:12.5px;color:var(--ink-3)}
+.igp #gGoal textarea{min-height:130px}.igp .src{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--edge-soft);font-size:14px}.igp .src input{margin-top:6px}.igp .src b{display:block;font-size:12.5px;color:var(--ink-3)}
 .igp textarea{min-height:150px;font-size:14px}.igp .ev{font-size:13px;color:var(--ink-2);margin:3px 0}`;
 
 const rocDate = d => { const [y, m, day] = d.split("-"); return (y - 1911) + "年\n" + +m + "/" + +day; };      // 儲存格很窄，分兩行
@@ -145,7 +167,7 @@ export async function drawIgp(ctx) {
     if (!st) { body.innerHTML = ""; return; }
     const inSem = c => !S.sem || c.semester === S.sem;
     const taken = S.courses.filter(c => !isSummary(c.name) && inSem(c) && st.enroll && st.enroll[c.id] && st.enroll[c.id] !== "未修");
-    const g = G.by[st.id + "/" + (S.sem || "")] ||= { src: {}, box: {}, strong: null, weak: null, course: {}, note: {} };      // 只記老師動過的，其他隨評語重算
+    const g = G.by[st.id + "/" + (S.sem || "")] ||= { src: {}, box: {}, strong: null, weak: null, course: {}, goal: {}, note: {} };      // 只記老師動過的，其他隨評語重算
     /* 依據的評語：本學年的先；還沒有完成的，就用最近一個學年的 */
     const src = S.courses.filter(c => inSem(c) && (S.comments[keyOf(st.id, c.id)] || {}).text).map(c => {
       const m = S.comments[keyOf(st.id, c.id)];
@@ -157,14 +179,14 @@ export async function drawIgp(ctx) {
     const all = src.concat(past);
     const isOn = x => g.src[x.id] ?? x.def;
     const N = needs(taken.map(c => c.name));
-    let R;
+    let R, goalOf;
     const boxOn = k => g.box[k] ?? (k[0] === "優" ? !!R.evidence[k] : !!N.sure[k]);
     const why = k => R.evidence[k] || N.sure[k] || N.maybe[k];
 
     body.innerHTML = '<div class="card"><b>依據的評語</b><p class="muted" style="margin:4px 0">' + (all.length ? (useNow ? "先勾了已完成的評語。" : "這學期還沒有完成的評語，先用 " + esc(last || S.cfg.year) + " 學年的。") + "改勾選，下面的建議會跟著變；您自己改過的地方不會動。" : "這位學生還沒有任何評語，優弱勢請自己勾、自己寫。") + '</p><div id="gSrc"></div></div>' +
       '<div class="card"><b>三、優弱勢能力評析</b><p class="muted" style="margin:4px 0">優勢：評語有提到就先勾。弱勢：只用橘色虛線標出來，要不要勾由您決定。這只是文字比對，不是評量結果。</p><div class="two"><div data-side="優"></div><div data-side="弱"></div></div></div>' +
       '<div class="card"><b>四、教育需求評估</b><p class="muted" style="margin:4px 0">特殊需求課程依修課紀錄先勾；橘色虛線是可以考慮的。「其他」請在 Word 裡寫。</p><div id="gNeed"></div></div>' +
-      '<div class="card"><b>五、課程方案</b><p class="muted" style="margin:4px 0">每門勾選的課各印一張空白的週次表，課名先填好。</p><div class="bx" id="gCourse"></div></div>' +
+      '<div class="card"><b>五、課程方案</b><p class="muted" style="margin:4px 0">每門勾選的課各印一張週次表，第一列「全學期」寫大方向的教育目標與輔導重點。目標是依課程類別給的通用初稿，輔導重點取自這位學生的評語，都請改成適合他的。</p><div class="bx" id="gCourse"></div><div class="two" id="gGoal"></div></div>' +
       '<div class="card"><b>八、晤談或輔導紀錄</b><p class="muted" style="margin:4px 0">只列出您自己寫的，預設都不放。IGP 會給家長和其他老師看，請挑適合公開的。</p><div id="gNote"><button class="sm" id="gNoteBtn">從我的晤談紀錄挑選</button></div></div>' +
       '<div class="card"><b>下載後要在 Word 補的</b><ul class="muted" style="margin:6px 0 12px;padding-left:20px">' + MANUAL.map(x => "<li>" + x + "</li>").join("") + '</ul><button class="p" id="gGo">下載 IGP 草稿（Word）</button> <span class="muted" id="gMsg"></span></div>';
 
@@ -191,12 +213,20 @@ export async function drawIgp(ctx) {
     };
     const sb = body.querySelector("#gSrc");
     sb.innerHTML = all.map((x, i) => '<label class="src"><input type="checkbox" data-i="' + i + '"' + (isOn(x) ? " checked" : "") + "><span><b>" + esc(x.year + "・" + x.label + "（" + x.sem + "）") + (x.draft ? "・草稿，還沒完成" : "") + "</b>" + esc(x.text) + "</span></label>").join("");
-    sb.querySelectorAll("input").forEach(i => i.onchange = () => { g.src[all[+i.dataset.i].id] = i.checked; traits(); });
+    sb.querySelectorAll("input").forEach(i => i.onchange = () => { g.src[all[+i.dataset.i].id] = i.checked; traits(); goals(); });
     traits();
     [["領域", "領域學習課程"], ["特需", "特殊需求課程"], ["認知", "認知教學方面"], ["情意", "情意輔導方面"], ["技能", "技能培訓方面"]].forEach(([k, h]) => { const d = document.createElement("div"); d.innerHTML = "<h3>" + h + "</h3>"; body.querySelector("#gNeed").append(d); groups(d, k + "|"); });
     const cOn = c => g.course[c.id] ?? true, cb = body.querySelector("#gCourse");
     cb.innerHTML = taken.map((c, i) => '<label class="' + (cOn(c) ? "on" : "") + '"><input type="checkbox" data-i="' + i + '"' + (cOn(c) ? " checked" : "") + "> " + esc(c.name) + (S.sem ? "" : "（" + esc(c.semester) + "）") + "</label>").join("") || '<span class="muted">系統裡還沒有這位學生這學期的修課紀錄，會留一張空白表。</span>';
-    cb.querySelectorAll("input").forEach(i => i.onchange = () => { g.course[taken[+i.dataset.i].id] = i.checked; i.parentNode.classList.toggle("on", i.checked); });
+    cb.querySelectorAll("input").forEach(i => i.onchange = () => { g.course[taken[+i.dataset.i].id] = i.checked; i.parentNode.classList.toggle("on", i.checked); goals(); });
+
+    const goals = () => {
+      const from = all.filter(isOn).map(x => ({ course: x.label, text: x.text })), list = taken.filter(cOn), el = body.querySelector("#gGoal");
+      goalOf = c => g.goal[c.id] ?? goalText(c.name, from);
+      el.innerHTML = list.map(c => "<div><h3>" + esc(c.name) + (S.sem ? "" : "（" + esc(c.semester) + "）") + '</h3><textarea aria-label="' + esc(c.name) + '的教育目標與輔導重點">' + esc(goalOf(c)) + "</textarea></div>").join("");
+      el.querySelectorAll("textarea").forEach((ta, i) => ta.oninput = () => { g.goal[list[i].id] = ta.value; });
+    };
+    goals();
 
     let mine = [];
     const nb = body.querySelector("#gNote");
@@ -215,7 +245,7 @@ export async function drawIgp(ctx) {
       try {
         const blob = buildDocx(T, {
           name: st.name, school: "金城國中", on: T.boxes.filter(boxOn), strong: g.strong ?? R.strong, weak: g.weak ?? R.weak,
-          courses: taken.filter(cOn).map(c => c.name + (S.sem ? "" : "（" + c.semester + "）")),
+          courses: taken.filter(cOn).map(c => ({ name: c.name + (S.sem ? "" : "（" + c.semester + "）"), goal: goalOf(c) })),
           notes: mine.filter(n => g.note[n.id]).map(n => ({ date: rocDate(n.date), who: st.name + "\n" + S.myName, topic: n.topic, text: n.text + (n.next ? "\n後續：" + n.next : ""), by: S.myName }))
         });
         const a = document.createElement("a");
