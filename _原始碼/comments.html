@@ -326,7 +326,7 @@ function showRegister(join) {
 
 async function start(mode) {
   clearInterval(poll); poll = null;
-  S.mode = mode; resetNotes();
+  S.mode = mode; resetNotes(); S.igp = null;
   $("who").innerHTML = '<span id="whoName"></span> <button class="sm" id="lo">登出</button>';
   $("whoName").textContent = S.email;
   $("lo").onclick = () => logout();
@@ -401,7 +401,7 @@ function draw() {
   if (S.course) return drawEditor();
   const tabs = [["mine", "我的課程"], ["notes", "晤談紀錄"]];
   if (S.role !== "admin" && S.role) tabs.push(["prog", "全部進度"]);
-  if (S.role === "admin") tabs.push(["prog", "總進度"], ["export", "匯出"], ["setup", "設定"]);
+  if (S.role === "admin") tabs.push(["prog", "總進度"], ["export", "匯出"], ["igp", "IGP 草稿"], ["setup", "設定"]);
   const t = tabs.find(x => x[0] === S.tab) ? S.tab : "mine";
   S.tab = t;
   app.innerHTML = '<div class="tabs">' + tabs.map(x => '<button data-t="' + x[0] + '">' + x[1] + "</button>").join("") +
@@ -412,7 +412,7 @@ function draw() {
       ["上學期", "下學期", ""].map(s => '<button data-s="' + s + '" class="' + (S.sem === s ? "on" : "") + '">' + (s || "全部") + "</button>").join("") + "</span>";
     $("semSeg").querySelectorAll("button").forEach(b => b.onclick = () => { S.sem = b.dataset.s; draw(); });
   }
-  if (t === "mine") drawMine(); else if (t === "notes") drawNotes(); else if (t === "prog") drawProgress(); else if (t === "export") drawExport(); else drawSetup();
+  if (t === "mine") drawMine(); else if (t === "notes") drawNotes(); else if (t === "prog") drawProgress(); else if (t === "export") drawExport(); else if (t === "igp") openIgp(); else drawSetup();
 }
 
 function courseCard(c) {
@@ -961,6 +961,17 @@ function drawRefs() {
   if (past.length) h += past.map(x => '<div class="ref"><b>' + esc(x.year) + "・" + esc(x.course) + "（" + esc(x.semester) + "）</b>" + esc(x.text) + "</div>").join("");
   box.innerHTML = h || '<p class="muted">還沒有其他評語可以參考。</p>';
   $("refBox").querySelector("summary").textContent = "參考：這位學生的其他評語（" + (others.length + past.length) + "）";
+}
+
+/* ---------- IGP 草稿（試用中，只有管理者看得到；程式在 igp.js，點開分頁才載入） ---------- */
+async function openIgp() {
+  const p = $("pane"), isOpen = () => $("pane") === p && S.tab === "igp" && !S.course;
+  p.innerHTML = '<p class="muted">讀取中…</p>';
+  try {
+    if (!S.history || !S.history.length) await loadHistory();
+    const m = await import("./igp.js?v=1");
+    if (isOpen()) await m.drawIgp({ S, api, esc, keyOf, isSummary, pane: p, isOpen });
+  } catch (e) { if (isOpen()) p.innerHTML = '<div class="banner">IGP 草稿打不開：' + esc(e.message) + "</div>"; }
 }
 
 /* ---------- 匯出 ---------- */
