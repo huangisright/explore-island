@@ -30,7 +30,7 @@ var SHEETS = {
   students: { name: '學生', headers: ['學年', '班別', '姓名', '順序'] },
   enroll: { name: '修課', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '狀態', '指導老師'] },
   comments: { name: '評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語', '狀態', '最後編輯者', 'Email', '更新時間'] },
-  phrases: { name: '片語庫', headers: ['面向', '程度', '片語'] },
+  phrases: { name: '片語庫', headers: ['面向', '程度', '片語', '適用課程'] },
   history: { name: '歷年評語', headers: ['學年', '班別', '姓名', '課程名稱', '學期', '評語'] },
   notes: { name: '晤談紀錄', headers: ['編號', '學年', '班別', '姓名', '日期', '主題', '談話內容', '後續', '記錄者', '記錄者帳號', '建立時間', '更新時間'] }
 };
@@ -788,7 +788,7 @@ function syncFromFirestore() {
   });
   rewrite_('enroll', en);
   rewrite_('comments', cm);
-  rewrite_('phrases', phrases.map(function (p) { return [p.a, p.l, p.t]; }));
+  rewrite_('phrases', phrases.map(function (p) { return [p.a, p.l, p.t, p.k || '']; }));
   var hr = []; hist.forEach(function (h) { (h.data.rows || []).forEach(function (r) { hr.push([r.year, r.grade, r.name, r.course, r.semester, r.text]); }); });
   rewrite_('history', hr);
   rewrite_('notes', notes.map(function (n) { var d = n.data; return [n.id, d.year, d.grade, d.name, d.date, d.topic, d.text, d.next, d.byName, d.owner, d.created, d.updated]; }));

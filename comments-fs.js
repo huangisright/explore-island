@@ -409,7 +409,7 @@ A.deleteStudent = async req => {
   return { ok: true };       // 評語保留在課程裡
 };
 A.savePhrases = async req => {
-  await setDoc(doc(db, "cm_phrases", "main"), { list: (req.list || []).map(p => ({ a: str(p.a), l: str(p.l), t: str(p.t) })) });
+  await setDoc(doc(db, "cm_phrases", "main"), { list: (req.list || []).map(p => str(p.k) ? { a: str(p.a), l: str(p.l), t: str(p.t), k: str(p.k) } : { a: str(p.a), l: str(p.l), t: str(p.t) }) });
   return { ok: true };
 };
 A.importHistory = async req => {

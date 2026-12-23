@@ -74,6 +74,7 @@ textarea.code{min-height:140px;font-family:ui-monospace,Menlo,monospace;font-siz
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{font-size:13.5px;font-weight:500;padding:4px 11px;border-radius:999px;border:1px solid var(--edge);background:var(--paper);cursor:pointer;text-align:left;line-height:1.5}
 .chip:hover{border-color:var(--indigo);color:var(--indigo)}
+.chip.own{border-color:#b8c2e0;background:#f3f5fb}
 .chip.l-優{border-left:4px solid var(--green)} .chip.l-良{border-left:4px solid var(--indigo)} .chip.l-加油{border-left:4px solid var(--orange)}
 .qc{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;font-size:14px}
 .seg{display:inline-flex;border:1px solid var(--edge);border-radius:5px;overflow:hidden}
@@ -172,6 +173,62 @@ const DEF_PHRASES = [
   ["期許與鼓勵", "良", "整體表現穩定，期許持續努力，展現更多潛能"],
   ["期許與鼓勵", "加油", "相信只要持續努力，必能看見自己的成長"]
 ].map(([a, l, t]) => ({ a, l, t }));
+
+/* 各類課程的專屬片語：第 4 欄是「適用課程」關鍵字，課程名稱含這個字就會優先出現（用 / 分開可以寫好幾個）。空白＝每門課都能用。
+   用關鍵字比對，課程改名後只要名稱裡還有這個字就照樣對得到。 */
+const CAT_PHRASES = [
+  ["數學專題", "思考與探究", "優", "能從具體例子中觀察規律，進一步提出猜想並嘗試說明理由"],
+  ["數學專題", "思考與探究", "優", "解題策略多元，能比較不同解法的優劣並找出更精簡的方法"],
+  ["數學專題", "思考與探究", "良", "能依提示完成題目，對數學概念已有初步理解"],
+  ["數學專題", "思考與探究", "加油", "若能在寫完答案後多說明每一步的理由，論證會更完整"],
+  ["數學專題", "表達與分享", "優", "能清楚說明自己的解題想法，並回應同學的提問"],
+  ["數學專題", "表達與分享", "良", "數學寫作能完整呈現解題過程，條理清楚"],
+  ["數學專題", "表達與分享", "加油", "數學寫作可再多加入圖示或例子，讓讀者更容易理解"],
+  ["數學專題", "學習態度", "優", "面對困難的題目不輕易放棄，願意嘗試不同的切入點"],
+  ["自然專題", "實作與研究", "優", "實驗操作熟練且有效率，能依步驟完成並注意安全"],
+  ["自然專題", "實作與研究", "優", "能根據實驗結果提出合理的解釋，並思考誤差的來源"],
+  ["自然專題", "實作與研究", "良", "能配合組員完成實驗，並記錄主要的觀察結果"],
+  ["自然專題", "實作與研究", "加油", "實驗紀錄若能更詳盡仔細，數據與觀察會更有說服力"],
+  ["自然專題", "實作與研究", "加油", "操作時若能更細心嚴謹，實驗結果會更可靠"],
+  ["自然專題", "表達與分享", "優", "科普閱讀整理詳盡，報告內容充實、重點清楚"],
+  ["自然專題", "思考與探究", "優", "對實驗現象常有獨特的想法，能主動追問背後的原理"],
+  ["獨立研究", "實作與研究", "優", "能自主聚焦研究問題，規劃步驟並持續推進研究進度"],
+  ["獨立研究", "實作與研究", "優", "能運用合適的工具與方法蒐集資料，並據以分析、推論"],
+  ["獨立研究", "實作與研究", "良", "能參與主題發想與討論，逐步釐清研究問題"],
+  ["獨立研究", "實作與研究", "加油", "研究目前仍在探究階段，若能訂定明確的時程，進度會更穩定"],
+  ["獨立研究", "表達與分享", "優", "能將研究成果有條理地整理成報告，並適當回應他人提問"],
+  ["獨立研究", "表達與分享", "加油", "研究紀錄若能更即時完整，有助於日後整理與發表"],
+  ["獨立研究", "期許與鼓勵", "優", "研究成果豐碩，期許持續對有興趣的領域深入探究"],
+  ["情意", "情意與自我", "優", "能真誠覺察並表達自己的感受，展現成熟的自我認識"],
+  ["情意", "情意與自我", "優", "能設身處地理解他人的想法，展現良好的同理心"],
+  ["情意", "情意與自我", "良", "願意在活動中分享自己的經驗與想法"],
+  ["情意", "情意與自我", "加油", "可嘗試更深入地探索自己的特質，並具體寫下內心的想法"],
+  ["情意", "合作與互動", "優", "活動籌備時能主動承擔任務，與組員分工合作"],
+  ["情意", "合作與互動", "加油", "籌備活動時若能多與組員溝通、釐清分工，進度會更順利"],
+  ["領導", "合作與互動", "優", "能統整團隊意見，帶領同儕完成任務，展現領導風範"],
+  ["領導", "合作與互動", "優", "面對意見分歧時能協調溝通，讓團隊朝共同目標前進"],
+  ["領導", "合作與互動", "良", "能在團隊中承擔分內工作，配合整體進度"],
+  ["領導", "合作與互動", "加油", "可嘗試在團隊中主動提出想法，練習承擔領導角色"],
+  ["領導", "情意與自我", "優", "具高度責任感，能反思自己在團隊中的角色並調整做法"],
+  ["學習策略", "學習態度", "優", "能系統化擬定並執行個人學習計畫，學習有條理"],
+  ["學習策略", "學習態度", "良", "能大致完成個人學習計畫，並嘗試運用課程中的學習方法"],
+  ["學習策略", "學習態度", "加油", "若能在時間管理與執行上更自律，學習計畫會更落實"],
+  ["學習策略", "表達與分享", "優", "樂於與同儕分享自己的學習方法與心得"],
+  ["學習策略", "期許與鼓勵", "良", "期許能將學到的學習策略延伸運用到各科的學習"],
+  ["STEAM/ＳＴＥＡＭ", "實作與研究", "優", "動手能力佳，能將構想實際做出來並完成目標"],
+  ["STEAM/ＳＴＥＡＭ", "實作與研究", "良", "能與組員合作完成作品，並嘗試改良設計"],
+  ["STEAM/ＳＴＥＡＭ", "實作與研究", "加油", "方案定案後，若能更留意材料準備等細節，規劃會更周全"],
+  ["STEAM/ＳＴＥＡＭ", "思考與探究", "優", "想法有創意，能提出與眾不同的設計方案"],
+  ["STEAM/ＳＴＥＡＭ", "思考與探究", "加油", "對作品背後的科學原理若能深入探究，學習會更紮實"],
+  ["國文/英文/語文", "表達與分享", "優", "表達能力佳，字彙豐富，能清楚流暢地陳述想法"],
+  ["國文/英文/語文", "表達與分享", "優", "在角色扮演與發表活動中表現出色，展現自信"],
+  ["國文/英文/語文", "表達與分享", "良", "能完成閱讀與寫作任務，並嘗試運用課堂所學"],
+  ["國文/英文/語文", "表達與分享", "加油", "建議多閱讀自己喜歡的作品，累積語感與字彙"],
+  ["國文/英文/語文", "學習態度", "優", "閱讀廣泛，能主動延伸閱讀並分享心得"]
+].map(([k, a, l, t]) => ({ a, l, t, k }));
+/* 這則片語適不適用這門課 */
+const fitsCourse = (p, c) => !p.k || String(p.k).split(/[\/／,，、]/).map(w => w.trim()).filter(Boolean).some(w => (c && c.name || "").includes(w));
+const phrasesFor = c => S.phrases.filter(p => fitsCourse(p, c));
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -301,7 +358,7 @@ async function loadAll() {
   S.cfg = { ...DEF, ...d.cfg };
   if (!S.cfg.title) S.cfg.title = DEF.title;
   S.sem = S.sem ?? S.cfg.semester;
-  S.phrases = (d.phrases || []).length ? d.phrases : DEF_PHRASES;
+  S.phrases = (d.phrases || []).length ? d.phrases : DEF_PHRASES.concat(CAT_PHRASES);
   S.courses = d.courses || [];
   S.courses.sort((a, b) => (a.semester === b.semester ? 0 : a.semester === "上學期" ? -1 : 1) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name));
   S.students = d.students || [];
@@ -830,11 +887,11 @@ window.addEventListener("beforeunload", e => { if (cur && cur.dirty) { save(); e
 const pick = {};
 function aspectsFor(c) {
   const n = c.name;
-  const has = a => S.phrases.some(p => p.a === a);
+  const ps = phrasesFor(c), has = a => ps.some(p => p.a === a), own = a => ps.some(p => p.a === a && p.k);
   let list = ASPECTS.filter(has);
-  if (!/情意|領導|策略/.test(n)) list = list.filter(a => a !== "情意與自我");
-  if (!/獨立研究|自然|STEAM|ＳＴＥＡＭ|科學|科技|實驗/.test(n)) list = list.filter(a => a !== "實作與研究");
-  S.phrases.forEach(p => { if (!ASPECTS.includes(p.a) && !list.includes(p.a)) list.push(p.a); });
+  if (!/情意|領導|策略/.test(n)) list = list.filter(a => a !== "情意與自我" || own(a));
+  if (!/獨立研究|自然|STEAM|ＳＴＥＡＭ|科學|科技|實驗/.test(n)) list = list.filter(a => a !== "實作與研究" || own(a));
+  ps.forEach(p => { if (!ASPECTS.includes(p.a) && !list.includes(p.a)) list.push(p.a); });
   return list;
 }
 function drawQuick() {
@@ -855,9 +912,9 @@ function compose(force) {
   const good = [], tips = [];
   let close = "";
   asp.forEach(a => {
-    const opts = S.phrases.filter(p => p.a === a && p.l === pick[a]);
-    if (!opts.length) return;
-    const t = rnd(opts).t.replace(/[。．.]+$/, "");
+    const all = phrasesFor(S.course).filter(p => p.a === a && p.l === pick[a]), own = all.filter(p => p.k);
+    if (!all.length) return;
+    const t = rnd(own.length && Math.random() < 0.7 ? own : all).t.replace(/[。．.]+$/, "");   // 這類課程專屬的片語優先
     if (a === "期許與鼓勵") close = t;
     else if (pick[a] === "加油") tips.push(t);
     else good.push(t);
@@ -875,11 +932,12 @@ function compose(force) {
 let chipAsp = "";
 function drawChips() {
   const seg = $("aspSeg"); if (!seg) return;
-  const asp = [...new Set(S.phrases.map(p => p.a))];
+  const ps = phrasesFor(S.course).sort((x, y) => (y.k ? 1 : 0) - (x.k ? 1 : 0));   // 這類課程專屬的排前面
+  const asp = [...new Set(ps.map(p => p.a))];
   if (!asp.includes(chipAsp)) chipAsp = asp[0] || "";
   seg.innerHTML = asp.map(a => '<button data-a="' + esc(a) + '" class="' + (a === chipAsp ? "on" : "") + '">' + esc(a) + "</button>").join("");
   seg.querySelectorAll("button").forEach(b => b.onclick = () => { chipAsp = b.dataset.a; drawChips(); });
-  $("chips").innerHTML = S.phrases.filter(p => p.a === chipAsp).map((p, i) => '<button class="chip l-' + esc(p.l) + '" data-t="' + esc(p.t) + '">' + esc(p.t) + "</button>").join("");
+  $("chips").innerHTML = ps.filter(p => p.a === chipAsp).map((p, i) => '<button class="chip l-' + esc(p.l) + (p.k ? " own" : "") + '" data-t="' + esc(p.t) + '"' + (p.k ? ' title="這類課程專屬"' : "") + '>' + (p.k ? "★ " : "") + esc(p.t) + "</button>").join("");
   $("chips").querySelectorAll(".chip").forEach(b => b.onclick = () => insertAtCursor(b.dataset.t));
 }
 function insertAtCursor(t) {
@@ -1267,20 +1325,32 @@ function setupStudents() {
 
 function setupPhrases() {
   const sp = $("sp");
-  sp.innerHTML = '<div class="card"><b>片語庫</b><p class="muted">一行一句：<b>面向｜程度｜片語</b>。程度填「優」「良」「加油」其中一個（加油＝建議與期許）。面向「期許與鼓勵」會放在草稿最後一句。<br>面向可以自己新增，例如「國語文表現」。</p>' +
-    '<textarea class="code" id="pIn" style="min-height:360px">' + esc(S.phrases.map(p => p.a + "｜" + p.l + "｜" + p.t).join("\n")) + '</textarea>' +
-    '<div class="row" style="margin-top:8px"><button class="p" id="pSave">儲存</button><button id="pReset">還原成預設</button><span class="muted" id="pMsg"></span></div></div>';
+  sp.innerHTML = '<div class="card"><b>片語庫</b><p class="muted">一行一句：<b>面向｜程度｜片語｜適用課程（選填）</b>。程度填「優」「良」「加油」其中一個（加油＝建議與期許）。面向「期許與鼓勵」會放在草稿最後一句。面向可以自己新增，例如「國語文表現」。<br>' +
+    '<b>適用課程</b>寫課程名稱裡的關鍵字，例如「數學專題」「獨立研究」「國文/英文」（用 / 分開可以寫好幾個）：老師寫這類課程時，這些片語會排在前面（標 ★），快速組句也會優先用；其他課程看不到。空白＝每門課都能用。課程改名後，只要名稱裡還有這個字就照樣對得到。</p>' +
+    '<textarea class="code" id="pIn" style="min-height:360px">' + esc(S.phrases.map(p => p.a + "｜" + p.l + "｜" + p.t + (p.k ? "｜" + p.k : "")).join("\n")) + '</textarea>' +
+    '<div class="row" style="margin-top:8px"><button class="p" id="pSave">儲存</button><button id="pCat">補上各類課程的建議片語</button><button id="pReset">還原成預設</button><span class="muted" id="pMsg"></span></div>' +
+    '<p class="muted" id="pCount"></p></div>';
   $("pSave").onclick = async () => {
     const list = [], bad = [];
     $("pIn").value.split("\n").forEach((ln, i) => {
       if (!ln.trim()) return;
-      const [a, l, t] = ln.split(/[｜|]/).map(x => (x || "").trim());
-      if (!a || !LEVELS.includes(l) || !t) bad.push(i + 1); else list.push({ a, l, t });
+      const [a, l, t, k] = ln.split(/[｜|]/).map(x => (x || "").trim());
+      if (!a || !LEVELS.includes(l) || !t) bad.push(i + 1); else list.push(k ? { a, l, t, k } : { a, l, t });
     });
     if (bad.length) { $("pMsg").textContent = "第 " + bad.join("、") + " 行格式不對。"; return; }
-    try { await api("savePhrases", { list }); S.phrases = list; toast("片語庫已儲存（" + list.length + " 句）"); } catch (e) { $("pMsg").textContent = "失敗：" + e.message; }
+    try { await api("savePhrases", { list }); S.phrases = list; toast("片語庫已儲存（" + list.length + " 句）"); setupPhrases(); } catch (e) { $("pMsg").textContent = "失敗：" + e.message; }
   };
-  $("pReset").onclick = () => { $("pIn").value = DEF_PHRASES.map(p => p.a + "｜" + p.l + "｜" + p.t).join("\n"); $("pMsg").textContent = "已填入預設，按儲存才會生效。"; };
+  const line = p => p.a + "｜" + p.l + "｜" + p.t + (p.k ? "｜" + p.k : "");
+  $("pReset").onclick = () => { $("pIn").value = DEF_PHRASES.concat(CAT_PHRASES).map(line).join("\n"); $("pMsg").textContent = "已填入預設，按儲存才會生效。"; };
+  $("pCat").onclick = () => {      // 只補上還沒有的句子，已經改過的片語不動
+    const have = new Set($("pIn").value.split("\n").map(ln => (ln.split(/[｜|]/)[2] || "").trim()));
+    const add = CAT_PHRASES.filter(p => !have.has(p.t));
+    if (!add.length) { $("pMsg").textContent = "各類課程的建議片語都已經在裡面了。"; return; }
+    $("pIn").value = $("pIn").value.replace(/\s*$/, "") + "\n" + add.map(line).join("\n");
+    $("pMsg").textContent = "補上 " + add.length + " 句，看過、改好後按「儲存」才會生效。";
+  };
+  const cnt = {}; S.phrases.forEach(p => { const k = p.k || "通用"; cnt[k] = (cnt[k] || 0) + 1; });
+  $("pCount").textContent = "目前：" + Object.entries(cnt).map(([k, n]) => k + " " + n + " 句").join("、");
 }
 
 function setupHistory() {
