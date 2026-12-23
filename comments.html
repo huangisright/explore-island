@@ -206,13 +206,12 @@ async function api(action, data = {}) {
   if (S.mode === "code") token = "code:" + S.code;
   else { const u = auth.currentUser; if (!u) throw new Error("請先登入"); token = await u.getIdToken(); }
   const body = JSON.stringify({ action, token, ...data });
-  let r;
+  let r, j;
   for (let i = 0; ; i++) {             // 網路一時不穩（Failed to fetch）自動再試兩次；後端的動作重送也不會重複
-    try { r = await fetch(CM_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); break; }
+    try { r = await fetch(CM_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); if (r.ok) j = JSON.parse(await r.text()); break; }   // Google 偶爾回傳不是 JSON 的內容，也當成連線不穩重試
     catch (e) { if (i >= 2) throw new Error("連不上評語系統的後端（網路不穩或被學校網路擋住），請稍後再試一次；一直不行請換個網路或瀏覽器"); await new Promise(res => setTimeout(res, 1500 * (i + 1))); }
   }
   if (!r.ok) throw new Error("連線失敗（" + r.status + "）");
-  const j = await r.json();
   if (j.error === "not_registered") { const e = new Error("not_registered"); e.code = "not_registered"; throw e; }
   if (j.error) { const e = new Error(j.error); if (S.mode === "code" && /代碼不正確/.test(j.error)) e.code = "bad_code"; throw e; }
   return j;
