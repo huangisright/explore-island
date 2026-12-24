@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>徽章總覽｜一線數光老師頁</title>
+<style>
+:root{--ink:#1d1d1d;--ink-2:#555;--ink-3:#888;--edge:#d9d2c3;--card:#fffdf8;--bg:#f6f1e6;--indigo:#3b4a8f;--green:#2f7d4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:12px}
+h1{margin:0;font-size:24px}
+.muted{color:var(--ink-3);font-size:13.5px}
+a{color:var(--indigo)}
+button,select{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--edge);border-radius:5px;background:var(--card);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:6px;padding:14px 16px;margin:12px 0}
+.defs{display:flex;flex-wrap:wrap;gap:12px 28px}
+.defs div{display:grid;grid-template-columns:56px minmax(0,16em);gap:0 10px;align-items:center}
+.defs b{display:block}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--ink-2);white-space:nowrap}
+td.n{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0;font-size:13.5px}
+.chip svg{flex:none}
+.none{color:var(--ink-3)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>徽章總覽</h1><span class="muted">一線數光</span><a href="teacher.html">← 回老師頁面</a><span class="muted" id="who"></span></header>
+<div id="app"><p class="muted">載入中…</p></div>
+</div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import { auth, db, login, logout, ROLES, staffRole } from "./island-cloud.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { DEF, EXT, islandBadges, outerBadges, badgeSvg } from "./badges.js";
+
+const $ = id => document.getElementById(id), app = $("app");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = iso => { const d = new Date(iso); return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate(); };
+let rows = [], cls = "";
+
+onAuthStateChanged(auth, async u => {
+  if (!u) { app.innerHTML = '<div class="card"><p>用老師的學校帳號登入。</p><button id="li">用 Google 登入</button></div>'; $("li").onclick = () => login(); $("who").textContent = ""; return; }
+  const role = await staffRole(u);
+  $("who").innerHTML = esc(u.email) + (role ? "（" + ROLES[role] + "）" : "") + ' <button id="lo">登出</button>'; $("lo").onclick = logout;
+  if (!role) { app.innerHTML = '<p class="card">這個頁面只有老師帳號能用。</p>'; return; }
+  app.innerHTML = '<p class="muted">讀取全班的紀錄中…</p>';
+  try { await load(); draw(); } catch (e) { app.innerHTML = '<p class="card">讀取失敗：' + esc(e.code || e.message) + "</p>"; }
+});
+
+async function load() {
+  const roster = []; (await getDocs(collection(db, "roster"))).forEach(d => roster.push({ email: d.id, ...d.data() }));
+  const uidOf = {}; (await getDocs(collection(db, "records"))).forEach(d => { const e = (d.data().email || "").toLowerCase(); if (e) uidOf[e] = d.id; });
+  // 一線之外：每一章的繳交、評分、自評，一次讀整章
+  const ext = {};
+  await Promise.all(EXT.map(async ([chap, code]) => {
+    const subs = await getDocs(collection(db, "ext", chap, "subs")).catch(() => null);
+    if (!subs || subs.empty) return;
+    const [gr, se] = await Promise.all(["grades", "self"].map(k => getDocs(collection(db, "ext", chap, k)).catch(() => null)));
+    const G = {}, S = {}; gr && gr.forEach(d => G[d.id] = d.data()); se && se.forEach(d => S[d.id] = d.data());
+    subs.forEach(d => (ext[d.id] = ext[d.id] || []).push({ chap, code, sub: d.data(), grade: G[d.id] || null, self: S[d.id] || null }));
+  }));
+  rows = await Promise.all(roster.map(async r => {
+    const uid = uidOf[r.email]; let list = [];
+    if (uid) {
+      const rec = {};
+      (await getDocs(collection(db, "records", uid, "units")).catch(() => ({ forEach() {} }))).forEach(d => rec[d.id] = { stampAt: d.data().stampAt || "" });
+      list = islandBadges(rec).concat(outerBadges(ext[uid]));
+    }
+    return { ...r, uid, list: list.sort((a, b) => (b.at || "").localeCompare(a.at || "")) };
+  }));
+  rows.sort((a, b) => String(a.cls || "").localeCompare(String(b.cls || "")) || (+a.seat || 0) - (+b.seat || 0));
+}
+
+function draw() {
+  const C = [...new Set(rows.map(r => r.cls).filter(Boolean))].sort();
+  const R = rows.filter(r => !cls || r.cls === cls);
+  const cnt = id => R.filter(r => r.list.some(x => x.id === id)).length;
+  app.innerHTML = '<div class="card defs">' + Object.entries(DEF).map(([id, d]) => "<div>" + badgeSvg(id, 56) + "<span><b>" + esc(d.name) + "</b>" + esc(d.how) + '<br><span class="muted">' + esc(d.from) + "・目前 " + cnt(id) + " 人</span></span></div>").join("") + "</div>" +
+    '<div class="row"><select id="cs"><option value="">全部班級</option>' + C.map(c => '<option' + (c === cls ? " selected" : "") + ">" + esc(c) + "</option>").join("") + '</select><button id="rf">重新整理</button>' +
+    '<span class="muted">徽章由系統每次重新判斷，學生清除某一章的紀錄，那一章算出來的徽章也會不見。學生只看得到自己的。</span></div>' +
+    '<div class="card"><table><thead><tr><th>班級 座號 姓名</th><th>徽章</th><th>上次拿到</th></tr></thead><tbody>' +
+    R.map(r => '<tr><td class="n">' + esc(r.cls) + " " + esc(String(r.seat ?? "").padStart(2, "0")) + " " + esc(r.name) + "</td><td>" +
+      (!r.uid ? '<span class="none">還沒登入過</span>' : r.list.length ? r.list.map(x => '<span class="chip" title="' + esc(x.note) + '">' + badgeSvg(x.id, 24) + esc(DEF[x.id].name) + '<span class="muted">' + esc(x.note) + "</span></span>").join("") : '<span class="none">還沒有</span>') +
+      '</td><td class="muted">' + esc(r.list[0] ? md(r.list[0].at) : "") + "</td></tr>").join("") + "</tbody></table></div>";
+  $("cs").onchange = e => { cls = e.target.value; draw(); };
+  $("rf").onclick = async () => { app.innerHTML = '<p class="muted">重新讀取中…</p>'; await load(); draw(); };
+}
+</script>
+</body>
+</html>
