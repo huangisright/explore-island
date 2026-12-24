@@ -1,0 +1,38 @@
+<!-- 開場翻格漫畫：代數拾光二〈同一塊面積，兩種算法〉歐幾里得《幾何原本》卷二。由 make_comics.py 產生，不要手改。 -->
+<section class="cm" id="comic" aria-roledescription="漫畫" aria-label="開場漫畫">
+<div class="cm-top"><span><b>開場</b>　同一塊地，算兩次</span><a class="cm-skip" href="#lab1">跳過，直接到第 1 站 ↓</a></div>
+<div class="cm-panel" data-n="1">
+ <div class="cm-stage" tabindex="0" title="點一下看下一格"><svg viewBox="0 0 800 460" role="img" aria-label="紙地圖上，歐幾里得紙偶指著《幾何原本》"><use href="#cm-map"/><use href="#cm-note"/><g class="slap" style="--d:0.20s"><g transform="rotate(5 480.0 180.0)"><g filter="url(#cm-cut)"><rect x="400" y="80" width="160" height="200" fill="#EFE3C6"/></g><text x="480.0" y="110" text-anchor="middle" font-size="17" font-weight="700" fill="#5A4630" font-family="Noto Serif TC,Songti TC,serif">幾何原本</text><g stroke="#B9A988" stroke-width="2"><path d="M418 132h124"/><path d="M418 148h100"/><path d="M418 164h124"/><path d="M418 180h100"/><path d="M418 196h124"/><path d="M418 212h100"/></g></g></g><g transform="translate(90 210) scale(1.0) rotate(0 60 150)" style="--coat:#EDE6D6;--shirt:#3E5A6E;--skin:#E3B48E"><g class="bob"><use href="#cm-body"/><use href="#cm-hat-laurel"/><use href="#cm-eyes"/><path d="M53 80 q7 5 14 0" fill="none" stroke="#7A3B2E" stroke-width="2" stroke-linecap="round"/><g transform="translate(92 106) rotate(-50)"><use href="#cm-arm"/></g></g></g><g filter="url(#cm-ink)" stroke="#2B2621" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="716" cy="232" r="18" fill="#FBF8F0"/><path d="M709 229v1M723 229v1M710 241q6 3 12 0"/><path d="M716 250V330M716 330L696 396M716 330L736 396M716 270L686 254M716 270L742 300"/><path d="M686 254L640 236" stroke-width="2"/></g></svg></div>
+ <div class="cm-say">
+  <p class="nar">西元前三百年左右，埃及的亞歷山卓。</p>
+  <p><span class="cm-who nap"><svg viewBox="0 0 20 20"><circle cx="10" cy="12" r="6"/><path d="M2 9Q10 0 18 9Z"/></svg>歐幾里得</span><span>這是我編的書，一共十三卷。</span></p>
+  <p><span class="cm-who exp"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#2B2621" stroke-width="2"/></svg>解說員</span><span>那時候還沒有 x，也沒有等號。第二卷講的事，現在會用代數式寫。</span></p>
+</div>
+</div>
+<div class="cm-panel" data-n="2" hidden>
+ <div class="cm-stage" tabindex="0" title="點一下看下一格"><svg viewBox="0 0 800 460" role="img" aria-label="方格紙上一塊長方形的地"><use href="#cm-desk"/><use href="#cm-note"/><g class="slap" style="--d:0.20s"><g filter="url(#cm-cut)"><rect x="210" y="100" width="240" height="180" fill="#F6E7B0"/></g></g><g transform="translate(500 120) scale(0.7) rotate(0 60 150)" style="--coat:#EDE6D6;--shirt:#3E5A6E;--skin:#E3B48E"><g class="bob"><use href="#cm-body"/><use href="#cm-hat-laurel"/><use href="#cm-eyes"/><path d="M53 80 q7 5 14 0" fill="none" stroke="#7A3B2E" stroke-width="2" stroke-linecap="round"/><g transform="translate(92 106) rotate(-140)"><use href="#cm-arm"/></g></g></g><g filter="url(#cm-ink)" stroke="#2B2621" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="716" cy="232" r="18" fill="#FBF8F0"/><path d="M709 229v1M723 229v1M709 240h14"/><path d="M716 250V330M716 330L696 396M716 330L736 396M716 272L692 296M716 272L740 286L722 248"/></g></svg></div>
+ <div class="cm-say">
+  <p><span class="cm-who nap"><svg viewBox="0 0 20 20"><circle cx="10" cy="12" r="6"/><path d="M2 9Q10 0 18 9Z"/></svg>歐幾里得</span><span>沒有代數式也沒關係，我用一塊地來說。長乘以寬，就是整塊的大小。</span></p>
+  <p><span class="cm-who exp"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#2B2621" stroke-width="2"/></svg>解說員</span><span>只算一次，很快。</span></p>
+</div>
+</div>
+<div class="cm-panel" data-n="3" hidden>
+ <div class="cm-stage" tabindex="0" title="點一下看下一格"><svg viewBox="0 0 800 460" role="img" aria-label="同一塊長方形的地，被虛線切成四塊"><use href="#cm-desk"/><use href="#cm-note"/><g class="slap" style="--d:0.20s"><g filter="url(#cm-cut)"><rect x="210" y="100" width="240" height="180" fill="#F6E7B0"/></g><line x1="370.0" y1="100.0" x2="370.0" y2="280.0" stroke="#C8553D" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/><line x1="210.0" y1="220.0" x2="450.0" y2="220.0" stroke="#C8553D" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/></g><g transform="translate(500 120) scale(0.7) rotate(0 60 150)" style="--coat:#EDE6D6;--shirt:#3E5A6E;--skin:#E3B48E"><g class="bob"><use href="#cm-body"/><use href="#cm-hat-laurel"/><use href="#cm-eyes"/><path d="M60 80 m-3.5 0 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0" fill="#7A3B2E" stroke="#7A3B2E" stroke-width="2" stroke-linecap="round"/><g transform="translate(92 106) rotate(-140)"><use href="#cm-arm"/></g></g></g><g filter="url(#cm-ink)" stroke="#2B2621" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="716" cy="232" r="18" fill="#FBF8F0"/><path d="M707 228l4 2M725 228l-4 2M709 242h14"/><path d="M716 250V330M716 330L696 396M716 330L736 396M716 270L740 246L742 214M716 272L694 300L710 312"/><path d="M736 208v-10M742 206v-12M748 210v-9" stroke-width="2.4"/></g><text x="664" y="180" text-anchor="middle" font-size="28" font-weight="800" fill="#C23B33" font-family="PingFang TC,Noto Sans TC,sans-serif">停！</text></svg></div>
+ <div class="cm-say">
+  <p><span class="cm-who nap"><svg viewBox="0 0 20 20"><circle cx="10" cy="12" r="6"/><path d="M2 9Q10 0 18 9Z"/></svg>歐幾里得</span><span>也可以先切成四塊，一塊一塊算，再加起來。</span></p>
+  <p><span class="cm-who exp"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#2B2621" stroke-width="2"/></svg>解說員</span><span>先停。同一塊地，兩個人寫下來的算法會長得一樣嗎？</span></p>
+</div>
+</div>
+<div class="cm-panel" data-n="4" hidden>
+ <div class="cm-stage" tabindex="0" title="到第 1 站"><svg viewBox="0 0 800 460" role="img" aria-label="一張寫著大問號的紙卡；解說員指向下方"><use href="#cm-desk"/><use href="#cm-note"/><g class="slap" style="--d:0.10s"><g transform="rotate(-4 350 210)"><g filter="url(#cm-cut)"><rect x="250" y="70" width="200" height="250" rx="6" fill="#FFFDF6"/></g><text x="350" y="262" text-anchor="middle" font-size="190" font-weight="800" fill="#5939A4" font-family="Georgia,serif" filter="url(#cm-ink)">?</text></g></g><g transform="translate(60 236) scale(0.9) rotate(0 60 150)" style="--coat:#EDE6D6;--shirt:#3E5A6E;--skin:#E3B48E"><g class="bob"><use href="#cm-body"/><use href="#cm-hat-laurel"/><use href="#cm-eyes"/><path d="M53 80 q7 5 14 0" fill="none" stroke="#7A3B2E" stroke-width="2" stroke-linecap="round"/><g transform="translate(92 106) rotate(-30)"><use href="#cm-arm"/></g></g></g><g filter="url(#cm-ink)" stroke="#2B2621" stroke-width="3" stroke-linecap="round" fill="none"><circle cx="716" cy="232" r="18" fill="#FBF8F0"/><path d="M709 229v1M723 229v1M709 240q7 5 14 0"/><path d="M716 250V330M716 330L696 396M716 330L736 396M716 272L692 296M716 272L742 300L752 340"/><path d="M752 340l-6 -9M752 340l7 -8" stroke-width="2.6"/></g></svg></div>
+ <div class="cm-say">
+  <p><span class="cm-who exp"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="#2B2621" stroke-width="2"/></svg>解說員</span><span>長 x ＋ 5、寬 x ＋ 2 的長方形，整塊算一次，切成四塊再算一次。兩條式子會怎樣？下面第 1 站切切看。</span></p>
+</div>
+</div>
+<div class="cm-nav">
+ <button type="button" class="cm-btn" data-go="-1" aria-label="上一格">‹ 上一格</button>
+ <button type="button" class="cm-btn go" data-go="1">下一格 ›</button>
+ <div class="cm-dots" aria-hidden="true"></div>
+ <span class="cm-count" aria-live="polite" style="position:absolute;left:-9999px"></span>
+</div>
+</section>

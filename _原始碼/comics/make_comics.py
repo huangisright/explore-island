@@ -1275,6 +1275,257 @@ def g9b3():
     P.append(last(arc_, "一張 A4 紙，長邊當圓周捲一次、短邊當圓周捲一次，兩個圓筒誰的體積比較大？下面第 1 站捲捲看。"))
     section("g9b-ch3-solids", "刻在墓碑上的圓柱", P, "九下3〈多出來的那個方向〉阿基米德的墓碑")
 
+# ───────── 代數拾光 單元一～十 ─────────
+def tile(x, y, t, fill="#FFFDF6", w=46, size=24, col="#5A4630"):
+    return (f'<g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="{w}" height="{w}" rx="4" fill="{fill}"/></g>' + zh(x + w / 2, y + w * .68, t, size, col, 800, serif=False))
+
+def squares(x, y, k, n, fill="#F6E7B0", edge="#8A6A3A", hollow=0):
+    """n×n 的方格，中間 hollow×hollow 留空"""
+    o = (n - hollow) // 2
+    return "".join(f'<rect x="{x+j*k}" y="{y+i*k}" width="{k-2}" height="{k-2}" rx="2" fill="{fill}" stroke="{edge}" stroke-width="1.6"/>'
+                   for i in range(n) for j in range(n) if not (o <= i < n - o and o <= j < n - o and hollow))
+
+def alg1():
+    yu = dict(SCHOLAR, coat="#3E5A6E")
+    leg = lambda x, y, a: f'<ellipse cx="{x}" cy="{y}" rx="34" ry="20" fill="#93A070" transform="rotate({a} {x} {y})"/>'
+    shell = ('<g filter="url(#cm-cut)">' + leg(338, 122, 40) + leg(502, 122, -40) + leg(338, 298, -40) + leg(502, 298, 40)
+             + '<path d="M540 210l44 -10l-40 34z" fill="#93A070"/><ellipse cx="278" cy="210" rx="36" ry="27" fill="#93A070"/></g><circle cx="262" cy="202" r="4" fill="#2B2621"/>'
+             '<g filter="url(#cm-cut)"><ellipse cx="420" cy="210" rx="126" ry="98" fill="#7C8A5C"/></g>'
+             '<g fill="none" stroke="#5B6844" stroke-width="4"><path d="M420 160L464 185V235L420 260L376 235V185Z"/><path d="M420 160V114M464 185L508 160M464 235L508 262M420 260V306M376 235L332 262M376 185L332 160"/></g>')
+    P = []
+    P.append((bg("map") + slap(shell, .2) + pup(70, 226, **yu, arm=-40, mouth="o") + expl("point", "smile"),
+              "紙地圖上一隻大烏龜從河裡爬上來，大禹紙偶指著牠的背",
+              [("nar", "傳說很久很久以前，大禹在洛水邊治水。"),
+               ("大禹", "這隻烏龜的背上有圖案！"),
+               ("exp", "這是傳說，可能是後人編的。不過圖案上的數真的很有趣。")]))
+    nums = "492357816"
+    grid9 = "".join(tile(300 + (i % 3) * 56, 90 + (i // 3) * 56, "四九二三五七八一六"[i], w=50) for i in range(9))
+    P.append((bg("desk") + slap(grid9, .2) + slap(label(380, 310, "橫、直、斜都是十五", -2, "#F6E7B0"), .7) + expl("think", "smile"),
+              "方格紙上排著三乘三的數字卡，下面寫著橫、直、斜都是十五",
+              [("exp", "把一到九放進九個格子，橫的、直的、斜的加起來都是十五。"),
+               ("大禹", "格子裡有數，加出來就知道。")]))
+    A = [(270, 110), (470, 110), (470, 300), (270, 300)]
+    sq = "".join(line(A[i], A[(i + 1) % 4], "#3E6E9E", 4) for i in range(4))
+    cov = "".join(f'<g filter="url(#cm-cut)"><circle cx="{x}" cy="{y}" r="26" fill="#C8553D"/></g>' + zh(x, y + 9, "？", 24, "#FFFDF6", 800, serif=False) for x, y in A)
+    P.append((bg("map") + slap(sq, .2) + slap(cov, .45) + pup(60, 236, s=.9, **yu, arm=-30, mouth="flat", sweat=True) + expl("stop", "angry"),
+              "一個四邊形，四個頂點都被紅色圓片遮住，只剩下四條邊",
+              [("大禹", "現在倒過來：頂點的數遮住了，只留下每條邊兩端加起來的和。"),
+               ("exp", "先停。只知道和，找得回原來的數嗎？")]))
+    P.append(last(yu, "四邊形的四個頂點，只准填整數。知道四條邊的和，能填出幾組？下面第 1 站填填看。"))
+    section("alg-u1", "烏龜背上的數", P, "代數拾光一〈遮住頂點以後〉洛書（傳說）")
+
+def alg2():
+    eu = dict(hat="laurel", coat="#EDE6D6", shirt="#3E5A6E", skin="#E3B48E")
+    P = []
+    P.append((bg("map") + slap(doc(400, 80, 160, 200, "幾何原本", 5, 6, "#EFE3C6"), .2) + pup(90, 210, **eu, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，歐幾里得紙偶指著《幾何原本》",
+              [("nar", "西元前三百年左右，埃及的亞歷山卓。"),
+               ("歐幾里得", "這是我編的書，一共十三卷。"),
+               ("exp", "那時候還沒有 x，也沒有等號。第二卷講的事，現在會用代數式寫。")]))
+    def rect(cut):
+        s = '<g filter="url(#cm-cut)"><rect x="210" y="100" width="240" height="180" fill="#F6E7B0"/></g>'
+        if cut: s += line((370, 100), (370, 280), "#C8553D", 3, "7 6") + line((210, 220), (450, 220), "#C8553D", 3, "7 6")
+        return s
+    P.append((bg("desk") + slap(rect(False), .2) + pup(500, 120, s=.7, **eu, arm=-140, mouth="smile") + expl("think", "flat"),
+              "方格紙上一塊長方形的地",
+              [("歐幾里得", "沒有代數式也沒關係，我用一塊地來說。長乘以寬，就是整塊的大小。"),
+               ("exp", "只算一次，很快。")]))
+    P.append((bg("desk") + slap(rect(True), .2) + pup(500, 120, s=.7, **eu, arm=-140, mouth="o") + expl("stop", "angry"),
+              "同一塊長方形的地，被虛線切成四塊",
+              [("歐幾里得", "也可以先切成四塊，一塊一塊算，再加起來。"),
+               ("exp", "先停。同一塊地，兩個人寫下來的算法會長得一樣嗎？")]))
+    P.append(last(eu, "長 x ＋ 5、寬 x ＋ 2 的長方形，整塊算一次，切成四塊再算一次。兩條式子會怎樣？下面第 1 站切切看。"))
+    section("alg-u2", "同一塊地，算兩次", P, "代數拾光二〈同一塊面積，兩種算法〉歐幾里得《幾何原本》卷二")
+
+def bead(x, y, red=True, r=11):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{"#C23B33" if red else "#FFFDF6"}" stroke="{"#8E2A24" if red else "#2E5A88"}" stroke-width="3"/>'
+
+def alg3():
+    ly = dict(SCHOLAR, coat="#6A4E7A")
+    box_ = lambda x, inner="": f'<g filter="url(#cm-cut)"><rect x="{x}" y="150" width="130" height="110" rx="6" fill="#D9C39A"/></g>' + inner
+    lid = lambda x: f'<g filter="url(#cm-cut)"><rect x="{x-8}" y="132" width="146" height="34" rx="4" fill="#A8845A"/></g>'
+    P = []
+    P.append((bg("map") + slap(doc(400, 80, 160, 200, "測圓海鏡", 5, 6, "#EFE3C6"), .2) + pup(90, 210, **ly, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，李冶紙偶指著《測圓海鏡》",
+              [("nar", "1248 年，中國北方，李冶寫完《測圓海鏡》。"),
+               ("李冶", "還不知道的那個數，先叫它「天元」。"),
+               ("exp", "書裡常常寫「立天元一為某某」，意思和「設某某為 x」差不多。")]))
+    P.append((bg("desk") + slap(box_(160) + lid(160), .15) + slap(box_(340) + lid(340), .3) + slap(label(225, 215, "天元", 0, "#FFFDF6"), .55) + slap(label(405, 215, "天元", 0, "#FFFDF6"), .7) + expl("think", "smile"),
+              "方格紙上兩個蓋著的盒子，各貼一張寫著「天元」的紙條",
+              [("李冶", "盒子蓋著也沒關係，貼上名字，就能帶著它一起算。"),
+               ("exp", "可是盒子裡面不只一種東西呢？")]))
+    six = lambda x, n: "".join(bead(x + 28 + (i % 3) * 36, 185 + (i // 3) * 40, i < n) for i in range(6))
+    P.append((bg("desk") + slap(box_(160, six(160, 1)), .15) + slap(box_(340, six(340, 1)), .3) + slap("".join(f'<circle cx="{x}" cy="{y}" r="11" fill="#CFC6B2" stroke="#8A7B5E" stroke-width="3"/>' for x, y in ((500, 190), (530, 214), (496, 240))), .5)
+              + pup(20, 260, s=.75, **ly, arm=-40, mouth="o") + expl("stop", "angry"),
+              "兩個打開的盒子，每盒一顆紅珠、五顆藍珠，旁邊散著三顆珠子",
+              [("李冶", "打開一看，每盒都有一顆紅珠、五顆藍珠。旁邊還散著三顆。"),
+               ("exp", "先停。如果盒子裡的珠子換一換，會影響到什麼？")]))
+    P.append(last(ly, "每盒從 1 紅 5 藍，改成 2 紅 4 藍。整桌的總數會變多、變少，還是不變？下面第 1 站換換看。"))
+    section("alg-u3", "先給它一個名字：天元", P, "代數拾光三〈一盒裡有幾顆〉李冶與天元術")
+
+def scale(tilt, l="", r=""):
+    a = tilt
+    return ('<g transform="translate(-42 0) scale(.96)"><path d="M400 130V340M350 340H450" stroke="#5A4630" stroke-width="7" stroke-linecap="round"/>'
+            f'<g transform="rotate({a} 400 130)"><path d="M250 130H550" stroke="#5A4630" stroke-width="6" stroke-linecap="round"/></g>'
+            + "".join(f'<g transform="translate({cx} {130 + dy})"><path d="M0 0L-52 74H52Z" fill="none" stroke="#8A6A3A" stroke-width="2"/><path d="M-62 74H62Q40 100 0 100Q-40 100 -62 74Z" fill="#C9A24A"/>{inner}</g>'
+                      for cx, dy, inner in ((252, -a * 2.6, l), (548, a * 2.6, r))) + '</g>')
+
+def alg4():
+    zq = dict(SCHOLAR, coat="#5B6B4A")
+    sp = lambda x, y=52: bird(x * .82, y, .5, "#B88A5A", False)
+    sw = lambda x, y=54: bird(x * .78, y, .4, "#3E5A6E", False)
+    P = []
+    book = doc(400, 80, 160, 200, "九章算術", 5, 6, "#EFE3C6")
+    P.append((bg("map") + slap(book, .2) + pup(90, 210, **zq, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，讀書人紙偶指著《九章算術》",
+              [("nar", "大約兩千年前，《九章算術》的〈方程〉卷裡有一題。"),
+               ("書生", "五隻麻雀和六隻燕子，分別放在秤的兩邊。"),
+               ("exp", "題目說，五隻麻雀那一邊比較重。")]))
+    P.append((bg("desk") + slap(scale(-9, "".join(sp(-44 + i * 22) for i in range(5)), "".join(sw(-50 + i * 20) for i in range(6))), .15) + expl("think", "flat"),
+              "一座天平，左邊五隻麻雀比較低，右邊六隻燕子比較高",
+              [("書生", "麻雀那邊沉下去了。"),
+               ("exp", "一隻麻雀比一隻燕子重。書裡接著做了一件事：左右各拿一隻，互相交換。")]))
+    P.append((bg("desk") + slap(scale(0, "".join(sp(-44 + i * 22) for i in range(4)) + sw(44), "".join(sw(-50 + i * 20) for i in range(5)) + sp(50)), .15)
+              + pup(20, 250, s=.75, **zq, arm=-50, mouth="open") + expl("stop", "angry"),
+              "交換一隻之後，天平兩邊一樣高",
+              [("書生", "一隻麻雀換一隻燕子，兩邊平了！"),
+               ("exp", "先停。只換了一隻，兩邊的重量就都變了。變的是多少？")]))
+    P.append(last(zq, "把麻雀和燕子換成珠子：拿走 1 顆 2 克的紅珠，放進 1 顆 4 克的藍珠，整袋會怎樣？下面第 1 站換換看。"))
+    section("alg-u4", "五隻麻雀，六隻燕子", P, "代數拾光四〈六顆珠子有多重〉九章方程 五雀六燕")
+
+def alg5():
+    ca = dict(hat="beret", coat="#6E3B2E", hair="#6B5038", skin="#EFC49E")
+    bar = lambda a, y=170, k=34: (f'<g filter="url(#cm-cut)"><rect x="190" y="{y}" width="{a*k}" height="44" fill="#F6E7B0"/></g><g filter="url(#cm-cut)"><rect x="{190+a*k+4}" y="{y}" width="{(10-a)*k}" height="44" fill="#BFD3E6"/></g>'
+                                 + zh(190 + a * k / 2, y + 30, str(a), 22) + zh(194 + a * k + (10 - a) * k / 2, y + 30, str(10 - a), 22))
+    P = []
+    P.append((bg("map") + slap(doc(400, 80, 160, 200, "大技術", 5, 6, "#EFE3C6"), .2) + pup(90, 210, **ca, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，卡當紙偶指著他的書《大技術》",
+              [("nar", "1545 年，義大利的卡當出版《大技術》。"),
+               ("卡當", "我是醫生，也寫數學，還很會賭博。"),
+               ("exp", "這本書專門教人解方程式，裡面有一題很短。")]))
+    P.append((bg("desk") + slap(bar(1), .15) + slap(bar(3, 240), .4) + slap(label(360, 120, "把 10 分成兩份", -2, "#FFFDF6"), .1) + expl("think", "flat"),
+              "方格紙上兩條紙條，一條分成 1 和 9，一條分成 3 和 7",
+              [("卡當", "把 10 分成兩份，再把兩份乘起來。"),
+               ("exp", "分成 1 和 9，乘起來是 9。換一種分法，乘起來就不一樣。")]))
+    P.append((bg("desk") + slap(label(360, 130, "兩份乘起來要是 40", -2, "#F6E7B0", size=22), .15) + slap('<g filter="url(#cm-cut)"><rect x="230" y="190" width="260" height="110" fill="#FFFDF6"/></g>' + zh(360, 260, "？ × ？ ＝ 40", 32), .4)
+              + pup(20, 250, s=.75, **ca, arm=-60, mouth="frown", sweat=True) + expl("stop", "angry"),
+              "卡當對著一張寫著「？乘以？等於 40」的紙冒汗",
+              [("卡當", "我想要乘起來剛好是 40。奇怪，怎麼分都不對……"),
+               ("exp", "先停。40 等一下再說，從小一點的數開始看。")]))
+    P.append(last(ca, "兩邊加起來一直是 10。乘起來的面積從 9 慢慢變大，符合的兩個數會怎麼移動？下面第 1 站拉拉看。"))
+    section("alg-u5", "把 10 分成兩份", P, "代數拾光五〈兩個答案何時碰在一起〉卡當《大技術》第 37 章")
+
+def alg6():
+    pi_ = dict(hat="turban", coat="#C8803D", shirt="#FBF6E6", skin="#C98F63")
+    def syl(x, y, pat):
+        out = ""
+        for c in pat:
+            w = 78 if c == "1" else 34
+            out += f'<g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="{w}" height="26" rx="4" fill="{"#C8553D" if c == "1" else "#3E6E9E"}"/></g>'
+            x += w + 16
+        return out
+    P = []
+    P.append((bg("map") + slap(doc(400, 80, 160, 200, "詩律經", 5, 6, "#EFE3C6"), .2) + pup(90, 210, **pi_, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，平加拉紙偶指著一本講詩歌節奏的書",
+              [("nar", "兩千多年前的印度，平加拉在研究詩怎麼唸才好聽。"),
+               ("平加拉", "每一個音，不是短，就是長。"),
+               ("exp", "他活在哪一年，學者的說法不一樣，大約是西元前最後幾百年。")]))
+    P.append((bg("desk") + slap(syl(210, 130, "010") + zh(480, 150, "短 長 短", 18), .2) + slap(syl(210, 210, "001") + zh(480, 230, "短 短 長", 18), .5) + expl("think", "smile"),
+              "方格紙上兩排紙條，一排是短長短，一排是短短長",
+              [("平加拉", "三個音排在一起，換一個長短，唸起來就不同。"),
+               ("exp", "兩排都只有一個長音，可是位置不一樣，算兩種。")]))
+    P.append((bg("map") + slap('<g filter="url(#cm-cut)"><rect x="240" y="90" width="320" height="220" fill="#FFFDF6"/></g>' + "".join("".join(f'<rect x="{275+j*88}" y="{118+i*50}" width="66" height="26" rx="5" fill="none" stroke="#B9A07A" stroke-width="2.4" stroke-dasharray="6 5"/>' for j in range(3)) for i in range(4)), .2)
+              + pup(50, 240, s=.85, **pi_, arm=-40, mouth="o") + expl("stop", "angry"),
+              "一張大紙上畫著一排排還沒填的虛線格子",
+              [("平加拉", "把所有的唸法都列出來，一種都不能漏。"),
+               ("exp", "先停。有兩個長音的，會有幾種？")]))
+    P.append(last(pi_, "把短音當 0 分、長音當 1 分。三站各選 0 分或 1 分，總分剛好 2 分，有幾種走法？下面第 1 站走走看。"))
+    section("alg-u6", "長音和短音", P, "代數拾光六〈同一個次方有幾條路〉平加拉的詩律")
+
+def alg7():
+    sz = dict(SCHOLAR, coat="#3E5A6E")
+    P = []
+    P.append((bg("map") + slap(doc(400, 80, 160, 200, "孫子算經", 5, 6, "#EFE3C6"), .2) + pup(90, 210, **sz, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上，讀書人紙偶指著《孫子算經》",
+              [("nar", "一千五百多年前，《孫子算經》裡有一捆東西。"),
+               ("書生", "方方的一根一根，捆成一大束。"),
+               ("exp", "寫這本書的孫子，和寫兵法的孫子不是同一個人。")]))
+    P.append((bg("desk") + slap(squares(250, 80, 27, 9, hollow=7), .2) + slap(label(372, 208, "裡面看不到", -3, "#FBF6E6"), .5) + expl("think", "flat"),
+              "方格紙上一捆方形的東西，只畫出最外面一圈，中間寫著裡面看不到",
+              [("書生", "最外面一圈數得到，一共三十二枚。"),
+               ("exp", "裡面的被擋住了，不能一枚一枚數。")]))
+    P.append((bg("desk") + slap(squares(300, 120, 34, 3, hollow=1), .15) + slap(squares(334, 154, 34, 1, "#C8553D", "#8E2A24"), .4) + pup(20, 250, s=.75, **sz, arm=-50, mouth="o") + expl("stop", "angry"),
+              "中央一枚紅色的，外面包了一圈黃色的",
+              [("書生", "那就從最裡面一枚開始，一圈一圈往外包！"),
+               ("exp", "先停。包第一圈要用八枚，第二圈呢？")]))
+    P.append(last(sz, "中央一格，第 1 圈新增 8 格。第 2 圈會新增幾格？先猜，再到下面第 1 站包包看。"))
+    section("alg-u7", "一捆看不到裡面的東西", P, "代數拾光七〈方格一圈圈長大〉孫子算經 方物一束")
+
+def alg8():
+    ada = dict(hat=None, wig=True, coat="#6A4E7A", shirt="#EFE6F2", hair="#4A3526", skin="#F2CBA7")
+    card = lambda x, y, t, c, r=0: f'<g transform="rotate({r} {x+60} {y+40})"><g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="120" height="80" rx="5" fill="#F7F1E1"/></g><g fill="{c}"><circle cx="{x+18}" cy="{y+16}" r="5"/><circle cx="{x+38}" cy="{y+16}" r="5"/><circle cx="{x+102}" cy="{y+66}" r="5"/></g>{zh(x+60, y+52, t, 22, c)}</g>'
+    P = []
+    gears = "".join(f'<g filter="url(#cm-cut)"><circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/></g><circle cx="{x}" cy="{y}" r="{r*.35}" fill="#EFE3C6"/>' for x, y, r, c in ((430, 160, 52, "#B08D4A"), (510, 220, 40, "#8C6D3A"), (420, 260, 36, "#C9A24A")))
+    P.append((bg("map") + slap(gears, .2) + pup(90, 210, **ada, arm=-50, mouth="smile") + expl("point", "smile"),
+              "紙地圖上一堆大齒輪，愛達紙偶指著它們",
+              [("nar", "1843 年，英國的愛達．勒芙蕾絲替一台機器寫了很長的筆記。"),
+               ("愛達", "這是巴貝奇設計的分析機，要用齒輪來算數。"),
+               ("exp", "機器一直沒有真的做完，可是她先把怎麼用寫出來了。")]))
+    P.append((bg("desk") + slap(card(200, 140, "加 2", "#3E6E9E", -4), .2) + slap(card(370, 150, "乘以 3", "#C8553D", 4), .45) + expl("think", "smile"),
+              "方格紙上兩張打了洞的卡片，一張寫加 2，一張寫乘以 3",
+              [("愛達", "要做什麼運算，就放一張打了洞的卡片。"),
+               ("exp", "機器不會想，照著卡片的順序一張一張做。")]))
+    arrows = '<g fill="none" stroke="#5A4630" stroke-width="4" stroke-linecap="round"><path d="M270 120Q360 60 450 120"/><path d="M438 108L450 120L434 126"/><path d="M450 280Q360 340 270 280"/><path d="M282 292L270 280L286 274"/></g>'
+    P.append((bg("desk") + slap(card(200, 150, "乘以 3", "#C8553D", 3), .15) + slap(card(400, 150, "加 2", "#3E6E9E", -3), .3) + slap(arrows, .6) + pup(20, 260, s=.72, **ada, arm=-40, mouth="o") + expl("stop", "angry"),
+              "兩張卡片的位置對調了，中間有交換的箭頭",
+              [("愛達", "糟糕，兩張卡片放反了。"),
+               ("exp", "先停。卡片還是那兩張，順序不同，算出來會一樣嗎？")]))
+    P.append(last(ada, "把 4 放進去。先加 2 再乘以 3，和先乘以 3 再加 2，哪一個比較大？下面第 1 站放放看。"))
+    section("alg-u8", "放反的兩張卡", P, "代數拾光八〈算式機能交換嗎〉愛達與分析機的卡片")
+
+def alg9():
+    sn = dict(hat="top", coat="#2F3E4E", hair="#5A4630", skin="#F2CBA7")
+    pump = lambda x, y, c: f'<g filter="url(#cm-cut)"><rect x="{x-12}" y="{y-46}" width="24" height="60" rx="4" fill="{c}"/><rect x="{x-20}" y="{y+12}" width="40" height="10" fill="#5A4630"/></g><path d="M{x+12} {y-34}q26 2 24 22M{x-10} {y-40}l-26 -18" stroke="{c}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    street = '<g stroke="#D9C39A" stroke-width="16" stroke-linecap="round"><path d="M200 210H600M290 100V320M480 90V330"/></g>'
+    P = []
+    P.append((bg("map") + slap(street, .1) + slap(pump(290, 200, "#3E6E9E"), .3) + slap(pump(480, 200, "#C8553D"), .45) + pup(60, 230, s=.9, **sn, arm=-40, mouth="flat") + expl("point", "flat"),
+              "紙地圖上幾條街道，立著一藍一紅兩支打水的泵浦",
+              [("nar", "1854 年，倫敦。很多人家裡沒有自來水，要到街上的水泵打水。"),
+               ("斯諾", "這一區很多人生病了。我猜問題在水裡。"),
+               ("exp", "約翰．斯諾是醫生。他把有人因病過世的房子，一戶一戶標在地圖上。")]))
+    dots = "".join(dot((x, y), 5, "#2B2621") for x, y in ((460, 150), (500, 160), (520, 230), (470, 250), (445, 190), (505, 280), (540, 200), (455, 290), (330, 170)))
+    P.append((bg("map") + street + pump(290, 200, "#3E6E9E") + pump(480, 200, "#C8553D") + slap(dots, .3) + expl("think", "flat"),
+              "地圖上點了許多黑點，大多靠近紅色的水泵",
+              [("斯諾", "大家都去最近的水泵。那麼，誰會去這一支？"),
+               ("exp", "要回答這個，得先知道每一戶離哪一支比較近。")]))
+    P.append((bg("map") + street + pump(290, 200, "#3E6E9E") + pump(480, 200, "#C8553D") + slap(zh(385, 160, "？", 70, "#5939A4", 800), .3) + pup(40, 240, s=.85, **sn, arm=-60, mouth="o") + expl("stop", "angry"),
+              "兩支水泵中間有一個大問號",
+              [("斯諾", "我在地圖上畫了一條線，線上的人走到兩邊一樣遠。"),
+               ("exp", "先停。線要畫在哪裡？先從只有一支水泵、一條直路開始想。")]))
+    P.append(last(sn, "一條數線，車站在 2。離車站剛好 3 格的位置有幾個？下面第 1 站插旗子找找看。"))
+    section("alg-u9", "離哪一支水泵比較近", P, "代數拾光九〈離哪個點比較近〉約翰．斯諾的水泵地圖")
+
+def alg10():
+    kid = dict(hat="cap", coat="#C8553D", shirt="#FFFDF6", skin="#F2CBA7", hair="#2B2621")
+    stall = lambda x, c, t: (f'<g filter="url(#cm-cut)"><rect x="{x}" y="180" width="150" height="110" fill="#F7F1E1"/><path d="M{x-12} 180L{x+10} 120H{x+140}L{x+162} 180Z" fill="{c}"/></g>' + zh(x + 75, 165, t, 26, "#FFFDF6", 800))
+    P = []
+    P.append((bg("map") + slap(stall(230, "#3E6E9E", "甲攤"), .2) + slap(stall(430, "#C8553D", "乙攤"), .4) + pup(40, 236, s=.9, **kid, arm=-40, mouth="open") + expl("point", "smile"),
+              "紙地圖上兩個園遊會的攤位，藍色的甲攤和紅色的乙攤",
+              [("nar", "金門，學校的園遊會。兩個攤位賣同一種票。"),
+               ("同學", "我們班要一起買，去哪一攤比較省？"),
+               ("exp", "這是編出來的故事，票價也是為了好算。")]))
+    P.append((bg("desk") + slap(label(300, 130, "甲：每張 12 元", -3, "#BFD3E6", size=20), .15) + slap(label(375, 220, "乙：先付 30 元，每張 6 元", 2, "#F3C9BC", size=20), .4) + expl("think", "flat"),
+              "兩張價目表，甲每張十二元，乙先付三十元，每張六元",
+              [("同學", "乙攤每張才 6 元，當然選乙！"),
+               ("exp", "等一下，乙攤還沒拿到票，就先收了 30 元。")]))
+    tk = lambda x, y, r: f'<g transform="rotate({r} {x+45} {y+25})"><g filter="url(#cm-cut)"><rect x="{x}" y="{y}" width="90" height="50" rx="4" fill="#F6E7B0"/></g>{zh(x+45, y+33, "票", 22)}</g>'
+    P.append((bg("desk") + slap("".join(tk(230 + k * 58, 150 + (k % 2) * 46, -8 + k * 5) for k in range(5)), .15) + slap(label(370, 310, "買幾張？", -2, "#FFFDF6", size=24), .5) + pup(20, 250, s=.75, **kid, arm=-40, mouth="o", sweat=True) + expl("stop", "angry"),
+              "方格紙上散著幾張票，下面寫著買幾張",
+              [("同學", "可是我們還沒決定要買幾張……"),
+               ("exp", "先停。張數不同，比較省的那一攤會不會換邊？")]))
+    P.append(last(kid, "甲攤每張 12 元；乙攤先付 30 元，每張 6 元。乙從第幾張開始比較省？下面第 1 站算算看。"))
+    section("alg-u10", "每張比較便宜的那一攤", P, "代數拾光十〈多買一張，哪種票划算〉園遊會（在地）")
+
 if __name__ == "__main__":
     gp13(); gp42(); gp52(); gp62(); gp82(); gp84()
     g7b1(); g9a2(); g8a5(); g9a1()
@@ -1282,3 +1533,4 @@ if __name__ == "__main__":
     g7b2(); g7b3(); g7b4(); g7b5(); g7b6()
     g8a11(); g8a2(); g8a3(); g8a3g1(); g8a3g2(); g8a4()
     g8b1(); g8b1r(); g8b2(); g8b3(); g8b4(); g9a3(); g9b1(); g9b2(); g9b3()
+    alg1(); alg2(); alg3(); alg4(); alg5(); alg6(); alg7(); alg8(); alg9(); alg10()
