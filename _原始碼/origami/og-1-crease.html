@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>摺痕是什麼線？｜摺紙裡的數學</title>
+<meta name="description" content="把一個點摺到另一個點，攤開後會留下一條直線。這條線不是隨便出現的。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+/* ---- 按鈕與切換 ---- */
+.btn{
+  font-family:var(--sans);font-size:13.5px;padding:5px 11px;border-radius:5px;
+  border:1px solid var(--edge);background:var(--card);color:var(--ink-2);cursor:pointer;
+}
+.btn:hover{border-color:var(--orange);color:var(--orange)}
+.segwrap{display:inline-flex;flex-wrap:wrap;gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--edge)}
+.seg{
+  font-family:var(--sans);font-size:13px;padding:6px 12px;border:none;
+  background:var(--card);color:var(--ink-3);cursor:pointer;border-right:1px solid var(--edge-soft);
+}
+.seg:last-child{border-right:none}
+.seg.on{background:var(--indigo);color:#fff}
+
+.row label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+.row input[type=range]{width:min(230px,58vw);max-width:100%}
+.row input[type=number]{
+  font-family:var(--math);font-size:16px;width:92px;padding:3px 7px;
+  border:1px solid var(--edge);border-radius:5px;background:var(--card);color:var(--ink);
+}
+
+.statrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0 2px}
+.statbox{
+  border:1px solid var(--edge-soft);background:var(--card);border-radius:6px;
+  padding:6px 14px;text-align:center;min-width:104px;
+}
+.statbox .k{font-size:11.5px;color:var(--ink-3)}
+.statbox .v{font-family:var(--math);font-size:19px;font-variant-numeric:tabular-nums}
+.statbox.hot{border-color:var(--orange)}
+.statbox.hot .v{color:var(--orange)}
+.statbox.cool{border-color:var(--green)}
+.statbox.cool .v{color:var(--green)}
+.statbox.blue{border-color:var(--indigo)}
+.statbox.blue .v{color:var(--indigo)}
+
+/* ---- 九上2 專用 ---- */
+.hint{font-size:12.5px;color:var(--ink-3);text-align:center;margin:2px 0 0}
+.row .btn{margin-right:6px}
+.statbox.grn{border-color:var(--green)}
+.statbox.grn .v{color:var(--green)}
+
+
+/* ---- 等時線單元：探索站用的畫布與收合區 ---- */
+:root{--violet:#7A5AA6;--teal:#2F7A72;--gold:#9A7414}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--violet:#B497DB;--teal:#6FC2B8;--gold:#D9B34E}}
+:root[data-theme="dark"]{--violet:#B497DB;--teal:#6FC2B8;--gold:#D9B34E}
+.lab canvas{display:block;width:100%;max-width:100%;border:1px solid var(--edge);border-radius:8px;background:var(--card);touch-action:none;margin:12px 0 4px;cursor:pointer}
+.note-s{font-size:12.5px;color:var(--ink-3);margin:2px 0 10px;max-width:none}
+.ask{font-family:var(--serif);font-size:17px;line-height:1.6;margin:10px 0 0;color:var(--ink);max-width:none}
+details.more{margin-top:14px;border-top:1px dashed var(--edge);padding-top:10px}
+details.more summary{cursor:pointer;font-size:13.5px;color:var(--ink-3)}
+details.more summary:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.more-body{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.more-body .hint{font-size:12.5px;color:var(--ink-3);margin:0}
+.ticks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.ticks label{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink-2);cursor:pointer}
+.tbl{overflow-x:auto}
+table.mini{border-collapse:collapse;font-size:13.5px;width:100%;max-width:560px}
+table.mini th,table.mini td{padding:4px 8px;border-bottom:1px solid var(--edge-soft);text-align:right;font-variant-numeric:tabular-nums}
+table.mini th:first-child,table.mini td:first-child{text-align:left}
+table.mini th{color:var(--ink-3);font-weight:500}
+ol.order{margin:0;padding-left:1.5em;font-size:14px;columns:2;column-gap:28px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-3)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid var(--edge)}
+select{font-family:var(--sans);font-size:14px;padding:5px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--card);color:var(--ink)}
+.route{font-size:14px;color:var(--ink-2);margin:6px 0 0;max-width:none}
+.warnline{font-size:13.5px;color:var(--orange);min-height:1.4em;margin:4px 0 0}
+section.mod h2{margin-bottom:6px}
+.statbox .v{font-style:normal}
+.more-body .hint{text-align:left}
+.btn.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.row .btn{margin:0}
+#m7pick{gap:6px}
+/* ---- 專題首頁的主題卡 ---- */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:30px 0 10px}
+a.mcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);
+  background:var(--card);border:1px solid var(--edge);border-radius:8px;padding:16px 18px 14px;box-shadow:var(--shadow);transition:.15s}
+a.mcard:hover,a.mcard:focus-visible{border-color:var(--indigo);box-shadow:var(--shadow-lift);transform:translateY(-2px)}
+a.mcard:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.mcard .tag{font-size:12.5px;letter-spacing:.14em;font-weight:700;display:flex;align-items:center;gap:8px}
+.mcard h3{font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.4;margin:2px 0 0}
+.mcard p{font-size:14px;color:var(--ink-2);margin:0;line-height:1.7}
+.mcard .ft{margin-top:auto;padding-top:10px;border-top:1px solid var(--edge-soft);display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3)}
+.mcard .ft b{color:var(--indigo);font-weight:600}
+/* ---- 主題頁底部的上一個／下一個 ---- */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 0;padding-top:18px;border-top:1px solid var(--edge)}
+.pager a{text-decoration:none;color:var(--indigo);font-size:14.5px;font-weight:600;padding:8px 14px;border:1px solid var(--edge);border-radius:6px;background:var(--card)}
+.pager a:hover{border-color:var(--indigo)}
+.pager .mid{color:var(--ink-2)}
+header.sub-h{padding:46px 0 10px}
+header.sub-h h1{font-size:clamp(32px,6vw,50px)}
+header.sub-h .sub{margin-bottom:6px;max-width:64ch}
+</style>
+<!--hand-theme--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet"><link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet"><style id="hand-theme">
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+</style><!--/hand-theme--><style>
+/* 摺紙裡的數學 */
+:root{--og-red:#d8332b;--og-back:#fff;--og-tint:#f6f0dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--og-red:#e2483f;--og-back:#efe8d8;--og-tint:#2a2721}}
+:root[data-theme="dark"]{--og-red:#e2483f;--og-back:#efe8d8;--og-tint:#2a2721}
+.og svg{display:block;width:100%;height:auto}
+.og .lab-body svg{max-width:460px;margin:0 auto}
+.og svg text{fill:var(--ink);font:600 15px var(--sans)}
+.og .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 30px;align-items:center}
+.og ol,.og ul{margin:0 0 12px;padding-left:1.5em}.og li{margin:5px 0}
+.og .ctl{display:block;margin:12px 0 0;font-size:15px}.og .ctl input{display:block;width:100%;height:44px;margin:0}
+.og .nums{display:flex;flex-wrap:wrap;gap:8px 28px;margin:10px 0;font-size:15px;color:var(--ink-2)}
+.og .nums b{display:block;font-size:29px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.og .picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.og .lab-body button{min-height:44px}
+.og .seven{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:16px 14px}
+.og .seven figure{margin:0}.og .seven svg{background:var(--og-tint)}.og .seven b{font-size:15.5px}
+.og .lab-foot p,.og .lab-foot ol{margin:0 0 8px;max-width:none}.og .lab-foot>:last-child{margin-bottom:0}
+.og .scroll{overflow-x:auto}.og table.t{border-collapse:collapse;width:100%;font-size:15.5px}
+.og table.t th,.og table.t td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--edge-soft)}.og table.t th{border-bottom:2px solid var(--ink)}
+.og a{color:var(--indigo)}.og .log .isl-ta{min-height:320px}
+.og h1{line-height:1.45}.og .stat{font-weight:700;margin:10px 0 0}
+@media(max-width:700px){.og .two{grid-template-columns:minmax(0,1fr)}.og .lab-body,.og .isl-box{padding-left:16px;padding-right:16px}
+.og table.t thead{display:none}.og table.t tr{display:block;padding:10px 0;border-bottom:1px solid var(--edge-soft)}.og table.t td{display:block;border:0;padding:2px 0}.og table.t td[data-h]::before{content:attr(data-h) "：";color:var(--ink-3)}}
+</style></head>
+<body class="og">
+<style id="backnav">
+.bk-top{
+  max-width:1080px; margin:0 auto; padding:14px 20px 0;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:14px;
+}
+.bk-top a{color:#2E5A88; text-decoration:none; font-weight:600}
+.bk-top a:hover{text-decoration:underline}
+.bk-top .bk-sep{color:#B8AE9C; margin:0 10px}
+.bk-fab{
+  position:fixed; right:16px; bottom:16px; z-index:9999;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 15px; border-radius:24px;
+  background:#FFFDF8; border:1px solid #DFD6C4; color:#2E5A88;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-size:14px; font-weight:600; text-decoration:none;
+  box-shadow:0 2px 4px rgba(72,60,40,.10), 0 10px 26px rgba(72,60,40,.16);
+}
+.bk-fab:hover{border-color:#2E5A88}
+.bk-fab:focus-visible{outline:2px solid #2E5A88; outline-offset:2px}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .bk-top a{color:#82ADDC}
+  :root:not([data-theme="light"]) .bk-fab{
+    background:#1F252B; border-color:#333C45; color:#82ADDC;
+    box-shadow:0 2px 4px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+  }
+  :root:not([data-theme="light"]) .bk-fab:hover{border-color:#82ADDC}
+}
+:root[data-theme="dark"] .bk-top a{color:#82ADDC}
+:root[data-theme="dark"] .bk-fab{
+  background:#1F252B; border-color:#333C45; color:#82ADDC;
+  box-shadow:0 2px 4px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.45);
+}
+@media print{ .bk-top, .bk-fab{display:none !important} }
+@media (max-width:520px){ .bk-fab{right:12px; bottom:12px; padding:8px 13px; font-size:13px} }
+</style>
+<div class="bk-top"></div>
+<div class="wrap">
+<header class="sub-h"><div class="eyebrow">摺紙裡的數學　·　第 1 章</div><h1>摺痕是什麼線？</h1><p class="sub">把一個點摺到另一個點，攤開後會留下一條直線。這條線不是隨便出現的。</p></header>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">把 P 摺到 P′</p><p class="lab-why">拖動空心點 P′，或點選它後用方向鍵移動。藍色虛線是摺痕，X 是摺痕上的一點。</p></div></div><div class="lab-body"><div class="two"><div><svg id="cs" viewBox="0 0 460 360" role="img" aria-label="拖曳 P′，摺痕會跟著改變" style="touch-action:pan-y"></svg></div><div><div class="nums"><div>XP<b id="cxp"></b></div><div>XP′<b id="cxq"></b></div></div><p>把 P′ 拖到不同的地方，兩個數字各變成多少？</p></div></div></div><div class="lab-foot"><p>摺紙就是做一次線對稱。P 摺過去和 P′ 重合，所以摺痕上任何一點到 P、P′ 的距離都一樣。到兩點等距離的點，都在兩點連線的<b>中垂線</b>上。</p><p>後面一直會用到三件事：</p><ol><li>摺過去的圖形和原來的全等，長度和角度都不變。</li><li>摺痕上的點，到對應的兩點等距離。</li><li>兩條邊疊在一起時，摺痕是角平分線。</li></ol></div></div>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">摺一個三角形</p><p class="lab-why">拿一張正方形色紙，照步驟摺。</p></div></div><div class="lab-body"><div class="two"><div><svg id="es" viewBox="0 0 320 320" role="img" aria-label="正方形紙摺出三角形 DCT"></svg></div><div><ol><li>正方形的底邊是 DC。把左右兩邊對齊，摺出中線。</li><li>摺痕通過 D，把 C 摺到中線上，落點叫 T。</li><li>連 DT 和 CT。</li></ol></div></div></div><div class="lab-foot"><p>D 在摺痕上，所以 DT = DC。T 在 DC 的中垂線上，所以 TD = TC。三邊相等，三角形 DCT 是正三角形。</p></div></div>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">摺出 15°</p><p class="lab-why">不用量角器，只用摺的。</p></div></div><div class="lab-body"><p>可以接著用上一站摺好的那張紙，也可以拿一張新的。把摺的順序畫下來。</p></div><div class="lab-foot"><p>其中一種摺法：正方形的角是 90°，正三角形的角是 60°，相差 30°。再把 30° 的兩邊疊在一起，就是 15°。</p></div></div>
+<div id="end"></div><div class="pager"><span></span><a href="og-2-folds.html">只摺一次，能指定什麼？ →</a></div>
+</div>
+<a class="bk-fab" href="origami.html">←</a>
+<script>
+{
+const $=i=>document.getElementById(i);
+const L=(a,b,c='var(--edge)',w=1.5,d='')=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const G=(p,f,s='var(--ink)',w=1.5,x='')=>`<polygon points="${p.map(q=>q.join()).join(' ')}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+const O=(p,o)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${o?'var(--card)':'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>`;
+const T=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const CR='var(--indigo)',D='8 6';
+const P=[110,240];let q=[330,170];
+const crease=()=>{const s=$('cs'),dx=q[0]-P[0],dy=q[1]-P[1],n=Math.hypot(dx,dy)||1,u=[-dy/n,dx/n],m=[(P[0]+q[0])/2,(P[1]+q[1])/2],sg=u[1]>0?-1:1,X=[m[0]+sg*u[0]*85,m[1]+sg*u[1]*85];
+ s.innerHTML=`<rect x="10" y="10" width="440" height="340" fill="var(--og-tint)" stroke="var(--edge)"/>`+L(P,q,'var(--ink-2)')+L(X,P,'var(--og-red)',2.5)+L(X,q,'var(--og-red)',2.5)+L([m[0]-u[0]*600,m[1]-u[1]*600],[m[0]+u[0]*600,m[1]+u[1]*600],CR,3,D)+O(P)+O(X)+T(P[0]-18,P[1]+6,'P')+T(X[0]+18,X[1]-4,'X')+T(q[0]+22,q[1]+6,'P′')+`<g id="h" tabindex="0" role="button" aria-label="移動 P′" style="cursor:grab;touch-action:none"><circle cx="${q[0]}" cy="${q[1]}" r="26" fill="transparent"/>${O(q,1)}</g>`;
+ $('cxp').textContent=(Math.hypot(X[0]-P[0],X[1]-P[1])/40).toFixed(2);$('cxq').textContent=(Math.hypot(X[0]-q[0],X[1]-q[1])/40).toFixed(2)};
+const put=(x,y)=>{x=Math.max(40,Math.min(420,x));y=Math.max(40,Math.min(320,y));if(Math.hypot(x-P[0],y-P[1])>50){q=[x,y];crease()}};
+let on=false;const cs=$('cs');
+cs.addEventListener('pointerdown',e=>{if(e.target.closest('#h')){on=true;cs.setPointerCapture(e.pointerId);e.preventDefault()}});
+cs.addEventListener('pointermove',e=>{if(on){const r=cs.getBoundingClientRect();put((e.clientX-r.left)*460/r.width,(e.clientY-r.top)*360/r.height)}});
+for(const x of['pointerup','pointercancel'])cs.addEventListener(x,()=>on=false);
+cs.addEventListener('keydown',e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(d){e.preventDefault();put(q[0]+d[0],q[1]+d[1]);$('h').focus()}});
+crease();
+
+{const S=240,m=(u,v)=>[40+S*u,280-S*v],t=m(.5,Math.sqrt(3)/2);$('es').innerHTML=G([m(0,0),m(1,0),m(1,1),m(0,1)],'var(--og-tint)')+L(m(.5,0),m(.5,1),CR,2,D)+L(m(0,0),m(1,Math.tan(Math.PI/6)),CR,3,D)+G([m(0,0),m(1,0),t],'var(--og-red)','var(--ink)',1.5,'fill-opacity=".3"')+O(m(0,0))+O(m(1,0))+O(t,1)+T(24,296,'D')+T(296,296,'C')+T(t[0]+18,t[1]-6,'T')}
+
+}
+</script>
+</body>
+</html>

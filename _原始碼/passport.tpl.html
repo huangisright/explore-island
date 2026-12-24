@@ -226,6 +226,7 @@ function artOf(u) {
     return [BACK[n % 8], P.slice(0, k).map(p => c(+f(p[0]), +f(p[1]), 6)).join(""), b];
   }
   if (u.grade === "代數拾光") return [BACK[(u.i + 4) % 8], [0, 1, 2].flatMap(r => [0, 1, 2].filter(k => (r + k + u.i) % 2 === 0).map(k => q(17 + k * 22, 17 + r * 22, 22, 22))).join(""), "M17 17H83V83H17ZM39 17V83M61 17V83M17 39H83M17 61H83"];
+  if (u.grade === "摺紙裡的數學") { const t = 24 + u.i * 7; return [BACK[(u.i + 2) % 8], `M14 ${t}L${t} 14L${t} ${t}Z`, `M14 ${t}V86H86V14H${t}ZM14 ${t}L${t} 14L${t} ${t}Z`]; }   // 一張紙摺進一個角，越後面摺得越多
   let b = ""; for (let k = 0; k <= u.i % 6 + 1; k++) b += c(50, 56, 8 + k * 6);      // 金門：從一點往外走到得了的範圍
   return [BACK[(u.i + 6) % 8], c(50, 56, 5), b];
 }
