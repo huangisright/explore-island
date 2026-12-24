@@ -132,6 +132,7 @@ h1{margin:0;font:700 clamp(30px,4.4vw,40px)/1.25 var(--hand);letter-spacing:.08e
 </div></div>
 <div class="in">
   <div class="land" id="land" aria-live="polite"></div>
+  <section id="badges" hidden></section>
   <div class="foot">
     <p>沒登入的時候，這本只記在這台電腦裡；用名單上的帳號登入，就會記在雲端，換一台電腦也看得到。在大家一起用的電腦上，用完記得登出。</p>
     <button id="prt" type="button">列印這本紀錄本</button>
@@ -330,6 +331,7 @@ function show(cloud, cname, me) {
     cur = u.set; slug = u.slug;
   }
   draw();
+  window.dispatchEvent(new CustomEvent("isl:records", { detail: { cloud, me } }));   // badges.js 接著算徽章
 }
 new ResizeObserver(() => { const w = $("stage").clientWidth; if (w && Math.abs(w - lastW) > 1) { drawBars(); drawStage(); } }).observe($("stage"));
 window.ISLAND_PASSPORT = { show };
@@ -338,5 +340,6 @@ show(null);
 </script>
 <script src="firebase-config.js"></script>
 <script type="module" src="island-cloud.js"></script>
+<script type="module" src="badges.js"></script>
 </body>
 </html>
