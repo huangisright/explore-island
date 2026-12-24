@@ -284,7 +284,7 @@ async function showOne(u) {
 
 /* ---------- 學生：台上那一位 ---------- */
 function liveCard() {
-  if (!ext.now || (ext.nowCls && me.cls !== ext.nowCls)) return "";
+  if (!ext.now) return "";   // 不看班級：同一堂課的學生來自不同班
   const x = subs[ext.now];
   if (!x) return "";
   if (ext.now === user.uid) return '<div class="banner"><b>輪到你上台了！</b><span>同學正在給你星星和建議。</span></div>';
