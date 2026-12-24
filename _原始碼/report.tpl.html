@@ -12,7 +12,7 @@
 <body>
 <div class="wrap">
 <header class="top">
-  <nav><a href="index.html">← 回地圖</a><a href="report-show.html">展示廳 →</a></nav>
+  <nav><a href="index.html">← 回地圖</a><a href="report-show.html">數說分明 →</a></nav>
   <h1>一線之外</h1>
   <p class="say">一章上完，從那一章的六題裡選一題，做一頁海報，上台說給大家聽。</p>
 </header>
@@ -22,7 +22,7 @@
   <li><i></i><b>選題、動手</b><em>第一節</em><p>先選章，再挑一題，照延伸任務開始算、查、試。每節下課前交一次「今天的進度」。</p></li>
   <li><i></i><b>做海報</b><em>第二節</em><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></li>
   <li><i></i><b>交出去</b><em>第二節</em><p>拍照上傳或附連結，替自己打分數，說明 AI 用在哪裡。寫到一半會自動存檔，截止前都能改。</p></li>
-  <li class="sun"><i></i><b>上台</b><em>第三節</em><p>輪到的時候上台報告；台下打開<a href="report-show.html">展示廳</a>給星星、寫一句話。</p></li>
+  <li class="sun"><i></i><b>上台</b><em>第三節</em><p>輪到的時候上台報告；台下打開<a href="report-show.html">數說分明</a>給星星、寫一句話。</p></li>
 </ol>
 <section class="guide" id="guide"></section>
 <div class="semtabs" id="sems"></div>
@@ -54,7 +54,7 @@ function paintBar() {
     bar.innerHTML = '<span>題目大家都看得到；要選題、交海報，請先登入。</span><button class="p">用 Google 登入</button>';
     bar.querySelector("button").onclick = () => login().catch(() => {});
   } else if (staff) {
-    bar.innerHTML = '<span>' + ROLES[staff] + '帳號 <b>' + esc(user.email) + '</b>：選題與繳交狀況、報告順序、評分都在 <a href="report-show.html">展示廳</a>。</span><button>登出</button>';
+    bar.innerHTML = '<span>' + ROLES[staff] + '帳號 <b>' + esc(user.email) + '</b>：選題與繳交狀況、報告順序、評分都在 <a href="report-show.html">數說分明</a>。</span><button>登出</button>';
     bar.querySelector("button").onclick = () => logout();
   } else if (!me) {
     bar.innerHTML = '<span class="warn">這個帳號不在名單上</span><span>' + esc(user.email) + '</span><button>換帳號</button>';
@@ -191,8 +191,8 @@ function drawChap() {
   let h = '<div class="chhead" style="margin:10px 0 12px"><div class="code">' + esc(c.code) + "　" + esc(c.name) + "</div><h2>《" + esc(c.title) + "》</h2></div>";
   if (ext.now && (me || staff)) {
     const who = names[ext.now] || "同學";
-    if (!me || ext.now !== user.uid) h += '<div class="banner"><b>報告進行中</b><span>現在台上：' + esc(who) + '</span><a href="report-show.html#' + chap + '"><button class="p">去展示廳給星星 →</button></a></div>';
-    else h += '<div class="banner"><b>輪到你上台了！</b><span>同學正在展示廳看你的海報。</span></div>';
+    if (!me || ext.now !== user.uid) h += '<div class="banner"><b>報告進行中</b><span>現在台上：' + esc(who) + '</span><a href="report-show.html#' + chap + '"><button class="p">去「數說分明」給星星 →</button></a></div>';
+    else h += '<div class="banner"><b>輪到你上台了！</b><span>同學正在「數說分明」看你的海報。</span></div>';
   }
   if (ext.due && !lock) h += '<p class="due' + (pastDue(ext.due) ? " late" : "") + '">這一章 <b>' + esc(fmtDue(ext.due)) + "</b> 截止收件" + (pastDue(ext.due) ? "（已經過了，趕快交）" : "") + "</p>";
   if (me) h += draft ? mineCard(c, m, lock) : '<div class="sketch2 muted">載入中…</div>';
@@ -407,7 +407,7 @@ function whyTag(se, i) {
 }
 
 /* ---------- 存檔 ----------
-   還沒交：一有修改就先記在這台裝置，停手約一秒再存到雲端（done:false，老師看得到進度，展示廳不會出現）。
+   還沒交：一有修改就先記在這台裝置，停手約一秒再存到雲端（done:false，老師看得到進度，「數說分明」不會出現）。
    交過了：修改只記在這台裝置，按「更新交出去的內容」才換掉雲端那一份。
    所有寫入都排進 chain 依序做，後面的不會被前面的蓋掉。 */
 const subRef = (id, u) => doc(db, "ext", id, "subs", u.uid);

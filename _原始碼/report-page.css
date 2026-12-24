@@ -1,4 +1,4 @@
-/* 一線之外 學生頁（report.html）：接在 report.css 後面。展示廳不載入這一份。
+/* 一線之外 學生頁（report.html）：接在 report.css 後面。數說分明不載入這一份。
    主視覺：入口頁的那條地平線——前三步在線上，最後一步「上台」是線外升起來的太陽。 */
 :root{--paper:#fbf9f3;--ink:#23262d;--ink-2:#535862;--ink-3:#747983;--rule:#e2dccd;--field:#c9c2b1;--blue:#24489a;--sun:#f3c873;--sun-2:#fdf3db;--green:#2f6b42;--orange:#a34d12}
 body{font-family:var(--sans);line-height:1.7}
