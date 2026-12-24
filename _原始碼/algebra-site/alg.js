@@ -8,13 +8,17 @@
     { n: 3, zh: "三", slug: "alg-u3", name: "一盒裡有幾顆", hook: "蓋著盒蓋算得出一盒，算得出裡面的紅珠嗎？" },
     { n: 4, zh: "四", slug: "alg-u4", name: "六顆珠子有多重", hook: "知道幾顆，也知道多重，裝法就確定了嗎？" },
     { n: 5, zh: "五", slug: "alg-u5", name: "兩個答案何時碰在一起", hook: "面積慢慢變大，兩個答案越靠越近。" },
-    { n: 6, zh: "六", slug: null, name: "係數在數東西", hook: "展開以後的係數，原來在數有幾種。" },
+    { n: 6, zh: "六", slug: "alg-u6", name: "同一個次方有幾條路", hook: "三個括號乘開，前面的數是在數什麼？" },
+    { n: 7, zh: "七", slug: "alg-u7", name: "方格一圈圈長大", hook: "每多包一圈，新增的格數怎麼變？" },
+    { n: 8, zh: "八", slug: "alg-u8", name: "算式機能交換嗎", hook: "先加再乘，和先乘再加，會一樣嗎？" },
+    { n: 9, zh: "九", slug: "alg-u9", name: "離哪個點比較近", hook: "兩個車站之間，從哪裡開始換邊？" },
+    { n: 10, zh: "十", slug: "alg-u10", name: "多買一張，哪種票划算", hook: "每張比較便宜，整張帳單也比較便宜嗎？" },
   ];
   const units = PLAN.map((u) => {
     const d = u.slug && DONE[u.slug];
     return Object.assign({}, u, d ? { name: d.title, open: true, s: d.labs } : { open: false, s: [] });
   });
-  const tint = ["255,166,148", "238,211,130", "146,219,159", "127,218,211", "152,196,255", "228,167,234"];
+  const tint = ["255,166,148", "238,211,130", "146,219,159", "127,218,211", "152,196,255", "228,167,234", "246,184,120", "186,214,120", "130,206,240", "190,180,250"];
   const narrow = matchMedia("(max-width: 860px)");
   const $ = (id) => document.getElementById(id);
   const icon = (name) => '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>';

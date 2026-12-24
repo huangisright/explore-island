@@ -1,0 +1,44 @@
+@@H 十¦多買一張，哪種票划算¦一次函數與不等式　·　兩張帳單一起比¦每張比較便宜，整張帳單也會比較便宜嗎？從第幾張開始換邊？¦兩張帳單¦交點在兩張之間¦自己訂開卡費
+@@S 1¦園遊會的票¦要買幾張，乙才會比較省？¦甲攤每張 12 元，不用開卡。乙攤先付開卡費 30 元，之後每張 6 元。同樣的張數，比較兩張帳單。¦兩張帳單
+<p class="u3-h">動手：改張數，記下帳單</p>
+<div><span class="u3-step">買 <button id="nm" aria-label="少買一張">−</button><b id="nv"></b><button id="np" aria-label="多買一張">＋</button> 張</span></div>
+<div class="u10-bills" id="b1" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="rec1">記下，點在圖上</button><button id="ln1">把點連起來</button></div>
+<div class="ak-fig" id="g1"></div>
+@@A
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>張數</th><th>甲</th><th>乙</th><th>乙 − 甲</th></tr></thead><tbody id="t1"></tbody></table>
+<p class="say" id="s1" aria-live="polite"></p>
+@@E 乙攤先多付 30 元，每多買一張，差距就少 12 − 6 ＝ 6 元，所以買 5 張時兩邊都是 60 元。<b>5 張是同價，從第 6 張起乙才比較省</b>，之後差距繼續往下，不會再換回來。
+@@S 2¦開卡費改成 33 元¦兩條線的交點，一定買得到嗎？¦每張的價錢不變，只改乙攤的開卡費 <em>F</em>。張數是整數，畫成線只是方便看。¦交點在兩張之間
+<p class="u3-h">動手：改開卡費</p>
+<div><span class="u3-step">開卡費 <i>F</i> ＝ <button id="fm" aria-label="開卡費減 1 元">−</button><b id="fv"></b><button id="fp" aria-label="開卡費加 1 元">＋</button> 元</span></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-btns"><button class="primary" id="rec2">記下這個開卡費</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<table><thead><tr><th>F</th><th>交點的 n</th><th>同價</th><th>乙開始較省</th></tr></thead><tbody id="t2"></tbody></table>
+<p class="say" id="s2" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">哪些開卡費會有同價的張數？</p>
+<p class="ak-ask-q">把找得到的都選起來。</p>
+<div class="u3-btns ak-pick" id="fs"></div>
+<div class="u3-btns"><button class="primary" id="fc">核對</button></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+@@E 12<em>n</em> ＝ 33 ＋ 6<em>n</em>，<em>n</em> ＝ 5.5，買不到 5.5 張，所以沒有同價的張數；5 張時甲較省，6 張時乙較省。<b>開卡費要是 6 的倍數，差距才會剛好減到 0</b>。交點是整數時，乙要再多買一張才較省；不是整數時，下一個整數就較省。
+@@S 3¦換成自己訂價¦想讓乙從第 <em>k</em> 張開始較省，開卡費怎麼訂？¦甲攤還是每張 12 元，乙攤每張 6 元，開卡費 <em>F</em> 填整數。只要檢查第 <em>k</em> − 1 張和第 <em>k</em> 張。¦自己訂開卡費
+<p class="u3-h">動手：訂一個開卡費</p>
+<div><span class="u3-step">從第 <button id="km" aria-label="k 減 1">−</button><b id="kv"></b><button id="kp" aria-label="k 加 1">＋</button> 張開始較省</span></div>
+<div class="u3-btns" style="align-items:center"><label><i>F</i> ＝ <input type="number" id="F3" min="0"> 元</label><button class="primary" id="ck3">試這個價錢</button></div>
+<table><thead><tr><th>F</th><th id="h3a"></th><th id="h3b"></th><th>可以嗎</th></tr></thead><tbody id="t3"></tbody></table>
+@@A
+<p class="u3-h">看結果</p>
+<div class="u3-tray" id="o3" style="gap:8px"></div>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-btns"><button id="ge3">寫成範圍</button></div>
+<div class="formula" id="f3"></div>
+<div class="u3-ask"><p class="u3-h">每張的價錢也換掉</p>
+<p class="ak-ask-q" id="q3"></p>
+<div class="u3-btns" style="align-items:center"><label>最小 <input type="number" id="lo" min="0"></label><label>最大 <input type="number" id="hi" min="0"></label><button class="primary" id="gc">核對</button><button id="gn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+@@E 第 <em>k</em> − 1 張時乙還沒有較省，所以 <em>F</em> ≧ 6(<em>k</em> − 1)；第 <em>k</em> 張時乙已經較省，所以 <em>F</em> ＜ 6<em>k</em>。<b>合起來是 6(<em>k</em> − 1) ≦ <em>F</em> ＜ 6<em>k</em>，剛好 6 個整數</b>。差距每多一張就少 6 元，只會越來越小，所以檢查相鄰的兩張就夠了。

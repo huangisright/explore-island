@@ -1,0 +1,41 @@
+@@H 八¦算式機能交換嗎¦運算的順序　·　加法卡和乘法卡對調¦先加再乘，和先乘再加，差在哪裡？什麼時候換了順序也一樣？¦換順序走一遍¦讓兩路對齊¦可以交換的卡
+@@S 1¦兩張卡片¦同樣兩張卡，換順序有差嗎？¦一張卡寫「加 2」，一張卡寫「乘以 3」。甲路先加再乘，乙路先乘再加，兩路都放進同一個數。¦換順序走一遍
+<p class="u3-h">動手：放進一個數</p>
+<div class="u3-btns ak-pick" id="xs" style="margin-top:0"><button data-x="4">4</button><button data-x="0">0</button><button data-x="-2">−2</button><button data-x="1.5">1.5</button><label>自己選 <input type="number" id="x1" step="any" value="4"></label></div>
+<div class="u8-flow" id="w1" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="rec1">記下這一列</button><button id="pic">畫成長條看看</button></div>
+<div class="ak-fig" id="g1" hidden></div>
+@@A
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>放進去</th><th>甲路</th><th>乙路</th><th>甲 − 乙</th></tr></thead><tbody id="t1"></tbody></table>
+<p class="say" id="s1" aria-live="polite"></p>
+@@E 甲路是 3(<em>x</em> ＋ 2)，加上去的 2 也跟著乘以 3，變成 6；乙路是 3<em>x</em> ＋ 2，2 是最後才加的。<b>不管放進哪一個數，甲路都比乙路多 6 − 2 ＝ 4</b>。
+@@S 2¦改乙路的最後一張¦乙路最後要加多少，才會一直一樣？¦甲路不動。乙路先乘，最後一張卡改成「加 <em>c</em>」。找一個 <em>c</em>，讓兩路不管放進什麼數都一樣。¦讓兩路對齊
+<p class="u3-h">動手：選 c，再放進幾個數試</p>
+<div class="formula" id="f2"></div>
+<div class="u3-btns" style="align-items:center"><label><i>c</i> ＝ <input type="number" id="c2"></label></div>
+<div class="u3-btns" id="x2"><span>放進</span><button data-x="0">0</button><button data-x="1">1</button><button data-x="5">5</button><button data-x="-3">−3</button></div>
+<table><thead><tr><th>放進去</th><th>甲路</th><th>乙路</th><th>一樣嗎</th></tr></thead><tbody id="t2"></tbody></table>
+<div class="u3-btns"><button id="nx2">換一組卡</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<p class="say" id="s2" aria-live="polite" style="margin-top:0"></p>
+<div class="u3-ask"><p class="u3-h">試了兩個數都一樣，就夠了嗎？</p>
+<p class="ak-ask-q">換兩台機器：丙機把數乘以自己，丁機把數乘以 2。從 0 和 2 開始試。</p>
+<div class="u3-btns" id="x3"><button data-x="0">0</button><button data-x="2">2</button><button data-x="1">1</button><button data-x="-1">−1</button><button data-x="3">3</button></div>
+<table><thead><tr><th>放進去</th><th>丙機</th><th>丁機</th><th>一樣嗎</th></tr></thead><tbody id="t3"></tbody></table>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+@@E 放進 0，乘法那部分就不見了，乙路只剩 <em>c</em>，所以 <em>c</em> 只有一個可能。再用分配律說明它永遠有效：3(<em>x</em> ＋ 2) ＝ 3<em>x</em> ＋ 6。<b>試幾個數都一樣，只能找到候選；要說「每一個數都一樣」，得靠式子</b>。丙機和丁機只在 0 和 2 一樣，放進 1 就分開了。
+@@S 3¦卡片上的數都不改¦哪些卡可以直接對調？¦兩張卡是「乘以 <em>a</em>」和「加 <em>b</em>」，數字不改，只對調順序。<em>a</em>、<em>b</em> 都從 −3 到 3 選。¦可以交換的卡
+<p class="u3-h">動手：按格子，填上「甲 − 乙」</p>
+<div class="u8-grid" id="g3"></div>
+<div class="u3-btns"><button id="fill">全部填滿</button><button id="re3">清空</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<div class="formula" id="f3" aria-live="polite"></div>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">判斷這一對</p>
+<p class="ak-ask-q" id="q3" style="font-size:18px"></p>
+<div class="u3-btns" id="yn"><button data-v="1">可以對調</button><button data-v="0">不能對調</button><button id="nq">換一對</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+@@E 甲路 <em>a</em>(<em>x</em> ＋ <em>b</em>) ＝ <em>ax</em> ＋ <em>ab</em>，乙路是 <em>ax</em> ＋ <em>b</em>，相減剩 <em>ab</em> − <em>b</em> ＝ (<em>a</em> − 1)<em>b</em>。<b>只有「乘以 1」或「加 0」的時候，差才會是 0</b>，所以格子裡的 0 排成一個十字。「乘以 0」不行：先加再乘得到 0，先乘再加得到 <em>b</em>。

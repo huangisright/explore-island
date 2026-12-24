@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多買一張，哪種票划算｜代數拾光｜一線數光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元七～十共用的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+/* SVG 共用 */
+.ak-fig{padding:14px 10px;background:var(--sand);border-radius:8px}.ak-fig+.ak-fig{margin-top:12px}.ak-fig svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+svg .f{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:1.6}svg .s{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.6}svg .g{fill:var(--green-soft);stroke:var(--green);stroke-width:1.6}svg .r{fill:var(--card);stroke:var(--ink);stroke-width:1.6}svg .h{fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-dasharray:5 4}
+svg text{font-size:14px;fill:var(--ink-2);text-anchor:middle}svg text.b{font-size:16px;font-weight:700;fill:var(--ink)}svg text.st{text-anchor:start}
+svg .ax{stroke:var(--edge);stroke-width:2}svg .gr{stroke:var(--edge-soft);stroke-width:1}svg .la{stroke:var(--indigo);stroke-width:3;fill:none}svg .lb{stroke:var(--orange);stroke-width:3;fill:none}svg .da{stroke-dasharray:6 5;stroke-width:1.8}svg .md{stroke:var(--green);stroke-width:2;stroke-dasharray:5 4}
+svg .pa{fill:var(--card);stroke:var(--indigo);stroke-width:3}svg .pb{fill:var(--orange);stroke:var(--orange);stroke-width:2}svg .now{fill:var(--ink)}svg .sg{stroke:var(--green);stroke-width:7}svg .in{fill:var(--green);stroke:var(--green);stroke-width:3}svg .out{fill:var(--card);stroke:var(--green);stroke-width:3}
+.station input[type=range]{width:min(300px,62vw);vertical-align:middle}
+.ak-v{display:inline-block;min-width:2.2em;font-weight:700}
+.ak-pick button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.station input[type=number]{width:72px}
+.ak-ask-q{margin:0 0 6px;max-width:none}
+.formula i{font-style:italic}
+.lab td{vertical-align:middle}
+/* 單元十：帳單 */
+.u10-bills{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.u10-bills>div{background:var(--card);border:2px solid var(--indigo);border-radius:8px;padding:10px 12px;font-size:15.5px}.u10-bills>div+div{border-color:var(--orange)}.u10-bills b{font:700 24px/1.3 var(--math)}
+.u10-ok{display:inline-block;min-width:44px;text-align:center;padding:3px 8px;border:1.5px solid var(--green);background:var(--green-soft);border-radius:6px;font:19px/1.5 var(--math)}.u10-ok.e{border-style:dashed;border-color:var(--ink-3);background:none;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="passport.html">← 探索紀錄本</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元十　·　互動探索站</div>
+<h1>多買一張，哪種票划算</h1>
+<p class="sub">一次函數與不等式　·　兩張帳單一起比</p>
+<p class="thesis">每張比較便宜，整張帳單也會比較便宜嗎？從第幾張開始換邊？</p>
+</header>
+<nav><a href="#lab1">① 兩張帳單</a><a href="#lab2">② 交點在兩張之間</a><a href="#lab3">③ 自己訂開卡費</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　園遊會的票</div>
+<h2>要買幾張，乙才會比較省？</h2>
+<p class="lede">甲攤每張 12 元，不用開卡。乙攤先付開卡費 30 元，之後每張 6 元。同樣的張數，比較兩張帳單。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">兩張帳單</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：改張數，記下帳單</p>
+<div><span class="u3-step">買 <button id="nm" aria-label="少買一張">−</button><b id="nv"></b><button id="np" aria-label="多買一張">＋</button> 張</span></div>
+<div class="u10-bills" id="b1" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="rec1">記下，點在圖上</button><button id="ln1">把點連起來</button></div>
+<div class="ak-fig" id="g1"></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>張數</th><th>甲</th><th>乙</th><th>乙 − 甲</th></tr></thead><tbody id="t1"></tbody></table>
+<p class="say" id="s1" aria-live="polite"></p>
+</aside></div><!--end--></div><div class="lab-foot">乙攤先多付 30 元，每多買一張，差距就少 12 − 6 ＝ 6 元，所以買 5 張時兩邊都是 60 元。<b>5 張是同價，從第 6 張起乙才比較省</b>，之後差距繼續往下，不會再換回來。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　開卡費改成 33 元</div>
+<h2>兩條線的交點，一定買得到嗎？</h2>
+<p class="lede">每張的價錢不變，只改乙攤的開卡費 <em>F</em>。張數是整數，畫成線只是方便看。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">交點在兩張之間</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：改開卡費</p>
+<div><span class="u3-step">開卡費 <i>F</i> ＝ <button id="fm" aria-label="開卡費減 1 元">−</button><b id="fv"></b><button id="fp" aria-label="開卡費加 1 元">＋</button> 元</span></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-btns"><button class="primary" id="rec2">記下這個開卡費</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<table><thead><tr><th>F</th><th>交點的 n</th><th>同價</th><th>乙開始較省</th></tr></thead><tbody id="t2"></tbody></table>
+<p class="say" id="s2" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">哪些開卡費會有同價的張數？</p>
+<p class="ak-ask-q">把找得到的都選起來。</p>
+<div class="u3-btns ak-pick" id="fs"></div>
+<div class="u3-btns"><button class="primary" id="fc">核對</button></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">12<em>n</em> ＝ 33 ＋ 6<em>n</em>，<em>n</em> ＝ 5.5，買不到 5.5 張，所以沒有同價的張數；5 張時甲較省，6 張時乙較省。<b>開卡費要是 6 的倍數，差距才會剛好減到 0</b>。交點是整數時，乙要再多買一張才較省；不是整數時，下一個整數就較省。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　換成自己訂價</div>
+<h2>想讓乙從第 <em>k</em> 張開始較省，開卡費怎麼訂？</h2>
+<p class="lede">甲攤還是每張 12 元，乙攤每張 6 元，開卡費 <em>F</em> 填整數。只要檢查第 <em>k</em> − 1 張和第 <em>k</em> 張。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">自己訂開卡費</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：訂一個開卡費</p>
+<div><span class="u3-step">從第 <button id="km" aria-label="k 減 1">−</button><b id="kv"></b><button id="kp" aria-label="k 加 1">＋</button> 張開始較省</span></div>
+<div class="u3-btns" style="align-items:center"><label><i>F</i> ＝ <input type="number" id="F3" min="0"> 元</label><button class="primary" id="ck3">試這個價錢</button></div>
+<table><thead><tr><th>F</th><th id="h3a"></th><th id="h3b"></th><th>可以嗎</th></tr></thead><tbody id="t3"></tbody></table>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="u3-tray" id="o3" style="gap:8px"></div>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-btns"><button id="ge3">寫成範圍</button></div>
+<div class="formula" id="f3"></div>
+<div class="u3-ask"><p class="u3-h">每張的價錢也換掉</p>
+<p class="ak-ask-q" id="q3"></p>
+<div class="u3-btns" style="align-items:center"><label>最小 <input type="number" id="lo" min="0"></label><label>最大 <input type="number" id="hi" min="0"></label><button class="primary" id="gc">核對</button><button id="gn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">第 <em>k</em> − 1 張時乙還沒有較省，所以 <em>F</em> ≧ 6(<em>k</em> − 1)；第 <em>k</em> 張時乙已經較省，所以 <em>F</em> ＜ 6<em>k</em>。<b>合起來是 6(<em>k</em> − 1) ≦ <em>F</em> ＜ 6<em>k</em>，剛好 6 個整數</b>。差距每多一張就少 6 元，只會越來越小，所以檢查相鄰的兩張就夠了。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元十</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),V=s=>'<i>'+s+'</i>',SQ='<sup>2</sup>';
+const R=(v,p=4)=>String(+v.toFixed(p)).replace('-','−'),P=v=>v<0?'('+R(v)+')':R(v),svg=(w,h,l,s)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const rc=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"/>`,tx=(x,y,s,c='')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`,ln=(c,a,b,d,e)=>`<line class="${c}" x1="${a}" y1="${b}" x2="${d}" y2="${e}"/>`,ci=(c,x,y,r)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const press=(id,f)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',f(b))),num=id=>$(id).valueAsNumber,int=v=>Number.isInteger(v);
+const jia=n=>12*n,yi=(n,F=30)=>F+6*n;
+function chart(o){const W=440,X=n=>42+n*38,Y=c=>210-c*1.6;let h='';for(let c=0;c<=120;c+=20)h+=ln('gr',X(0),Y(c),X(10),Y(c))+tx(24,Y(c)+5,c);for(let n=0;n<=10;n++)h+=ln('gr',X(n),Y(0),X(n),Y(124))+tx(X(n),229,n);
+  h+=ln('ax',X(0),Y(0),X(10),Y(0))+ln('ax',X(0),Y(0),X(0),Y(124))+tx(X(5),248,'張數 n')+tx(24,6,'元');
+  if(o.line)h+=ln('la da',X(0),Y(0),X(10),Y(120))+ln('lb da',X(0),Y(o.F),X(10),Y(yi(10,o.F)));
+  if(o.x!==undefined)h+=ln('md',X(o.x),Y(12*o.x),X(o.x),Y(0));
+  for(const n of o.pts)h+=ci('pa',X(n),Y(jia(n)),5.5)+ci('pb',X(n),Y(yi(n,o.F)),4.5);
+  if(o.x!==undefined)h+=ci('out',X(o.x),Y(12*o.x),8);
+  return `<svg viewBox="0 -8 ${W} 262" role="img" aria-label="${o.l}">${h}</svg>`}
+/* ---------- 第 1 站 ---------- */
+let n1=1,r1=[],l1=false;
+function draw1(m){const a=jia(n1),b=yi(n1);$('nv').textContent=n1;$('nm').disabled=n1<=0;$('np').disabled=n1>=10;
+  $('b1').innerHTML=`<div>甲攤<br>12 × ${n1}<br><b>${a} 元</b></div><div>乙攤<br>30 ＋ 6 × ${n1}<br><b>${b} 元</b></div>`;
+  $('g1').innerHTML=chart({F:30,pts:r1,line:l1,l:'甲乙兩攤的帳單，記了 '+r1.length+' 種張數'})+'<p style="margin:4px 0 0;text-align:center;font-size:14px">空心藍點是甲攤，實心紅點是乙攤</p>';$('ln1').disabled=r1.length<3;$('ln1').textContent=l1?'拿掉線':'把點連起來';
+  $('t1').innerHTML=[...r1].sort((p,q)=>p-q).map(n=>{const d=yi(n)-jia(n);return `<tr class="${n===n1?'best':''}"><td>${n}</td><td>${jia(n)}</td><td>${yi(n)}</td><td>${R(d)}</td></tr>`}).join('')||'<tr><td colspan="4">還沒有記</td></tr>';
+  const has=r1.includes(5)&&r1.some(n=>n>5);$('s1').textContent=m||(r1.length<3?'先記 0 張。還沒買票，乙攤就已經收了多少？':has?'相同的那一張，和開始較省的那一張，差了幾張？更多張以後會不會換回來？':'每多買一張，最右邊那一欄怎麼變？照這樣下去，哪一張會變成 0？')}
+$('nm').onclick=()=>{n1--;draw1()};$('np').onclick=()=>{n1++;draw1()};$('rec1').onclick=()=>{if(r1.includes(n1))return draw1('這個張數記過了，換一個。');r1.push(n1);draw1()};$('ln1').onclick=()=>{l1=!l1;draw1(l1?'中間的線只是幫忙看走向，買不到 2.5 張。哪一條比較陡？哪一條從比較高的地方開始？':'')};draw1();
+/* ---------- 第 2 站 ---------- */
+let F=33,r2=[];const first=(F,d=6)=>Math.floor(F/d)+1;
+function draw2(m){const x=F/6,e=F%6===0;$('fv').textContent=F;$('fm').disabled=F<=18;$('fp').disabled=F>=48;
+  $('g2').innerHTML=chart({F,pts:[0,1,2,3,4,5,6,7,8,9,10],line:true,x,l:`開卡費 ${F} 元，兩線在 n ＝ ${R(x,2)} 相交`});
+  $('f2').innerHTML=`12${V('n')} ＝ ${F} ＋ 6${V('n')}<br>6${V('n')} ＝ ${F}，${V('n')} ＝ ${e?x:nice(F)}`;
+  $('t2').innerHTML=r2.map(f=>`<tr class="${f===F?'best':''}"><td>${f}</td><td>${f%6?nice(f):f/6}</td><td>${f%6?'沒有':f/6+' 張'}</td><td>第 ${first(f)} 張</td></tr>`).join('')||'<tr><td colspan="4">還沒有記</td></tr>';
+  $('s2').textContent=m||(e?`交點剛好落在 ${x} 張，兩邊都是 ${12*x} 元。乙從哪一張開始較省？`:`交點在 ${Math.floor(x)} 張和 ${Math.floor(x)+1} 張之間，那裡沒有點。這兩張各是哪一攤較省？`)}
+function nice(f){const w=Math.floor(f/6),r=f%6;return r===3?String(w+.5):`${w} 又 ${({1:'1/6',2:'1/3',4:'2/3',5:'5/6'})[r]}`}
+$('fm').onclick=()=>{F--;draw2()};$('fp').onclick=()=>{F++;draw2()};$('rec2').onclick=()=>{if(r2.includes(F))return draw2('這個開卡費記過了。改 1 元再看看。');r2.push(F);r2.sort((a,b)=>a-b);if(r2.length>8)r2.shift();draw2()};draw2();
+$('fs').innerHTML=[30,31,32,33,34,35,36,40,42].map(f=>`<button data-f="${f}" aria-pressed="false">${f} 元</button>`).join('');
+$('fs').onclick=e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')};$('s2b').textContent='不一定要一個一個畫圖，想想差距每次少幾元。';
+$('fc').onclick=()=>{const s=[...$('fs').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.f),bad=s.find(f=>f%6),n=s.filter(f=>f%6===0).length;$('s2b').textContent=!s.length?'先選幾個。':bad?`${bad} 元：差距每次少 6 元，減 ${Math.floor(bad/6)} 次剩 ${bad%6} 元，再減就變負的，不會剛好是 0。`:n<3?'選的都對，還有漏掉的。':'對，30、36、42 都是 6 的倍數，差距會剛好減到 0。'};
+/* ---------- 第 3 站 ---------- */
+let k=4,L=[],ok=[],ge=false;const D=(F,n)=>F-6*n;
+function draw3(m){$('kv').textContent=k;$('km').disabled=k<=1;$('kp').disabled=k>=8;$('h3a').innerHTML=`${k-1} 張<br>乙 − 甲`;$('h3b').innerHTML=`${k} 張<br>乙 − 甲`;
+  $('t3').innerHTML=L.map((f,i)=>`<tr class="${i===0?'best':''}"><td>${f}</td><td>${R(D(f,k-1))}</td><td>${R(D(f,k))}</td><td>${first(f)===k?'可以':'不行'}</td></tr>`).join('')||'<tr><td colspan="4">還沒有試</td></tr>';
+  $('o3').innerHTML=[...ok].sort((a,b)=>a-b).map(f=>`<span class="u10-ok">${f}</span>`).join('')+(ok.length<6?'<span class="u10-ok e">？</span>':'');
+  $('ge3').disabled=ok.length<2;$('ge3').textContent=ge?'收起來':'寫成範圍';$('f3').innerHTML=ge?`第 ${k-1} 張：${V('F')} − ${6*(k-1)} ≧ 0<br>第 ${k} 張：${V('F')} − ${6*k} ＜ 0<br>${6*(k-1)} ≦ ${V('F')} ＜ ${6*k}`:'';
+  $('s3').textContent=m||(!ok.length?`填一個開卡費，讓乙在第 ${k-1} 張還沒有較省，第 ${k} 張就較省。`:ok.length<6?`找到 ${ok.length} 個，還有別的。最小的是多少？`:'6 個整數都找到了。剛好同價算不算「已經較省」？看看最小的那一個。')}
+const sk=d=>()=>{k+=d;L=[];ok=[];ge=false;$('F3').value='';draw3()};$('km').onclick=sk(-1);$('kp').onclick=sk(1);$('ge3').onclick=()=>{ge=!ge;draw3()};
+$('ck3').onclick=()=>{const f=num('F3');if(!int(f)||f<0||f>200)return draw3('填 0 到 200 的整數。');L=[f,...L.filter(v=>v!==f)].slice(0,8);const q=first(f);let t;
+  if(q===k){if(!ok.includes(f))ok.push(f);t=D(f,k-1)===0?`可以。第 ${k-1} 張剛好同價，還不算較省，第 ${k} 張才較省。`:ok.length<6?`可以。再找別的，已經找到 ${ok.length} 個。`:''}
+  else t=q<k?`${f} 元太便宜，乙從第 ${q} 張就較省了。`:`${f} 元太貴，第 ${k} 張時乙${D(f,k)===0?'只是同價，還沒有較省':'還比甲貴 '+D(f,k)+' 元'}。`;draw3(t)};draw3();
+const G=[[8,5],[7,3],[9,6]];let gi=0;const ask3=()=>{const [y,q]=G[gi%G.length];$('q3').textContent=`甲攤每張 12 元，乙攤改成每張 ${y} 元。要讓乙從第 ${q} 張開始較省，開卡費最小、最大各是幾元？`;$('lo').value=$('hi').value='';$('s3b').textContent='先想每多買一張，差距會少幾元。'};
+$('gn').onclick=()=>{gi++;ask3()};$('gc').onclick=()=>{const [y,q]=G[gi%G.length],d=12-y,a=num('lo'),b=num('hi');if(!int(a)||!int(b)){$('s3b').textContent='兩格都填整數。';return}const A=d*(q-1),B=d*q-1,no=f=>`${f} 元的話，乙從第 ${first(f,d)} 張開始較省。`;
+  $('s3b').textContent=a===A&&b===B?`對，差距每次少 ${d} 元，從 ${A} 到 ${B} 剛好 ${d} 個整數。`:a!==A?(a>=0&&first(a,d)===q?`${a} 元可以，不過還能再小。`:a<0?'開卡費不會是負的。':no(a)):(first(b,d)===q?`最小的對了。${b} 元可以，不過還能再大。`:'最小的對了。'+(b<0?'開卡費不會是負的。':no(b)))};ask3();
+</script><a class="bk-fab" href="passport.html" aria-label="回到探索紀錄本">← 紀錄本</a>
+<style id="island">
+/* ===== 探索島：預測／紀錄／判斷題／單元章 ===== */
+.isl-box{margin:0;padding:16px 22px;border-bottom:1px solid var(--edge-soft);background:var(--indigo-soft)}
+.isl-box .isl-k{font-size:12.5px;letter-spacing:.14em;font-weight:700;color:var(--indigo);margin-bottom:6px}
+.isl-box .isl-q{font-size:15.5px;color:var(--ink);margin:0 0 10px;max-width:none}
+.isl-obs{background:var(--orange-soft);border-top:1px solid var(--edge-soft);border-bottom:0}
+.isl-obs .isl-k{color:var(--orange)}
+.isl-opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.isl-opts label{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;
+  padding:5px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--card);cursor:pointer}
+.isl-opts label:has(input:checked){border-color:var(--indigo);color:var(--indigo);font-weight:600}
+.isl-opts input{accent-color:var(--indigo);margin:0}
+.isl-ta{width:100%;min-height:62px;resize:vertical;font:inherit;font-size:15px;line-height:1.6;
+  padding:9px 12px;border:1px solid var(--edge);border-radius:5px;background:var(--card);color:var(--ink)}
+.isl-ta:focus{outline:2px solid var(--indigo);outline-offset:1px}
+.isl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+.isl-btn{font:inherit;font-size:14.5px;font-weight:600;padding:7px 16px;border-radius:5px;cursor:pointer;
+  border:1px solid var(--indigo);background:var(--indigo);color:var(--card)}
+.isl-btn:disabled{opacity:.4;cursor:not-allowed}
+.isl-btn.ghost{background:var(--card);color:var(--indigo)}
+.isl-hint{font-size:13px;color:var(--ink-3)}
+.isl-hint.warn{color:var(--orange);font-weight:600}
+.isl-rule{font-size:13.5px;color:var(--ink-2);margin:6px 0 0;max-width:none}
+.isl-mine{font-size:14.5px;color:var(--ink-2);margin:0;max-width:none}
+.isl-mine b{color:var(--indigo)}
+.isl-wait{padding:26px 22px;text-align:center;color:var(--ink-3);font-size:14.5px;
+  background:repeating-linear-gradient(45deg,transparent 0 10px,var(--edge-soft) 10px 11px)}
+.isl-done-tag{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--green);letter-spacing:.08em}
+.lab-foot.isl-reveal::before{content:"對照看看";display:block;font-size:12px;letter-spacing:.14em;
+  font-weight:700;color:var(--green);margin-bottom:2px}
+.isl-gate{margin:20px 0;padding:14px 18px;border:1px dashed var(--edge);border-radius:5px;
+  color:var(--ink-3);font-size:14px;text-align:center}
+
+/* 進度列 */
+.isl-prog{margin:0 0 6px;padding:12px 16px;border:1px solid var(--edge);border-radius:5px;background:var(--card);
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px}
+.isl-prog .t{font-weight:700;color:var(--ink-2);letter-spacing:.06em}
+.isl-dots{display:flex;gap:6px;flex-wrap:wrap}
+.isl-dots a{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:12.5px;font-weight:700;text-decoration:none;border:1.5px solid var(--edge);color:var(--ink-3);background:var(--paper)}
+.isl-dots a.half{border-color:var(--indigo);color:var(--indigo)}
+.isl-dots a.ok{border-color:var(--green);background:var(--green);color:var(--card)}
+.isl-prog .q{color:var(--ink-3)}
+.isl-prog .q.ok{color:var(--green);font-weight:700}
+
+/* 判斷題 */
+#isl-quiz{padding:44px 0 8px;scroll-margin-top:64px}
+.isl-qcard{background:var(--card);border:1px solid var(--edge);border-radius:5px;box-shadow:var(--shadow);
+  padding:18px 22px;margin:16px 0}
+.isl-qcard .isl-qn{font-size:12.5px;font-weight:700;letter-spacing:.14em;color:var(--orange)}
+.isl-qcard p.isl-qt{font-size:16px;margin:4px 0 12px;max-width:none}
+.isl-choice{display:block;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.55;
+  padding:9px 14px;margin:0 0 8px;border:1px solid var(--edge);border-radius:5px;background:var(--paper);
+  color:var(--ink);cursor:pointer}
+.isl-choice:hover:not(:disabled){border-color:var(--indigo)}
+.isl-choice.no{border-color:var(--orange);background:var(--orange-soft);color:var(--ink-2);text-decoration:line-through}
+.isl-choice.yes{border-color:var(--green);background:var(--green-soft);font-weight:600}
+.isl-choice:disabled{cursor:default}
+.isl-fb{margin-top:6px;padding:10px 14px;border-radius:4px;font-size:14.5px;border:1px solid var(--edge)}
+.isl-fb.bad{border-color:var(--orange);background:var(--orange-soft)}
+.isl-fb.good{border-color:var(--green);background:var(--green-soft)}
+
+/* 紀錄與章 */
+#isl-record{padding:44px 0 8px;scroll-margin-top:64px}
+.isl-sheet{background:var(--card);border:1px solid var(--edge);border-radius:5px;box-shadow:var(--shadow);padding:22px 24px}
+.isl-sheet-head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--edge-soft);padding-bottom:14px;margin-bottom:6px}
+.isl-sheet-head h3{margin:0;font-size:22px}
+.isl-sheet-head .isl-sub{font-size:13.5px;color:var(--ink-3)}
+.isl-name{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.isl-name input{font:inherit;font-size:15px;padding:5px 10px;width:10em;border:1px solid var(--edge);
+  border-radius:5px;background:var(--paper);color:var(--ink)}
+.isl-tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.isl-tbl th,.isl-tbl td{border-bottom:1px solid var(--edge-soft);padding:9px 8px;vertical-align:top;text-align:left}
+.isl-tbl th{font-size:12.5px;letter-spacing:.1em;color:var(--ink-3);font-weight:700}
+.isl-tbl td.n{white-space:nowrap;font-weight:600;color:var(--ink-2);width:9.5em}
+.isl-tbl td .empty{color:var(--ink-3)}
+.isl-stamp-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}
+.isl-stamp{width:150px;height:150px;flex:none}
+.isl-stamp.off{opacity:.18;filter:grayscale(1)}
+.isl-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.isl-clear{font-size:13px;color:var(--ink-3);background:none;border:0;text-decoration:underline;cursor:pointer;font:inherit}
+@media (max-width:600px){
+  .isl-tbl, .isl-tbl tbody, .isl-tbl tr, .isl-tbl td{display:block;width:auto}
+  .isl-tbl thead{display:none}
+  .isl-tbl td{border:0;padding:3px 0}
+  .isl-tbl tr{border-bottom:1px solid var(--edge-soft);padding:10px 0}
+  .isl-tbl td[data-h]::before{content:attr(data-h)"　";font-size:12px;color:var(--ink-3);font-weight:700}
+}
+@media print{
+  body.isl-print .wrap > *:not(#isl-record), body.isl-print .bk-top, body.isl-print .bk-fab,
+  body.isl-print .isl-tools, body.isl-print nav, body.isl-print #isl-record > .isl-hint{display:none !important}
+  body.isl-print{background:#fff}
+  body.isl-print .isl-sheet{box-shadow:none;border:1px solid #999}
+  body.isl-print .isl-name input{border:0;border-bottom:1px solid #999;border-radius:0}
+}
+/* 單元頁的手繪主題對所有 button 用了 !important，這裡要用更高的權重蓋回來 */
+button.isl-choice{background:var(--paper)!important;color:var(--ink)!important;opacity:1}
+button.isl-choice:disabled{color:var(--ink-2)!important}
+button.isl-choice.yes{background:var(--green-soft)!important;border-color:var(--green)!important;color:var(--ink)!important}
+button.isl-choice.no{background:var(--orange-soft)!important;border-color:var(--orange)!important;color:var(--ink-3)!important}
+button.isl-btn:disabled{opacity:.35}
+button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)!important;padding:0 4px}
+
+/* 舊版單元頁（h4 探索站）轉換後的基本樣式；新版頁面本來就有，這裡用低權重不會蓋掉 */
+:where(.lab) > :where(.lab-head){display:flex;align-items:baseline;gap:12px;padding:14px 20px 10px;border-bottom:1px solid var(--edge-soft)}
+:where(.lab-head) :where(.lab-no){display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:13px;font-weight:700}
+:where(.lab-head) :where(.lab-title){margin:0;font-size:18px;font-weight:700}
+:where(.lab-head) :where(.lab-why){margin:2px 0 0;font-size:14px;color:var(--ink-3)}
+:where(.lab) > :where(.lab-body){padding:16px 20px}
+:where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
+</style>
+<script>window.ISLAND={"slug": "alg-u10", "chap": "代數十", "title": "多買一張，哪種票划算", "topic": "一次函數與不等式", "plain": "一攤每張貴一點，一攤要先付開卡費。買幾張的時候，要換另一攤才划算？", "stations": {"lab1": {"mode": "predict", "why": "改張數，把兩攤的帳單記下來、點在圖上，看差距怎麼變。", "q": "甲攤每張 12 元；乙攤先付 30 元，每張 6 元。乙從第幾張開始比較省？", "opts": ["第 1 張", "第 5 張", "第 6 張"], "multi": false, "obs": "① 每多買一張，兩張帳單的差距怎麼變？\n② 「同價」和「開始較省」是同一張嗎？"}, "lab2": {"mode": "predict", "why": "改開卡費，看兩條線在哪裡相交，那個地方有沒有點。", "q": "開卡費改成 33 元，買幾張的時候兩攤同價？", "opts": ["5 張", "6 張", "沒有這樣的張數"], "multi": false, "obs": "① 交點不在整數的時候，在題目裡代表什麼？\n② 開卡費是哪些數，才會有同價的張數？為什麼？"}, "lab3": {"mode": "predict", "why": "指定從第 k 張開始較省，把可以的開卡費都找出來。", "q": "要讓乙從第 4 張開始較省，開卡費（整數元）有幾種訂法？", "opts": ["1 種", "6 種", "很多種，數不完"], "multi": false, "obs": "① 最小和最大的開卡費各是多少？哪一端是剛好同價？\n② 為什麼只檢查相鄰的兩張就夠了？"}}, "gates": [], "quiz": [{"q": "甲每張 10 元；乙先付 40 元，每張 5 元。乙從第幾張開始較省？", "opts": ["第 4 張", "第 8 張", "第 9 張", "第 10 張"], "ans": 2, "why": ["40 ÷ 10 沒有用到乙每張的錢。", "第 8 張兩邊都是 80 元，只是同價。", "", "第 9 張乙 85 元，甲 90 元，已經較省。"], "exp": "差距每張少 5 元，40 ÷ 5 ＝ 8 張同價，第 9 張起乙較省。"}, {"q": "甲每張 12 元；乙先付 45 元，每張 6 元。乙從第幾張開始較省？", "opts": ["第 7 張", "第 7.5 張", "第 8 張", "第 9 張"], "ans": 2, "why": ["第 7 張時甲 84 元，乙 87 元。", "張數要是整數。", "", "第 8 張時甲 96 元，乙 93 元，已經較省。"], "exp": "交點在 7.5，不是整數，下一個整數第 8 張就較省。"}, {"q": "甲每張 12 元，乙每張 6 元。要讓乙從第 3 張開始較省，開卡費可以是多少？", "opts": ["11 元", "12 元", "18 元", "20 元"], "ans": 1, "why": ["11 元時，第 2 張甲 24 元、乙 23 元，乙已經較省了。", "", "18 元時，第 3 張兩邊都是 36 元，只是同價。", "20 元時，第 3 張乙還比較貴。"], "exp": "12 ≦ F ＜ 18。12 元時第 2 張同價，第 3 張起乙較省。"}]};</script>
+<script>
+/* ===== 探索島：預測／紀錄／判斷題／單元章 =====
+   沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。
+   登入且在名單上：island-cloud.js 透過 window.ISLAND_API 接手，另存一份到雲端。 */
+(function () {
+  const C = window.ISLAND;
+  let KEY = "isl:" + C.slug;
+  let NAMEKEY = "isl:name";
+  let nameLocked = false;
+  const mem = {};
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
+  };
+  let S;
+  try { S = JSON.parse(store.get(KEY)) || {}; } catch (e) { S = {}; }
+  S.st = S.st || {}; S.quiz = S.quiz || {};
+  const save = () => {
+    S.updated = new Date().toISOString();
+    S.n = ids.length; S.nd = ids.filter(id => S.st[id] && S.st[id].done).length;
+    S.q = C.quiz.length; S.qd = C.quiz.filter((_, i) => S.quiz[i] && S.quiz[i].ok).length;
+    store.set(KEY, JSON.stringify(S));
+    if (API.onSave) API.onSave(S);
+  };
+  const API = window.ISLAND_API = window.ISLAND_API || {};
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const ids = Object.keys(C.stations);
+  const MIN_OBS = 1;   // 寫一個字（例如一個數字）就算
+
+  const st = id => (S.st[id] = S.st[id] || { opts: [], pred: "", locked: false, obs: "", done: false });
+  const predText = (cfg, s) => {
+    const parts = [];
+    if (cfg.opts && s.opts.length) parts.push(s.opts.map(i => cfg.opts[i]).join("、"));
+    else if (cfg.opts && cfg.multi) parts.push("一個都沒選");
+    if (s.pred.trim()) parts.push(s.pred.trim());
+    return parts.join("；");
+  };
+  const stationDone = id => !!st(id).done;
+  const quizDone = i => !!(S.quiz[i] && S.quiz[i].ok);
+  const allStations = () => ids.every(stationDone);
+  const allQuiz = () => C.quiz.every((_, i) => quizDone(i));
+
+  /* ---------- 每一站 ---------- */
+  ids.forEach(id => {
+    const cfg = C.stations[id];
+    const lab = document.getElementById(id);
+    if (!lab) return;
+    let s = st(id);
+    const head = lab.querySelector(".lab-head");
+    const body = lab.querySelector(".lab-body");
+    const foot = lab.querySelector(".lab-foot");
+    const no = lab.querySelector(".lab-no").textContent.trim();
+    if (cfg.why) lab.querySelector(".lab-why").innerHTML = esc(cfg.why);
+    const tag = el("span", "isl-done-tag", "");
+    head.appendChild(tag);
+
+    /* 預測 */
+    let pbox = null, wait = null;
+    if (cfg.mode === "predict") {
+      pbox = el("div", "isl-box");
+      head.after(pbox);
+      wait = el("div", "isl-wait", "先寫下你的預測，這一站才會打開。");
+      body.before(wait);
+    }
+    const renderPred = () => {
+      if (!pbox) return;
+      if (s.locked) {
+        pbox.innerHTML = '<div class="isl-k">我的預測</div><p class="isl-mine">' + esc(cfg.q) + "<br><b>" + esc(predText(cfg, s)) + "</b></p>";
+        return;
+      }
+      const type = cfg.multi ? "checkbox" : "radio";
+      let h = '<div class="isl-k">先預測，再動手</div><p class="isl-q">' + esc(cfg.q) + "</p>";
+      if (cfg.opts) {
+        h += '<div class="isl-opts">' + cfg.opts.map((o, i) =>
+          '<label><input type="' + type + '" name="o-' + id + '" value="' + i + '"' + (s.opts.includes(i) ? " checked" : "") + "> " + esc(o) + "</label>").join("") + "</div>";
+      }
+      h += '<textarea class="isl-ta" placeholder="' + (cfg.opts ? "為什麼這樣猜？（寫一句就好）" : "寫下你的答案和理由") + '">' + esc(s.pred) + "</textarea>";
+      const rule = !cfg.opts ? "寫下你的答案就能送出，一個數字也可以。"
+        : cfg.multi ? "勾選你覺得對的（可以都不勾），再寫一句為什麼，就能送出。"
+        : "選一個答案，再寫一句為什麼，就能送出。";
+      h += '<p class="isl-rule">' + rule + '</p>';
+      h += '<div class="isl-row"><button class="isl-btn primary">預測寫好了，開始操作</button><span class="isl-hint"></span></div>';
+      pbox.innerHTML = h;
+      const ta = pbox.querySelector("textarea"), btn = pbox.querySelector("button"), hint = pbox.querySelector(".isl-hint");
+      const ok = () => {
+        s.opts = [...pbox.querySelectorAll("input:checked")].map(x => +x.value);
+        s.pred = ta.value;
+        const needOpt = cfg.opts && !cfg.multi && s.opts.length === 0;
+        const needText = s.pred.trim().length === 0;
+        btn.disabled = needOpt || needText;
+        hint.classList.toggle("warn", btn.disabled);
+        hint.textContent = needOpt && needText ? "還差：選一個答案、寫一句為什麼。"
+          : needOpt ? "還差：選一個答案。"
+          : needText ? (cfg.opts ? "還差：寫一句為什麼。" : "還差：寫下你的答案。")
+          : "送出後就不能改。猜錯沒關係，等一下對照才有東西看。";
+      };
+      pbox.addEventListener("input", () => { ok(); save(); });
+      pbox.addEventListener("change", () => { ok(); save(); });
+      ok();
+      btn.addEventListener("click", () => {
+        ok();
+        if (btn.disabled) return;
+        s.locked = true; s.lockedAt = new Date().toISOString(); s.pt = predText(cfg, s); save();
+        renderAll(); body.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    };
+
+    /* 觀察紀錄 */
+    const obox = el("div", "isl-box isl-obs");
+    body.after(obox);
+    const renderObs = () => {
+      let h = '<div class="isl-k">我看到的</div><p class="isl-q">' + esc(cfg.obs) + "</p>";
+      h += '<textarea class="isl-ta" placeholder="把你看到的寫下來">' + esc(s.obs) + "</textarea>";
+      h += '<div class="isl-row"><button class="isl-btn' + (s.done ? "" : " primary") + '">' + (s.done ? "更新紀錄" : "記下來，看對照") + '</button><span class="isl-hint">' + (s.done ? "" : "寫下你看到的（一句話就好），就能記錄。") + '</span></div>';
+      obox.innerHTML = h;
+      const ta = obox.querySelector("textarea"), btn = obox.querySelector("button"), hint = obox.querySelector(".isl-hint");
+      const chk = () => { btn.disabled = ta.value.trim().length < MIN_OBS; };
+      ta.addEventListener("input", () => {
+        s.obs = ta.value; save(); chk();
+        hint.textContent = s.done ? "已自動儲存" : btn.disabled ? "寫下你看到的（一句話就好），就能記錄。" : "";
+      });
+      chk();
+      btn.addEventListener("click", () => {
+        s.obs = ta.value; if (s.obs.trim().length < MIN_OBS) return;
+        const first = !s.done;
+        s.done = true; s.doneAt = s.doneAt || new Date().toISOString(); save();
+        renderAll();
+        if (first && foot) foot.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    };
+
+    lab._islRender = () => {
+      s = st(id);
+      if (s.locked && s.pt == null) s.pt = predText(cfg, s);   // 紀錄本要顯示預測的文字（那一頁沒有選項內容）
+      const open = cfg.mode !== "predict" || s.locked;
+      renderPred();
+      if (wait) wait.hidden = open;
+      body.hidden = !open;
+      obox.hidden = !open;
+      if (open) renderObs();
+      if (foot) { foot.hidden = !s.done; foot.classList.add("isl-reveal"); }
+      tag.textContent = s.done ? "✓ 已記錄" : "";
+    };
+  });
+
+  /* ---------- 會先講出答案的段落 ---------- */
+  const gates = (C.gates || []).map(g => {
+    const label = g.after === "ALL" ? "全部 " + ids.length + " 站都記錄完，這一段才會打開。" :
+      "第 " + document.querySelector("#" + g.after + " .lab-no").textContent.trim() + " 站記錄完，這一段才會打開。";
+    const note = el("div", "isl-gate", label);
+    if (g.hide) {                       // 直接藏起指定的元素（段落裡同時有探索站時用）
+      const kids = [...document.querySelectorAll(g.hide)];
+      if (!kids.length) return null;
+      kids[0].before(note);
+      return { g, kids, note };
+    }
+    const sec = document.querySelector(g.sel);
+    if (!sec) return null;
+    const kids = [...sec.children].filter(k => !k.classList.contains("pillar-tag"));
+    sec.appendChild(note);
+    return { g, kids, note };
+  }).filter(Boolean);
+
+  /* ---------- 進度列 ---------- */
+  const prog = el("div", "isl-prog");
+  document.querySelector("header").after(prog);
+
+  /* ---------- 判斷題 ---------- */
+  const quiz = el("section", "", "");
+  quiz.id = "isl-quiz";
+  const endSec = document.getElementById("end");
+  (endSec || document.querySelector(".wrap").lastElementChild).before(quiz);
+  const renderQuiz = () => {
+    let h = '<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>過關前的 ' + C.quiz.length + ' 題</div>' +
+      "<h2>選一個，答錯可以再選</h2>";
+    quiz.innerHTML = h;
+    C.quiz.forEach((q, i) => {
+      const r = S.quiz[i] = S.quiz[i] || { tried: [], ok: false };
+      const card = el("div", "isl-qcard");
+      card.innerHTML = '<div class="isl-qn">第 ' + (i + 1) + " 題</div><p class=\"isl-qt\">" + esc(q.q) + "</p>";
+      q.opts.forEach((o, j) => {
+        const b = el("button", "isl-choice", esc(o));
+        if (r.tried.includes(j)) b.classList.add(j === q.ans ? "yes" : "no");
+        if (r.ok || r.tried.includes(j)) b.disabled = true;
+        b.addEventListener("click", () => {
+          r.tried.push(j);
+          if (j === q.ans) { r.ok = true; r.okAt = new Date().toISOString(); }
+          save(); renderAll();
+        });
+        card.appendChild(b);
+      });
+      const last = r.tried[r.tried.length - 1];
+      if (r.ok) card.appendChild(el("div", "isl-fb good", "<b>對。</b>" + esc(q.exp)));
+      else if (last != null) card.appendChild(el("div", "isl-fb bad", "<b>再想想。</b>" + esc(q.why[last])));
+      quiz.appendChild(card);
+    });
+  };
+
+  /* ---------- 紀錄與章 ---------- */
+  const rec = el("section", "", "");
+  rec.id = "isl-record";
+  document.querySelector(".wrap").appendChild(rec);
+  const stamp = (on, date) => {
+    const d = date ? date.slice(0, 10).replace(/-/g, ".") : "";
+    return '<svg class="isl-stamp' + (on ? "" : " off") + '" viewBox="0 0 150 150" role="img" aria-label="單元章">' +
+      '<g transform="rotate(-8 75 75)" style="fill:none;stroke:var(--crimson)">' +
+      '<circle cx="75" cy="75" r="66" stroke-width="4"/><circle cx="75" cy="75" r="57" stroke-width="1.5"/>' +
+      '<text x="75" y="52" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:700 13px var(--sans);letter-spacing:2px">' + esc(C.chap) + "　探索完成</text>" +
+      '<text x="75" y="84" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:700 21px var(--serif)">' + esc(C.title) + "</text>" +
+      '<line x1="34" y1="96" x2="116" y2="96" stroke-width="1.2"/>' +
+      '<text x="75" y="114" text-anchor="middle" style="fill:var(--crimson);stroke:none;font:600 12px var(--sans)">' + (d || "　") + "</text></g></svg>";
+  };
+  let clearArmed = false;
+  const renderRecord = () => {
+    const done = allStations() && allQuiz();
+    const firstOK = C.quiz.filter((q, i) => S.quiz[i] && S.quiz[i].tried[0] === q.ans).length;
+    let h = '<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>我的探索紀錄</div>';
+    h += '<div class="isl-sheet"><div class="isl-sheet-head"><div><h3>' + esc(C.chap) + "　" + esc(C.title) + '</h3><div class="isl-sub">' + esc(C.topic) + '</div></div>' +
+      '<label class="isl-name">姓名 <input type="text" maxlength="20" value="' + esc(store.get(NAMEKEY) || "") + '"' + (nameLocked ? " readonly" : "") + '></label></div>';
+    h += '<table class="isl-tbl"><thead><tr><th>站</th><th>我的預測</th><th>我看到的</th></tr></thead><tbody>';
+    ids.forEach(id => {
+      const cfg = C.stations[id], s = st(id);
+      const lab = document.getElementById(id);
+      const name = lab ? lab.querySelector(".lab-no").textContent.trim() + "　" + lab.querySelector(".lab-title").textContent.trim() : id;
+      const p = cfg.mode === "predict" ? (s.locked ? esc(predText(cfg, s)) : '<span class="empty">還沒寫</span>') : '<span class="empty">（這站直接操作）</span>';
+      const o = s.done ? esc(s.obs.trim()) : '<span class="empty">還沒寫</span>';
+      h += '<tr><td class="n">' + esc(name) + '</td><td data-h="預測">' + p + '</td><td data-h="看到">' + o + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    h += '<div class="isl-stamp-wrap">' + stamp(done, S.stampAt) + "<div>" +
+      (done ? "<b>這一章探索完成。</b><br>判斷題第一次就答對 " + firstOK + " ／ " + C.quiz.length + " 題。"
+            : "全部 " + ids.length + " 站都記錄完、" + C.quiz.length + " 題判斷題都答對，就會蓋上這個章。<br>目前：" +
+              ids.filter(stationDone).length + " ／ " + ids.length + " 站，" +
+              C.quiz.filter((_, i) => quizDone(i)).length + " ／ " + C.quiz.length + " 題。") +
+      "</div></div></div>";
+    h += '<div class="isl-tools"><button class="isl-btn primary" data-a="print">列印這份紀錄</button>' +
+      '<a class="isl-btn ghost" style="text-decoration:none" href="passport.html">看我的探索紀錄本</a>' +
+      '<button class="isl-clear" data-a="clear">' + (clearArmed ? "確定要清掉？再按一次" : "清除這一章的紀錄") + "</button></div>";
+    h += '<p class="isl-hint" style="margin-top:10px">' + (window.ISLAND_GATE ? "" : "沒登入時，紀錄只存在這台電腦的瀏覽器裡；") + '登入名單上的帳號，紀錄會存到雲端。在共用電腦上用完記得登出。</p>';
+    rec.innerHTML = h;
+    rec.querySelector(".isl-name input").addEventListener("input", e => store.set(NAMEKEY, e.target.value));
+    rec.querySelector('[data-a="print"]').addEventListener("click", () => {
+      document.body.classList.add("isl-print"); window.print();
+      setTimeout(() => document.body.classList.remove("isl-print"), 500);
+    });
+    rec.querySelector('[data-a="clear"]').addEventListener("click", () => {
+      if (!clearArmed) { clearArmed = true; renderRecord(); setTimeout(() => { clearArmed = false; renderRecord(); }, 4000); return; }
+      if (API.onClear) { API.onClear(); return; }
+      store.del(KEY); location.reload();
+    });
+  };
+
+  function renderAll() {
+    if (allStations() && allQuiz() && !S.stampAt) { S.stampAt = new Date().toISOString(); save(); }
+    ids.forEach(id => { const lab = document.getElementById(id); lab && lab._islRender && lab._islRender(); });
+    gates.forEach(({ g, kids, note }) => {
+      const open = g.after === "ALL" ? allStations() : stationDone(g.after);
+      kids.forEach(k => { if (k !== note) k.hidden = !open; });
+      note.hidden = open;
+    });
+    const nq = C.quiz.filter((_, i) => quizDone(i)).length;
+    prog.innerHTML = '<span class="t">探索紀錄</span><span class="isl-dots">' + ids.map(id => {
+      const s = st(id), cfg = C.stations[id];
+      const n = document.querySelector("#" + id + " .lab-no").textContent.trim();
+      const cls = s.done ? "ok" : (cfg.mode === "predict" && s.locked) ? "half" : "";
+      return '<a class="' + cls + '" href="#' + id + '" title="第 ' + n + ' 站">' + n + "</a>";
+    }).join("") + '</span><a class="q' + (nq === C.quiz.length ? " ok" : "") + '" href="#isl-quiz" style="text-decoration:none">判斷題 ' + nq + " ／ " + C.quiz.length + "</a>" +
+      '<a class="q' + (S.stampAt ? " ok" : "") + '" href="#isl-record" style="text-decoration:none">' + (S.stampAt ? "✓ 已蓋章" : "我的紀錄 →") + "</a>";
+    renderQuiz();
+    renderRecord();
+  }
+  /* 給雲端模組用：換一個人的紀錄、換姓名、整頁重畫 */
+  API.config = C;
+  API.store = store;
+  API.state = () => S;
+  API.adopt = (newKey, newS, opts) => {
+    KEY = newKey;
+    S = newS || {};
+    S.st = S.st || {}; S.quiz = S.quiz || {};
+    if (opts && opts.nameKey) NAMEKEY = opts.nameKey;
+    if (opts && "name" in opts) { store.set(NAMEKEY, opts.name || ""); }
+    nameLocked = !!(opts && opts.nameLocked);
+    clearArmed = false;
+    store.set(KEY, JSON.stringify(S));
+    renderAll();
+  };
+  API.progressBox = prog;
+  API.recordBox = rec;
+  renderAll();
+  if (API.onReady) API.onReady();
+})();
+</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="island-cloud.js"></script>
+</body>
+</html>

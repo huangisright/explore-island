@@ -1,0 +1,75 @@
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元六　·　互動探索站</div>
+<h1>同一個次方有幾條路</h1>
+<p class="sub">多項式的乘法　·　先數走法，再看展開後的係數</p>
+<p class="thesis">把三個括號乘開，<em>x</em><sup>2</sup> 前面的數從哪裡來？</p>
+</header>
+<nav><a href="#lab1">① 三站各選一次</a><a href="#lab2">② 寫成次方</a><a href="#lab3">③ 改最後一站</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　走三站</div>
+<h2>總分 2 分，有幾種走法？</h2>
+<p class="lede">甲、乙、丙三站，每一站選 0 分或 1 分，走到終點把三個分數加起來。101 就是甲選 1、乙選 0、丙選 1。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">三站各選一次</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：按圈圈選分數</p>
+<div class="u6-map" id="m1"></div>
+<div class="formula" id="f1" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="rec">記下這一種</button><button id="flip">每一站的 0 和 1 對調</button><button id="clr">清空紀錄</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果：依總分排好</p>
+<div class="u6-cols" id="c1"></div>
+<p class="say" id="s1" aria-live="polite"></p>
+</aside></div><!--end--></div><div class="lab-foot">一共 8 種，從 0 分到 3 分是 1、3、3、1 種。把每一站的 0 和 1 對調，1 分的走法就變成 2 分的走法，<b>所以 1 分和 2 分一樣多</b>。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　換成式子</div>
+<h2>選 0 分寫 1，選 1 分寫 <em>x</em></h2>
+<p class="lede">一站可以選 1 或 <em>x</em>，就寫成 (1 ＋ <em>x</em>)。每個括號各拿一項，乘起來會得到什麼？</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">把分數寫成次方</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：每個括號拿一項</p>
+<div class="u3-btns" style="margin-top:0;align-items:center"><label>括號的個數 <select id="n2"><option>2</option><option selected>3</option><option>4</option></select></label></div>
+<div class="u6-br" id="b2"></div>
+<div class="formula" id="f2" aria-live="polite"></div>
+<div class="u3-btns"><button class="primary" id="add">記下這一項</button><button id="all">把剩下的都列出來</button><button id="mg">合併同類項</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="u6-terms" id="t2"></div>
+<p class="say" id="s2" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">檢查小恩的展開</p>
+<p style="margin:0 0 6px">小恩乘開三個括號，寫成 1 ＋ 2<em>x</em> ＋ 4<em>x</em><sup>2</sup> ＋ <em>x</em><sup>3</sup>。改改看：</p>
+<div class="u6-in" id="i2"><input type="number" aria-label="常數項" value="1"> ＋ <input type="number" aria-label="x 的係數" value="2"><i>x</i> ＋ <input type="number" aria-label="x 平方的係數" value="4"><span><i>x</i><sup>2</sup></span> ＋ <input type="number" aria-label="x 立方的係數" value="1"><span><i>x</i><sup>3</sup></span></div>
+<div class="u3-btns"><button id="k1">把 x 換成 1 檢查</button><button id="k2">一項一項檢查</button></div>
+<p class="say" id="s2b" aria-live="polite">兩種檢查都按按看，結果一樣嗎？</p></div>
+</aside></div><!--end--></div><div class="lab-foot">每得 1 分就多乘一個 <em>x</em>，所以次方就是總分。<b>有幾種拿法會乘出 <em>x</em><sup>2</sup>，合併以後前面就是幾</b>。把 <em>x</em> 換成 1，只能檢查總共幾種。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　換掉丙站</div>
+<h2>只改最後一站，要全部重數嗎？</h2>
+<p class="lede">甲、乙兩站不變，丙站改成選 0 分或 <em>k</em> 分。先把走法分成「丙選 0 分」和「丙選 <em>k</em> 分」兩批。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">只改最後一站</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：填出合起來的那一列</p>
+<div><span class="u3-step">丙站選 0 分或 <button id="km" aria-label="k 減 1">−</button><b id="kv"></b><button id="kp" aria-label="k 加 1">＋</button> 分</span></div>
+<div class="u6-tb" id="t3" style="margin-top:12px"></div>
+<div class="u3-btns"><button class="primary" id="c3">檢查</button><button id="sh">直接看答案</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<div class="formula" id="f3"></div>
+<div class="u3-ask"><p class="u3-h">倒過來：只給種數，找丙站</p>
+<div class="formula" id="q3"></div>
+<div class="u3-btns" style="align-items:center"><label>丙站選 0 分或 <input type="number" id="g3" min="1" max="9"> 分</label><button class="primary" id="gc">核對</button><button id="gn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">丙選 <em>k</em> 分的那一批，每一種的總分都多 <em>k</em>。<b>同樣的 1、2、1 往右移 <em>k</em> 格，再和原來那一列加起來</b>；式子裡就是整批乘以 <em>x</em><sup><em>k</em></sup>。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元六</footer>
+</div>

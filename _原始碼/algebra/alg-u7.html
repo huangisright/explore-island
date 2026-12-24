@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方格一圈圈長大｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元七～十共用的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+/* SVG 共用 */
+.ak-fig{padding:14px 10px;background:var(--sand);border-radius:8px}.ak-fig+.ak-fig{margin-top:12px}.ak-fig svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+svg .f{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:1.6}svg .s{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.6}svg .g{fill:var(--green-soft);stroke:var(--green);stroke-width:1.6}svg .r{fill:var(--card);stroke:var(--ink);stroke-width:1.6}svg .h{fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-dasharray:5 4}
+svg text{font-size:14px;fill:var(--ink-2);text-anchor:middle}svg text.b{font-size:16px;font-weight:700;fill:var(--ink)}svg text.st{text-anchor:start}
+svg .ax{stroke:var(--edge);stroke-width:2}svg .gr{stroke:var(--edge-soft);stroke-width:1}svg .la{stroke:var(--indigo);stroke-width:3;fill:none}svg .lb{stroke:var(--orange);stroke-width:3;fill:none}svg .da{stroke-dasharray:6 5;stroke-width:1.8}svg .md{stroke:var(--green);stroke-width:2;stroke-dasharray:5 4}
+svg .pa{fill:var(--card);stroke:var(--indigo);stroke-width:3}svg .pb{fill:var(--orange);stroke:var(--orange);stroke-width:2}svg .now{fill:var(--ink)}svg .sg{stroke:var(--green);stroke-width:7}svg .in{fill:var(--green);stroke:var(--green);stroke-width:3}svg .out{fill:var(--card);stroke:var(--green);stroke-width:3}
+.station input[type=range]{width:min(300px,62vw);vertical-align:middle}
+.ak-v{display:inline-block;min-width:2.2em;font-weight:700}
+.ak-pick button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.station input[type=number]{width:72px}
+.ak-ask-q{margin:0 0 6px;max-width:none}
+.formula i{font-style:italic}
+.lab td{vertical-align:middle}
+/* 單元七：方格 */
+svg .c0{fill:var(--card);stroke:var(--edge);stroke-width:1.2}svg .c1{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:1.2}svg .c2{fill:var(--orange);stroke:var(--card);stroke-width:1.2}svg .c3{fill:var(--green);stroke:var(--card);stroke-width:1.2}svg .c4{fill:var(--indigo);stroke:var(--card);stroke-width:1.2}svg .c5{fill:var(--ink-3);stroke:var(--card);stroke-width:1.2}svg text.w{fill:var(--card);font-weight:700}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="index.html">← 回目錄</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元七　·　互動探索站</div>
+<h1>方格一圈圈長大</h1>
+<p class="sub">圖形規律與代數式　·　數新包上去的那一圈</p>
+<p class="thesis">每多包一圈，新增的格數怎麼變？為什麼都是 8 的倍數？</p>
+</header>
+<nav><a href="#lab1">① 往外包一圈</a><a href="#lab2">② 四個角歸誰</a><a href="#lab3">③ 換一個起點</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　從一格開始</div>
+<h2>新包上去的，每次一樣多嗎？</h2>
+<p class="lede">從中央一格開始，每次在外面包一圈，四個角也要包到。先填下一圈會新增幾格，再包上去。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">往外包一圈</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：先填，再包</p>
+<div class="ak-fig" id="g1"></div>
+<div class="u3-btns" style="align-items:center"><label>下一圈新增 <input type="number" id="a1" min="0"> 格</label><button class="primary" id="wrap">包上去</button><button id="re1">從一格重來</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>第幾圈</th><th>邊長</th><th>整幅</th><th>新增</th><th>先填的</th></tr></thead><tbody id="t1"></tbody></table>
+<p class="say" id="s1" aria-live="polite"></p>
+</aside></div><!--end--></div><div class="lab-foot">新增的格數是 8、16、24、32，<b>每一圈比前一圈多 8 格</b>；整幅的格數是 1、9、25、49，都是奇數的平方。「整幅有幾格」和「這一圈新增幾格」是兩件事，要分開記。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　沿著四邊數</div>
+<h2>轉角的那一格，算在哪一邊？</h2>
+<p class="lede">第 <em>n</em> 圖的邊長是 2<em>n</em> ＋ 1 格。只數最外面那一圈，換四種切法數數看。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">四個角歸誰</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：換切法</p>
+<div class="u3-btns ak-pick" id="cut" style="margin-top:0"><button data-c="0">四邊都數滿</button><button data-c="1">上下數滿，左右取中間</button><button data-c="2">每邊分一個角</button><button data-c="3">外面減裡面</button></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-ctl"><span class="u3-step">第 <button id="nm2" aria-label="n 減 1">−</button><b id="nv2"></b><button id="np2" aria-label="n 加 1">＋</button> 圖</span></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<div class="u3-btns" id="fix"><label>多算了 <input type="number" id="ex2" min="0"> 格</label><button class="primary" id="ck2">核對</button></div>
+<div class="u3-btns"><button id="gen">換成第 n 圖</button></div>
+<p class="say" id="s2" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">倒過來：只給格數</p>
+<p class="ak-ask-q"><b id="qv" style="font-size:22px"></b> 格，是某一圈新增的，還是某一圖的整幅？</p>
+<div class="u3-btns ak-pick" id="kind"><button data-k="a">某一圈新增的</button><button data-k="b">某一圖的整幅</button></div>
+<div class="u3-btns" style="align-items:center"><label>第 <input type="number" id="qi" min="0"> 圈（圖）</label><button class="primary" id="qc">核對</button><button id="qn">換一個數</button></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">四邊都數滿，四個角各多算一次，所以要減 4。<b>每邊只分一個角，每邊就是 2<em>n</em> 格，四邊合起來是 8<em>n</em></b>。用外面減裡面，(2<em>n</em> ＋ 1)<sup>2</sup> − (2<em>n</em> − 1)<sup>2</sup> 也是 8<em>n</em>。新增的格數一定是偶數，整幅的格數一定是奇數，所以同一個數不會兩種都是。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　中央換成長方形</div>
+<h2>起點改了，哪一個數不會變？</h2>
+<p class="lede">中央改成 <em>a</em> × <em>b</em> 的長方形，一樣每次包一圈。看看新增的格數和剛才差在哪裡。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">換一個起點</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：改中央，再包</p>
+<div class="ak-fig" id="g3"></div>
+<div class="u3-ctl"><span class="u3-step">直的 <button id="am" aria-label="直的減 1">−</button><b id="av"></b><button id="ap" aria-label="直的加 1">＋</button></span><span class="u3-step">橫的 <button id="bm" aria-label="橫的減 1">−</button><b id="bv"></b><button id="bp" aria-label="橫的加 1">＋</button></span>
+<div class="u3-btns"><button class="primary" id="w3">包一圈</button><button id="re3">拆掉重包</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>第幾圈</th><th>兩邊</th><th>新增</th><th>比前一圈多</th></tr></thead><tbody id="t3"></tbody></table>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">倒過來：找中央</p>
+<p class="ak-ask-q">第 1 圈新增 <b id="tv" style="font-size:22px"></b> 格，中央可能是幾乘幾？兩邊都是 1 到 5 的整數。</p>
+<div class="u3-btns" style="align-items:center"><label><input type="number" id="ga" min="1" max="5" aria-label="中央直的一邊"> × <input type="number" id="gb" min="1" max="5" aria-label="中央橫的一邊"></label><button class="primary" id="gc">核對</button><button id="gn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">每包一圈，長和寬各多 2 格，外圈的上、下、左、右就各多 2 格，<b>下一圈一共多 8 格，和中央是幾乘幾無關</b>。第 1 圈新增 2<em>a</em> ＋ 2<em>b</em> ＋ 4 格，只看得出 <em>a</em> ＋ <em>b</em>，所以中央不一定只有一種。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元七</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),V=s=>'<i>'+s+'</i>',SQ='<sup>2</sup>';
+const R=(v,p=4)=>String(+v.toFixed(p)).replace('-','−'),P=v=>v<0?'('+R(v)+')':R(v),svg=(w,h,l,s)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const rc=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"/>`,tx=(x,y,s,c='')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`,ln=(c,a,b,d,e)=>`<line class="${c}" x1="${a}" y1="${b}" x2="${d}" y2="${e}"/>`,ci=(c,x,y,r)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const press=(id,f)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',f(b))),num=id=>$(id).valueAsNumber,int=v=>Number.isInteger(v);
+/* 畫 p×q 的格子，paint(列,行) 回傳樣式 */
+const cells=(p,q,max,paint,lab)=>{const k=Math.min(28,Math.floor(250/max)),W=q*k,H=p*k,x0=(300-W)/2,y0=(max*k-H)/2+4;let h='';for(let i=0;i<p;i++)for(let j=0;j<q;j++){const c=paint(i,j);if(!c)continue;h+=rc(c[0],x0+j*k,y0+i*k,k,k)+(c[1]?tx(x0+(j+.5)*k,y0+(i+.5)*k+5,c[1],'w'):'')}return svg(300,max*k+8,lab,h)};
+const layer=(i,j,p,q)=>Math.min(i,j,p-1-i,q-1-j);
+/* ---------- 第 1 站 ---------- */
+let n1=0,g1=[];
+function draw1(m){const s=2*n1+1;$('g1').innerHTML=cells(s,s,11,(i,j)=>[n1&&layer(i,j,s,s)===0?'c2':'c1'],`第 ${n1} 圖，邊長 ${s}，一共 ${s*s} 格`);
+  $('t1').innerHTML=Array.from({length:n1+1},(_,i)=>`<tr class="${i===n1?'best':''}"><td>${i}</td><td>${2*i+1}</td><td>${(2*i+1)**2}</td><td>${i?8*i:'—'}</td><td>${i?g1[i-1]:'—'}</td></tr>`).join('');
+  $('wrap').disabled=n1>=5;$('a1').value='';$('s1').textContent=m||'中央一格算第 0 圖。第 1 圈要把它整個圍起來，會新增幾格？'}
+$('wrap').onclick=()=>{const v=num('a1');if(!int(v)||v<0){$('s1').textContent='先填一個整數，再包上去。';return}n1++;g1.push(v);const w=8*n1;
+  draw1((v===w?`填對了，第 ${n1} 圈新增 ${w} 格。`:`填的是 ${v} 格，數一數紅色的，是 ${w} 格。`)+(n1===5?'不再往下畫，第 10 圈會新增幾格？':n1>=3?'把新增的格數排在一起看，相鄰兩圈差多少？':n1===2?'新增的格數和第 1 圈一樣多嗎？':''))};
+$('re1').onclick=()=>{n1=0;g1=[];draw1()};draw1();
+/* ---------- 第 2 站 ---------- */
+let n2=2,cut=0,gen=false,fixed=false;
+function draw2(m){const s=2*n2+1,e=s-1,B=V('n');$('nv2').textContent=n2;$('nm2').disabled=n2<=1;$('np2').disabled=n2>=4;press('cut',b=>+b.dataset.c===cut);
+  const paint=(i,j)=>{if(layer(i,j,s,s)>0)return cut===3?['c0']:null;const cor=(i===0||i===e)&&(j===0||j===e);
+    if(cut===0)return cor?['c2','2']:[i===0||i===e?'c4':'c3'];
+    if(cut===1)return [i===0||i===e?'c4':'c2'];
+    if(cut===2)return [i===0&&j<e?'c4':j===e&&i<e?'c2':i===e&&j>0?'c3':'c5'];return ['c2']};
+  $('g2').innerHTML=cells(s,s,9,paint,`第 ${n2} 圖的最外圈，切法 ${cut+1}`);
+  const show=cut!==0||fixed;$('fix').hidden=cut!==0||fixed;$('fix').style.display=$('fix').hidden?'none':'';$('gen').disabled=!show;$('gen').textContent=gen?'換回數字':'換成第 n 圖';
+  const N=8*n2,f=gen&&show?[`4(2${B} ＋ 1) − 4 ＝ 8${B}`,`2(2${B} ＋ 1) ＋ 2(2${B} − 1) ＝ 8${B}`,`4 × 2${B} ＝ 8${B}`,`(2${B} ＋ 1)${SQ} − (2${B} − 1)${SQ} ＝ 8${B}`][cut]
+    :[`4 × ${s} ＝ ${4*s}${fixed?`<br>${4*s} − 4 ＝ ${N}`:''}`,`2 × ${s} ＋ 2 × ${s-2} ＝ ${N}`,`4 × ${2*n2} ＝ ${N}`,`${s}${SQ} − ${s-2}${SQ} ＝ ${s*s} − ${(s-2)**2} ＝ ${N}`][cut];
+  $('f2').innerHTML=f;
+  $('s2').textContent=m||(cut===0?(fixed?'四個角各多算一次，不管第幾圖都要減 4。':'每一邊都數到兩端的角。紅色的格子被算了幾次？'):cut===1?'上下兩排把角都拿走了，左右兩排只剩中間。':cut===2?'同一個顏色是一邊。每一邊拿走幾個角？':'大正方形扣掉裡面的正方形，剩下的就是這一圈。')}
+$('cut').onclick=e=>{const b=e.target.closest('button');if(b){cut=+b.dataset.c;draw2()}};
+$('nm2').onclick=()=>{n2--;draw2()};$('np2').onclick=()=>{n2++;draw2()};$('gen').onclick=()=>{gen=!gen;draw2()};
+$('ck2').onclick=()=>{const v=num('ex2');if(v===4){fixed=true;draw2()}else $('s2').textContent=int(v)?'再看一次紅色的格子：有幾格？每一格多算了幾次？':'填一個整數。'};draw2();
+const Q=[40,49,64,81,120,121];let qi=0,kd=null;
+const ask2=()=>{kd=null;press('kind',()=>false);$('qv').textContent=Q[qi%Q.length];$('qi').value='';$('s2b').textContent='先選是哪一種，再填第幾圈或第幾圖。'};
+$('kind').onclick=e=>{const b=e.target.closest('button');if(b){kd=b.dataset.k;press('kind',x=>x===b)}};$('qn').onclick=()=>{qi++;ask2()};
+$('qc').onclick=()=>{const v=Q[qi%Q.length],n=num('qi');if(!kd||!int(n)||n<0){$('s2b').textContent='兩個都要答：選一種，再填一個整數。';return}
+  const isA=v%8===0;let t;
+  if(kd==='a')t=isA?(n*8===v?`對，8 × ${n} ＝ ${v}。${v===64?'64 雖然也是 8 的平方，可是邊長不會是 8。':''}`:`第 ${n} 圈新增 ${8*n} 格，不是 ${v} 格。`):`新增的格數一定是 8 的倍數，${v} 是嗎？`;
+  else t=isA?(v===64?'64 是 8 的平方，可是邊長是 1、3、5、7…，會出現 8 嗎？':`整幅的格數是奇數的平方，${v} 是奇數嗎？`):((2*n+1)**2===v?`對，邊長 ${2*n+1}，${2*n+1} × ${2*n+1} ＝ ${v}。`:`第 ${n} 圖的邊長是 ${2*n+1}，整幅 ${(2*n+1)**2} 格。`);
+  $('s2b').textContent=t};ask2();
+/* ---------- 第 3 站 ---------- */
+let A=2,B=3,n3=0;
+function draw3(){const p=A+2*n3,q=B+2*n3;$('av').textContent=A;$('bv').textContent=B;$('am').disabled=A<=1;$('ap').disabled=A>=5;$('bm').disabled=B<=1;$('bp').disabled=B>=5;$('w3').disabled=n3>=4;
+  $('g3').innerHTML=cells(p,q,13,(i,j)=>{const l=layer(i,j,p,q);return [l>=n3?'c4':l===0?'c2':'c1']},`中央 ${A} 乘 ${B}，包了 ${n3} 圈`);
+  const add=n=>2*(A+B)+8*n-4;
+  $('t3').innerHTML=`<tr><td>中央</td><td>${A} × ${B}</td><td>—</td><td>—</td></tr>`+Array.from({length:n3},(_,i)=>i+1).map(n=>`<tr class="${n===n3?'best':''}"><td>${n}</td><td>${A+2*n} × ${B+2*n}</td><td>${add(n)}</td><td>${n>1?8:'—'}</td></tr>`).join('');
+  $('s3').textContent=n3===0?'深色是中央。按「包一圈」，至少包到第 3 圈。':n3<3?`第 ${n3} 圈新增 ${add(n3)} 格。再包一圈。`:'最右邊那一欄都是同一個數。換一個中央再包一次，還是一樣嗎？'}
+const set=(f)=>()=>{f();n3=0;draw3()};$('am').onclick=set(()=>A--);$('ap').onclick=set(()=>A++);$('bm').onclick=set(()=>B--);$('bp').onclick=set(()=>B++);$('w3').onclick=()=>{n3++;draw3()};$('re3').onclick=set(()=>{});draw3();
+const T3=[14,10,20,16];let ti=0,hit=[];const all3=t=>{const s=(t-4)/2,o=[];for(let a=1;a<=5;a++)if(s-a>=a&&s-a<=5)o.push(a+' × '+(s-a));return o};
+const ask3=()=>{hit=[];$('tv').textContent=T3[ti%T3.length];$('ga').value=$('gb').value='';$('s3b').textContent='填一組試試看。找到以後，想想還有沒有別組。'};
+$('gn').onclick=()=>{ti++;ask3()};$('gc').onclick=()=>{const t=T3[ti%T3.length],a=num('ga'),b=num('gb');if(![a,b].every(v=>int(v)&&v>=1&&v<=5)){$('s3b').textContent='兩格都填 1 到 5 的整數。';return}
+  const w=2*(a+b)+4;if(w!==t){$('s3b').textContent=`${a} × ${b} 的第 1 圈是 ${w} 格，${w>t?'太多':'太少'}了。`;return}
+  const k=Math.min(a,b)+' × '+Math.max(a,b);if(!hit.includes(k))hit.push(k);const al=all3(t);$('s3b').textContent=hit.length===al.length?(al.length>1?`${al.join('、')} 都可以。這幾組有什麼共同的地方？`:`對，在 1 到 5 裡只有 ${al[0]} 這一組。`):`${k} 可以。還有別組嗎？（直的、橫的對調算同一組）`};ask3();
+</script><a class="bk-fab" href="index.html">← 目錄</a>
+</body>
+</html>

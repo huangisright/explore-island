@@ -1,0 +1,41 @@
+@@H 七¦方格一圈圈長大¦圖形規律與代數式　·　數新包上去的那一圈¦每多包一圈，新增的格數怎麼變？為什麼都是 8 的倍數？¦往外包一圈¦四個角歸誰¦換一個起點
+@@S 1¦從一格開始¦新包上去的，每次一樣多嗎？¦從中央一格開始，每次在外面包一圈，四個角也要包到。先填下一圈會新增幾格，再包上去。¦往外包一圈
+<p class="u3-h">動手：先填，再包</p>
+<div class="ak-fig" id="g1"></div>
+<div class="u3-btns" style="align-items:center"><label>下一圈新增 <input type="number" id="a1" min="0"> 格</label><button class="primary" id="wrap">包上去</button><button id="re1">從一格重來</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>第幾圈</th><th>邊長</th><th>整幅</th><th>新增</th><th>先填的</th></tr></thead><tbody id="t1"></tbody></table>
+<p class="say" id="s1" aria-live="polite"></p>
+@@E 新增的格數是 8、16、24、32，<b>每一圈比前一圈多 8 格</b>；整幅的格數是 1、9、25、49，都是奇數的平方。「整幅有幾格」和「這一圈新增幾格」是兩件事，要分開記。
+@@S 2¦沿著四邊數¦轉角的那一格，算在哪一邊？¦第 <em>n</em> 圖的邊長是 2<em>n</em> ＋ 1 格。只數最外面那一圈，換四種切法數數看。¦四個角歸誰
+<p class="u3-h">動手：換切法</p>
+<div class="u3-btns ak-pick" id="cut" style="margin-top:0"><button data-c="0">四邊都數滿</button><button data-c="1">上下數滿，左右取中間</button><button data-c="2">每邊分一個角</button><button data-c="3">外面減裡面</button></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-ctl"><span class="u3-step">第 <button id="nm2" aria-label="n 減 1">−</button><b id="nv2"></b><button id="np2" aria-label="n 加 1">＋</button> 圖</span></div>
+@@A
+<p class="u3-h">看結果</p>
+<div class="formula" id="f2" aria-live="polite"></div>
+<div class="u3-btns" id="fix"><label>多算了 <input type="number" id="ex2" min="0"> 格</label><button class="primary" id="ck2">核對</button></div>
+<div class="u3-btns"><button id="gen">換成第 n 圖</button></div>
+<p class="say" id="s2" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">倒過來：只給格數</p>
+<p class="ak-ask-q"><b id="qv" style="font-size:22px"></b> 格，是某一圈新增的，還是某一圖的整幅？</p>
+<div class="u3-btns ak-pick" id="kind"><button data-k="a">某一圈新增的</button><button data-k="b">某一圖的整幅</button></div>
+<div class="u3-btns" style="align-items:center"><label>第 <input type="number" id="qi" min="0"> 圈（圖）</label><button class="primary" id="qc">核對</button><button id="qn">換一個數</button></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+@@E 四邊都數滿，四個角各多算一次，所以要減 4。<b>每邊只分一個角，每邊就是 2<em>n</em> 格，四邊合起來是 8<em>n</em></b>。用外面減裡面，(2<em>n</em> ＋ 1)<sup>2</sup> − (2<em>n</em> − 1)<sup>2</sup> 也是 8<em>n</em>。新增的格數一定是偶數，整幅的格數一定是奇數，所以同一個數不會兩種都是。
+@@S 3¦中央換成長方形¦起點改了，哪一個數不會變？¦中央改成 <em>a</em> × <em>b</em> 的長方形，一樣每次包一圈。看看新增的格數和剛才差在哪裡。¦換一個起點
+<p class="u3-h">動手：改中央，再包</p>
+<div class="ak-fig" id="g3"></div>
+<div class="u3-ctl"><span class="u3-step">直的 <button id="am" aria-label="直的減 1">−</button><b id="av"></b><button id="ap" aria-label="直的加 1">＋</button></span><span class="u3-step">橫的 <button id="bm" aria-label="橫的減 1">−</button><b id="bv"></b><button id="bp" aria-label="橫的加 1">＋</button></span>
+<div class="u3-btns"><button class="primary" id="w3">包一圈</button><button id="re3">拆掉重包</button></div></div>
+@@A
+<p class="u3-h">看結果</p>
+<table><thead><tr><th>第幾圈</th><th>兩邊</th><th>新增</th><th>比前一圈多</th></tr></thead><tbody id="t3"></tbody></table>
+<p class="say" id="s3" aria-live="polite"></p>
+<div class="u3-ask"><p class="u3-h">倒過來：找中央</p>
+<p class="ak-ask-q">第 1 圈新增 <b id="tv" style="font-size:22px"></b> 格，中央可能是幾乘幾？兩邊都是 1 到 5 的整數。</p>
+<div class="u3-btns" style="align-items:center"><label><input type="number" id="ga" min="1" max="5" aria-label="中央直的一邊"> × <input type="number" id="gb" min="1" max="5" aria-label="中央橫的一邊"></label><button class="primary" id="gc">核對</button><button id="gn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+@@E 每包一圈，長和寬各多 2 格，外圈的上、下、左、右就各多 2 格，<b>下一圈一共多 8 格，和中央是幾乘幾無關</b>。第 1 圈新增 2<em>a</em> ＋ 2<em>b</em> ＋ 4 格，只看得出 <em>a</em> ＋ <em>b</em>，所以中央不一定只有一種。

@@ -15,8 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import glob, importlib
 
-# 每一章一個設定檔 units_*.py（CFG），依檔名排序
-BUILT = [importlib.import_module(os.path.basename(f)[:-3]).CFG for f in sorted(glob.glob(os.path.join(HERE, "units_*.py")))]
+# 每一章一個設定檔 units_*.py（CFG），依檔名排序（數字照大小，alg10 排在 alg9 後面）
+BUILT = [importlib.import_module(os.path.basename(f)[:-3]).CFG for f in sorted(glob.glob(os.path.join(HERE, "units_*.py")), key=lambda f: [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", os.path.basename(f))])]
 BUILT.sort(key=lambda c: {"代數拾光": 1, "摺紙裡的數學": 2, "金門有多大": 3}.get(c.get("course"), 0))     # 代數拾光、金門有多大排在最後（老師頁的欄位順序）
 GRADES = ["七年級上", "七年級下", "八年級上", "八年級下", "九年級上", "九年級下"]
 # 空殼頁設定：GATED = "ALL" 代表全部單元；TRIAL 是只做試做頁的單元

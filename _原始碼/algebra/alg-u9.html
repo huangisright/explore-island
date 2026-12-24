@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>離哪個點比較近｜代數拾光</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Crimson+Text:ital,wght@0,600;1,400;1,600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://huangisright.github.io/fonts/isright-hand.css" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#F5F2E8;
+  --grid:rgba(46,90,136,.075);
+  --card:#FFFDF8;
+  --edge:#DFD6C4;
+  --edge-soft:#EBE3D4;
+  --ink:#23282D;
+  --ink-2:#5C554A;
+  --ink-3:#847B6C;
+  --indigo:#2E5A88;
+  --indigo-soft:#E7EEF6;
+  --orange:#C1652F;
+  --orange-soft:#FBEEE1;
+  --green:#4A7C59;
+  --green-soft:#E7F0E9;
+  --crimson:#B23A3A;
+  --black-card:#2B2F35;
+  --shadow:0 1px 2px rgba(72,60,40,.06), 0 6px 18px rgba(72,60,40,.07);
+  --shadow-lift:0 2px 4px rgba(72,60,40,.08), 0 14px 34px rgba(72,60,40,.12);
+  --serif:"Noto Serif TC",'Songti TC','Times New Roman',serif;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --math:"Crimson Text","Times New Roman",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161A1E;
+    --grid:rgba(127,169,214,.07);
+    --card:#1F252B;
+    --edge:#333C45;
+    --edge-soft:#2A323A;
+    --ink:#E7E2D6;
+    --ink-2:#B3AC9E;
+    --ink-3:#8B857A;
+    --indigo:#82ADDC;
+    --indigo-soft:#1E2C3B;
+    --orange:#E28B52;
+    --orange-soft:#3A2718;
+    --green:#82B893;
+    --green-soft:#1D2C22;
+    --crimson:#D66B6B;
+    --black-card:#0E1114;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+    --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161A1E;
+  --grid:rgba(127,169,214,.07);
+  --card:#1F252B;
+  --edge:#333C45;
+  --edge-soft:#2A323A;
+  --ink:#E7E2D6;
+  --ink-2:#B3AC9E;
+  --ink-3:#8B857A;
+  --indigo:#82ADDC;
+  --indigo-soft:#1E2C3B;
+  --orange:#E28B52;
+  --orange-soft:#3A2718;
+  --green:#82B893;
+  --green-soft:#1D2C22;
+  --crimson:#D66B6B;
+  --black-card:#0E1114;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.28);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 26px);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 100px}
+em,.v{font-family:var(--math);font-style:italic;font-size:1.08em;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- header ---- */
+header{padding:58px 0 34px}
+.eyebrow{
+  font-size:12.5px;letter-spacing:.22em;color:var(--orange);
+  font-weight:700;margin-bottom:16px;
+}
+h1{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(38px,7vw,62px);line-height:1.12;margin:0 0 14px;
+  letter-spacing:.02em;text-wrap:balance;
+}
+.sub{font-size:clamp(16px,2.4vw,19px);color:var(--ink-2);margin:0 0 26px}
+.thesis{
+  border-left:3px solid var(--orange);
+  padding:4px 0 4px 20px;margin:0;
+  font-family:var(--serif);font-size:clamp(16px,2.4vw,19px);
+  line-height:1.85;color:var(--ink);max-width:64ch;
+}
+
+/* ---- nav ---- */
+nav{
+  position:sticky;top:0;z-index:30;
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:11px 0;margin-bottom:8px;
+  background:color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter:blur(9px);
+  border-bottom:1px solid var(--edge-soft);
+}
+nav a{
+  font-size:13.5px;text-decoration:none;color:var(--ink-2);
+  padding:5px 12px;border-radius:999px;border:1px solid transparent;
+  transition:.16s;
+}
+nav a:hover,nav a:focus-visible{color:var(--indigo);border-color:var(--edge);background:var(--card)}
+
+/* ---- sections ---- */
+section{padding:44px 0 8px;scroll-margin-top:64px}
+.pillar-tag{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:12.5px;letter-spacing:.16em;font-weight:700;
+  margin-bottom:12px;
+}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(25px,4.2vw,34px);line-height:1.3;margin:0 0 12px;
+  text-wrap:balance;
+}
+h3{font-family:var(--serif);font-size:19px;margin:30px 0 8px;font-weight:500}
+p{margin:0 0 15px;max-width:66ch}
+.lede{font-size:17.5px;color:var(--ink-2);max-width:64ch}
+
+/* ---- lab ---- */
+.lab{
+  background:var(--card);border:1px solid var(--edge);
+  border-radius:5px;box-shadow:var(--shadow);
+  margin:26px 0 30px;overflow:hidden;
+}
+.lab-head{
+  display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  padding:17px 22px 13px;border-bottom:1px solid var(--edge-soft);
+}
+.lab-no{
+  font-family:var(--math);font-size:13px;font-weight:600;font-style:normal;
+  color:var(--card);background:var(--indigo);
+  width:23px;height:23px;border-radius:50%;
+  display:grid;place-items:center;flex:none;align-self:center;
+}
+.lab-title{font-family:var(--serif);font-weight:700;font-size:18px;margin:0}
+.lab-why{font-size:13.5px;color:var(--ink-3);margin:0}
+.lab-body{padding:22px}
+.lab-foot{
+  padding:14px 22px;background:var(--green-soft);
+  border-top:1px solid var(--edge-soft);
+  font-size:14.5px;color:var(--ink);
+}
+.lab-foot b{color:var(--green)}
+
+/* ---- controls ---- */
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{
+  font-family:var(--sans);font-size:14px;
+  padding:7px 14px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+  cursor:pointer;transition:.14s;line-height:1.5;
+}
+button:hover:not(:disabled){border-color:var(--indigo);color:var(--indigo)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button.primary:hover{filter:brightness(1.12);color:#fff}
+button.warn{border-color:var(--orange);color:var(--orange)}
+button.ghost{background:transparent}
+input[type=number],input[type=text]{
+  font-family:var(--math);font-size:16px;
+  width:66px;padding:6px 9px;border-radius:4px;
+  border:1px solid var(--edge);background:var(--paper);color:var(--ink);
+}
+input[type=text].wide{width:190px;letter-spacing:.09em;font-family:var(--sans);font-size:15px}
+input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+label{font-size:13.5px;color:var(--ink-2)}
+input[type=range]{accent-color:var(--indigo);width:160px}
+
+
+/* ---- msg ---- */
+.msg{
+  margin-top:12px;padding:10px 14px;border-radius:4px;font-size:14.5px;
+  border:1px solid var(--edge);background:var(--paper);
+}
+.msg.bad{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.msg.good{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+:root{
+  --paper:#fdfcf8; --grid:transparent; --card:#fffefa;
+  --edge:#b9b5aa; --edge-soft:#dedad0; --ink:#1b1b1b; --ink-2:#4a4844; --ink-3:#77756f;
+  --indigo:#24489a; --indigo-soft:#e8edf8; --orange:#d4472b; --orange-soft:#fde9e3;
+  --green:#2f7a3a; --green-soft:#e6f2e4; --crimson:#c8321e; --black-card:#1b1b1b;
+  --shadow:none; --shadow-lift:none;
+  --mute:#77756f; --line:#d9d6cc; --blue:#24489a; --sand:#efe9d8;
+  --cardline:#1b1b1b; --tint:#fde9e3; --tint2:#e8edf8;
+  --hl:#fff2a8;
+  --serif:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --sans:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif; --wob:255px 14px 225px 14px/14px 225px 14px 255px; --wob2:14px 255px 14px 225px/225px 14px 255px 14px;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}}
+:root[data-theme="dark"]{
+  --paper:#1c1d1f; --grid:transparent; --card:#222326;
+  --edge:#5e5f62; --edge-soft:#3a3b3e; --ink:#ecebe6; --ink-2:#c4c2bb; --ink-3:#9c9a93;
+  --indigo:#8fb0f0; --indigo-soft:#1f2a40; --orange:#ff7a5c; --orange-soft:#3d221b;
+  --green:#7cc98a; --green-soft:#1d3122; --crimson:#ff6b55; --black-card:#0d0d0e;
+  --shadow:none; --shadow-lift:none;
+  --mute:#9c9a93; --line:#3a3b3e; --blue:#8fb0f0; --sand:#33302a;
+  --cardline:#ecebe6; --tint:#3d221b; --tint2:#1f2a40;
+  --hl:#4a4320;
+}
+body{background:var(--paper)!important;background-image:none!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:17px}
+button,input,select,textarea,label{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif}
+input[type=number],.row input[type=number]{font-family:var(--math,serif)}
+h1,h2,h3,.lab-title{font-family:"IsRight Hand","LXGW WenKai TC","Kaiti TC","KaiTi",serif;font-weight:700;letter-spacing:.02em}
+.lab-title{font-size:22px!important}
+h1{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:3px;text-underline-offset:10px}
+.eyebrow{color:var(--orange)}
+.thesis{border-left:none!important;padding-left:0!important;background:linear-gradient(transparent 62%,var(--hl) 62%);display:inline}
+nav{background:var(--paper)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1.5px dashed var(--edge-soft)!important}
+nav a{border-radius:var(--wob)!important}
+nav a:hover,nav a:focus-visible{border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important}
+
+.lab{border:2.5px solid var(--ink)!important;border-radius:var(--wob)!important;box-shadow:none!important;overflow:visible!important}
+.lab:nth-of-type(even){border-radius:var(--wob2)!important}
+.lab-head{border-bottom:1.5px dashed var(--edge-soft)!important}
+.lab-no{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink);border-radius:52% 48% 50% 46%/48% 54% 46% 52%!important;font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;width:28px!important;height:28px!important}
+.lab-foot{background:var(--hl)!important;border:none!important;margin:6px 10px 10px;border-radius:var(--wob2)}
+.lab-foot b{color:var(--ink)!important}
+
+button,.btn{border:2px solid var(--ink)!important;border-radius:var(--wob)!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+button:nth-of-type(even),.btn:nth-of-type(even){border-radius:var(--wob2)!important}
+button:hover:not(:disabled),.btn:hover{background:var(--hl)!important;color:var(--ink)!important}
+button.primary,.seg.on,.seg.on:hover{background:var(--ink)!important;color:var(--paper)!important}
+button.warn{border-color:var(--orange)!important;color:var(--orange)!important}
+.chip button{border:none!important;background:none!important}
+.segwrap{border:2px solid var(--ink)!important;border-radius:var(--wob)!important}
+.seg{border:none!important;border-right:1.5px dashed var(--edge-soft)!important;border-radius:0!important}
+input[type=number],input[type=text],select,textarea{border:2px solid var(--ink)!important;border-radius:var(--wob2)!important;background:transparent!important}
+input:focus-visible,select:focus-visible{outline:none!important;background:var(--hl)!important}
+input[type=range]{accent-color:var(--ink)}
+
+.msg,.verdict,.fate,.stat,.statbox,.chip,.tape,.pan,.thumb,.idcell{border-width:1.5px!important;border-radius:var(--wob)!important;box-shadow:none!important}
+.card,.box,.panel,.callout,.note,.tip{box-shadow:none!important}
+.dot{border-radius:48% 52% 46% 54%!important}
+::selection{background:var(--hl)}
+
+.bk-top{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;font-size:15px!important}
+.bk-top a{color:var(--ink,#1b1b1b)!important;text-decoration:underline dotted!important}
+.bk-fab{font-family:"LXGW WenKai TC","Kaiti TC","KaiTi","STKaiti",serif!important;background:var(--paper,#fdfcf8)!important;color:var(--ink,#1b1b1b)!important;
+  border:2px solid var(--ink,#1b1b1b)!important;border-radius:255px 14px 225px 14px/14px 225px 14px 255px!important;box-shadow:none!important}
+.bk-fab:hover{background:var(--hl,#fff2a8)!important}
+@media print{.lab{border-width:1.5px!important}}
+/* 單元七～十共用的零件；版面與顏色都用 theme.css 的變數 */
+.isl-q{white-space:pre-line;line-height:1.9}
+.lab{margin-bottom:56px}
+.u3-key{display:flex;gap:18px;font-size:15px;margin:0 0 16px;flex-wrap:wrap;color:var(--ink-2)}.u3-key span{display:inline-flex;gap:6px;align-items:center}
+.station{display:grid;grid-template-columns:1.12fr 1fr;gap:26px}
+.station>*{min-width:0}
+.station>aside{border-left:1.5px dashed var(--edge-soft);padding-left:26px}
+.u3-h{font-size:13.5px;font-weight:700;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+.u3-ctl{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.u3-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.u3-tray{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:16px;background:var(--sand);border-radius:8px}
+.u3-cup{background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:11px;min-width:128px;flex:0 1 auto}
+.u3-cup.closed{border-top-width:11px}
+.u3-nm{display:block;text-align:center;font-size:14.5px;color:var(--ink-2);margin-top:6px}
+.u3-tag{display:block;width:max-content;margin:5px auto 0;padding:0 12px;text-align:center;font:italic 20px/1.5 var(--math);background:var(--hl)}
+.u3-beads{display:flex;flex-wrap:wrap;gap:5px;max-width:112px;min-height:40px;align-content:flex-start}
+.u3-bd{width:18px;height:18px;border-radius:50%;box-sizing:border-box;flex:none;display:inline-block}
+.u3-bd.r{background:var(--orange)}.u3-bd.b{background:var(--card);border:3px solid var(--indigo)}.u3-bd.o{background:var(--edge);border:2px solid var(--ink-3)}.u3-bd.g{border:2px dashed var(--ink-3)}
+.u3-q{font:italic 36px/50px var(--math);text-align:center;min-height:50px;min-width:102px}
+.u3-loose{padding:4px 8px}.u3-loose .u3-beads{min-height:24px}
+.u3-step{display:inline-flex;align-items:center;gap:6px;margin:4px 18px 4px 0;white-space:nowrap;font-size:15.5px}.u3-step button{width:38px;padding:3px 0}.u3-step b{min-width:1.6em;text-align:center;font-size:19px}
+.formula{font:21px/1.7 var(--math);padding:6px 0;overflow-x:auto}
+.say{font-size:15.5px;line-height:1.75;margin:12px 0 0;padding:10px 14px;background:var(--green-soft);border-radius:6px;max-width:none}
+.lab table:not(.isl-tbl){border-collapse:collapse;width:100%;font-size:16px;margin-top:10px}
+.lab td,.lab th{border-bottom:1px solid var(--edge-soft);padding:6px 6px;text-align:center}.lab th{color:var(--ink-3);font-size:14px}
+tr.best td{background:var(--hl);font-weight:700}.u3-cmp td:first-child{text-align:left!important}
+.u3-ways{display:flex;gap:5px;overflow-x:auto;padding:10px 2px}
+.u3-ways .u3-way{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;font-size:14.5px;padding:6px 5px;min-width:29px;border:1.5px solid var(--edge)!important;border-radius:6px!important}
+.u3-way .u3-bd{width:14px;height:14px;border-width:2px}.u3-ways .u3-way.no{opacity:.25}.u3-ways .u3-way.on{border-color:var(--ink)!important;background:var(--hl)!important}
+#nm button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.u3-ask{margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--edge-soft)}
+.station label{font-size:15.5px}
+footer{padding:26px 0 0;margin-top:40px;border-top:1.5px dashed var(--edge-soft);font-size:14.5px;color:var(--ink-3)}
+@media(max-width:760px){.station{grid-template-columns:1fr}.station>aside{border-left:0;padding-left:0;border-top:1.5px dashed var(--edge-soft);padding-top:18px}.lab-body{padding:16px 14px}.wrap{padding-left:14px;padding-right:14px}}
+/* SVG 共用 */
+.ak-fig{padding:14px 10px;background:var(--sand);border-radius:8px}.ak-fig+.ak-fig{margin-top:12px}.ak-fig svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+svg .f{fill:var(--indigo-soft);stroke:var(--indigo);stroke-width:1.6}svg .s{fill:var(--orange-soft);stroke:var(--orange);stroke-width:1.6}svg .g{fill:var(--green-soft);stroke:var(--green);stroke-width:1.6}svg .r{fill:var(--card);stroke:var(--ink);stroke-width:1.6}svg .h{fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-dasharray:5 4}
+svg text{font-size:14px;fill:var(--ink-2);text-anchor:middle}svg text.b{font-size:16px;font-weight:700;fill:var(--ink)}svg text.st{text-anchor:start}
+svg .ax{stroke:var(--edge);stroke-width:2}svg .gr{stroke:var(--edge-soft);stroke-width:1}svg .la{stroke:var(--indigo);stroke-width:3;fill:none}svg .lb{stroke:var(--orange);stroke-width:3;fill:none}svg .da{stroke-dasharray:6 5;stroke-width:1.8}svg .md{stroke:var(--green);stroke-width:2;stroke-dasharray:5 4}
+svg .pa{fill:var(--card);stroke:var(--indigo);stroke-width:3}svg .pb{fill:var(--orange);stroke:var(--orange);stroke-width:2}svg .now{fill:var(--ink)}svg .sg{stroke:var(--green);stroke-width:7}svg .in{fill:var(--green);stroke:var(--green);stroke-width:3}svg .out{fill:var(--card);stroke:var(--green);stroke-width:3}
+.station input[type=range]{width:min(300px,62vw);vertical-align:middle}
+.ak-v{display:inline-block;min-width:2.2em;font-weight:700}
+.ak-pick button[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)!important}
+.station input[type=number]{width:72px}
+.ak-ask-q{margin:0 0 6px;max-width:none}
+.formula i{font-style:italic}
+.lab td{vertical-align:middle}
+/* 單元九：數線 */
+.station input[type=number]{width:78px}
+</style>
+</head>
+<body>
+<style id="backnav">
+.bk-top{max-width:920px;margin:0 auto;padding:14px 22px 0;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px}
+.bk-top a{color:#175954;text-decoration:none;font-weight:600}
+.bk-fab{position:fixed;right:16px;bottom:16px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:24px;background:#fffdf5;border:1px solid #c4cfc2;color:#175954;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:14px;font-weight:600;text-decoration:none;box-shadow:0 2px 4px rgba(72,60,40,.10),0 10px 26px rgba(72,60,40,.16)}
+</style>
+<div class="bk-top"><a href="index.html">← 回目錄</a></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">七～八年級　代數拾光　單元九　·　互動探索站</div>
+<h1>離哪個點比較近</h1>
+<p class="sub">絕對值與不等式　·　用距離找位置</p>
+<p class="thesis">知道離一個點多遠，會找到幾個位置？兩個點之間，從哪裡開始換邊？</p>
+</header>
+<nav><a href="#lab1">① 一個距離找位置</a><a href="#lab2">② 界線算不算</a><a href="#lab3">③ 兩站的分界</a></nav>
+
+<section id="p1">
+<div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>第一站之前　車站在 2</div>
+<h2>離車站剛好 <em>r</em> 格，站在哪裡？</h2>
+<p class="lede">數線上的 2 是車站。位置 <em>x</em> 到車站的距離寫成 |<em>x</em> − 2|，往左、往右都算。</p>
+</section>
+<div class="lab" id="lab1"><div class="lab-head"><span class="lab-no">1</span><div><p class="lab-title">一個距離找位置</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：移動棋子，插上旗子</p>
+<div class="u3-ctl" style="margin-top:0;padding-top:0;border:0"><span class="u3-step">距離 <i>r</i> ＝ <button id="rm" aria-label="距離減半格">−</button><b id="rv"></b><button id="rp" aria-label="距離加半格">＋</button></span></div>
+<div class="ak-fig" id="g1"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv1"></span><br><input type="range" id="x1" min="-5" max="9" step="0.5" value="4"></label></div>
+<div class="u3-btns"><button class="primary" id="flag">插旗</button><button id="ck1">都找到了</button><button id="cl1">拔掉全部</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<div class="formula" id="f1" aria-live="polite"></div>
+<p class="say" id="s1" aria-live="polite" style="margin-top:0"></p>
+<table><thead><tr><th>距離 r</th><th>位置</th><th>幾個</th></tr></thead><tbody id="t1"></tbody></table>
+<div class="u3-ask"><p class="u3-h">倒過來：車站不見了</p>
+<p class="ak-ask-q">有兩個位置離車站一樣遠：<b id="pq" style="font-size:19px"></b>。車站在哪裡？離多遠？</p>
+<div class="u3-btns" style="align-items:center"><label>車站 <input type="number" id="cc" step="0.5"></label><label>距離 <input type="number" id="cr" step="0.5" min="0"></label><button class="primary" id="cg">核對</button><button id="cn">換一題</button></div>
+<p class="say" id="s1b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">從 2 往左、往右各走 <em>r</em> 格，得到 2 − <em>r</em> 和 2 ＋ <em>r</em>，數線只有兩個方向，所以<b>最多兩個位置</b>。<em>r</em> ＝ 0 時兩個合成一個；距離不會是負的，<em>r</em> ＝ −1 就一個也沒有。倒過來，車站在兩個位置的正中間。</div></div>
+
+<section id="p2">
+<div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>第二站之前　從一個點到一整段</div>
+<h2>界線上的那一點，算不算？</h2>
+<p class="lede">車站還是在 2。這次的規則不是「剛好 3 格」，而是比 3 近或比 3 遠。</p>
+</section>
+<div class="lab" id="lab2"><div class="lab-head"><span class="lab-no">2</span><div><p class="lab-title">界線算不算</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：選規則，試位置</p>
+<div class="u3-btns ak-pick" id="rule" style="margin-top:0"><button data-k="0">距離小於 3</button><button data-k="1">距離不超過 3</button><button data-k="2">距離大於 3</button></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv2"></span><br><input type="range" id="x2" min="-5" max="9" step="0.5" value="0"></label></div>
+<div class="u3-btns"><button class="primary" id="try2">試這個位置</button><button id="show2">畫出全部位置</button></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s2" aria-live="polite" style="margin-top:0"></p>
+<div class="u3-ask"><p class="u3-h">寫成式子</p>
+<p class="ak-ask-q" id="q2"></p>
+<div class="u3-btns" id="o2"></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">界線在 −1 和 5。「小於 3」的位置是 −1 ＜ <em>x</em> ＜ 5，不含界線；「不超過 3」多了 −1 和 5 這兩點。「大於 3」分成左右兩段，要寫 <em>x</em> ＜ −1 <b>或</b> <em>x</em> ＞ 5：<b>沒有一個數可以同時在兩邊</b>。</div></div>
+
+<section id="p3">
+<div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>第三站之前　甲站和乙站</div>
+<h2>走到哪裡會換成另一站比較近？</h2>
+<p class="lede">數線上有甲站和乙站。先猜兩站一樣遠的地方，再移動乙站看看它怎麼動。</p>
+</section>
+<div class="lab" id="lab3"><div class="lab-head"><span class="lab-no">3</span><div><p class="lab-title">兩站的分界</p><p class="lab-why"></p></div></div><div class="lab-body"><div class="station">
+<article>
+<p class="u3-h">動手：移動棋子，記下距離</p>
+<div class="ak-fig" id="g3"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv3"></span><br><input type="range" id="x3" min="-8" max="8" step="0.5" value="-6"></label><button class="primary" id="rec3">記下</button></div>
+<div class="u3-ctl"><span class="u3-step">甲站 <button id="Am" aria-label="甲站往左">−</button><b id="Av"></b><button id="Ap" aria-label="甲站往右">＋</button></span><span class="u3-step">乙站 <button id="Bm" aria-label="乙站往左">−</button><b id="Bv"></b><button id="Bp" aria-label="乙站往右">＋</button></span>
+<div class="u3-btns" style="align-items:center"><label>一樣遠的地方在 <input type="number" id="g3v" step="0.5"></label><button class="primary" id="ck3">核對</button></div></div>
+</article>
+<aside>
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<table><thead><tr><th>x</th><th>離甲站</th><th>離乙站</th><th>比較近</th></tr></thead><tbody id="t3"></tbody></table>
+<div class="u3-ask"><p class="u3-h">倒過來：找乙站</p>
+<p class="ak-ask-q" id="q3"></p>
+<div class="u3-btns" style="align-items:center"><label>乙站在 <input type="number" id="bq" step="0.5"></label><button class="primary" id="bg">核對</button><button id="bn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+</aside></div><!--end--></div><div class="lab-foot">一樣遠的地方在兩站的正中間，也就是 (甲 ＋ 乙) ÷ 2，所以<b>乙站移 1 格，分界只移半格</b>。在甲站左邊的位置，要先經過甲站才走得到乙站，一定離甲站比較近；乙站右邊也是同樣的道理。分界因此只有一個。</div></div>
+<div id="end"></div>
+<footer>黃士祐 老師（IsRight）　｜　代數拾光　單元九</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),V=s=>'<i>'+s+'</i>',SQ='<sup>2</sup>';
+const R=(v,p=4)=>String(+v.toFixed(p)).replace('-','−'),P=v=>v<0?'('+R(v)+')':R(v),svg=(w,h,l,s)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${l}">${s}</svg>`;
+const rc=(c,x,y,w,h)=>`<rect class="${c}" x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"/>`,tx=(x,y,s,c='')=>`<text class="${c}" x="${x}" y="${y}">${s}</text>`,ln=(c,a,b,d,e)=>`<line class="${c}" x1="${a}" y1="${b}" x2="${d}" y2="${e}"/>`,ci=(c,x,y,r)=>`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`;
+const press=(id,f)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',f(b))),num=id=>$(id).valueAsNumber,int=v=>Number.isInteger(v);
+const nl=(lo,hi,w=460)=>{const X=v=>18+(v-lo)*(w-36)/(hi-lo);let h=ln('ax',2,70,w-2,70);for(let v=lo;v<=hi;v++)h+=ln('ax',X(v),65,X(v),75)+tx(X(v),93,R(v));return [X,h]};
+const flagSvg=(x,c)=>ln(c,x,70,x,40)+`<path class="pb" d="M${x} 40l15 6l-15 6z"/>`;
+/* ---------- 第 1 站 ---------- */
+let r=3,fl=[],log=[];
+const sol=r=>r<0?[]:r===0?[2]:[2-r,2+r];
+function draw1(m){const x=num('x1'),d=Math.abs(x-2),[X,h]=nl(-5,9);$('rv').textContent=R(r);$('rm').disabled=r<=-1;$('rp').disabled=r>=6;$('xv1').textContent=R(x);
+  $('g1').innerHTML=svg(460,102,`車站在 2，棋子在 ${R(x)}，旗子在 ${fl.map(R).join('、')||'沒有'}`,h+(d?ln('la',X(2),70,X(x),70):'')+fl.map(v=>flagSvg(X(v),'ax')).join('')+rc('f',X(2)-20,8,40,22)+tx(X(2),24,'車站')+ln('la da',X(2),30,X(2),66)+ci('now',X(x),70,7));
+  $('f1').innerHTML=`|${P(x).replace(/[()]/g,'')} − 2| ＝ ${R(d)}`;$('flag').textContent=fl.includes(x)?'拔旗':'插旗';
+  $('t1').innerHTML=log.map(v=>`<tr class="${v===r?'best':''}"><td>${R(v)}</td><td>${sol(v).map(R).join(' 和 ')||'沒有'}</td><td>${sol(v).length}</td></tr>`).join('')||'<tr><td colspan="3">還沒有記</td></tr>';
+  $('s1').textContent=m||`棋子離車站 ${R(d)} 格。離車站剛好 ${R(r)} 格的位置，都插上旗子，再按「都找到了」。`}
+$('x1').oninput=()=>draw1();$('flag').onclick=()=>{const x=num('x1');fl=fl.includes(x)?fl.filter(v=>v!==x):[...fl,x].sort((a,b)=>a-b);draw1()};$('cl1').onclick=()=>{fl=[];draw1()};
+const setr=d=>()=>{r+=d;fl=[];draw1()};$('rm').onclick=setr(-.5);$('rp').onclick=setr(.5);
+$('ck1').onclick=()=>{const s=sol(r),bad=fl.find(v=>!s.includes(v));if(bad!==undefined)return draw1(`旗子 ${R(bad)} 離車站 ${R(Math.abs(bad-2))} 格，不是 ${R(r)} 格。`);
+  if(fl.length<s.length)return draw1(fl.length?'還有一個位置沒找到。換個方向看看。':'還沒有插旗。從車站往一邊數。');
+  if(!log.includes(r)){log.push(r);log.sort((a,b)=>b-a)}
+  draw1(s.length===2?`對，${R(s[0])} 和 ${R(s[1])}。${log.length<3?'把距離一直縮小，兩面旗子會怎麼動？':'距離可以是 0 嗎？可以是負的嗎？'}`:s.length?'距離 0，只剩車站自己這一個位置。':'對，一個都沒有。位置可以是負的，距離不行。')};draw1();
+const PR=[[-4,6],[-2,5],[-7,-1],[1.5,6.5]];let pi=0;
+const ask1=()=>{const [a,b]=PR[pi%PR.length];$('pq').textContent=`${R(a)} 和 ${R(b)}`;$('cc').value=$('cr').value='';$('s1b').textContent='先算這兩個位置相距多遠。'};
+$('cn').onclick=()=>{pi++;ask1()};$('cg').onclick=()=>{const [a,b]=PR[pi%PR.length],c=num('cc'),q=num('cr');if(!Number.isFinite(c)){$('s1b').textContent='填車站的位置，可以是半格。';return}
+  const p=Math.abs(c-a),w=Math.abs(c-b);if(Math.abs(p-w)>1e-9){$('s1b').textContent=`車站在 ${R(c)} 的話，離 ${R(a)} 有 ${R(p)} 格，離 ${R(b)} 有 ${R(w)} 格，不一樣遠。`;return}
+  $('s1b').textContent=q===p?`對，寫成 |x ${c<0?'＋ '+-c:'− '+c}| ＝ ${R(p)}。`:'車站對了。離兩邊各是幾格？'};ask1();
+/* ---------- 第 2 站 ---------- */
+let k=0,T=[],all=false;const ok=(k,x)=>{const d=Math.abs(x-2);return [d<3,d<=3,d>3][k]},NM=['小於 3','不超過 3','大於 3'];
+const OP=[[['−1 ＜ x ＜ 5',1,'對，兩個界線都不算。'],['−1 ≦ x ≦ 5',0,'放 x ＝ 5 進去：離車站剛好 3 格，3 小於 3 嗎？'],['x ＜ 5',0,'放 x ＝ −4 進去：離車站 6 格，太遠了。']],
+ [['−1 ＜ x ＜ 5',0,'放 x ＝ 5 進去：離車站 3 格，沒有超過 3，應該要算。'],['−1 ≦ x ≦ 5',1,'對，兩個界線都要算。'],['x ≦ 5',0,'放 x ＝ −4 進去：離車站 6 格，太遠了。']],
+ [['x ＜ −1 且 x ＞ 5',0,'「且」是兩個都要成立。找得到一個數，又小於 −1 又大於 5 嗎？'],['x ＜ −1 或 x ＞ 5',1,'對，在左邊那一段或右邊那一段都可以。'],['−1 ＞ x ＞ 5',0,'這樣寫等於說 −1 比 5 大。']]];
+function draw2(m){const x=num('x2'),[X,h]=nl(-5,9);$('xv2').textContent=R(x);press('rule',b=>+b.dataset.k===k);let g='';
+  if(all)g=(k===2?ln('sg',4,70,X(-1),70)+ln('sg',X(5),70,456,70):ln('sg',X(-1),70,X(5),70))+[-1,5].map(v=>ci(k===1?'in':'out',X(v),70,7)).join('');
+  $('g2').innerHTML=svg(460,102,all?'符合規則的全部位置':'試過的位置',h+g+rc('f',X(2)-20,2,40,22)+tx(X(2),18,'車站')+T.map(v=>tx(X(v),50,ok(k,v)?'○':'×','b')).join('')+`<path class="now" d="M${X(x)} 62l-6 -9h12z"/>`);
+  $('show2').disabled=T.length<4&&!all;$('show2').textContent=all?'收起來':'畫出全部位置';
+  $('s2').textContent=m||(all?(k===2?'分成兩段，左邊和右邊都一直延伸出去。空心點表示界線不算。':k===1?'連成一段，實心點表示界線也算。':'連成一段，空心點表示界線不算。'):T.length<4?`試過 ${T.length} 個。界線、中間、外面都試，至少四個。`:'○ 是符合的。先猜全部的位置長什麼樣子，再按「畫出全部位置」。')}
+$('x2').oninput=()=>draw2();$('try2').onclick=()=>{const x=num('x2'),d=Math.abs(x-2);if(!T.includes(x))T.push(x);draw2(`${R(x)} 離車站 ${R(d)} 格，${ok(k,x)?'符合':'不符合'}「${NM[k]}」。`+(d===3?'這一點剛好在界線上。':''))};
+$('show2').onclick=()=>{all=!all;draw2()};
+const ask2=()=>{$('q2').textContent=`「離 2 的距離${NM[k]}」要寫成哪一個？`;$('o2').innerHTML=OP[k].map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('');$('s2b').textContent='選一個，拿界線上的數檢查。'};
+$('rule').onclick=e=>{const b=e.target.closest('button');if(b){k=+b.dataset.k;all=false;draw2();ask2()}};$('o2').onclick=e=>{const b=e.target.closest('button');if(b)$('s2b').textContent=OP[k][+b.dataset.i][2]};draw2();ask2();
+/* ---------- 第 3 站 ---------- */
+let A=-3,B=4,rec=[],done=false,ties=[];
+function draw3(m){const x=num('x3'),W=460,X=v=>18+(v+8)*(W-36)/16,Y=d=>190-d*11.5,a=Math.abs(x-A),b=Math.abs(x-B),mid=(A+B)/2;$('xv3').textContent=R(x);$('Av').textContent=R(A);$('Bv').textContent=R(B);
+  $('Am').disabled=A<=-6;$('Ap').disabled=A>=B-1;$('Bm').disabled=B<=A+1;$('Bp').disabled=B>=6;
+  let h='';for(let d=0;d<=14;d+=2)h+=ln('gr',X(-8),Y(d),X(8),Y(d));h+=ln('ax',2,190,W-2,190);for(let v=-8;v<=8;v++)h+=ln('ax',X(v),186,X(v),194)+(v%2?'':tx(X(v),211,R(v)));
+  if(done){h+=ln('la da',X(-8),Y(A+8),X(A),190)+ln('la da',X(A),190,X(8),Y(8-A))+ln('lb da',X(-8),Y(B+8),X(B),190)+ln('lb da',X(B),190,X(8),Y(8-B))+ln('md',X(mid),12,X(mid),190)+tx(X(mid),11,'一樣遠 '+R(mid))}
+  for(const v of rec)h+=ci('pa',X(v),Y(Math.abs(v-A)),4.5)+ci('pb',X(v),Y(Math.abs(v-B)),4);
+  h+=ln('la',X(x)-2.5,190,X(x)-2.5,Y(a))+ln('lb',X(x)+2.5,190,X(x)+2.5,Y(b))+rc('f',X(A)-13,216,26,22)+tx(X(A),232,'甲')+rc('s',X(B)-13,216,26,22)+tx(X(B),232,'乙')+ci('now',X(x),190,5);
+  $('g3').innerHTML=`<svg viewBox="0 -8 ${W} 250" role="img" aria-label="棋子在 ${R(x)}，離甲站 ${R(a)}，離乙站 ${R(b)}">${h}</svg>`;
+  $('t3').innerHTML=[...rec].sort((p,q)=>p-q).map(v=>{const p=Math.abs(v-A),q=Math.abs(v-B);return `<tr class="${v===x?'best':''}"><td>${R(v)}</td><td>${R(p)}</td><td>${R(q)}</td><td>${p===q?'一樣遠':p<q?'甲':'乙'}</td></tr>`}).join('')||'<tr><td colspan="4">還沒有記</td></tr>';
+  $('s3').textContent=m||`藍色的高度是離甲站 ${R(a)} 格，紅色是離乙站 ${R(b)} 格。`+(rec.length<4?'多記幾個位置，兩站的外側也要記。':done?'兩條線只碰到一次。外側的兩條線為什麼不會再碰到？':'哪裡會一樣高？填進去核對。')}
+$('x3').oninput=()=>draw3();$('rec3').onclick=()=>{const x=num('x3');if(rec.includes(x))return draw3('這個位置記過了，換一個。');rec.push(x);if(rec.length>8)rec.shift();draw3()};
+const mv=f=>()=>{f();rec=[];done=false;$('g3v').value='';draw3(ties.length?`甲站在 ${R(A)}，乙站在 ${R(B)}。上一次的分界在 ${R(ties[ties.length-1])}，這次會在哪裡？`:'')};
+$('Am').onclick=mv(()=>A--);$('Ap').onclick=mv(()=>A++);$('Bm').onclick=mv(()=>B--);$('Bp').onclick=mv(()=>B++);
+$('ck3').onclick=()=>{const g=num('g3v');if(!Number.isFinite(g))return draw3('填一個數，可以是半格。');const p=Math.abs(g-A),q=Math.abs(g-B),md=(A+B)/2;if(Math.abs(p-q)<1e-9){const o=ties[ties.length-1];done=true;ties.push(md);draw3(`對，在 ${R(md)}，離兩站都是 ${R(p)} 格。`+(o===undefined?'把乙站往右移 1 格再猜一次，分界會移多少？':o!==md?`上一次在 ${R(o)}，分界移了 ${R(Math.abs(md-o))} 格。`:''))}else draw3(`${R(g)} 離甲站 ${R(p)} 格，離乙站 ${R(q)} 格，要往${p<q?'乙':'甲'}站那邊移。`)};draw3();
+const IQ=[[-1,2],[-4,.5],[3,-1.5]];let ii=0;const ask3=()=>{const [a,t]=IQ[ii%IQ.length];$('q3').textContent=`甲站在 ${R(a)}，兩站一樣遠的地方在 ${R(t)}。乙站在哪裡？`;$('bq').value='';$('s3b').textContent='先算甲站到一樣遠的地方有幾格。'};
+$('bn').onclick=()=>{ii++;ask3()};$('bg').onclick=()=>{const [a,t]=IQ[ii%IQ.length],b=num('bq');if(!Number.isFinite(b)){$('s3b').textContent='填一個數。';return}$('s3b').textContent=b===2*t-a?`對，從 ${R(t)} 往另一邊再走 ${R(Math.abs(t-a))} 格。`:b===a?'這是甲站自己的位置。':`甲站離 ${R(t)} 有 ${R(Math.abs(t-a))} 格，${R(b)} 離 ${R(t)} 有 ${R(Math.abs(t-b))} 格。`};ask3();
+</script><a class="bk-fab" href="index.html">← 目錄</a>
+</body>
+</html>

@@ -1,0 +1,46 @@
+@@H 九¦離哪個點比較近¦絕對值與不等式　·　用距離找位置¦知道離一個點多遠，會找到幾個位置？兩個點之間，從哪裡開始換邊？¦一個距離找位置¦界線算不算¦兩站的分界
+@@S 1¦車站在 2¦離車站剛好 <em>r</em> 格，站在哪裡？¦數線上的 2 是車站。位置 <em>x</em> 到車站的距離寫成 |<em>x</em> − 2|，往左、往右都算。¦一個距離找位置
+<p class="u3-h">動手：移動棋子，插上旗子</p>
+<div class="u3-ctl" style="margin-top:0;padding-top:0;border:0"><span class="u3-step">距離 <i>r</i> ＝ <button id="rm" aria-label="距離減半格">−</button><b id="rv"></b><button id="rp" aria-label="距離加半格">＋</button></span></div>
+<div class="ak-fig" id="g1"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv1"></span><br><input type="range" id="x1" min="-5" max="9" step="0.5" value="4"></label></div>
+<div class="u3-btns"><button class="primary" id="flag">插旗</button><button id="ck1">都找到了</button><button id="cl1">拔掉全部</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<div class="formula" id="f1" aria-live="polite"></div>
+<p class="say" id="s1" aria-live="polite" style="margin-top:0"></p>
+<table><thead><tr><th>距離 r</th><th>位置</th><th>幾個</th></tr></thead><tbody id="t1"></tbody></table>
+<div class="u3-ask"><p class="u3-h">倒過來：車站不見了</p>
+<p class="ak-ask-q">有兩個位置離車站一樣遠：<b id="pq" style="font-size:19px"></b>。車站在哪裡？離多遠？</p>
+<div class="u3-btns" style="align-items:center"><label>車站 <input type="number" id="cc" step="0.5"></label><label>距離 <input type="number" id="cr" step="0.5" min="0"></label><button class="primary" id="cg">核對</button><button id="cn">換一題</button></div>
+<p class="say" id="s1b" aria-live="polite"></p></div>
+@@E 從 2 往左、往右各走 <em>r</em> 格，得到 2 − <em>r</em> 和 2 ＋ <em>r</em>，數線只有兩個方向，所以<b>最多兩個位置</b>。<em>r</em> ＝ 0 時兩個合成一個；距離不會是負的，<em>r</em> ＝ −1 就一個也沒有。倒過來，車站在兩個位置的正中間。
+@@S 2¦從一個點到一整段¦界線上的那一點，算不算？¦車站還是在 2。這次的規則不是「剛好 3 格」，而是比 3 近或比 3 遠。¦界線算不算
+<p class="u3-h">動手：選規則，試位置</p>
+<div class="u3-btns ak-pick" id="rule" style="margin-top:0"><button data-k="0">距離小於 3</button><button data-k="1">距離不超過 3</button><button data-k="2">距離大於 3</button></div>
+<div class="ak-fig" id="g2"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv2"></span><br><input type="range" id="x2" min="-5" max="9" step="0.5" value="0"></label></div>
+<div class="u3-btns"><button class="primary" id="try2">試這個位置</button><button id="show2">畫出全部位置</button></div>
+@@A
+<p class="u3-h">看結果</p>
+<p class="say" id="s2" aria-live="polite" style="margin-top:0"></p>
+<div class="u3-ask"><p class="u3-h">寫成式子</p>
+<p class="ak-ask-q" id="q2"></p>
+<div class="u3-btns" id="o2"></div>
+<p class="say" id="s2b" aria-live="polite"></p></div>
+@@E 界線在 −1 和 5。「小於 3」的位置是 −1 ＜ <em>x</em> ＜ 5，不含界線；「不超過 3」多了 −1 和 5 這兩點。「大於 3」分成左右兩段，要寫 <em>x</em> ＜ −1 <b>或</b> <em>x</em> ＞ 5：<b>沒有一個數可以同時在兩邊</b>。
+@@S 3¦甲站和乙站¦走到哪裡會換成另一站比較近？¦數線上有甲站和乙站。先猜兩站一樣遠的地方，再移動乙站看看它怎麼動。¦兩站的分界
+<p class="u3-h">動手：移動棋子，記下距離</p>
+<div class="ak-fig" id="g3"></div>
+<div class="u3-btns" style="align-items:center"><label>棋子 <i>x</i> ＝ <span class="ak-v" id="xv3"></span><br><input type="range" id="x3" min="-8" max="8" step="0.5" value="-6"></label><button class="primary" id="rec3">記下</button></div>
+<div class="u3-ctl"><span class="u3-step">甲站 <button id="Am" aria-label="甲站往左">−</button><b id="Av"></b><button id="Ap" aria-label="甲站往右">＋</button></span><span class="u3-step">乙站 <button id="Bm" aria-label="乙站往左">−</button><b id="Bv"></b><button id="Bp" aria-label="乙站往右">＋</button></span>
+<div class="u3-btns" style="align-items:center"><label>一樣遠的地方在 <input type="number" id="g3v" step="0.5"></label><button class="primary" id="ck3">核對</button></div></div>
+@@A
+<p class="u3-h">看結果</p>
+<p class="say" id="s3" aria-live="polite" style="margin-top:0"></p>
+<table><thead><tr><th>x</th><th>離甲站</th><th>離乙站</th><th>比較近</th></tr></thead><tbody id="t3"></tbody></table>
+<div class="u3-ask"><p class="u3-h">倒過來：找乙站</p>
+<p class="ak-ask-q" id="q3"></p>
+<div class="u3-btns" style="align-items:center"><label>乙站在 <input type="number" id="bq" step="0.5"></label><button class="primary" id="bg">核對</button><button id="bn">換一題</button></div>
+<p class="say" id="s3b" aria-live="polite"></p></div>
+@@E 一樣遠的地方在兩站的正中間，也就是 (甲 ＋ 乙) ÷ 2，所以<b>乙站移 1 格，分界只移半格</b>。在甲站左邊的位置，要先經過甲站才走得到乙站，一定離甲站比較近；乙站右邊也是同樣的道理。分界因此只有一個。

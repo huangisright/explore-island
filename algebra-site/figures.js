@@ -19,6 +19,16 @@
     [line("M4 58H100", "guide"), line("M12 14Q34 102 56 14", "construction"), line("M48 14Q70 86 92 14", "facet"), line("M48 14Q70 86 92 14"), points([25, 58], [43, 58], [70, 58])],
     // 六 係數計數：巴斯卡三角
     [line("M52 10 16 70H88Z", "facet"), points([52, 12], [43, 27], [61, 27], [34, 42], [52, 42], [70, 42], [25, 57], [43, 57], [61, 57], [79, 57])],
+    // 七 圖形規律：一格外面包兩圈
+    [line("M17 5H87V75H17Z", "facet"), line("M17 5H87V75H17Z"), line("M31 19H73V61H31Z", "construction"), line("M45 33H59V47H45Z", "wash"), line("M45 33H59V47H45Z")],
+    // 八 運算順序：兩張卡對調
+    [line("M12 24H42V58H12Z", "facet"), line("M12 24H42V58H12Z"), line("M62 24H92V58H62Z", "wash"), line("M62 24H92V58H62Z"), line("M22 41H32M27 36V46"), line("M73 37 81 45M81 37 73 45"),
+     line("M27 17Q52 2 77 17M72 12 77 17 70 19", "construction"), line("M77 65Q52 80 27 65M32 70 27 65 34 63", "construction")],
+    // 九 絕對值：從一點往兩邊走一樣遠
+    [line("M4 58H100", "guide"), line("M18 58Q35 22 52 58", "construction"), line("M52 58Q69 22 86 58", "construction"), line("M52 70V46"), points([18, 58], [86, 58]), circle(52, 58, 3.4, "hollow")],
+    // 十 兩張帳單：兩排點換邊
+    [line("M10 6V72H98", "guide"), line("M12 68 92 10", "construction"), line("M12 46 92 24", "construction"), points([12, 68], [28, 56], [44, 45], [76, 22], [92, 10]),
+     circle(12, 46, 2.4, "hollow"), circle(28, 42, 2.4, "hollow"), circle(44, 37, 2.4, "hollow"), circle(76, 28, 2.4, "hollow"), circle(92, 24, 2.4, "hollow")],
   ];
   window.algebraFigure = (n) => '<svg class="figure" viewBox="0 0 104 80" aria-hidden="true" focusable="false">' + figures[n - 1].join("") + "</svg>";
 })();

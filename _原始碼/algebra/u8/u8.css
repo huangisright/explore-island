@@ -1,0 +1,7 @@
+/* 單元八：卡片與格子 */
+.u8-flow{display:grid;gap:12px;padding:16px 12px;background:var(--sand);border-radius:8px}
+.u8-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 5px;font:19px/1.4 var(--math)}.u8-row>b:first-child{font:700 15px/1.4 inherit;font-family:var(--sans);min-width:2.3em}
+.u8-card{border:2px solid var(--indigo);background:var(--card);border-radius:7px;padding:3px 7px;font-family:var(--sans);font-size:15px;white-space:nowrap}.u8-card.m{border-color:var(--orange)}
+.u8-n{min-width:1.3em;text-align:center}.u8-n.e{background:var(--hl);border-radius:5px;padding:0 5px;font-weight:700}
+.u8-grid{overflow-x:auto;padding:12px 8px;background:var(--sand);border-radius:8px}.u8-grid table{margin:0!important;border-collapse:separate!important;border-spacing:3px}.u8-grid td,.u8-grid th{padding:0!important;border:0!important}.u8-grid th{font-size:14px;font-weight:400}
+.u8-grid button{width:100%;min-width:34px;height:36px;padding:0!important;border-radius:5px;font-size:15px;background:var(--card)}.u8-grid button.z{background:var(--green)!important;color:var(--card)!important;border-color:var(--green)!important;font-weight:700}.u8-grid button.v{background:var(--orange-soft)!important}.u8-grid button.on{outline:3px solid var(--ink);outline-offset:-1px}
