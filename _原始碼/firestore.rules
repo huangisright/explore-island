@@ -188,6 +188,17 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // ===== IsRight 的教室（huangisright.github.io/room/）教師內容 =====
+    //   room/{代號}-{第幾包}  { from 第一張是第幾頁, last 是不是最後一包, p:[圖檔…], updated }
+    //   簡報（投影版與教師版）、教師版學習單。只有管理者與「老師」讀得到；學生、檢視帳號、沒登入的人都讀不到。只有管理者能上傳、刪除
+    match /room/{id} {
+      allow read: if isTeacher();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['from', 'last', 'p', 'updated'])
+        && request.resource.data.from is int && request.resource.data.last is bool && request.resource.data.p is list;
+      allow delete: if isAdmin();
+    }
+
     // ===== 方塊摺學（小學 STEAM 課「用STEAM玩創意」）課堂紀錄牆 =====
     //   網頁在 huangisright.github.io/origami/（board.html 老師、live.html 學生）
     //   origami/{room}             場次 { title, groups:[組名], open, created, updated }：老師開、老師改
