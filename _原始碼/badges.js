@@ -1,4 +1,5 @@
-/* ===== 一線數光：徽章（2026-12-24，系統自動判斷的四個） =====
+/* ===== 一線數光：徽章（2026-12-24，系統自動判斷的四個＋老師手動發） =====
+   老師手動發的存在 badges/{uid}/items（只有這一種有存），在 badges.html 發、收回
    規劃：專案文件 claude/徽章系統_規劃.md
    不另外存資料：每次打開時，用學生本來就讀得到的紀錄算出來。
      走完一程：一個學期的正課章全部蓋章（補充卷不算）
@@ -26,6 +27,7 @@ const N_RUBRIC = 5;
 const MIN_OBS = 10;   // 「看到的」至少幾個字才算；不公布，免得變成湊字數
 
 export const DEF = {
+  light: { name: "這句有光", from: "一線數光", how: "寫出或說出讓老師停下來想的一句話", color: "#7a4a9a" },
   miss:  { name: "猜錯得好", from: "一線數光", how: "很有把握卻猜錯，還把看到的寫下來", color: "#2f7d5b" },
   term:  { name: "走完一程", from: "一線數光", how: "一個學期的正課章，每一章都蓋了章", color: "#d4952b" },
   stage: { name: "站到台上", from: "一線之外", how: "交出延伸報告，老師也公開了評分", color: "#a5473f" },
@@ -85,8 +87,18 @@ export async function loadOuter(fs, db, uid) {
   })).then(l => l.filter(Boolean));
 }
 
+/* 老師手動發的 */
+export async function loadGiven(fs, db, uid) {
+  const out = [];
+  try { (await fs.getDocs(fs.collection(db, "badges", uid, "items"))).forEach(d => { const x = d.data(); if (DEF[x.kind]) out.push({ id: x.kind, key: "given:" + d.id, doc: d.id, given: true, at: x.at || "", note: x.note || "", obs: x.quote || "", say: x.say || "" }); }); }
+  catch (e) { console.error(e); }
+  return out;
+}
+
 /* ---------- 圖案 ---------- */
 const MOTIF = {
+  // 一句話，發著光
+  light: '<path d="M30 40h40v24H48l-9 9v-9h-9Z" stroke-width="4"/><path d="M50 32v-7M36 33l-4-6M64 33l4-6" stroke-width="4"/>',
   // 走錯了，轉個彎
   miss: '<path d="M35 70V46a15 15 0 0 1 30 0v14" stroke-width="5"/><path d="M55 52l10 11 10-11" stroke-width="5"/>',
   // 從地平線升起的光（和紀錄本的扇形光同一個意思）
@@ -120,6 +132,7 @@ const CSS = `
 .bd b{display:block;font:700 21px/1.35 var(--hand,serif)}
 .bd .bd-n{font-size:14px;color:var(--ink-2,#6d5560);overflow-wrap:anywhere}
 .bd .bd-q{font:700 16px/1.5 var(--hand,serif);margin:3px 0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bd .bd-s{font-size:14.5px;overflow-wrap:anywhere}
 .bd .bd-d{font-size:13px;color:var(--brick,#8a3f3a)}
 .bd .bd-svg{filter:drop-shadow(0 2px 3px rgba(90,47,58,.3))}
 .bd.new .bd-svg{animation:bdIn 1s cubic-bezier(.2,.9,.3,1.3) backwards}
@@ -132,7 +145,7 @@ export function shelfHtml(list, seen) {
   const sorted = list.slice().sort((a, b) => (b.at || "").localeCompare(a.at || ""));
   return `<h2>我的徽章</h2><p class="bd-say">做到了，就會出現在這裡。</p><ul class="bd-list">` +
     sorted.map(x => `<li class="bd${seen && !seen.has(x.key) ? " new" : ""}" title="${esc(DEF[x.id].how)}">${badgeSvg(x.id)}<div><b>${esc(DEF[x.id].name)}</b>` +
-      `<div class="bd-n">${esc(x.note)}</div>${x.obs ? `<div class="bd-q">「${esc(x.obs)}」</div>` : ""}<div class="bd-d">${esc(DEF[x.id].from)}${x.at ? "・" + esc(md(x.at)) : ""}</div></div></li>`).join("") + "</ul>";
+      `${x.note ? `<div class="bd-n">${esc(x.note)}</div>` : ""}${x.obs ? `<div class="bd-q">「${esc(x.obs)}」</div>` : ""}${x.say ? `<div class="bd-s">老師：${esc(x.say)}</div>` : ""}<div class="bd-d">${x.given ? "老師給的" : esc(DEF[x.id].from)}${x.at ? "・" + esc(md(x.at)) : ""}</div></div></li>`).join("") + "</ul>";
 }
 
 /* 紀錄本：passport 登入後丟出 isl:records 事件（雲端紀錄、名單資料），這裡接著算 */
@@ -149,7 +162,7 @@ async function mount() {
       const { auth, db } = await import("./island-cloud.js");
       const fs = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
       const u = auth.currentUser;
-      if (u) list = list.concat(outerBadges(await loadOuter(fs, db, u.uid)));
+      if (u) { const [o, g] = await Promise.all([loadOuter(fs, db, u.uid), loadGiven(fs, db, u.uid)]); list = list.concat(outerBadges(o), g); }
     } catch (err) { console.error(err); }
     if (my !== gen) return;
     const u = (await import("./island-cloud.js")).auth.currentUser, k = "islbadge:" + (u ? u.uid : "x");

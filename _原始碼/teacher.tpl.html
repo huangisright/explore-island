@@ -423,7 +423,7 @@ function drawRecordsBody() {
     const s = S && S.st && S.st[station];
     const cf = s && s.locked && CONF[s.conf] ? '<span class="tag' + (s.conf === "sure" ? " ok" : "") + '">' + CONF[s.conf] + "</span>" : "";
     const pr = c.mode !== "predict" ? '<span class="empty">—</span>' : s && s.locked ? '<span class="pred">' + esc(predText(c, s)) + "</span>" : '<span class="empty">' + (inn ? "還沒寫" : "還沒登入過") + "</span>";
-    const ob = s && s.done ? '<span class="obs">' + esc(s.obs) + "</span>" : '<span class="empty">還沒寫</span>';
+    const ob = s && s.done ? '<span class="obs">' + esc(s.obs) + "</span>" + (myRole !== "viewer" ? ' <a class="gb" style="font-size:12.5px;white-space:nowrap;color:var(--indigo)" href="badges.html#g=' + [uidOf[r.email], unitSlug, station, C.chap.replace(/ /g, "") + "《" + C.title + "》第 " + (ids.indexOf(station) + 1) + " 站"].map(encodeURIComponent).join("|") + '">給徽章</a>' : "") : '<span class="empty">還沒寫</span>';
     h += "<tr><td>" + esc(r.cls) + "</td><td>" + esc(r.seat) + "</td><td>" + esc(r.name) + "</td><td>" + pr + "</td><td>" + cf + "</td><td>" + ob + '</td><td class="time" title="' + esc(fmt(S && S.updated, 1)) + '">' + esc(ago(S && S.updated)) + "</td></tr>";
   });
   b.innerHTML = h + "</tbody></table></div>";

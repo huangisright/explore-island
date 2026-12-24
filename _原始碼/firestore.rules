@@ -172,6 +172,22 @@ service cloud.firestore {
       }
     }
 
+    // ===== 老師手動發的徽章（自動的徽章不存，每次打開時算） =====
+    //   badges/{uid}/items/{id}  { kind 哪一個徽章, note 哪一章哪一站（可空）, quote 學生寫的或說的那句話, say 老師的一句話（可空）, at, by }
+    //   老師（管理者／老師）發、收回；學生只能讀自己的
+    match /badges/{uid}/items/{id} {
+      allow read: if canView() || isOwner(uid);
+      allow create, update: if isTeacher()
+        && request.resource.data.keys().hasOnly(['kind', 'note', 'quote', 'say', 'at', 'by'])
+        && request.resource.data.kind in ['light', 'miss', 'term', 'stage', 'self']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 80
+        && request.resource.data.quote is string && request.resource.data.quote.size() > 0 && request.resource.data.quote.size() <= 300
+        && request.resource.data.say is string && request.resource.data.say.size() <= 200
+        && request.resource.data.at is string && request.resource.data.at.size() <= 30
+        && request.resource.data.by == myEmail();
+      allow delete: if isTeacher();
+    }
+
     // ===== 方塊摺學（小學 STEAM 課「用STEAM玩創意」）課堂紀錄牆 =====
     //   網頁在 huangisright.github.io/origami/（board.html 老師、live.html 學生）
     //   origami/{room}             場次 { title, groups:[組名], open, created, updated }：老師開、老師改
