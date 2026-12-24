@@ -24,6 +24,7 @@ th{font-size:13px;color:var(--ink-2);white-space:nowrap}
 td.n{white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0;font-size:13.5px}
 .chip svg{flex:none}
+.q{margin:2px 0 6px 28px;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-wrap}
 .none{color:var(--ink-3)}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 </style>
@@ -70,7 +71,7 @@ async function load() {
     const uid = uidOf[r.email]; let list = [];
     if (uid) {
       const rec = {};
-      (await getDocs(collection(db, "records", uid, "units")).catch(() => ({ forEach() {} }))).forEach(d => rec[d.id] = { stampAt: d.data().stampAt || "" });
+      (await getDocs(collection(db, "records", uid, "units")).catch(() => ({ forEach() {} }))).forEach(d => { let x = {}; try { x = JSON.parse(d.data().data) || {}; } catch (e) {} rec[d.id] = { ...x, stampAt: d.data().stampAt || "" }; });
       list = islandBadges(rec).concat(outerBadges(ext[uid]));
     }
     return { ...r, uid, list: list.sort((a, b) => (b.at || "").localeCompare(a.at || "")) };
@@ -87,7 +88,7 @@ function draw() {
     '<span class="muted">徽章由系統每次重新判斷，學生清除某一章的紀錄，那一章算出來的徽章也會不見。學生只看得到自己的。</span></div>' +
     '<div class="card"><table><thead><tr><th>班級 座號 姓名</th><th>徽章</th><th>上次拿到</th></tr></thead><tbody>' +
     R.map(r => '<tr><td class="n">' + esc(r.cls) + " " + esc(String(r.seat ?? "").padStart(2, "0")) + " " + esc(r.name) + "</td><td>" +
-      (!r.uid ? '<span class="none">還沒登入過</span>' : r.list.length ? r.list.map(x => '<span class="chip" title="' + esc(x.note) + '">' + badgeSvg(x.id, 24) + esc(DEF[x.id].name) + '<span class="muted">' + esc(x.note) + "</span></span>").join("") : '<span class="none">還沒有</span>') +
+      (!r.uid ? '<span class="none">還沒登入過</span>' : r.list.length ? r.list.map(x => '<span class="chip" title="' + esc(x.note) + '">' + badgeSvg(x.id, 24) + esc(DEF[x.id].name) + '<span class="muted">' + esc(x.note) + "</span></span>" + (x.obs ? '<div class="q">原本猜：' + esc(x.guess) + "<br>看到的：" + esc(x.obs) + "</div>" : "")).join("") : '<span class="none">還沒有</span>') +
       '</td><td class="muted">' + esc(r.list[0] ? md(r.list[0].at) : "") + "</td></tr>").join("") + "</tbody></table></div>";
   $("cs").onchange = e => { cls = e.target.value; draw(); };
   $("rf").onclick = async () => { app.innerHTML = '<p class="muted">重新讀取中…</p>'; await load(); draw(); };
