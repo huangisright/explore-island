@@ -69,7 +69,7 @@ service cloud.firestore {
     }
 
     // ===== 報告島：章後延伸報告 =====
-    //   ext/{chap}                         這一章的報告場次 { order:{班級:[uid…]}, now: 正在報告的 uid, nowCls, lock: 截止收件, due: 截止日 YYYY-MM-DD }，老師寫
+    //   ext/{chap}                         這一章的報告場次 { order:{_seq:{uid:第幾個}, _arch:{uid:"題號|歸檔時間"}}, now: 正在報告的 uid, nowCls, lock: 截止收件, due: 截止日 YYYY-MM-DD }，老師寫
     //   ext/{chap}/subs/{uid}              學生的選題與繳交（名單上的人都看得到，方便看展示）
     //   ext/{chap}/subs/{uid}/img/{0|1|2}  海報照片（壓縮過的 JPEG，base64）
     //   ext/{chap}/grades/{uid}            老師評分與評語；show == true 之後學生本人才看得到

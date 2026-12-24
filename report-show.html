@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="report.css?v=20261218d">
 <style>
 .ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 12px}
+.yr{display:flex;gap:6px;margin:0 0 12px}
+.yr button{padding:2px 12px;font-size:14px;border-width:1.5px}
+.yr button.on{background:var(--sand)}
+.old{margin-top:26px}
+.old>summary{cursor:pointer;font-weight:700;margin-bottom:12px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink);margin:0 0 14px}
 .tabs button{border:0;border-radius:6px 6px 0 0;background:none;font-weight:600;padding:6px 14px;color:var(--ink-3)}
 .tabs button.on{background:var(--sand);color:var(--ink)}
@@ -78,10 +83,10 @@
   <a class="back" href="report.html">← 一線之外</a>
   <span class="navr" id="tlink"></span>
   <h1>數說分明</h1>
-  <p class="say">大家交上來的海報都在這裡。輪到誰上台，就在這一頁給他星星、寫一句話。</p>
+  <p class="say">大家交上來、還沒報告的作品都在這裡。輪到誰上台，就在這一頁給他星星、寫一句話。</p>
 </header>
 <div id="main"></div>
-<div class="ctl"><label>章 <select id="chap"></select></label><label>班級 <select id="cls"></select></label><span class="muted" id="sum"></span></div>
+<div id="live"></div>
 <div id="app"></div>
 <footer>黃士祐 老師（IsRight）</footer>
 </div>
@@ -92,12 +97,14 @@
 import { auth, db, login, logout, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
 import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, RUBRIC_DESC, aiText, fmtDue, hasSelf, progList, LEVEL, STARS, esc, rich, plain, fmtTime, chapLabel } from "./report-lib.js?v=20261221a";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { doc, getDoc, getDocs, setDoc, deleteField, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const bar = authBar($("main"));
-let user = null, me = null, staff = "", chap = "", cls = "", tab = "gal";
-let subs = {}, ext = {}, roster = [], grades = {}, peers = {}, selfs = {}, myPeer = null, unsubs = [];
+/* 作品一律用「章|uid」當鑰匙（同一個人可以在好幾章交作品） */
+const chOf = k => k.split("|")[0], uOf = k => k.split("|")[1];
+let user = null, me = null, staff = "", chap = "", cls = "", tab = "gal", yr = "";
+let exts = {}, raw = {}, subs = {}, got = {}, roster = [], grades = {}, peers = {}, selfs = {}, myPeer = null, unsubs = [], more = {};
 let stage = null;            // 報告模式 { list, i, img, showCm }
 const imgCache = {};
 
@@ -120,7 +127,7 @@ function paintBar() {
 }
 onAuthStateChanged(auth, async u => {
   user = u; me = null; staff = ""; roster = [];
-  if (!u) { paintBar(); stop(); $("app").innerHTML = ""; return; }
+  if (!u) { paintBar(); stop(); $("app").innerHTML = $("live").innerHTML = ""; return; }
   bar.innerHTML = "<span>確認名單中…</span>";
   let r = await rosterOf(u);
   staff = r ? "" : await staffRole(u);
@@ -135,76 +142,73 @@ onAuthStateChanged(auth, async u => {
     const rs = await getDocs(collection(db, "roster"));
     rs.forEach(d => roster.push({ email: d.id, ...d.data() }));
     roster.sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || (+a.seat || 0) - (+b.seat || 0));
-  } else cls = me.cls;
-  drawCtl(); openChap();
+  }
+  open();
 });
 
-/* ---------- 選章、選班 ---------- */
-function classes() {
-  const s = new Set(roster.map(r => r.cls).filter(Boolean));
-  Object.values(subs).forEach(x => x.cls && s.add(x.cls));
-  if (me && me.cls) s.add(me.cls);
-  return [...s].sort();
-}
-function drawCtl() {
-  $("chap").innerHTML = SEMS.map(s => '<optgroup label="' + s + '">' + CH.filter(c => c.sem === s).map(c => '<option value="' + c.id + '">' + esc(c.code + " " + c.name + "《" + c.title + "》") + "</option>").join("") + "</optgroup>").join("");
-  if (!chapById(chap)) chap = chapById(location.hash.slice(1)) ? location.hash.slice(1) : (localStorage.getItem("rpt:chap") || CH[0].id);
-  if (!chapById(chap)) chap = CH[0].id;
-  $("chap").value = chap;
-  drawCls();
-}
-function drawCls() {
-  const cs = classes();
-  if (staff && !cls && cs.length === 1) cls = cs[0];
-  $("cls").innerHTML = '<option value="">全部</option>' + cs.map(c => '<option' + (c === cls ? " selected" : "") + ">" + esc(c) + "</option>").join("");
-  $("cls").value = cls;
-}
-$("chap").onchange = () => { chap = $("chap").value; try { localStorage.setItem("rpt:chap", chap); } catch (e) {} history.replaceState(null, "", "#" + chap); openChap(); };
-$("cls").onchange = () => { cls = $("cls").value; draw(); };
-window.addEventListener("hashchange", () => { if (chapById(location.hash.slice(1)) && location.hash.slice(1) !== chap) { chap = location.hash.slice(1); $("chap").value = chap; openChap(); } });
-
+/* ---------- 讀資料：所有章一起 ---------- */
 /* 老師正在評分（有展開的那一位）時，資料更新不要重畫，免得打到一半的評語不見 */
-const quiet = () => staff && tab === "gr" && !!document.querySelector("#pane details[open]");
-function stop() { unsubs.forEach(f => f()); unsubs = []; }
-function openChap() {
-  stop(); subs = {}; ext = {}; grades = {}; peers = {}; selfs = {}; myPeer = null;
+const quiet = () => staff && (tab === "gr" || tab === "old") && !!document.querySelector("#pane details[open]");
+function stop() { unsubs.forEach(f => f()); unsubs = []; more = {}; clearTimeout(timer); }
+let timer = 0;
+function later() { clearTimeout(timer); timer = setTimeout(() => { if (stage) updateLive(); if (!quiet() && !(tab === "ord" && ordDraft && ordDraft.dirty)) draw(); else drawLive(); }, 80); }
+function put(store, c, s) { Object.keys(store).forEach(k => { if (chOf(k) === c) delete store[k]; }); s.forEach(d => { store[c + "|" + d.id] = d.data(); }); }
+function open() {
+  stop(); exts = {}; subs = {}; got = {}; grades = {}; peers = {}; selfs = {}; myPeer = null; peerOf = ""; liveSig = "";
   $("app").innerHTML = '<p class="muted">載入中…</p>';
-  const id = chap;
-  unsubs.push(onSnapshot(doc(db, "ext", id), d => {
-    const before = ext.now;
-    ext = d.exists() ? d.data() : {};
-    if (me && ext.now !== before) { pc = { t: ext.now, v: "", n: 0 }; loadMyPeer(); }
-    if (stage) updateLive();
-    draw();
-  }, () => {}));
-  unsubs.push(onSnapshot(collection(db, "ext", id, "subs"), s => {
-    subs = {}; s.forEach(d => subs[d.id] = d.data());
-    drawCls(); if (!quiet()) draw();
-  }, e => { $("app").innerHTML = '<p class="warn">讀不到資料（' + esc(e.code || e.message) + "）</p>"; }));
-  if (staff) {
-    unsubs.push(onSnapshot(collection(db, "ext", id, "grades"), s => { grades = {}; s.forEach(d => grades[d.id] = d.data()); if (!quiet()) draw(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "ext", id, "self"), s => { selfs = {}; s.forEach(d => selfs[d.id] = d.data()); if (!quiet()) draw(); }, () => {}));
-    unsubs.push(onSnapshot(collection(db, "ext", id, "peer"), s => {
-      peers = {}; s.forEach(d => { const x = d.data(); (peers[x.target] = peers[x.target] || []).push(x); });
-      if (stage) updateLive();
-      if (tab !== "ord" && !quiet()) draw();
-    }, () => {}));
-  }
+  unsubs.push(onSnapshot(collection(db, "ext"), s => { exts = {}; s.forEach(d => { exts[d.id] = d.data(); }); later(); }, () => {}));
+  CH.forEach(c => {
+    const col = collection(db, "ext", c.id, "subs");
+    unsubs.push(onSnapshot(staff ? col : query(col, where("done", "==", true)), s => {
+      put(subs, c.id, s); got[c.id] = true;
+      if (staff && s.size) watchMore(c.id);
+      later();
+    }, e => { got[c.id] = true; bad = e.code || e.message; later(); }));
+  });
 }
-async function loadMyPeer() {
-  myPeer = null;
-  if (!ext.now || !me) return;
-  try { const d = await getDoc(doc(db, "ext", chap, "peer", ext.now + "_" + user.uid)); myPeer = d.exists() ? d.data() : null; } catch (e) {}
-  draw();
+let bad = "";
+function watchMore(c) {       // 有人選題的章才讀評分、自評、互評
+  if (more[c]) return; more[c] = true;
+  unsubs.push(onSnapshot(collection(db, "ext", c, "grades"), s => { put(grades, c, s); later(); }, () => {}));
+  unsubs.push(onSnapshot(collection(db, "ext", c, "self"), s => { put(selfs, c, s); later(); }, () => {}));
+  unsubs.push(onSnapshot(collection(db, "ext", c, "peer"), s => {
+    Object.keys(peers).forEach(k => { if (chOf(k) === c) delete peers[k]; });
+    s.forEach(d => { const x = d.data(), k = c + "|" + x.target; (peers[k] = peers[k] || []).push(x); });
+    later();
+  }, () => {}));
+}
+let peerOf = "";
+async function loadMyPeer(k) {
+  peerOf = k; myPeer = null;
+  if (!k || !me) return;
+  let p = null;
+  try { const d = await getDoc(doc(db, "ext", chOf(k), "peer", uOf(k) + "_" + user.uid)); p = d.exists() ? d.data() : null; } catch (e) {}
+  if (peerOf === k && !myPeer) { myPeer = p; drawLive(); }
 }
 
-/* ---------- 名單整理 ---------- */
-const inCls = x => !cls || x.cls === cls;
-const done = () => Object.entries(subs).filter(([u, x]) => x.done && inCls(x));
+/* ---------- 名單整理 ----------
+   歸檔與順序都存在 ext/{章}.order 裡：_arch:{uid:"題號|時間"}、_seq:{uid:第幾個}。換了題目重交，就不算歸檔過。 */
+const own = (c, f) => (((exts[c] || {}).order || {})[f]) || {};
+const isArch = k => { const a = own(chOf(k), "_arch")[uOf(k)]; return !!a && !!subs[k] && String(a).split("|")[0] === String(subs[k].q); };
+const yrOf = x => ({ 7: "七年級", 8: "八年級", 9: "九年級" })[String(x.cls)[0]] || "其他";
+const all = arch => Object.entries(subs).filter(([k, x]) => x.done && isArch(k) === arch);
+const years = arch => [...new Set(all(arch).map(([k, x]) => yrOf(x)))].sort((a, b) => "七八九其".indexOf(a[0]) - "七八九其".indexOf(b[0]));
+const pick = arch => { const ok = yr && years(arch).includes(yr); return ordered(all(arch).filter(([k, x]) => !ok || yrOf(x) === yr)); };
 function ordered(list) {
-  const ord = (ext.order && cls && ext.order[cls]) || [];
-  const pos = u => { const i = ord.indexOf(u); return i < 0 ? 1e6 : i; };
-  return list.slice().sort((a, b) => pos(a[0]) - pos(b[0]) || String(a[1].cls).localeCompare(String(b[1].cls)) || (+a[1].seat || 0) - (+b[1].seat || 0));
+  const pos = k => own(chOf(k), "_seq")[uOf(k)] || 1e6;
+  return list.slice().sort((a, b) => pos(a[0]) - pos(b[0]) || String(a[1].doneAt || "").localeCompare(String(b[1].doneAt || "")));
+}
+/* 台上那一位（如果有殘留兩個，看最後更新的） */
+function liveKey() {
+  const l = Object.entries(exts).filter(([c, e]) => e.now && subs[c + "|" + e.now]).sort((a, b) => String(b[1].updated || "").localeCompare(String(a[1].updated || "")));
+  return l.length ? l[0][0] + "|" + l[0][1].now : "";
+}
+const now = () => new Date().toISOString();
+async function archive(keys, on) {
+  const by = {};
+  keys.forEach(k => { (by[chOf(k)] = by[chOf(k)] || {})[uOf(k)] = on ? subs[k].q + "|" + now() : deleteField(); });
+  try { await Promise.all(Object.entries(by).map(([c, m]) => setDoc(doc(db, "ext", c), { order: { _arch: m }, updated: now() }, { merge: true }))); return true; }
+  catch (e) { alert((on ? "沒有歸檔成功：" : "沒有放回成功：") + (e.code || e.message)); return false; }
 }
 const peerStat = uid => {
   const l = peers[uid] || [];
@@ -213,51 +217,55 @@ const peerStat = uid => {
 };
 const total = g => g && g.s ? RUBRIC.reduce((s, r, i) => s + (+g.s["r" + i] || 0), 0) : 0;
 const scored = g => g && g.s && RUBRIC.some((r, i) => g.s["r" + i]);
-const qOf = x => { const c = chapById(chap); return c && c.qs[x.q]; };
+const qOf = k => { const c = chapById(chOf(k)); return c && subs[k] && c.qs[subs[k].q]; };
+const codeOf = k => { const c = chapById(chOf(k)); return c ? c.code : ""; };
 
 /* ---------- 畫面 ---------- */
 function draw() {
   if (!user || (!me && !staff)) return;
-  const d = done();
-  $("sum").textContent = "已交 " + d.length + " 份" + (staff ? "／選題 " + Object.values(subs).filter(inCls).length + " 人" : "") + (ext.lock ? "　（已截止收件）" : "");
+  drawLive();
+  if (Object.keys(got).length < CH.length) return;
   let h = "";
-  if (me) h += liveCard();
   if (staff) {
-    const tabs = [["gal", "展示"], ["st", "繳交狀況"], ["ord", "報告順序"], ["gr", "評分與互評"]];
+    const tabs = [["gal", "展示"], ["ord", "報告順序"], ["gr", "評分與互評"], ["old", "已歸檔（" + all(true).length + "）"], ["st", "繳交狀況"]];
     h += '<div class="tabs">' + tabs.map(t => '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : "") + ">" + t[1] + "</button>").join("") +
       (staff !== "viewer" ? '<button class="go" id="go">▶ 報告模式</button>' : "") + "</div>";
+    const ys = years(tab === "old");
+    if (tab !== "st" && ys.length > 1) h += '<div class="yr">' + ["", ...ys].map(y => '<button data-y="' + y + '"' + (y === (ys.includes(yr) ? yr : "") ? ' class="on"' : "") + ">" + (y || "全部") + "</button>").join("") + "</div>";
   }
   h += '<div id="pane"></div>';
   $("app").innerHTML = h;
   $("app").querySelectorAll(".tabs button[data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-  if ($("go")) $("go").onclick = openStage;
-  wireLive();
+  $("app").querySelectorAll("[data-y]").forEach(b => b.onclick = () => { yr = b.dataset.y; draw(); });
+  if ($("go")) $("go").onclick = () => openStage();
   const t = staff ? tab : "gal";
-  if (t === "gal") drawGallery(); else if (t === "st") drawStatus(); else if (t === "ord") drawOrder(); else drawGrades();
+  if (t === "gal") drawGallery(); else if (t === "st") drawStatus(); else if (t === "ord") drawOrder(); else drawGrades(t === "old");
 }
 
+const cards = (list, num) => '<div class="gal">' + list.map(([k, x], i) => {
+  const q = qOf(k);
+  return '<div class="card" data-u="' + esc(k) + '">' + (num ? '<span class="ordno">' + (i + 1) + "</span>" : "") +
+    (x.thumb ? '<img class="cover" src="' + esc(x.thumb) + '" alt="" loading="lazy">' : '<div class="nocover">' + (x.link ? "海報在連結裡" : "沒有照片") + "</div>") +
+    '<div class="row" style="justify-content:space-between"><span class="who">' + esc(x.name) + '</span><span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + "</span></div>" +
+    '<div><span class="pill">' + esc(codeOf(k)) + '</span> <span class="pill b">' + esc(x.k) + '</span> <span class="tt">' + (q ? rich(q.t) : esc(x.title)) + "</span></div>" +
+    '<div class="cc">' + esc(x.concl) + "</div>" + (k === liveKey() ? '<span class="pill no">台上</span>' : "") + "</div>";
+}).join("") + "</div>";
 function drawGallery() {
-  const list = ordered(done());
-  const hasOrd = cls && ext.order && ext.order[cls] && ext.order[cls].length;
-  if (!list.length) { $("pane").innerHTML = '<p class="muted">這一章' + (cls ? " " + esc(cls) + " 班" : "") + "還沒有人交。</p>"; return; }
-  $("pane").innerHTML = '<div class="gal">' + list.map(([u, x], i) => {
-    const q = qOf(x);
-    return '<div class="card" data-u="' + u + '">' + (hasOrd ? '<span class="ordno">' + (i + 1) + "</span>" : "") +
-      (x.thumb ? '<img class="cover" src="' + x.thumb + '" alt="" loading="lazy">' : '<div class="nocover">' + (x.link ? "海報在連結裡" : "沒有照片") + "</div>") +
-      '<div class="row" style="justify-content:space-between"><span class="who">' + esc(x.name) + '</span><span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + "</span></div>" +
-      '<div><span class="pill b">' + esc(x.k) + '</span> <span class="tt">' + (q ? rich(q.t) : esc(x.title)) + "</span></div>" +
-      '<div class="cc">' + esc(x.concl) + "</div>" + (u === ext.now ? '<span class="pill no">台上</span>' : "") + "</div>";
-  }).join("") + "</div>";
+  const list = pick(false), old = staff ? [] : ordered(all(true));
+  const wasOpen = !!document.querySelector("#pane .old[open]");
+  $("pane").innerHTML = (bad && !list.length ? '<p class="warn">讀不到資料（' + esc(bad) + "）</p>" : "") +
+    (list.length ? cards(list, true) : '<p class="muted">現在沒有等著報告的作品。</p>') +
+    (old.length ? '<details class="old"' + (wasOpen ? " open" : "") + "><summary>報告過的作品（" + old.length + "）</summary>" + cards(old) + "</details>" : "");
   $("pane").querySelectorAll(".card").forEach(c => c.onclick = () => showOne(c.dataset.u));
 }
 
 /* 放大看一份 */
 async function imagesOf(u) {
   const x = subs[u]; if (!x || !x.n) return [];
-  const key = chap + "/" + u + "/" + x.updated;
+  const key = u + "/" + x.updated;
   if (imgCache[key]) return imgCache[key];
   const out = [];
-  for (let i = 0; i < x.n; i++) { try { const d = await getDoc(doc(db, "ext", chap, "subs", u, "img", String(i))); if (d.exists()) out.push(d.data().data); } catch (e) {} }
+  for (let i = 0; i < x.n; i++) { try { const d = await getDoc(doc(db, "ext", chOf(u), "subs", uOf(u), "img", String(i))); if (d.exists()) out.push(d.data().data); } catch (e) {} }
   return imgCache[key] = out;
 }
 function viewerHtml(imgs, k) {
@@ -265,9 +273,10 @@ function viewerHtml(imgs, k) {
   return '<div class="viewer"><img src="' + imgs[k] + '" alt="海報">' + (imgs.length > 1 ? '<div class="strip">' + imgs.map((s, i) => '<button data-k="' + i + '"' + (i === k ? ' class="on"' : "") + ">第 " + (i + 1) + " 張</button>").join("") + "</div>" : "") + "</div>";
 }
 async function showOne(u) {
-  const x = subs[u], q = qOf(x);
+  const x = subs[u], q = qOf(u); if (!x) return;
   $("ovl").innerHTML = '<div class="ov"><div class="box"><button class="x ghost">✕ 關閉</button><h2 style="margin:0">' + esc(x.name) + ' <span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + "</span></h2>" +
-    '<p style="margin:6px 0"><span class="pill b">' + esc(x.k) + "</span>　" + (q ? rich(q.t) : esc(x.title)) + "</p>" +
+    (staff && staff !== "viewer" ? '<div class="row" style="margin:8px 0">' + (isArch(u) ? "" : '<button class="p" id="from">▶ 從這位開始報告</button>') + '<button id="arc">' + (isArch(u) ? "放回展示" : "歸檔") + "</button></div>" : "") +
+    '<p style="margin:6px 0"><span class="pill">' + esc(codeOf(u)) + '</span> <span class="pill b">' + esc(x.k) + "</span>　" + (q ? rich(q.t) : esc(x.title)) + "</p>" +
     '<p style="font-size:19px;font-weight:700;border-left:4px solid var(--red);padding-left:10px">' + esc(x.concl) + "</p>" +
     (x.link ? '<p><a href="' + esc(x.link) + '" target="_blank" rel="noopener">打開海報連結 →</a></p>' : "") +
     '<div id="vw"><p class="muted">照片載入中…</p></div>' + (staff ? '<div id="gbox"></div>' : "") + "</div></div>";
@@ -276,6 +285,8 @@ async function showOne(u) {
   document.addEventListener("keydown", esck);
   $("ovl").querySelector(".x").onclick = close;
   $("ovl").querySelector(".ov").onclick = e => { if (e.target.classList.contains("ov")) close(); };
+  if ($("from")) $("from").onclick = () => { close(); openStage(u); };
+  if ($("arc")) $("arc").onclick = async () => { if (await archive([u], !isArch(u))) close(); };
   if (staff) gradeForm($("gbox"), u);
   const imgs = await imagesOf(u);
   const paint = k => { const v = $("vw"); if (!v) return; v.innerHTML = viewerHtml(imgs, k); v.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => paint(+b.dataset.k)); };
@@ -283,32 +294,40 @@ async function showOne(u) {
 }
 
 /* ---------- 學生：台上那一位 ---------- */
-function liveCard() {
-  if (!ext.now) return "";   // 不看班級：同一堂課的學生來自不同班
-  const x = subs[ext.now];
+let liveSig = "";
+/* 台上的人沒換就不重畫，免得同學打字打到一半跳掉 */
+function drawLive() {
+  if (!me) return;
+  const k = liveKey();
+  if (k !== peerOf) { pc = { t: k, v: "", n: 0 }; loadMyPeer(k); }
+  const sig = k + "/" + (myPeer ? myPeer.updated : "");
+  if (sig === liveSig) return;
+  liveSig = sig; $("live").innerHTML = liveCard(k); wireLive(k);
+}
+function liveCard(k) {
+  const x = subs[k];
   if (!x) return "";
-  if (ext.now === user.uid) return '<div class="banner"><b>輪到你上台了！</b><span>同學正在給你星星和建議。</span></div>';
-  const q = qOf(x);
-  if (pc.t !== ext.now) pc = { t: ext.now, v: "", n: 0 };
+  if (uOf(k) === user.uid) return '<div class="banner"><b>輪到你上台了！</b><span>同學正在給你星星和建議。</span></div>';
+  const q = qOf(k);
   const st = pc.n || (myPeer ? myPeer.stars : 0);
-  return '<div class="sketch2" style="border-color:var(--red);border-width:3px"><div class="row"><b style="color:var(--red);font-size:18px">現在台上：' + esc(x.name) + "</b>" +
+  return '<div class="sketch2" style="border-color:var(--red);border-width:3px;margin-bottom:18px"><div class="row"><b style="color:var(--red);font-size:18px">現在台上：' + esc(x.name) + "</b>" +
     '<span class="pill b">' + esc(x.k) + "</span></div>" + '<p style="margin:4px 0" class="muted">' + (q ? rich(q.t) : esc(x.title)) + "</p>" +
     '<div class="field"><label>給幾顆星？</label><div class="stars" id="stars">' + [1, 2, 3].map(n => '<button data-n="' + n + '"' + (n === st ? ' class="on"' : "") + ">" + "★".repeat(n) + " " + STARS[n] + "</button>").join("") + "</div></div>" +
     '<div class="field"><label for="pc">一句話 <span class="muted">（最喜歡的地方，或最想問的問題；80 字以內）</span></label><input type="text" id="pc" maxlength="80" value="' + esc(pc.v || (myPeer ? myPeer.comment : "")) + '"></div>' +
     '<div class="row"><button class="p" id="psend">' + (myPeer ? "更新" : "送出") + '</button><span class="muted" id="pmsg">' + (myPeer ? "✓ 已送出，報告結束前都可以改" : "") + "</span></div></div>";
 }
 let pickStar = 0, pc = { t: "", v: "", n: 0 };   // 台下正在寫的星星與一句話（重畫畫面時保留）
-function wireLive() {
+function wireLive(k) {
   const s = $("stars"); if (!s) return;
   pickStar = pc.n || (myPeer ? myPeer.stars : 0);
   $("pc").oninput = e => { pc.v = e.target.value; };
   s.querySelectorAll("button").forEach(b => b.onclick = () => { pickStar = pc.n = +b.dataset.n; s.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
   $("psend").onclick = async () => {
     if (!pickStar) { $("pmsg").textContent = "先選星星"; return; }
-    const target = ext.now;
+    const target = uOf(k);
     const d = { target, rater: user.uid, name: me.name ?? "", stars: pickStar, comment: $("pc").value.trim().slice(0, 80), updated: new Date().toISOString() };
     $("psend").disabled = true;
-    try { await setDoc(doc(db, "ext", chap, "peer", target + "_" + user.uid), d); myPeer = d; pc = { t: target, v: "", n: 0 }; $("pmsg").textContent = "✓ 已送出，報告結束前都可以改"; $("psend").textContent = "更新"; }
+    try { await setDoc(doc(db, "ext", chOf(k), "peer", target + "_" + user.uid), d); if (peerOf !== k) return; myPeer = d; liveSig = k + "/" + d.updated; pc = { t: k, v: "", n: 0 }; $("pmsg").textContent = "✓ 已送出，報告結束前都可以改"; $("psend").textContent = "更新"; }
     catch (e) { $("pmsg").textContent = e.code === "permission-denied" ? "這一位已經報告完了，不能再送" : "沒有送成功：" + (e.code || e.message); }
     $("psend").disabled = false;
   };
@@ -324,11 +343,14 @@ function progCell(se) {
 function progHtml(list, fs) {
   return '<ol style="margin:4px 0;padding-left:1.4em;font-size:' + fs + 'px">' + list.map(p => '<li><span class="muted">' + esc(fmtTime(p.at)) + "</span>　<b>猜：</b>" + esc(p.guess) + "　<b>做了：</b>" + esc(p.made) + "</li>").join("") + "</ol>";
 }
+const inCls = x => !cls || x.cls === cls;
 function drawStatus() {
-  const c = chapById(chap);
+  if (!chapById(chap)) { let v = ""; try { v = localStorage.getItem("rpt:chap"); } catch (e) {} chap = chapById(v) ? v : (CH.find(c => Object.keys(subs).some(k => chOf(k) === c.id)) || CH[0]).id; }
+  const c = chapById(chap), ext = exts[chap] || {};
+  const cs = [...new Set([...roster, ...Object.values(subs)].map(x => x.cls).filter(Boolean))].sort();
   const ros = roster.filter(inCls);
   const byEmailName = {};
-  const subList = Object.entries(subs).filter(([u, x]) => inCls(x));
+  const subList = Object.entries(subs).filter(([u, x]) => chOf(u) === chap && inCls(x));
   // 名單上的人：用 班級＋座號 對到繳交
   const key = x => x.cls + "-" + x.seat;
   const subByKey = {}; subList.forEach(([u, x]) => subByKey[key(x)] = [u, x]);
@@ -337,7 +359,8 @@ function drawStatus() {
   const cnt = [0, 0, 0, 0, 0, 0]; subList.forEach(([u, x]) => cnt[x.q]++);
   const mx = Math.max(1, ...cnt);
   const nNo = rows.filter(r => !r.s).length;
-  let h = '<div class="row" style="margin-bottom:10px">' +
+  let h = '<div class="ctl"><label>章 <select id="chap">' + SEMS.map(s => '<optgroup label="' + s + '">' + CH.filter(y => y.sem === s).map(y => '<option value="' + y.id + '"' + (y.id === chap ? " selected" : "") + ">" + esc(y.code + " " + y.name + "《" + y.title + "》") + "</option>").join("") + "</optgroup>").join("") + '</select></label><label>班級 <select id="cls"><option value="">全部</option>' + cs.map(y => "<option" + (y === cls ? " selected" : "") + ">" + esc(y) + "</option>").join("") + '</select></label><span class="muted">已交 ' + subList.filter(([u, x]) => x.done).length + " 份／選題 " + subList.length + " 人" + (ext.lock ? "　（已截止收件）" : "") + "</span></div>" +
+    '<div class="row" style="margin-bottom:10px">' +
     (staff !== "viewer" ? '<button id="lock">' + (ext.lock ? "重新開放收件" : "截止收件") + "</button>" +
       '<label class="muted">截止日 <input type="date" id="due" value="' + esc(ext.due || "") + '"></label><button id="dueSave">存截止日</button><span class="muted" id="dueMsg">' + (ext.due ? "學生看到：" + esc(fmtDue(ext.due)) + " 截止" : "還沒設") + "</span>" : "") +
     '<button id="csv">匯出 CSV</button><span class="muted">還沒選題 ' + nNo + " 人</span></div>" +
@@ -346,12 +369,14 @@ function drawStatus() {
     rows.map(({ r, s }) => {
       if (!s) return "<tr><td>" + esc(r.cls) + "</td><td>" + esc(r.seat) + "</td><td>" + esc(r.name) + '</td><td><span class="pill">未選</span></td><td colspan="7"></td></tr>';
       const [u, x] = s, g = grades[u], p = peerStat(u);
-      return "<tr><td>" + esc(x.cls) + "</td><td>" + esc(x.seat) + "</td><td>" + esc(x.name) + "</td><td>" + (x.done ? '<span class="pill ok">已交</span>' : '<span class="pill no">已選未交</span>') + "</td>" +
+      return "<tr><td>" + esc(x.cls) + "</td><td>" + esc(x.seat) + "</td><td>" + esc(x.name) + "</td><td>" + (x.done ? '<span class="pill ok">' + (isArch(u) ? "已歸檔" : "已交") + "</span>" : '<span class="pill no">已選未交</span>') + "</td>" +
         '<td><span class="pill b">' + esc(x.k) + '</span> <span style="font-size:13px">' + esc(x.title) + "</span></td><td>" + progCell(selfs[u]) + "</td><td>" + esc(x.concl) + (x.link ? ' <a href="' + esc(x.link) + '" target="_blank" rel="noopener">連結</a>' : "") + "</td>" +
         '<td class="muted">' + esc(fmtTime(x.doneAt)) + "</td><td>" + (x.drive || []).map((id, i) => '<a href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener">' + (i + 1) + "</a>").join(" ") + "</td>" +
         "<td>" + (scored(g) ? total(g) + "／15" + (g.show ? "" : ' <span class="muted">未公開</span>') : "") + "</td><td>" + (p.n ? p.avg.toFixed(1) + "（" + p.n + "）" : "") + "</td></tr>";
     }).join("") + "</tbody></table></div>";
   $("pane").innerHTML = h;
+  $("chap").onchange = () => { chap = $("chap").value; try { localStorage.setItem("rpt:chap", chap); } catch (e) {} draw(); };
+  $("cls").onchange = () => { cls = $("cls").value; draw(); };
   if ($("lock")) $("lock").onclick = async () => {
     if (!ext.lock && !confirm("截止之後，學生就不能再改選題、改海報。確定？")) return;
     await setDoc(doc(db, "ext", chap), { lock: !ext.lock, updated: new Date().toISOString() }, { merge: true }).catch(e => alert(e.code || e.message));
@@ -359,7 +384,7 @@ function drawStatus() {
   $("csv").onclick = () => exportCsv(rows);
   if ($("dueSave")) $("dueSave").onclick = async () => {
     const v = $("due").value || "";
-    try { await setDoc(doc(db, "ext", chap), { due: v, updated: new Date().toISOString() }, { merge: true }); ext.due = v; $("dueMsg").textContent = v ? "✓ 存好了，學生看到：" + fmtDue(v) + " 截止" : "✓ 已清除"; }
+    try { await setDoc(doc(db, "ext", chap), { due: v, updated: new Date().toISOString() }, { merge: true }); $("dueMsg").textContent = v ? "✓ 存好了，學生看到：" + fmtDue(v) + " 截止" : "✓ 已清除"; }
     catch (e) { $("dueMsg").textContent = "沒有存成功：" + (e.code || e.message); }
   };
 }
@@ -384,22 +409,22 @@ function exportCsv(rows) {
 /* ---------- 老師：報告順序 ---------- */
 let ordDraft = null;
 function drawOrder() {
-  if (!cls) { $("pane").innerHTML = '<p class="muted">先在上面選一個班級，再排這個班的報告順序。</p>'; return; }
-  const list = ordered(done());
-  if (!ordDraft || ordDraft.chap !== chap || ordDraft.cls !== cls) ordDraft = { chap, cls, ids: list.map(x => x[0]), dirty: false };
-  ordDraft.ids = ordDraft.ids.filter(u => subs[u] && subs[u].done && subs[u].cls === cls);
-  list.forEach(([u]) => { if (!ordDraft.ids.includes(u)) ordDraft.ids.push(u); });
+  const list = pick(false), keys = list.map(x => x[0]);
+  if (!list.length) { $("pane").innerHTML = '<p class="muted">現在沒有等著報告的作品。</p>'; return; }
+  if (!ordDraft || !ordDraft.dirty || ordDraft.yr !== yr) ordDraft = { yr, ids: keys, dirty: false };
+  ordDraft.ids = ordDraft.ids.filter(k => keys.includes(k));
+  keys.forEach(k => { if (!ordDraft.ids.includes(k)) ordDraft.ids.push(k); });
   const ro = staff === "viewer";
-  $("pane").innerHTML = '<div class="row" style="margin-bottom:10px">' + (ro ? "" : '<button id="rnd">🎲 隨機排</button><button id="bys">依座號</button><button class="p" id="sv"' + (ordDraft.dirty ? "" : " disabled") + ">存這個順序</button>") +
-    '<span class="muted">' + (ro ? "" : "拖拉或按 ↑↓ 調整；") + "只列已交的 " + ordDraft.ids.length + " 人。" + (ordDraft.dirty ? '<span class="warn">　還沒存</span>' : "") + "</span></div>" +
-    '<ol class="ord" id="ol">' + ordDraft.ids.map((u, i) => { const x = subs[u]; return '<li draggable="' + !ro + '" data-u="' + u + '"><span class="n">' + (i + 1) + "</span><b>" + esc(x.name) + '</b><span class="muted">' + esc(x.seat) + ' 號</span><span class="t"><span class="pill b">' + esc(x.k) + "</span> " + esc(x.title) + "</span>" + (ro ? "" : '<button data-m="-1">↑</button><button data-m="1">↓</button>') + "</li>"; }).join("") + "</ol>";
+  $("pane").innerHTML = '<div class="row" style="margin-bottom:10px">' + (ro ? "" : '<button id="rnd">🎲 隨機排</button><button id="bys">依班級座號</button><button class="p" id="sv"' + (ordDraft.dirty ? "" : " disabled") + ">存這個順序</button>") +
+    '<span class="muted">' + (ro ? "" : "拖拉或按 ↑↓ 調整；") + "已交、還沒歸檔的 " + ordDraft.ids.length + " 份。" + (ordDraft.dirty ? '<span class="warn">　還沒存</span>' : "") + "</span></div>" +
+    '<ol class="ord" id="ol">' + ordDraft.ids.map((u, i) => { const x = subs[u]; return '<li draggable="' + !ro + '" data-u="' + u + '"><span class="n">' + (i + 1) + "</span><b>" + esc(x.name) + '</b><span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + '</span><span class="t"><span class="pill">' + esc(codeOf(u)) + '</span> <span class="pill b">' + esc(x.k) + "</span> " + esc(x.title) + "</span>" + (ro ? "" : '<button data-m="-1">↑</button><button data-m="1">↓</button>') + "</li>"; }).join("") + "</ol>";
   if (ro) return;
   const set = ids => { ordDraft.ids = ids; ordDraft.dirty = true; drawOrder(); };
   $("rnd").onclick = () => { const a = ordDraft.ids.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } set(a); };
-  $("bys").onclick = () => set(ordDraft.ids.slice().sort((a, b) => (+subs[a].seat || 0) - (+subs[b].seat || 0)));
+  $("bys").onclick = () => set(ordDraft.ids.slice().sort((a, b) => String(subs[a].cls).localeCompare(String(subs[b].cls)) || (+subs[a].seat || 0) - (+subs[b].seat || 0)));
   $("sv").onclick = async () => {
-    const order = { ...(ext.order || {}), [cls]: ordDraft.ids };
-    try { await setDoc(doc(db, "ext", chap), { order, updated: new Date().toISOString() }, { merge: true }); ordDraft.dirty = false; drawOrder(); }
+    const by = {}; ordDraft.ids.forEach((k, i) => { (by[chOf(k)] = by[chOf(k)] || {})[uOf(k)] = i + 1; });
+    try { await Promise.all(Object.entries(by).map(([c, m]) => setDoc(doc(db, "ext", c), { order: { _seq: m }, updated: now() }, { merge: true }))); ordDraft.dirty = false; draw(); }
     catch (e) { alert("沒有存成功：" + (e.code || e.message)); }
   };
   let dragU = null;
@@ -450,44 +475,50 @@ function gradeForm(box, u, compact) {
   }));
   box.querySelector(".sv").onclick = async () => {
     const d = { s, comment: box.querySelector(".cmt").value.trim(), show: box.querySelector(".shw").checked, by: user.email, updated: new Date().toISOString() };
-    try { await setDoc(doc(db, "ext", chap, "grades", u), d); grades[u] = d; box.querySelector(".m").textContent = "✓ 存好了"; }
+    try { await setDoc(doc(db, "ext", chOf(u), "grades", uOf(u)), d); grades[u] = d; box.querySelector(".m").textContent = "✓ 存好了"; }
     catch (e) { box.querySelector(".m").textContent = "沒有存成功：" + (e.code || e.message); }
   };
 }
-function drawGrades() {
-  const list = ordered(done());
-  if (!list.length) { $("pane").innerHTML = '<p class="muted">還沒有人交。</p>'; return; }
+function drawGrades(arch) {
+  const list = pick(arch);
+  if (!list.length) { $("pane").innerHTML = '<p class="muted">' + (arch ? "還沒有歸檔的作品。" : "現在沒有等著報告的作品。") + "</p>"; return; }
   const ro = staff === "viewer";
-  $("pane").innerHTML = (ro ? "" : '<div class="row" style="margin-bottom:10px"><button id="pub">已評分的全部公開給學生</button><span class="muted">點一位同學展開評分；他交件時的自評列在每一項右邊（綠色＝和你給的一樣）。同學的話會列在下面（只有老師看得到是誰寫的）。</span></div>') +
+  const rated = list.filter(([k]) => peerStat(k).n && k !== liveKey()).map(x => x[0]);   // 有同學給過星星＝報告過
+  $("pane").innerHTML = (ro ? "" : '<div class="row" style="margin-bottom:10px"><button id="pub">已評分的全部公開給學生</button>' + (arch || !rated.length ? "" : '<button id="arcAll">報告過的全部歸檔（' + rated.length + "）</button>") + '<span class="muted">點一位同學展開評分；他交件時的自評列在每一項右邊（綠色＝和你給的一樣）。同學的話會列在下面（只有老師看得到是誰寫的）。</span></div>') +
     list.map(([u, x]) => {
       const g = grades[u], p = peerStat(u);
-      return '<details class="sketch2" data-u="' + u + '"><summary style="cursor:pointer"><b>' + esc(x.name) + '</b> <span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + '</span>　<span class="pill b">' + esc(x.k) + "</span>　" +
+      return '<details class="sketch2" data-u="' + u + '"><summary style="cursor:pointer"><b>' + esc(x.name) + '</b> <span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + '</span>　<span class="pill">' + esc(codeOf(u)) + '</span> <span class="pill b">' + esc(x.k) + "</span>　" +
         (scored(g) ? '<span class="pill ok">' + total(g) + "／15" + (g.show ? "・已公開" : "") + "</span>" : '<span class="pill">未評分</span>') +
         "　" + (p.n ? '<span class="pill">★ ' + p.avg.toFixed(1) + "（" + p.n + " 人）</span>" : "") + '</summary><p style="margin:8px 0 0"><b>結論：</b>' + esc(x.concl) + "</p>" +
-        '<div class="g"></div>' + (p.n ? '<div><b>同學的話</b><ul class="cm">' + p.l.map(y => "<li>" + "★".repeat(y.stars) + "　" + esc(y.comment || "（沒寫）") + ' <span class="muted">— ' + esc(y.name) + "</span></li>").join("") + "</ul></div>" : "") + "</details>";
+        '<div class="g"></div>' + (p.n ? '<div><b>同學的話</b><ul class="cm">' + p.l.map(y => "<li>" + "★".repeat(y.stars) + "　" + esc(y.comment || "（沒寫）") + ' <span class="muted">— ' + esc(y.name) + "</span></li>").join("") + "</ul></div>" : "") + (ro ? "" : '<div class="row" style="margin-top:8px"><button data-arc="' + esc(u) + '">' + (arch ? "放回展示" : "歸檔") + "</button></div>") + "</details>";
     }).join("");
   $("pane").querySelectorAll("details").forEach(d => d.ontoggle = () => { if (d.open && !d.querySelector(".g").innerHTML) gradeForm(d.querySelector(".g"), d.dataset.u); });
+  $("pane").querySelectorAll("[data-arc]").forEach(b => b.onclick = async () => { b.disabled = true; if (await archive([b.dataset.arc], !arch)) { b.closest("details").open = false; later(); } else b.disabled = false; });
+  if ($("arcAll")) $("arcAll").onclick = () => { if (confirm("把 " + rated.length + " 份報告過的作品歸檔？之後可以在「已歸檔」放回來。")) archive(rated, true); };
   if ($("pub")) $("pub").onclick = async () => {
     const todo = list.filter(([u]) => scored(grades[u]) && !grades[u].show);
     if (!todo.length) { alert("沒有要公開的。"); return; }
     if (!confirm("把 " + todo.length + " 位已評分的公開給學生？")) return;
-    for (const [u] of todo) await setDoc(doc(db, "ext", chap, "grades", u), { ...grades[u], show: true, updated: new Date().toISOString() }).catch(() => {});
+    for (const [u] of todo) await setDoc(doc(db, "ext", chOf(u), "grades", uOf(u)), { ...grades[u], show: true, updated: new Date().toISOString() }).catch(() => {});
   };
 }
 
 /* ---------- 報告模式（投影用） ---------- */
-async function openStage() {
-  if (!cls) { alert("先在上面選一個班級。"); return; }
-  const list = ordered(done()).map(x => x[0]);
-  if (!list.length) { alert("這個班還沒有人交。"); return; }
-  let i = Math.max(0, list.indexOf(ext.now));
+async function openStage(from) {
+  const list = pick(false).map(x => x[0]);
+  if (!list.length) { alert("現在沒有等著報告的作品。"); return; }
+  let i = Math.max(0, list.indexOf(from || liveKey()));
   stage = { list, i, img: 0, showCm: false, imgs: [] };
   document.body.insertAdjacentHTML("beforeend", '<div id="stage"></div>');
   try { await document.documentElement.requestFullscreen(); } catch (e) {}
   await go(i);
 }
-async function setNow(u) {
-  await setDoc(doc(db, "ext", chap), { now: u || "", nowCls: u ? cls : "", updated: new Date().toISOString() }, { merge: true }).catch(e => alert("沒有切換成功：" + (e.code || e.message)));
+/* 換台上的人：其他章留著的「台上」一起清掉，同一時間只會有一位 */
+async function setNow(k) {
+  const c = k ? chOf(k) : "", t = now();
+  const w = Object.keys(exts).filter(y => y !== c && exts[y].now).map(y => setDoc(doc(db, "ext", y), { now: "", nowCls: "", updated: t }, { merge: true }));
+  if (k) w.push(setDoc(doc(db, "ext", c), { now: uOf(k), nowCls: "", updated: t }, { merge: true }));
+  await Promise.all(w).catch(e => alert("沒有切換成功：" + (e.code || e.message)));
 }
 async function go(i) {
   stage.i = Math.max(0, Math.min(stage.list.length - 1, i)); stage.img = 0; stage.imgs = [];
@@ -499,20 +530,20 @@ async function go(i) {
 }
 function drawStage() {
   const el = $("stage"); if (!el || !stage) return;
-  const u = stage.list[stage.i], x = subs[u] || {}, q = qOf(x), p = peerStat(u);
-  const live = ext.now === u;
+  const u = stage.list[stage.i], x = subs[u] || {}, q = qOf(u);
   el.innerHTML = '<div class="pv">' + (stage.imgs.length ? '<img src="' + stage.imgs[stage.img] + '" alt="海報" id="simg">' + (stage.imgs.length > 1 ? '<div class="viewer"><div class="strip">' + stage.imgs.map((s, k) => '<button data-k="' + k + '"' + (k === stage.img ? ' class="on"' : "") + ">第 " + (k + 1) + " 張</button>").join("") + "</div></div>" : "")
       : (x.n ? '<p class="muted">海報載入中…</p>' : '<p class="muted" style="font-size:20px">沒有上傳照片' + (x.link ? "，海報在連結裡" : "") + "</p>")) + "</div>" +
-    '<div class="side"><div class="muted">' + esc(chapLabel(chapById(chap))) + "</div><h2>" + esc(x.name || "") + ' <span class="muted" style="font-size:18px">' + esc(x.cls) + "－" + esc(x.seat) + "</span></h2>" +
+    '<div class="side"><div class="muted">' + esc(chapLabel(chapById(chOf(u)))) + "</div><h2>" + esc(x.name || "") + ' <span class="muted" style="font-size:18px">' + esc(x.cls) + "－" + esc(x.seat) + "</span></h2>" +
     '<div class="q"><span class="pill b">' + esc(x.k || "") + "</span>　" + (q ? rich(q.t) : esc(x.title)) + "</div>" +
     '<div class="cc">' + esc(x.concl || "") + "</div>" + (x.link ? '<p><a href="' + esc(x.link) + '" target="_blank" rel="noopener">打開海報連結 →</a></p>' : "") +
     '<div class="peerbox" id="pb"></div>' +
     '<details id="gd"><summary style="cursor:pointer;font-weight:700">老師評分（點開）</summary><div id="sg"></div></details></div>' +
     '<div class="nav"><button id="pv"' + (stage.i ? "" : " disabled") + '>← 上一位</button><span class="mid">第 ' + (stage.i + 1) + "／" + stage.list.length + ' 位</span><button class="p" id="nx"' + (stage.i < stage.list.length - 1 ? "" : " disabled") + '>下一位 →</button>' +
-    '<button class="ghost" id="tg"></button><span style="flex:1"></span><button id="end">結束報告</button></div>';
+    '<button class="ghost" id="tg"></button><span style="flex:1"></span><button id="fin">✓ 報告完，歸檔</button><button id="end">結束報告</button></div>';
   $("pv").onclick = () => go(stage.i - 1);
   $("nx").onclick = () => go(stage.i + 1);
-  $("tg").onclick = () => setNow(ext.now === u ? "" : u);
+  $("tg").onclick = () => setNow(liveKey() === u ? "" : u);
+  $("fin").onclick = finish;
   updateLive();
   $("end").onclick = closeStage;
   el.querySelectorAll(".strip button").forEach(b => b.onclick = () => { stage.img = +b.dataset.k; drawStage(); });
@@ -522,7 +553,7 @@ function drawStage() {
 /* 只更新同學評分那一塊，不動老師正在打的評分 */
 function updateLive() {
   const pb = $("pb"); if (!pb || !stage) return;
-  const u = stage.list[stage.i], p = peerStat(u), live = ext.now === u;
+  const u = stage.list[stage.i], p = peerStat(u), live = liveKey() === u;
   const dist = [3, 2, 1].map(n => { const c = p.l.filter(y => y.stars === n).length; return "<span>" + "★".repeat(n) + '</span><span><i style="width:' + (p.n ? c / p.n * 100 : 0) + '%;min-width:' + (c ? 4 : 0) + 'px"></i></span><span>' + c + "</span>"; }).join("");
   pb.innerHTML = '<div class="row"><b>同學給的星星</b>' + (live ? '<span class="pill ok">評分中</span>' : '<span class="pill">評分暫停</span>') + '</div><div class="row"><span class="big">' + (p.n ? "★ " + p.avg.toFixed(1) : "—") + '</span><span class="muted">' + p.n + ' 人</span></div><div class="dist">' + dist + "</div>" +
     '<div class="row" style="margin-top:6px"><button class="ghost" id="cmt">' + (stage.showCm ? "收起同學的話" : "顯示同學的話") + "</button></div>" +
@@ -530,8 +561,16 @@ function updateLive() {
   $("cmt").onclick = () => { stage.showCm = !stage.showCm; updateLive(); };
   $("tg").textContent = live ? "暫停評分" : "開放評分";
 }
-async function closeStage() {
-  if (!confirm("結束報告？同學那邊會停止評分。")) return;
+/* 這一位報告完：歸檔，接下一位；最後一位就結束 */
+async function finish() {
+  const u = stage.list[stage.i];
+  $("fin").disabled = true;
+  if (!await archive([u], true)) { if ($("fin")) $("fin").disabled = false; return; }
+  stage.list.splice(stage.i, 1);
+  if (stage.list.length) await go(stage.i); else await closeStage(true);
+}
+async function closeStage(auto) {
+  if (auto !== true && !confirm("結束報告？同學那邊會停止評分。")) return;
   await setNow("");
   stage = null; $("stage")?.remove();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
