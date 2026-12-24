@@ -25,6 +25,15 @@ td.n{white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:4px;margin:0 8px 4px 0;font-size:13.5px}
 .chip svg{flex:none}
 .q{margin:2px 0 6px 28px;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere;white-space:pre-wrap}
+button.s{font-size:13px;padding:2px 10px;white-space:nowrap}
+button.p{background:var(--indigo);border-color:var(--indigo);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+.give{margin:8px 0;padding:12px 14px;border:1.5px solid var(--indigo);border-radius:6px;display:grid;gap:10px}
+.give label{display:block;font-size:13.5px;color:var(--ink-2)}
+.give .pick{display:inline-flex;align-items:center;gap:5px;color:var(--ink);cursor:pointer}
+.give textarea,.give input[maxlength]{display:block;width:100%;font:inherit;color:var(--ink);padding:6px 8px;border:1px solid var(--edge);border-radius:5px;background:#fff;margin-top:3px}
+.warn{color:#b3541e;font-weight:700;font-size:13.5px}
+.said{color:var(--green);font-weight:700;margin:10px 0 0}
 .none{color:var(--ink-3)}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 </style>
@@ -38,21 +47,22 @@ td.n{white-space:nowrap}
 <script type="module">
 import { auth, db, login, logout, ROLES, staffRole } from "./island-cloud.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { DEF, EXT, islandBadges, outerBadges, badgeSvg } from "./badges.js";
+import { collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { DEF, EXT, islandBadges, outerBadges, loadGiven, badgeSvg } from "./badges.js";
 
 const $ = id => document.getElementById(id), app = $("app");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const md = iso => { const d = new Date(iso); return isNaN(d) ? "" : (d.getMonth() + 1) + "/" + d.getDate(); };
-let rows = [], cls = "";
+let rows = [], cls = "", role = "", me = "", form = null, armed = "", say = "";   // form：正在填的 { uid, kind, note, quote, say }
+const canGive = () => role === "admin" || role === "teacher";
 
 onAuthStateChanged(auth, async u => {
   if (!u) { app.innerHTML = '<div class="card"><p>用老師的學校帳號登入。</p><button id="li">用 Google 登入</button></div>'; $("li").onclick = () => login(); $("who").textContent = ""; return; }
-  const role = await staffRole(u);
+  role = await staffRole(u); me = (u.email || "").toLowerCase();
   $("who").innerHTML = esc(u.email) + (role ? "（" + ROLES[role] + "）" : "") + ' <button id="lo">登出</button>'; $("lo").onclick = logout;
   if (!role) { app.innerHTML = '<p class="card">這個頁面只有老師帳號能用。</p>'; return; }
   app.innerHTML = '<p class="muted">讀取全班的紀錄中…</p>';
-  try { await load(); draw(); } catch (e) { app.innerHTML = '<p class="card">讀取失敗：' + esc(e.code || e.message) + "</p>"; }
+  try { await load(); await fromHash(); draw(); } catch (e) { app.innerHTML = '<p class="card">讀取失敗：' + esc(e.code || e.message) + "</p>"; }
 });
 
 async function load() {
@@ -72,11 +82,58 @@ async function load() {
     if (uid) {
       const rec = {};
       (await getDocs(collection(db, "records", uid, "units")).catch(() => ({ forEach() {} }))).forEach(d => { let x = {}; try { x = JSON.parse(d.data().data) || {}; } catch (e) {} rec[d.id] = { ...x, stampAt: d.data().stampAt || "" }; });
-      list = islandBadges(rec).concat(outerBadges(ext[uid]));
+      list = islandBadges(rec).concat(outerBadges(ext[uid]), await loadGiven({ getDocs, collection }, db, uid));
     }
     return { ...r, uid, list: list.sort((a, b) => (b.at || "").localeCompare(a.at || "")) };
   }));
   rows.sort((a, b) => String(a.cls || "").localeCompare(String(b.cls || "")) || (+a.seat || 0) - (+b.seat || 0));
+}
+
+/* 從老師頁「單章紀錄」按「給徽章」過來：#g=uid|slug|站|哪一章哪一站，把學生寫的那句先帶進來 */
+async function fromHash() {
+  const m = /^#g=(.+)$/.exec(location.hash); if (!m || !canGive()) return;
+  history.replaceState(null, "", location.pathname);
+  const [uid, slug, lab, note] = m[1].split("|").map(s => { try { return decodeURIComponent(s); } catch (e) { return ""; } });
+  if (!rows.some(r => r.uid === uid)) return;
+  let quote = "";
+  try { const d = await getDoc(doc(db, "records", uid, "units", slug)); quote = (JSON.parse(d.data().data).st[lab].obs || "").trim(); } catch (e) {}
+  form = { uid, kind: "light", note: note || "", quote: quote.slice(0, 300), say: "" };
+}
+function formHtml() {
+  const f = form;
+  return '<div class="give"><div class="row">' + Object.entries(DEF).map(([id, d]) => '<label class="pick"><input type="radio" name="kd" value="' + id + '"' + (f.kind === id ? " checked" : "") + ">" + badgeSvg(id, 30) + esc(d.name) + "</label>").join("") + "</div>" +
+    '<label>學生寫的或說的那句話（必填，學生看得到）<textarea id="fq" maxlength="300" rows="3">' + esc(f.quote) + "</textarea></label>" +
+    '<label>哪一章、哪一站，或哪一次上課（選填）<input id="fn" maxlength="80" value="' + esc(f.note) + '"></label>' +
+    '<label>老師的一句話（選填，學生看得到）<input id="fs" maxlength="200" value="' + esc(f.say) + '"></label>' +
+    '<div class="row"><button class="p" id="fok">發給他</button><button id="fx">取消</button><span class="warn" id="fm"></span></div></div>';
+}
+function bindForm() {
+  if (!form) return;
+  const keep = () => { form.quote = $("fq").value; form.note = $("fn").value; form.say = $("fs").value; };
+  ["fq", "fn", "fs"].forEach(i => $(i).oninput = keep);
+  app.querySelectorAll('input[name="kd"]').forEach(r => r.onchange = () => { form.kind = r.value; });
+  $("fx").onclick = () => { form = null; draw(); };
+  $("fok").onclick = async () => {
+    keep();
+    const f = form, quote = f.quote.trim();
+    if (!quote) { $("fm").textContent = "還差：學生寫的或說的那句話"; $("fq").focus(); return; }
+    const x = { kind: f.kind, note: f.note.trim(), quote, say: f.say.trim(), at: new Date().toISOString(), by: me };
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    $("fok").disabled = true; $("fm").textContent = "發送中…";
+    try { await setDoc(doc(db, "badges", f.uid, "items", id), x); }
+    catch (e) { $("fok").disabled = false; $("fm").textContent = "沒有發出去：" + (e.code || e.message) + "。寫的內容還在，可以再按一次。"; return; }
+    const r = rows.find(r => r.uid === f.uid);
+    r.list.unshift({ id: x.kind, key: "given:" + id, doc: id, given: true, at: x.at, note: x.note, obs: x.quote, say: x.say });
+    form = null; say = "已發給 " + r.name + "：" + DEF[x.kind].name; draw();
+  };
+  app.querySelector(".give").scrollIntoView({ block: "center" });
+}
+async function takeBack(uid, id, b) {
+  if (armed !== id) { armed = id; b.textContent = "確定收回？再按一次"; setTimeout(() => { if (armed === id) { armed = ""; if (b.isConnected) b.textContent = "收回"; } }, 4000); return; }
+  armed = ""; b.disabled = true;
+  try { await deleteDoc(doc(db, "badges", uid, "items", id)); }
+  catch (e) { b.disabled = false; b.textContent = "收回失敗：" + (e.code || e.message); return; }
+  const r = rows.find(r => r.uid === uid); r.list = r.list.filter(x => x.doc !== id); say = "已收回"; draw();
 }
 
 function draw() {
@@ -85,13 +142,17 @@ function draw() {
   const cnt = id => R.filter(r => r.list.some(x => x.id === id)).length;
   app.innerHTML = '<div class="card defs">' + Object.entries(DEF).map(([id, d]) => "<div>" + badgeSvg(id, 56) + "<span><b>" + esc(d.name) + "</b>" + esc(d.how) + '<br><span class="muted">' + esc(d.from) + "・目前 " + cnt(id) + " 人</span></span></div>").join("") + "</div>" +
     '<div class="row"><select id="cs"><option value="">全部班級</option>' + C.map(c => '<option' + (c === cls ? " selected" : "") + ">" + esc(c) + "</option>").join("") + '</select><button id="rf">重新整理</button>' +
-    '<span class="muted">徽章由系統每次重新判斷，學生清除某一章的紀錄，那一章算出來的徽章也會不見。學生只看得到自己的。</span></div>' +
-    '<div class="card"><table><thead><tr><th>班級 座號 姓名</th><th>徽章</th><th>上次拿到</th></tr></thead><tbody>' +
+    '<span class="muted">自動的徽章每次重新判斷，學生清除某一章的紀錄，那一章算出來的徽章也會不見；老師給的不會。學生只看得到自己的。</span></div>' + (say ? '<p class="said" role="status">' + esc(say) + "</p>" : "") +
+    '<div class="card"><table><thead><tr><th>班級 座號 姓名</th><th>徽章</th><th>上次拿到</th>' + (canGive() ? "<th></th>" : "") + '</tr></thead><tbody>' +
     R.map(r => '<tr><td class="n">' + esc(r.cls) + " " + esc(String(r.seat ?? "").padStart(2, "0")) + " " + esc(r.name) + "</td><td>" +
-      (!r.uid ? '<span class="none">還沒登入過</span>' : r.list.length ? r.list.map(x => '<span class="chip" title="' + esc(x.note) + '">' + badgeSvg(x.id, 24) + esc(DEF[x.id].name) + '<span class="muted">' + esc(x.note) + "</span></span>" + (x.obs ? '<div class="q">原本猜：' + esc(x.guess) + "<br>看到的：" + esc(x.obs) + "</div>" : "")).join("") : '<span class="none">還沒有</span>') +
-      '</td><td class="muted">' + esc(r.list[0] ? md(r.list[0].at) : "") + "</td></tr>").join("") + "</tbody></table></div>";
+      (!r.uid ? '<span class="none">還沒登入過</span>' : r.list.length ? r.list.map(x => '<span class="chip" title="' + esc(x.note) + '">' + badgeSvg(x.id, 24) + esc(DEF[x.id].name) + '<span class="muted">' + (x.given ? "老師給的　" : "") + esc(x.note) + "</span>" + (x.given && canGive() ? '<button class="s" data-del="' + esc(x.doc) + '" data-u="' + esc(r.uid) + '">收回</button>' : "") + "</span>" +
+        (x.given ? '<div class="q">「' + esc(x.obs) + "」" + (x.say ? "<br>老師：" + esc(x.say) : "") + "</div>" : x.obs ? '<div class="q">原本猜：' + esc(x.guess) + "<br>看到的：" + esc(x.obs) + "</div>" : "")).join("") : '<span class="none">還沒有</span>') + (form && form.uid === r.uid ? formHtml() : "") +
+      '</td><td class="muted">' + esc(r.list[0] ? md(r.list[0].at) : "") + "</td>" + (canGive() ? "<td>" + (r.uid && !(form && form.uid === r.uid) ? '<button class="s" data-give="' + esc(r.uid) + '">給徽章</button>' : "") + "</td>" : "") + "</tr>").join("") + "</tbody></table></div>";
   $("cs").onchange = e => { cls = e.target.value; draw(); };
   $("rf").onclick = async () => { app.innerHTML = '<p class="muted">重新讀取中…</p>'; await load(); draw(); };
+  app.querySelectorAll("[data-give]").forEach(b => b.onclick = () => { say = ""; form = { uid: b.dataset.give, kind: "light", note: "", quote: "", say: "" }; draw(); $("fq").focus(); });
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => takeBack(b.dataset.u, b.dataset.del, b));
+  bindForm();
 }
 </script>
 </body>
