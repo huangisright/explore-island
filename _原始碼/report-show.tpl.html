@@ -17,7 +17,14 @@
 .tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink);margin:0 0 14px}
 .tabs button{border:0;border-radius:6px 6px 0 0;background:none;font-weight:600;padding:6px 14px;color:var(--ink-3)}
 .tabs button.on{background:var(--sand);color:var(--ink)}
-.tabs .go{margin-left:auto;margin-bottom:4px;border:2px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;background:var(--red);color:#fff}
+.tabs .gl{margin-left:auto;align-self:center;font-weight:700;padding:0 10px}
+.solo .say,.solo h1{display:none}
+.solo #app{max-width:760px;margin:0 auto}
+.solo .rub{grid-template-columns:minmax(0,1fr) auto}
+.solo .rub .sf{grid-column:1/3;margin-bottom:8px}
+.solo .rub .lv button{padding:6px 14px}
+#sq select{max-width:100%;font-size:16px}
+.tabs .go{margin-bottom:4px;border:2px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;background:var(--red);color:#fff}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .card{border:1.8px solid var(--ink);border-radius:8px 18px 10px 16px/16px 8px 18px 10px;background:var(--card);padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative}
 .card:hover{background:#f3f8ee}
@@ -151,7 +158,7 @@ onAuthStateChanged(auth, async u => {
 const quiet = () => staff && (tab === "gr" || tab === "old") && !!document.querySelector("#pane details[open]");
 function stop() { unsubs.forEach(f => f()); unsubs = []; more = {}; clearTimeout(timer); }
 let timer = 0;
-function later() { clearTimeout(timer); timer = setTimeout(() => { if (stage) updateLive(); if (!quiet() && !(tab === "ord" && ordDraft && ordDraft.dirty)) draw(); else drawLive(); }, 80); }
+function later() { clearTimeout(timer); timer = setTimeout(() => { if (stage) updateLive(); if (solo()) draw(); else if (!quiet() && !(tab === "ord" && ordDraft && ordDraft.dirty)) draw(); else drawLive(); }, 80); }
 function put(store, c, s) { Object.keys(store).forEach(k => { if (chOf(k) === c) delete store[k]; }); s.forEach(d => { store[c + "|" + d.id] = d.data(); }); }
 function open() {
   stop(); exts = {}; subs = {}; got = {}; grades = {}; peers = {}; selfs = {}; myPeer = null; peerOf = ""; liveSig = "";
@@ -225,11 +232,13 @@ function draw() {
   if (!user || (!me && !staff)) return;
   drawLive();
   if (Object.keys(got).length < CH.length) return;
+  if (solo()) return drawSolo();
+  $("tlink").innerHTML = staff ? '<a href="teacher.html" style="text-decoration:none">老師頁面 →</a>' : "";
   let h = "";
   if (staff) {
     const tabs = [["gal", "展示"], ["ord", "報告順序"], ["gr", "評分與互評"], ["old", "已歸檔（" + all(true).length + "）"], ["st", "繳交狀況"]];
     h += '<div class="tabs">' + tabs.map(t => '<button data-t="' + t[0] + '"' + (t[0] === tab ? ' class="on"' : "") + ">" + t[1] + "</button>").join("") +
-      (staff !== "viewer" ? '<button class="go" id="go">▶ 報告模式</button>' : "") + "</div>";
+      (staff !== "viewer" ? '<a class="gl" href="#grade" target="_blank">✎ 老師評分頁</a><button class="go" id="go">▶ 報告模式</button>' : "") + "</div>";
     const ys = years(tab === "old");
     if (tab !== "st" && ys.length > 1) h += '<div class="yr">' + ["", ...ys].map(y => '<button data-y="' + y + '"' + (y === (ys.includes(yr) ? yr : "") ? ' class="on"' : "") + ">" + (y || "全部") + "</button>").join("") + "</div>";
   }
@@ -279,7 +288,7 @@ async function showOne(u) {
     '<p style="margin:6px 0"><span class="pill">' + esc(codeOf(u)) + '</span> <span class="pill b">' + esc(x.k) + "</span>　" + (q ? rich(q.t) : esc(x.title)) + "</p>" +
     '<p style="font-size:19px;font-weight:700;border-left:4px solid var(--red);padding-left:10px">' + esc(x.concl) + "</p>" +
     (x.link ? '<p><a href="' + esc(x.link) + '" target="_blank" rel="noopener">打開海報連結 →</a></p>' : "") +
-    '<div id="vw"><p class="muted">照片載入中…</p></div>' + (staff ? '<div id="gbox"></div>' : "") + "</div></div>";
+    '<div id="vw"><p class="muted">照片載入中…</p></div>' + "</div></div>";
   const close = () => { $("ovl").innerHTML = ""; document.removeEventListener("keydown", esck); };
   const esck = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", esck);
@@ -287,7 +296,6 @@ async function showOne(u) {
   $("ovl").querySelector(".ov").onclick = e => { if (e.target.classList.contains("ov")) close(); };
   if ($("from")) $("from").onclick = () => { close(); openStage(u); };
   if ($("arc")) $("arc").onclick = async () => { if (await archive([u], !isArch(u))) close(); };
-  if (staff) gradeForm($("gbox"), u);
   const imgs = await imagesOf(u);
   const paint = k => { const v = $("vw"); if (!v) return; v.innerHTML = viewerHtml(imgs, k); v.querySelectorAll("button[data-k]").forEach(b => b.onclick = () => paint(+b.dataset.k)); };
   paint(0);
@@ -456,6 +464,7 @@ function gradeForm(box, u, compact) {
   const se = selfs[u], ss = se ? se.s || {} : {}, sw = se ? se.why || {} : {};
   const sfCell = i => '<span class="sf" data-i="' + i + '">' + (hasSelf(se) && ss["r" + i] ? "自評 <b>" + esc(LEVEL[ss["r" + i]]) + "</b>　" + (se.hi === "r" + i ? '<span class="tag">最有把握</span>' : se.lo === "r" + i ? '<span class="tag lo">最沒把握</span>' : "") + esc(sw["r" + i] || "") : (hasSelf(se) ? "" : '<span class="muted">（沒有自評）</span>')) + "</span>";
   const mark = () => box.querySelectorAll(".sf").forEach(x => { const i = x.dataset.i; x.classList.toggle("same", !!s["r" + i] && s["r" + i] === ss["r" + i]); });
+  delete box.dataset.dirty;
   box.innerHTML = '<div class="sketch" style="margin-top:12px"><b>老師評分</b>　<span class="muted">批改看五件事，每項 1～3</span>' +
     '<div class="rub" style="margin:8px 0">' + RUBRIC.map((r, i) => '<span title="做到：' + esc(RUBRIC_DESC[i][0]) + '\n很好：' + esc(RUBRIC_DESC[i][1]) + '" style="cursor:help;border-bottom:1px dotted var(--edge)">' + esc(r) + '</span><span class="lv" data-i="' + i + '">' + [1, 2, 3].map(n => '<button data-n="' + n + '"' + (s["r" + i] === n ? ' class="on"' : "") + (ro ? " disabled" : "") + (n > 1 ? ' title="' + esc(RUBRIC_DESC[i][n - 2]) + '"' : "") + ">" + n + " " + LEVEL[n] + "</button>").join("") + "</span>" + sfCell(i)).join("") + "</div>" +
     (progList(se).length ? '<div style="margin:4px 0"><b>進度紀錄：</b>' + progHtml(progList(se), 14) + "</div>" : "") +
@@ -465,19 +474,60 @@ function gradeForm(box, u, compact) {
     (ro ? "" : '<div class="row"><label><input type="checkbox" class="shw"' + (g.show ? " checked" : "") + "> 學生看得到（在一線之外他自己的那一章）</label><button class=\"p sv\">存評分</button><span class=\"muted m\"></span></div>") + "</div>";
   mark();
   if (ro) return;
+  const dirty = () => { box.dataset.dirty = "1"; box.querySelector(".m").textContent = "還沒存"; };
+  box.querySelector(".cmt").oninput = box.querySelector(".shw").onchange = dirty;
   box.querySelectorAll(".lv").forEach(lv => lv.querySelectorAll("button").forEach(b => b.onclick = () => {
     const i = lv.dataset.i, n = +b.dataset.n;
     s["r" + i] = s["r" + i] === n ? 0 : n;
     if (!s["r" + i]) delete s["r" + i];
     lv.querySelectorAll("button").forEach(x => x.classList.toggle("on", s["r" + i] === +x.dataset.n));
     box.querySelector(".tt").textContent = RUBRIC.reduce((a, r, k) => a + (s["r" + k] || 0), 0);
-    mark();
+    mark(); dirty();
   }));
   box.querySelector(".sv").onclick = async () => {
     const d = { s, comment: box.querySelector(".cmt").value.trim(), show: box.querySelector(".shw").checked, by: user.email, updated: new Date().toISOString() };
-    try { await setDoc(doc(db, "ext", chOf(u), "grades", uOf(u)), d); grades[u] = d; box.querySelector(".m").textContent = "✓ 存好了"; }
+    try { await setDoc(doc(db, "ext", chOf(u), "grades", uOf(u)), d); grades[u] = d; delete box.dataset.dirty; if (box.dataset.solo) soloSig = sigOf(u); box.querySelector(".m").textContent = "✓ 存好了"; if (box.dataset.solo) drawSolo(); }
     catch (e) { box.querySelector(".m").textContent = "沒有存成功：" + (e.code || e.message); }
   };
+}
+/* ---------- 老師評分頁（report-show.html#grade）：在手機或平板開，自己跟著台上的人 ----------
+   分數還沒存、或這一位還沒評，就不自動換人，只提醒台上已經換人。 */
+const solo = () => !!staff && location.hash === "#grade";
+let soloKey = "", soloSig = "", soloPick = "";
+const sigOf = k => k + JSON.stringify([grades[k], selfs[k]]);
+window.addEventListener("hashchange", () => { soloKey = soloSig = ""; document.body.classList.toggle("solo", solo()); draw(); });
+window.addEventListener("beforeunload", e => { if (solo() && $("sg") && $("sg").dataset.dirty) e.preventDefault(); });
+function drawSolo() {
+  document.body.classList.add("solo");
+  if (!$("sg")) {
+    $("app").innerHTML = '<div id="sq" class="row"></div><div id="sn"></div><div id="sw"></div><div id="sg" data-solo="1"></div>';
+    $("tlink").innerHTML = '<a href="report-show.html" style="text-decoration:none">數說分明 →</a>';
+    soloKey = soloSig = "";
+  }
+  const box = $("sg"), live = liveKey();
+  if (soloKey && !subs[soloKey]) soloKey = "";
+  const busy = !!box.dataset.dirty || (!!soloKey && !soloPick && !scored(grades[soloKey]));
+  if (soloPick && subs[soloPick]) { if (!box.dataset.dirty) soloKey = soloPick; }
+  else if (live && (!soloKey || !busy)) soloKey = live;
+  const opt = (l, t) => l.length ? '<optgroup label="' + t + '">' + l.map(([k, x]) => '<option value="' + esc(k) + '"' + (k === soloPick ? " selected" : "") + ">" + esc(x.name + "　" + codeOf(k) + (scored(grades[k]) ? "　" + total(grades[k]) + "／15" : "　未評分")) + "</option>").join("") + "</optgroup>" : "";
+  if (document.activeElement !== $("spk")) {
+    $("sq").innerHTML = '<select id="spk" aria-label="評分對象"><option value="">跟著台上的人</option>' + opt(ordered(all(false)), "還沒歸檔") + opt(ordered(all(true)), "已歸檔") + "</select>";
+    $("spk").onchange = e => {
+      const v = e.target.value;
+      if (box.dataset.dirty && !confirm("這一位的評分還沒存，確定換人？")) { e.target.value = soloPick; return; }
+      delete box.dataset.dirty; soloPick = v; if (!v) soloKey = ""; e.target.blur(); drawSolo();
+    };
+  }
+  const x = subs[soloKey];
+  $("sn").innerHTML = live && live !== soloKey && !soloPick ? '<div class="banner"><b>台上換成 ' + esc(subs[live].name) + '</b><span>這一位' + (box.dataset.dirty ? "的評分還沒存。" : "還沒評分。") + '</span><button class="p" id="snx">換到台上這位 →</button></div>' : "";
+  if ($("snx")) $("snx").onclick = () => { if (box.dataset.dirty && !confirm("這一位的評分還沒存，確定換人？")) return; delete box.dataset.dirty; soloKey = live; drawSolo(); };
+  if (!x) { $("sw").innerHTML = '<p class="muted">現在台上沒有人。開始報告後，這裡會自動換成台上那一位；也可以在上面選一位先評。</p>'; box.innerHTML = ""; soloSig = ""; return; }
+  const q = qOf(soloKey), p = peerStat(soloKey);
+  $("sw").innerHTML = '<h2 style="margin:12px 0 4px">' + esc(x.name) + ' <span class="muted">' + esc(x.cls) + "－" + esc(x.seat) + "</span> " + (soloKey === live ? '<span class="pill no">台上</span>' : "") + "</h2>" +
+    '<div><span class="pill">' + esc(codeOf(soloKey)) + '</span> <span class="pill b">' + esc(x.k) + "</span> " + (q ? rich(q.t) : esc(x.title)) + "</div>" +
+    '<p style="font-weight:700;border-left:4px solid var(--red);padding-left:10px;margin:8px 0">' + esc(x.concl) + "</p>" +
+    '<div class="muted">同學的星星：' + (p.n ? "★ " + p.avg.toFixed(1) + "（" + p.n + " 人）" : "還沒有") + "</div>";
+  if (!box.dataset.dirty && sigOf(soloKey) !== soloSig) { soloSig = sigOf(soloKey); gradeForm(box, soloKey); }
 }
 function drawGrades(arch) {
   const list = pick(arch);
@@ -537,7 +587,7 @@ function drawStage() {
     '<div class="q"><span class="pill b">' + esc(x.k || "") + "</span>　" + (q ? rich(q.t) : esc(x.title)) + "</div>" +
     '<div class="cc">' + esc(x.concl || "") + "</div>" + (x.link ? '<p><a href="' + esc(x.link) + '" target="_blank" rel="noopener">打開海報連結 →</a></p>' : "") +
     '<div class="peerbox" id="pb"></div>' +
-    '<details id="gd"><summary style="cursor:pointer;font-weight:700">老師評分（點開）</summary><div id="sg"></div></details></div>' +
+    '</div>' +
     '<div class="nav"><button id="pv"' + (stage.i ? "" : " disabled") + '>← 上一位</button><span class="mid">第 ' + (stage.i + 1) + "／" + stage.list.length + ' 位</span><button class="p" id="nx"' + (stage.i < stage.list.length - 1 ? "" : " disabled") + '>下一位 →</button>' +
     '<button class="ghost" id="tg"></button><span style="flex:1"></span><button id="fin">✓ 報告完，歸檔</button><button id="end">結束報告</button></div>';
   $("pv").onclick = () => go(stage.i - 1);
@@ -548,9 +598,8 @@ function drawStage() {
   $("end").onclick = closeStage;
   el.querySelectorAll(".strip button").forEach(b => b.onclick = () => { stage.img = +b.dataset.k; drawStage(); });
   const im = $("simg"); if (im) im.onclick = () => im.classList.toggle("big");
-  $("gd").ontoggle = () => { if ($("gd").open) gradeForm($("sg"), u); };
 }
-/* 只更新同學評分那一塊，不動老師正在打的評分 */
+/* 只更新同學評分那一塊；老師評分在另一頁（#grade），不會投影出來 */
 function updateLive() {
   const pb = $("pb"); if (!pb || !stage) return;
   const u = stage.list[stage.i], p = peerStat(u), live = liveKey() === u;
