@@ -3,7 +3,7 @@
    空殼頁（window.ISLAND_GATE）：頁面本身沒有教材，登入且在名單上（或是老師帳號）之後，才從 Firestore 的 content/{slug} 把內容載進來。 */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, getDocs, getDocsFromServer, collection } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 /* 主管理者：寫死、不能被移除（Firebase 專案也在這個帳號底下） */
 export const TEACHER = "kb5936@cnc.km.edu.tw";
@@ -48,6 +48,51 @@ export async function rosterOf(user) {
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const newer = (a, b) => (a && a.updated || "") >= (b && b.updated || "") ? a : b;
 const hasWork = s => s && s.st && Object.values(s.st).some(x => x.locked || x.done || (x.pred || "").trim() || (x.obs || "").trim());
+
+/* ---------- 登出前先確認都存到雲端了（2026-12-24） ----------
+   以前登出會直接清掉本機紀錄，雲端沒存成功時就整份不見。現在逐章和雲端比對，沒存到的補存；
+   只清「確定雲端有」的那幾章，有任何一章沒存到就不登出。 */
+const WAIT = 10000;    // 斷網時 setDoc 不會報錯、只會一直等，所以自己設時限
+const within = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), WAIT))]);
+const unitBody = S => ({ data: JSON.stringify(S), updated: S.updated || "", n: S.n || 0, nd: S.nd || 0, q: S.q || 0, qd: S.qd || 0, stampAt: S.stampAt || "" });
+/* 回傳沒存到的章數；0 表示都在雲端，本機也清好了 */
+async function flushLocal(u) {
+  const pre = "isl:" + u.uid + ":", mine = [];
+  let keys = [];
+  try { keys = Object.keys(localStorage).filter(k => k.startsWith(pre) && k !== pre + "name"); } catch (e) { return 0; }
+  keys.forEach(k => {
+    const raw = localStorage.getItem(k);
+    let S = null; try { S = JSON.parse(raw); } catch (e) {}
+    mine.push({ k, raw, S, slug: k.slice(pre.length) });
+  });
+  const work = mine.filter(x => x.S && x.S.updated);
+  const bad = new Set();
+  if (work.length) {
+    const cloud = {};
+    try { (await within(getDocsFromServer(collection(db, "records", u.uid, "units")))).forEach(d => { cloud[d.id] = d.data().updated || ""; }); }
+    catch (e) { return work.length; }
+    await Promise.all(work.filter(x => x.S.updated > (cloud[x.slug] || "")).map(async x => {
+      try { await within(setDoc(doc(db, "records", u.uid, "units", x.slug), unitBody(x.S))); }
+      catch (e) { bad.add(x.k); }
+    }));
+  }
+  mine.forEach(x => {
+    if (bad.has(x.k)) return;
+    if (localStorage.getItem(x.k) !== x.raw) { bad.add(x.k); return; }   // 存的時候又改了：這一份還沒存到
+    localStorage.removeItem(x.k);
+  });
+  if (!bad.size) localStorage.removeItem(pre + "name");
+  return bad.size;
+}
+/* 沒存成功時的提醒：再試一次，或先登出但把紀錄留在這台電腦 */
+function holdBar(bar, n, retry, leave) {
+  bar.innerHTML = '<span class="warn" role="alert">還有 ' + n + ' 章沒有存到雲端，所以先不登出。</span>' +
+    '<span>紀錄還在這台電腦。請確認網路，再按「再試一次」。</span><button class="primary">再試一次</button>' +
+    '<button style="margin-left:0">先登出，紀錄留在這台電腦</button>' +
+    '<span style="flex-basis:100%">選「先登出」的話，下次要用<b>同一台電腦</b>登入，打開那一章才會補存；在那之前請不要清除瀏覽器資料。</span>';
+  const b = bar.querySelectorAll("button");
+  b[0].onclick = retry; b[1].onclick = leave;
+}
 
 /* 登入列（單元頁與紀錄本共用的外觀） */
 export function authBar(where) {
@@ -206,7 +251,7 @@ function unitPage(gated) {
   const C = API.config, store = API.store;
   const anonKey = "isl:" + C.slug;
   const bar = authBar(API.progressBox);
-  let user = null, timer = null, status = "", unitRef = null, profRef = null, rosterName = "", staff = "";
+  let user = null, timer = null, held = false, status = "", unitRef = null, profRef = null, rosterName = "", staff = "";
   const cover = gated ? { close() {}, open() {} } : makeCover(bar);   // 空殼頁已經在載入前擋過了
   cover.close();
   bar.innerHTML = "<span>確認登入中…</span>";
@@ -228,7 +273,7 @@ function unitPage(gated) {
     bar.innerHTML = '<span><b>' + esc(rosterName || user.displayName || "") + '</b>（' + esc(user.email) + '）</span><span class="st">' + esc(status) + '</span><button>登出</button>';
     bar.querySelector("button").onclick = doLogout;
   };
-  const paintMsg = () => { const e = bar.querySelector(".st"); if (e) e.textContent = status; else paint(); };
+  const paintMsg = () => { if (held) return; const e = bar.querySelector(".st"); if (e) e.textContent = status; else paint(); };
 
   const push = async () => {
     if (!unitRef) return;
@@ -236,8 +281,9 @@ function unitPage(gated) {
     status = "存到雲端中…"; paintMsg();
     try {
       await setDoc(profRef, { email: emailOf(user), name: rosterName || user.displayName || "", updated: new Date().toISOString() });
-      await setDoc(unitRef, { data: JSON.stringify(S), updated: S.updated || "", n: S.n || 0, nd: S.nd || 0, q: S.q || 0, qd: S.qd || 0, stampAt: S.stampAt || "" });
+      await setDoc(unitRef, unitBody(S));
       status = "✓ 已存到雲端";
+      if (held === "ask") held = false;          // 提醒還掛著時自己補存成功了：收掉提醒
     } catch (e) {
       status = "雲端存檔失敗，會再試一次（紀錄還在這台電腦）";
       clearTimeout(timer); timer = setTimeout(push, 8000);
@@ -253,9 +299,22 @@ function unitPage(gated) {
 
   async function doLogout() {
     clearTimeout(timer);
-    if (unitRef) await push();
-    // 共用電腦：把這個人留在本機的紀錄清掉
-    if (user) Object.keys(localStorage).filter(k => k.startsWith("isl:" + user.uid + ":")).forEach(k => localStorage.removeItem(k));
+    if (user && unitRef) {
+      held = "busy";
+      bar.innerHTML = "<span>登出前先存檔，請等一下，先不要關掉…</span>";
+      const u = user, n = await flushLocal(u);
+      if (user !== u) { held = false; return; }
+      if (n) {                                  // 沒存到：不登出，照樣可以繼續寫
+        status = "還沒存到雲端（紀錄還在這台電腦）";
+        held = "ask"; holdBar(bar, n, doLogout, leave);
+        timer = setTimeout(push, 8000);
+        return;
+      }
+    }
+    await leave();
+  }
+  async function leave() {
+    clearTimeout(timer); held = false;
     unitRef = null; profRef = null; rosterName = "";
     await logout();
     if (gated) return;                          // 空殼頁：gatePage 那邊一發現登出就重新整理，回到登入畫面，內容不留在畫面上
@@ -357,9 +416,11 @@ function passportPage() {
       P.show(null, null); return;
     }
     door(true);
-    paint(bar, "<span><b>" + esc(r.name || "") + "</b>（" + esc(u.email) + "）</span>", "登出", async () => {
-      Object.keys(localStorage).filter(k => k.startsWith("isl:" + u.uid + ":")).forEach(k => localStorage.removeItem(k));
-      await logout();
+    paint(bar, "<span><b>" + esc(r.name || "") + "</b>（" + esc(u.email) + "）</span>", "登出", async function out() {
+      bar.innerHTML = "<span>登出前先存檔，請等一下，先不要關掉…</span>";
+      const n = await flushLocal(u);
+      if (auth.currentUser !== u) return;
+      if (n) holdBar(bar, n, out, () => logout()); else await logout();
     });
     const got = {};
     try {
