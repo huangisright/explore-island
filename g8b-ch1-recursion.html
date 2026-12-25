@@ -573,8 +573,8 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　切成小一號的自己</div>
   <h2>遞迴式是想出來的，不是看出來的</h2>
-  <p class="lede">樓梯問題問的是「<b>最後一步</b>踏 1 階還是 2 階」，河內塔問的是「<b>最大的那一片</b>什麼時候動」。兩題都是先找出那個<b>非發生不可的動作</b>，再看它把問題切成幾個小一號的自己。</p>
-  <p>所以你即使一項都還沒算，也可以先把遞迴式寫下來，它不是從前幾項猜出來的。</p>
+  <p class="lede">樓梯問題問的是「<b>最後一步</b>踏 1 階還是 2 階」，河內塔問的是「<b>最大的那一片</b>什麼時候動」。兩題都是先找出那個一定會發生的動作，再看它把問題切成幾個小一號的自己。</p>
+  <p>所以一項都還沒算，也可以先把遞迴式寫下來。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -847,7 +847,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">遞迴機器：改起點、改係數，看比值往哪裡跑</p>
-      <p class="lab-why">紙上算一條規則要五分鐘。這裡<b>四個滑桿一起動</b>，而且會同時把「特徵方程式的解」和「實際算出來的比值」畫在同一張圖上……<b>預測和事實當場對帳</b>。</p>
+      <p class="lab-why">拉四個滑桿，看「特徵方程式的解」和「實際算出來的比值」在同一張圖上對不對得上。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -872,15 +872,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h1stat"></div>
     <div class="msg" id="h1msg"></div>
   </div>
-  <div class="lab-foot">把起點換掉（費氏 → 盧卡斯），前面每一項都不一樣，<b>比值卻停在同一個數</b>；把係數換掉，比值立刻跟著跳。<b>比值是規則的性質，不是起點的性質</b>——因為推導它的時候，從頭到尾沒有用到起點。</div>
+  <div class="lab-foot">把起點換掉（費氏 → 盧卡斯），前面每一項都不一樣，<b>比值卻停在同一個數</b>；把係數換掉，比值立刻跟著跳。<b>比值是規則的性質，不是起點的性質</b>。因為推導它的時候，沒有用到起點。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　比值是規則的性質</div>
   <h2>把式子除成比值的樣子</h2>
-  <p class="lede">我們要的是比值，那就把 <span class="mono">a(n) ＝ a(n−1) ＋ a(n−2)</span> 兩邊同除以 <span class="mono">a(n−1)</span>：得到 <span class="mono">x ＝ 1 ＋ 1/x</span>，也就是 <b><span class="mono">x² ＝ x ＋ 1</span></b>——上學期的公式解在這裡收到一個名字。</p>
-  <p>正根 <span class="mono">(1＋√5)/2 ≈ 1.618</span> 就是黃金比例 φ。負根 <span class="mono">(1−√5)/2 ≈ −0.618</span> 看起來被捨去了，<b>但它決定了比值逼近得多快、往哪一邊偏</b>——下面那一站會讓你看到它在動。</p>
+  <p class="lede">我們要的是比值，那就把 <span class="mono">a(n) ＝ a(n−1) ＋ a(n−2)</span> 兩邊同除以 <span class="mono">a(n−1)</span>：得到 <span class="mono">x ＝ 1 ＋ 1/x</span>，也就是 <b><span class="mono">x² ＝ x ＋ 1</span></b>。用上學期的公式解就能算出來。</p>
+  <p>正根 <span class="mono">(1＋√5)/2 ≈ 1.618</span> 就是黃金比例 φ。負根 <span class="mono">(1−√5)/2 ≈ −0.618</span> 被捨去了，但它決定了比值逼近得多快、往哪一邊偏。</p>
 </section>
 
 <!-- LAB 2 -->
@@ -889,7 +889,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">黃金矩形：切到什麼時候切不完</p>
-      <p class="lab-why">拖長寬比，<b>正方形會一個一個自己切下去</b>。比值愈接近 φ，切的次數愈多；<b>剛好是 φ 的時候永遠切不完</b>——這件事紙上畫兩次就沒力氣了。</p>
+      <p class="lab-why">拖長寬比，<b>正方形會一個一個自己切下去</b>。比值愈接近 φ，切的次數愈多；<b>剛好是 φ 的時候永遠切不完</b>。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -904,7 +904,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h2stat"></div>
     <div class="msg" id="h2msg"></div>
   </div>
-  <div class="lab-foot">把滑桿停在 <b>1.62</b>（很接近 φ）：切了十幾次還切不完。<b>「切不完」和「費氏比值永遠到不了 φ」是同一件事</b>——因為 φ 是無理數，剩下的永遠還是同一個形狀。</div>
+  <div class="lab-foot">把滑桿停在 <b>1.62</b>（很接近 φ）：切了十幾次還切不完。<b>「切不完」和「費氏比值永遠到不了 φ」</b>是同一件事：因為 φ 是無理數，剩下的永遠還是同一個形狀。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
@@ -921,7 +921,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">謝爾賓斯基：面積往下、周長往上</p>
-      <p class="lab-why">用手畫到第 3 階就沒力氣了。這裡拉到第 <b>7</b> 階，而且<b>面積和周長兩條線同時畫給你看</b>——一條掉向 0，一條衝出畫面，而它們講的是同一個圖形。</p>
+      <p class="lab-why">拉到第 7 階，看面積和周長兩條線各往哪裡走。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -936,7 +936,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h3stat"></div>
     <div class="msg" id="h3msg"></div>
   </div>
-  <div class="lab-foot">面積的公比小於 1、周長的公比大於 1，所以一個掉到 0、一個沒有上限。<b>「比線多、比面少」不是形容詞，是這兩條線各自的方向。</b></div>
+  <div class="lab-foot">面積的公比小於 1、周長的公比大於 1，所以一個掉到 0、一個沒有上限。<b>「比線多、比面少」說的就是這兩條線的方向。</b></div>
 </div>
 
 <!-- LAB 4 -->
@@ -945,7 +945,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">4</span>
     <div>
       <p class="lab-title">巴斯卡三角形：把奇數塗黑</p>
-      <p class="lab-why">手畫到第 8 列只能勉強看出苗頭。這裡一路拉到第 <b>64</b> 列，<b>同一個圖形從「數」的世界自己浮出來</b>——而且完全沒有用到任何幾何作圖。</p>
+      <p class="lab-why">一路拉到第 64 列，看塗黑的奇數排出什麼圖形。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -960,7 +960,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h4stat"></div>
     <div class="msg" id="h4msg"></div>
   </div>
-  <div class="lab-foot">判斷奇偶不必算大數字：<b>奇＋奇＝偶、奇＋偶＝奇、偶＋偶＝偶</b>。同一個自我相似的結構，從「數」的世界和「形」的世界各長出來一次……<b>而它們原本毫無關係。</b></div>
+  <div class="lab-foot">判斷奇偶不必算大數字：<b>奇＋奇＝偶、奇＋偶＝奇、偶＋偶＝偶</b>。數字和圖形出現同一種自我相似。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -969,7 +969,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">維度計算機：把六個東西放在同一條尺上</p>
-      <p class="lab-why">維度這件事一旦寫成「放大幾倍 → 幾個複製品」，就變成一個可以<b>算</b>的東西。這裡把線段、正方形、立方體和三種碎形<b>排在同一條數線上</b>，整數和非整數混在一起。</p>
+      <p class="lab-why">維度寫成「放大幾倍 → 幾個複製品」，就可以算。這裡把線段、正方形、立方體和三種碎形<b>排在同一條數線上</b>，整數和非整數混在一起。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -988,7 +988,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h5stat"></div>
     <div class="msg" id="h5msg"></div>
   </div>
-  <div class="lab-foot">前三個是整數，後三個不是。<b>維度本來就是「放大幾倍會得到幾個自己」這件事量出來的</b>——碎形只是剛好量出一個不是整數的答案。</div>
+  <div class="lab-foot">前三個是整數，後三個不是。<b>維度本來就是「放大幾倍會得到幾個自己」這件事量出來的</b>，碎形量出來的不是整數。</div>
 </div>
 
 <!-- LAB 6 -->
@@ -997,7 +997,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">河內塔：一條規則值多少時間</p>
-      <p class="lab-why">同一個問題，<b>有規則和沒規則的次數並排算給你看</b>，並且換算成真實時間。2ⁿ 和 2n 的差距用講的沒有感覺，看著它拉開才有。</p>
+      <p class="lab-why">同一個問題，把有規則和沒規則的次數並排，再換算成真實時間。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1012,12 +1012,12 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="h6stat"></div>
     <div class="msg" id="h6msg"></div>
   </div>
-  <div class="lab-foot">兩條規則只差一句話：<b>大的不能壓在小的上面</b>。64 片的時候，這一句話值 <b>5800 億年</b>——而拿掉它只要 127 秒。<b>難度不在題目裡，在規則裡。</b></div>
+  <div class="lab-foot">兩條規則只差一句話：<b>大的不能壓在小的上面</b>。64 片的時候，有這條規則要約 5800 億年，拿掉它只要 127 秒。</div>
 </div>
 
 <section id="end">
   <h2>回頭看那句話</h2>
-  <p class="lede">遞迴式是想出來的，不是看出來的。比值是規則的性質，不是起點的性質。<b>答案很整齊，不代表通往答案的路也很整齊</b>——一個全是整數的數列，一般項裡站著兩個無理數。</p>
+  <p class="lede">遞迴式是想出來的，不是看出來的。比值是規則的性質，不是起點的性質。</p>
   <p>下一次看到一個難的問題，先問一句：它裡面有沒有一個小一號的自己？</p>
 </section>
 
@@ -1180,20 +1180,20 @@ function tableHTML(head, rows) {
     const m = $("h1msg");
     if (D < 0) {
       m.className = "msg bad";
-      m.innerHTML = "特徵方程式 <b>沒有實數解</b>（判別式 " + neg(D) + " < 0），所以比值<b>不會停下來</b>——這個數列會繞圈或跳來跳去。" +
-        "上學期學過：判別式小於 0 的時候實數世界裡沒有答案。<b>在這裡它的意思是「沒有一個固定的比值可以停」。</b>";
+      m.innerHTML = "特徵方程式 <b>沒有實數解</b>（判別式 " + neg(D) + " < 0），所以比值不會停下來，這個數列會繞圈或跳來跳去。" +
+        "上學期學過：判別式小於 0 的時候實數世界裡沒有答案。<b>在這裡的意思是「沒有一個固定的比值可以停」。</b>";
     } else if (Math.abs(p - 1) < 1e-9 && Math.abs(q - 1) < 1e-9) {
       m.className = "msg good";
       m.innerHTML = "這就是<b>費氏</b>那條規則。特徵方程式是 x² ＝ x ＋ 1，正根就是<b>黃金比例 φ ≈ 1.6180</b>。" +
-        "把起點改成 2、1 就是<b>盧卡斯數列</b>——前面每一項都變了，<b>比值卻停在同一個地方</b>。";
+        "把起點改成 2、1 就是盧卡斯數列。前面每一項都變了，<b>比值卻停在同一個地方</b>。";
     } else if (dom !== null && Math.abs(dom - Math.round(dom)) < 1e-9) {
       m.className = "msg good";
-      m.innerHTML = "這一組的特徵方程式解得出<b>整數根 " + neg(Math.round(dom)) + "</b>，所以比值乾乾淨淨地停在 " + neg(Math.round(dom)) +
-        "——這個數列其實就是一個公比 " + neg(Math.round(dom)) + " 的等比數列（或它的親戚）。<b>要看前兩項的遞迴式，不一定就會長出複雜的東西。</b>";
+      m.innerHTML = "這一組的特徵方程式解得出<b>整數根 " + neg(Math.round(dom)) + "</b>，所以比值停在 " + neg(Math.round(dom)) +
+        "。這個數列就是一個公比 " + neg(Math.round(dom)) + " 的等比數列（或它的親戚）。<b>要看前兩項的遞迴式，不一定複雜。</b>";
     } else {
       m.className = "msg";
       m.innerHTML = "特徵方程式的正根是 <b>" + num(dom, 4) + "</b>，實際算到第 14 項的比值是 " + num(last, 4) +
-        "——<b>對上了</b>。注意：推出這個預測的時候，我們<b>完全沒有用到起點</b>。";
+        "，對上了。推出這個預測時，沒有用到起點。";
     }
   }
   [A, B, P, Q].forEach((x) => x.addEventListener("input", draw));
@@ -1260,14 +1260,14 @@ function tableHTML(head, rows) {
     const m = $("h2msg");
     if (cuts.length >= 25) {
       m.className = "msg bad";
-      m.innerHTML = "切了三十次還在切。<b>長寬比愈接近 φ，就愈切不完</b>——因為每切掉一個正方形，剩下的還是幾乎同樣形狀的長方形。" +
+      m.innerHTML = "切了三十次還在切。<b>長寬比愈接近 φ，</b>就愈切不完，因為每切掉一個正方形，剩下的還是幾乎同樣形狀的長方形。" +
         "如果比例<b>剛好</b>是 φ（一個無理數），就<b>永遠切不完</b>。";
     } else if (Math.abs(ratio - 2) < 0.005) {
       m.className = "msg good";
       m.innerHTML = "長寬比 2：切掉一個正方形之後剩下的是 1 × 1，<b>第二刀就切完了</b>。比例愈「乾淨」，切得愈快。";
     } else if (Math.abs(ratio - 1.625) < 0.003) {
       m.className = "msg good";
-      m.innerHTML = "1.625 ＝ <b>13/8</b>，正好是費氏數列相鄰兩項的比。切下來的正方形邊長依序是 8、5、3、2、1、1（縮成 1 之後的比例）……<b>費氏數列倒著走</b>，而且剛好切完。";
+      m.innerHTML = "1.625 ＝ <b>13/8</b>，正好是費氏數列相鄰兩項的比。切下來的正方形邊長依序是 8、5、3、2、1、1（縮成 1 之後的比例），是費氏數列倒著走，而且剛好切完。";
     } else {
       m.className = "msg";
       m.innerHTML = "切了 <b>" + cuts.length + " 次</b>。切的次數其實就是這個比例做<b>輾轉相除法</b>的步數：比例愈接近無理數，步數愈多。" +
@@ -1366,7 +1366,7 @@ function tableHTML(head, rows) {
       m.className = "msg" + (n >= 5 ? " bad" : "");
       m.innerHTML = "第 " + n + " 階：面積只剩 <b>" + num(areas[n] * 100, 1) + "％</b>，周長卻已經是原來的 <b>" +
         num(peris[n], 1) + " 倍</b>。面積的公比是 " + num(kA, 3) + "（小於 1，往下掉），周長的公比是 " + num(kP, 3) +
-        "（大於 1，往上衝）。<b>而它們講的是同一個圖形。</b>";
+        "（大於 1，往上衝）。這是同一個圖形。";
     }
   }
   sl.addEventListener("input", draw);
@@ -1408,15 +1408,15 @@ function tableHTML(head, rows) {
     const m = $("h4msg");
     if (rows <= 8) {
       m.className = "msg";
-      m.innerHTML = "才 8 列，只看得出一點苗頭。<b>往右拉。</b>";
+      m.innerHTML = "才 8 列，還看不清楚。往右拉。";
     } else if (rows >= 32) {
       m.className = "msg good";
-      m.innerHTML = "<b>謝爾賓斯基三角形整個浮出來了</b>——而這裡完全沒有畫任何幾何圖形，只是在判斷「奇數還是偶數」。" +
-        "同一個自我相似的結構，從「數」的世界自己長了出來。順帶一提：<b>列數是 2 的次方時，圖案剛好是完整的一階</b>（8、16、32、64 各試一次）。";
+      m.innerHTML = "出現謝爾賓斯基三角形了。這裡只判斷了「奇數還是偶數」。" +
+        "列數<b>是 2 的次方時，圖案剛好是完整的一階</b>（8、16、32、64 各試一次）。";
     } else {
       m.className = "msg";
       m.innerHTML = "越畫越像。奇數的比例一路往下掉（現在 " + num(odd / total * 100, 1) +
-        "％）……<b>因為空洞越挖越多</b>，這就是面積趨近 0 的另一種說法。";
+        "％），因為空洞越挖越多，這就是面積趨近 0 的另一種說法。";
     }
   }
   sl.addEventListener("input", draw);
@@ -1475,7 +1475,7 @@ function tableHTML(head, rows) {
     const m = $("h5msg");
     m.className = "msg" + (Math.abs(d - Math.round(d)) < 1e-9 ? " good" : " bad");
     m.innerHTML = it.note + (Math.abs(d - Math.round(d)) < 1e-9
-      ? " 維度是整數 <b>" + Math.round(d) + "</b>——這就是我們平常說的一維、二維、三維。"
+      ? " 維度是整數 <b>" + Math.round(d) + "</b>，這就是平常說的一維、二維、三維。"
       : " 維度是 <b>" + num(d, 4) + "</b>，<b>不是整數</b>。它比 " + Math.floor(d) + " 維多、比 " + Math.ceil(d) + " 維少。");
   }
   segbind("h5seg", draw);
@@ -1534,14 +1534,14 @@ function tableHTML(head, rows) {
     if (n >= 60) {
       m.className = "msg bad";
       m.innerHTML = "傳說中的河內塔就是 64 片。<b>" + human(hard) + "</b> vs <b>" + human(easy) +
-        "</b>——宇宙年齡大約 138 億年。<b>「大的不能壓在小的上面」這一句話，就值這麼多時間。</b>";
+        "</b>。宇宙年齡大約 138 億年。";
     } else if (n <= 4) {
       m.className = "msg";
       m.innerHTML = "片數少的時候兩者差不多（" + hard + " vs " + easy + "），所以用手玩看不出差別。<b>把滑桿往右拉。</b>";
     } else {
       m.className = "msg";
       m.innerHTML = "n ＝ " + n + " 時已經差了 <b>" + num(hard / easy, 0) + " 倍</b>。一邊是每加一片就<b>乘 2</b>，另一邊是每加一片就<b>加 2</b>——" +
-        "<b>難度不在題目裡，在規則裡。</b>";
+        "<b>差別只在那一條規則。</b>";
     }
   }
   sl.addEventListener("input", draw);
