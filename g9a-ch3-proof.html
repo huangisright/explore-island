@@ -560,11 +560,11 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">九年級　空間與形狀　學習單　·　互動探索站</div>
   <h1>不是剛好</h1>
   <p class="sub">幾何與證明　·　從哪些話可以當理由到外心、內心與重心</p>
-  <p class="thesis">看起來對的不算，畫了很多次都對的也不算。三條線會碰在同一點，每一次都有一個理由。</p>
+  <p class="thesis">看起來對，或畫了很多次都對，都不能當理由。三條線為什麼會交於同一點？這一章來證明。</p>
 </header>
 
 <nav>
-  <a href="#p1">① 看起來對的不算</a>
+  <a href="#p1">① 看起來對還不夠</a>
   <a href="#p2">② 三條線為什麼會碰在一起</a>
   <a href="#p3">③ 排排站</a>
   <a href="#lab1">假證明</a>
@@ -577,9 +577,9 @@ input[type=range]{accent-color:var(--ink)}
 </nav>
 
 <section id="p1">
-  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點一　看起來對的不算</div>
+  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點一　看起來對還不夠</div>
   <h2>每一步都有理由，結論卻是錯的</h2>
-  <p class="lede">「每一個三角形都是等腰三角形」的證明裡，每一行的理由都對。錯的是一句沒寫出來的話：它只靠圖。把圖真的畫出來，它就藏不住了。</p>
+  <p class="lede">「每一個三角形都是等腰三角形」的證明裡，每一行的理由都對。有一件事沒有寫理由，只靠圖。實際把圖畫出來，看看是哪一件。</p>
 </section>
 
 <!-- 開場翻格漫畫：九上3〈不是剛好〉每個三角形都等腰的謬誤。由 make_comics.py 產生，不要手改。 -->
@@ -865,13 +865,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l1stat"></div>
     <div id="l1msg"></div>
   </div>
-  <div class="lab-foot">那個證明的第 ④、⑤ 步都對：AE ＝ AF、EB ＝ FC。問題在第 ⑥ 步把兩邊都寫成「加」。<b>E、F 總是一個在邊上、一個在延長線上</b>——而 P 永遠落在外接圓上、BC 的另一側。</div>
+  <div class="lab-foot">那個證明的第 ④、⑤ 步都對：AE ＝ AF、EB ＝ FC。問題在第 ⑥ 步把兩邊都寫成「加」。<b>E、F 總是一個在邊上、一個在延長線上</b>，P 會落在外接圓上、BC 的另一側。</div>
 </div>
 
 <section id="p2">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點二　一條線 ＝ 一群點</div>
   <h2>三條線為什麼剛好碰在一起</h2>
-  <p class="lede">中垂線恰好是「到兩端一樣遠」的所有點，角平分線恰好是「到兩邊一樣遠」的所有點。兩條線先交於一點，這一點就被逼著也在第三條線上。重心則是用面積逼出來的。</p>
+  <p class="lede">中垂線恰好是「到兩端一樣遠」的所有點，角平分線恰好是「到兩邊一樣遠」的所有點。兩條線先交於一點，這一點也一定在第三條線上。重心則是用面積證明。</p>
 </section>
 
 <div class="lab" id="lab2">
@@ -879,7 +879,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">2</span>
     <div>
       <p class="lab-title">三條線共點</p>
-      <p class="lab-why">選一種線，把三角形拖成各種形狀。紅點是「兩兩交點」，三個紅點重疊成一點，就是共點。最後一個選項是「看起來很像中垂線」的假貨。</p>
+      <p class="lab-why">選一種線，把三角形拖成各種形狀。紅點是「兩兩交點」，三個紅點重疊成一點，就是共點。最後一個選項是「看起來很像中垂線」的線。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -900,7 +900,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l2stat"></div>
     <div id="l2msg"></div>
   </div>
-  <div class="lab-foot">四種真的線，不管三角形怎麼拖，最遠距離都是 0。假貨只要偏一點點就交出三個點。<b>差別不在長得像不像，而在它有沒有那個「一樣遠」的性質。</b></div>
+  <div class="lab-foot">前四種線，不管三角形怎麼拖，最遠距離都是 0。最後一種只要偏一點點，就交出三個點，<b>因為它沒有「一樣遠」的性質。</b></div>
 </div>
 
 <div class="lab" id="lab3">
@@ -922,7 +922,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l3stat"></div>
     <div id="l3msg"></div>
   </div>
-  <div class="lab-foot">直角三角形的外心剛好在斜邊中點，八年級下學期的「斜邊上的中線等於斜邊的一半」換一個說法。<b>外心的位置只看最大角</b>：銳、直、鈍，對應裡面、邊上、外面。</div>
+  <div class="lab-foot">直角三角形的外心剛好在斜邊中點，和八年級下學期的「斜邊上的中線等於斜邊的一半」說的是同一個性質。<b>外心的位置只看最大角</b>：銳、直、鈍，對應裡面、邊上、外面。</div>
 </div>
 
 <div class="lab" id="lab4">
@@ -942,7 +942,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l4stat"></div>
     <div id="l4msg"></div>
   </div>
-  <div class="lab-foot">上一章用過的「半周長 − 對邊」，在這裡有了理由。<b>面積 ＝ 半徑 × 半周長</b>：連 IA、IB、IC 把三角形切成三塊，每一塊的高都是 <i>r</i>。</div>
+  <div class="lab-foot">上一章用過的「半周長 − 對邊」，可以用同色的切線段說明。<b>面積 ＝ 半徑 × 半周長</b>：連 IA、IB、IC 把三角形切成三塊，每一塊的高都是 <i>r</i>。</div>
 </div>
 
 <div class="lab" id="lab5">
@@ -964,7 +964,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l5stat"></div>
     <div id="l5msg"></div>
   </div>
-  <div class="lab-foot">在三角形裡面，三塊相等的點只有重心一個，核心五就是用這件事證出三條中線共點。<b>跑到外面就不只一個了</b>：三個「平行四邊形的第四個頂點」都行。</div>
+  <div class="lab-foot">在三角形裡面，三塊相等的點只有重心一個，核心五就是用這個性質證明三條中線共點。<b>在外面還有別的點</b>：三個「平行四邊形的第四個頂點」都行。</div>
 </div>
 
 <section id="p3">
@@ -994,7 +994,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l6stat"></div>
     <div id="l6msg"></div>
   </div>
-  <div class="lab-foot">「由 A 往下是外心、內心、重心」這句話站不住：頂角小於 60° 是外心、重心、內心，大於 60° 整個反過來。<b>重心永遠在中間</b>，而垂心 H 也在同一條軸上。</div>
+  <div class="lab-foot">「由 A 往下是外心、內心、重心」這句話不一定對：頂角小於 60° 是外心、重心、內心，大於 60° 順序相反。<b>重心都在中間</b>，垂心 H 也在同一條軸上。</div>
 </div>
 
 <div class="lab" id="lab7">
@@ -1014,7 +1014,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l7stat"></div>
     <div id="l7msg"></div>
   </div>
-  <div class="lab-foot">這兩件事只觀察、不證明。拖到直角三角形時，H 跑到直角頂點上；拖到鈍角三角形時，O 和 H 都跑到外面去了，<b>但它們還是排成一直線</b>。</div>
+  <div class="lab-foot">這兩件事只觀察、不證明。拖到直角三角形時，H 跑到直角頂點上；拖到鈍角三角形時，O 和 H 都在外面，<b>但三點還是排成一直線</b>。</div>
 </div>
 
 <section id="end">
@@ -1312,7 +1312,7 @@ function drawL1() {
   s += longLine(g, T.A, bis, { c: CORG, w: 1.6, dash: "6 5" });
   let msg = "", st = "";
   if (!P || dist(P, T.A) > 60) {
-    msg = '<div class="verdict ok"><b>現在 AB ＝ AC</b>∠A 的平分線和 BC 的中垂線變成同一條線，根本沒有交點 P 可以用，這個「證明」在等腰三角形裡連第一步都做不出來。把 A 往旁邊拉。</div>';
+    msg = '<div class="verdict ok"><b>現在 AB ＝ AC</b>∠A 的平分線和 BC 的中垂線變成同一條線，沒有唯一的交點 P，這個「證明」的第一步就做不出來。把 A 往旁邊拉。</div>';
   } else {
     const E = footOf(P, T.A, T.B), F = footOf(P, T.A, T.C);
     const tE = paramOn(E, T.A, T.B), tF = paramOn(F, T.A, T.C);
@@ -1332,7 +1332,7 @@ function drawL1() {
     const w1 = eIn ? "AB ＝ AE ＋ EB" : "AB ＝ AE − EB", w2 = fIn ? "AC ＝ AF ＋ FC" : "AC ＝ AF − FC";
     msg = '<div class="verdict ' + (eIn && fIn ? "ok" : "bad") + '"><b>P 在三角形' + (pin ? "裡面" : "外面") + '；E ' + (eIn ? "在 AB 上" : "在 AB 的延長線上") + '，F ' + (fIn ? "在 AC 上" : "在 AC 的延長線上") + '</b>' +
       "AE ＝ AF、EB ＝ FC 一直都對（看上面四個數）。可是 " + w1 + "，" + w2 + "。" +
-      (eIn !== fIn ? "一個加、一個減，所以推不出 AB ＝ AC。<b>「E、F 都在邊上」是那個證明裡唯一沒寫理由的一句。</b>" : "") +
+      (eIn !== fIn ? "一個加、一個減，所以推不出 AB ＝ AC。<b>「E、F 都在邊上」這一句沒有寫理由。</b>" : "") +
       " P 始終落在虛線的外接圓上。" + "</div>";
   }
   s += triLabels(g, T) + triHandles(g, T);
@@ -1545,7 +1545,7 @@ function drawL7() {
   $("l7stat").innerHTML = stat("OG", fmt(og, 3), "blue") + stat("GH", fmt(gh, 3), "grn") + stat("GH ÷ OG", og > 1e-6 ? fmt(gh / og, 3) : "—", "hot") +
     stat("九點到 N 的距離與 R/2 的最大差", fmt(dev, 6));
   $("l7msg").innerHTML = '<div class="verdict ok"><b>O、G、H ' + (col < 1e-6 ? "在同一條直線上" : "不共線？") + "，GH 是 OG 的兩倍</b>" +
-    "怎麼拖都一樣。綠色九個點（三邊中點、三條高的垂足、頂點到 H 的中點）也一直落在同一個圓上，圓心 N 是 OH 的中點、半徑是外接圓的一半。<b>這些都不是剛好</b>——證明要等你多帶一件工具。</div>";
+    "怎麼拖都一樣。綠色九個點（三邊中點、三條高的垂足、頂點到 H 的中點）也一直落在同一個圓上，圓心 N 是 OH 的中點、半徑是外接圓的一半。<b>這些也不是剛好</b>，證明要用到以後才學的工具。</div>";
 }
 
 /* ================================================================
@@ -1710,7 +1710,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g9a-ch3-proof", "chap": "九上3", "title": "不是剛好", "topic": "幾何與證明", "plain": "這座島上，看起來對的不算數；三條線剛好交在一點，背後一定有理由。", "stations": {"lab1": {"mode": "predict", "q": "「每一個三角形都是等腰三角形」的證明，每一行的理由都對。你覺得錯在哪裡？", "obs": "P、E、F 真正落在哪裡？哪一個在邊上、哪一個在延長線上？"}, "lab2": {"mode": "predict", "q": "三條中垂線一定交在同一點嗎？如果換成「過中點、但沒有垂直」的線呢？", "obs": "四種真的線和那個假貨，差別在哪裡？"}, "lab3": {"mode": "predict", "why": "外心到三個頂點一樣遠。拖動頂點，看外心落在哪裡。", "q": "直角三角形的外心在哪裡？", "opts": ["三角形裡面", "斜邊的中點", "直角的頂點", "三角形外面"], "multi": false, "obs": "銳角、直角、鈍角三角形，外心各落在哪裡？跟哪一個角有關？"}, "lab4": {"mode": "predict", "q": "三邊 6、8、10 的直角三角形，內切圓的半徑是多少？", "obs": "同色的兩段切線為什麼一樣長？面積和半徑 r 有什麼關係？"}, "lab5": {"mode": "predict", "q": "能讓 △PAB、△PBC、△PCA 三塊一樣大的點 P，只有一個嗎？", "opts": ["只有一個", "不只一個"], "multi": false, "obs": "三角形裡面的那一點是誰？外面還有哪些點也行？"}, "lab6": {"mode": "predict", "q": "等腰三角形的外心 O、重心 G、內心 I 都在對稱軸上。從頂點往下數，它們的順序是固定的嗎？", "opts": ["固定的", "會變"], "multi": false, "obs": "頂角在幾度的時候順序反過來？哪一個永遠在中間？"}, "lab7": {"mode": "predict", "q": "把三角形拖成各種形狀，外心 O、重心 G、垂心 H 會一直排在同一條直線上嗎？", "opts": ["會", "不會", "只有特別的三角形會"], "multi": false, "obs": "拖成直角、鈍角三角形時，O 和 H 跑到哪裡去了？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab6"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "鈍角三角形的外心在哪裡？", "opts": ["三角形裡面", "最長邊的中點", "三角形外面", "鈍角的頂點"], "ans": 2, "why": ["外心在裡面的是銳角三角形。", "落在邊上的中點，是直角三角形的情形。", "", "外心到三個頂點一樣遠，不會剛好是頂點。"], "exp": "外心的位置只看最大角：銳角在裡面、直角在斜邊中點、鈍角在外面。"}, {"q": "三邊 5、12、13 的直角三角形，內切圓半徑是多少？", "opts": ["1", "2", "2.5", "6.5"], "ans": 1, "why": ["面積 30，半周長 15，r ＝ 面積 ÷ 半周長。", "", "2.5 是 5 的一半，跟內切圓沒有關係。", "6.5 是外接圓的半徑（斜邊的一半）。"], "exp": "面積 ＝ 半徑 × 半周長。面積 5 × 12 ÷ 2 ＝ 30，半周長 (5 ＋ 12 ＋ 13) ÷ 2 ＝ 15，所以 r ＝ 30 ÷ 15 ＝ 2。"}, {"q": "為什麼三角形的三條中垂線一定交在同一點？", "opts": ["兩條中垂線的交點到三個頂點一樣遠，所以它也在第三條中垂線上", "因為畫出來看起來交在一起", "因為三角形有三條邊", "因為量過很多個三角形都是這樣"], "ans": 0, "why": ["", "看起來對的不算，第 1 站的假證明就是只靠圖。", "有三條邊不代表三條線會交在一起，第 2 站的假貨就交出三個點。", "量再多次也只是「好像」，要有理由才是「一定」。"], "exp": "中垂線就是「到兩端一樣遠」的所有點。兩條中垂線的交點到 A、B、C 都一樣遠，所以它也到 A、C 一樣遠，被逼著落在第三條上。"}]};</script>
+<script>window.ISLAND={"slug": "g9a-ch3-proof", "chap": "九上3", "title": "不是剛好", "topic": "幾何與證明", "plain": "這座島上，看起來對的不算數；三條線剛好交在一點，背後一定有理由。", "stations": {"lab1": {"mode": "predict", "q": "「每一個三角形都是等腰三角形」的證明，每一行的理由都對。你覺得錯在哪裡？", "obs": "P、E、F 實際上落在哪裡？哪一個在邊上、哪一個在延長線上？"}, "lab2": {"mode": "predict", "q": "三條中垂線一定交在同一點嗎？如果換成「過中點、但沒有垂直」的線呢？", "obs": "四種真的線和那個假貨，差別在哪裡？"}, "lab3": {"mode": "predict", "why": "外心到三個頂點一樣遠。拖動頂點，看外心落在哪裡。", "q": "直角三角形的外心在哪裡？", "opts": ["三角形裡面", "斜邊的中點", "直角的頂點", "三角形外面"], "multi": false, "obs": "銳角、直角、鈍角三角形，外心各落在哪裡？跟哪一個角有關？"}, "lab4": {"mode": "predict", "q": "三邊 6、8、10 的直角三角形，內切圓的半徑是多少？", "obs": "同色的兩段切線為什麼一樣長？面積和半徑 r 有什麼關係？"}, "lab5": {"mode": "predict", "q": "能讓 △PAB、△PBC、△PCA 三塊一樣大的點 P，只有一個嗎？", "opts": ["只有一個", "不只一個"], "multi": false, "obs": "三角形裡面的那一點是誰？外面還有哪些點也行？"}, "lab6": {"mode": "predict", "q": "等腰三角形的外心 O、重心 G、內心 I 都在對稱軸上。從頂點往下數，它們的順序是固定的嗎？", "opts": ["固定的", "會變"], "multi": false, "obs": "頂角在幾度的時候順序反過來？哪一個永遠在中間？"}, "lab7": {"mode": "predict", "q": "把三角形拖成各種形狀，外心 O、重心 G、垂心 H 會一直排在同一條直線上嗎？", "opts": ["會", "不會", "只有特別的三角形會"], "multi": false, "obs": "拖成直角、鈍角三角形時，O 和 H 跑到哪裡去了？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab2"}, {"sel": "#p3", "after": "lab6"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "鈍角三角形的外心在哪裡？", "opts": ["三角形裡面", "最長邊的中點", "三角形外面", "鈍角的頂點"], "ans": 2, "why": ["外心在裡面的是銳角三角形。", "落在邊上的中點，是直角三角形的情形。", "", "外心到三個頂點一樣遠，不會剛好是頂點。"], "exp": "外心的位置只看最大角：銳角在裡面、直角在斜邊中點、鈍角在外面。"}, {"q": "三邊 5、12、13 的直角三角形，內切圓半徑是多少？", "opts": ["1", "2", "2.5", "6.5"], "ans": 1, "why": ["面積 30，半周長 15，r ＝ 面積 ÷ 半周長。", "", "2.5 是 5 的一半，跟內切圓沒有關係。", "6.5 是外接圓的半徑（斜邊的一半）。"], "exp": "面積 ＝ 半徑 × 半周長。面積 5 × 12 ÷ 2 ＝ 30，半周長 (5 ＋ 12 ＋ 13) ÷ 2 ＝ 15，所以 r ＝ 30 ÷ 15 ＝ 2。"}, {"q": "為什麼三角形的三條中垂線一定交在同一點？", "opts": ["兩條中垂線的交點到三個頂點一樣遠，所以它也在第三條中垂線上", "因為畫出來看起來交在一起", "因為三角形有三條邊", "因為量過很多個三角形都是這樣"], "ans": 0, "why": ["", "看起來對的不算，第 1 站的假證明就是只靠圖。", "有三條邊不代表三條線會交在一起，第 2 站的假貨就交出三個點。", "量再多次也只是「好像」，要有理由才是「一定」。"], "exp": "中垂線就是「到兩端一樣遠」的所有點。兩條中垂線的交點到 A、B、C 都一樣遠，所以它也到 A、C 一樣遠，一定在第三條上。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

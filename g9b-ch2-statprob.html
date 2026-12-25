@@ -530,7 +530,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">九年級　資料與不確定性　學習單　·　互動探索站</div>
   <h1>算出來之前，先問</h1>
   <p class="sub">統計與機率　·　百分位數、盒狀圖、樣本空間、三門遊戲、期望值與面積型機率</p>
-  <p class="thesis">算出來之前，先問：這個數是在哪一群裡算的？統計問「你排在哪裡」，機率問「分母是誰」。</p>
+  <p class="thesis">算出來之前，先問：這個數是在哪一群裡算的？分母不同，答案就不同。</p>
 </header>
 
 <nav>
@@ -551,7 +551,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　排在哪裡</div>
   <h2>百分位數、四分位數、盒狀圖：把一群數據排開</h2>
-  <p class="lede">平均數和中位數各只給一個位置。這三站讓你拉動資料，看一群數據怎麼「排開」。</p>
+  <p class="lede">平均數和中位數各只給一個位置。這三站拉動資料，看一群數據怎麼分布。</p>
 </section>
 
 <!-- 開場翻格漫畫：九下2〈算出來之前，先問〉金門馬拉松（在地）。由 make_comics.py 產生，不要手改。 -->
@@ -875,15 +875,15 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l2msg"></div>
   </div>
-  <div class="lab-foot">一個人就能把全距和平均數拉走，但要動到 Q₁、Q₃，得動到中間那一半的人。<b>四分位距不受兩端極端值影響。</b>「全部往後搬 10 分」之後，五個數都加 10，但全距和四分位距不變。</div>
+  <div class="lab-foot">把最低分再往下拉，全距和平均數會變，Q₁、Q₃ 不變。<b>四分位距不受兩端極端值影響。</b>「全部往後搬 10 分」之後，五個數都加 10，但全距和四分位距不變。</div>
 </div>
 
 <div class="lab" id="lab3">
   <div class="lab-head">
     <span class="lab-no">3</span>
     <div>
-      <p class="lab-title">兩班比較：盒狀圖看得見什麼、看不見什麼</p>
-      <p class="lab-why">選一組資料，切換「只看盒狀圖」「只看點圖」「兩個都看」。第二組的兩條盒狀圖一模一樣，點圖卻不一樣。</p>
+      <p class="lab-title">兩班比較：盒狀圖看得出什麼、看不出什麼</p>
+      <p class="lab-why">選一組資料，切換「只看盒狀圖」「只看點圖」「兩個都看」。第二組的兩條盒狀圖一樣，點圖卻不一樣。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -892,13 +892,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="l3stats"></div>
     <div id="l3msg"></div>
   </div>
-  <div class="lab-foot">平均數一樣、中位數一樣，人卻可以完全不一樣。盒狀圖看得見<b>位置和散開的程度</b>，看不見<b>資料怎麼分布</b>（有沒有空隙、有沒有集中成兩堆）。</div>
+  <div class="lab-foot">平均數一樣、中位數一樣，分布卻可以差很多。盒狀圖看得出<b>位置和散開的程度</b>，看不出<b>資料怎麼分布</b>（有沒有空隙、有沒有集中成兩堆）。</div>
 </div>
 
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　分母是誰</div>
   <h2>機率 ＝ 關心的結果 ÷ 全部的結果</h2>
-  <p class="lede">會出錯，幾乎都不是分子數錯，而是分母沒問清楚。下面兩站讓你把「全部的結果」一格一格數出來，再用大量的試驗看看機率和比率的關係。</p>
+  <p class="lede">算機率時，要先問清楚分母。下面兩站把「全部的結果」一格一格數出來，再用大量的試驗看看機率和比率的關係。</p>
 </section>
 
 <div class="lab" id="lab4">
@@ -966,7 +966,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l5msg2"></div>
   </div>
-  <div class="lab-foot">硬幣沒有記憶。連續 6 次全是正面的機率是 1/64（事前問「六次全部」）；已經 5 次正面之後，第 6 次是正面的機率還是 1/2（事後問「這一次」）。<b>分母換了，答案就換。</b></div>
+  <div class="lab-foot">硬幣沒有記憶。連續 6 次全是正面的機率是 1/64（事前問「六次全部」）；已經 5 次正面之後，第 6 次是正面的機率還是 1/2（事後問「這一次」）。<b>分母不同，答案就不同。</b></div>
 </div>
 
 <section id="p3">
@@ -1001,7 +1001,7 @@ input[type=range]{accent-color:var(--ink)}
     <div id="l6fig"></div>
     <div id="l6msg"></div>
   </div>
-  <div class="lab-foot">主持人<b>知道</b>時，他一定避開車，所以沒被打開的那一扇集中了 (n − 1)/n 的機會；主持人<b>不知道</b>、碰巧開到山羊時，兩扇剩下的門各 1/2。<b>差別不在開了幾扇門，在於開門的人是不是「選好的」。</b></div>
+  <div class="lab-foot">主持人<b>知道</b>時，他一定避開車，所以沒被打開的那一扇集中了 (n − 1)/n 的機會；主持人<b>不知道</b>、碰巧開到山羊時，兩扇剩下的門各 1/2。<b>要看主持人開門時，是知道車在哪裡，還是碰巧開到山羊。</b></div>
 </div>
 
 <div class="lab" id="lab7">
@@ -1031,13 +1031,13 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l7msg"></div>
   </div>
-  <div class="lab-foot">期望值 ＝ Σ（每一種數值 × 它的機率），是<b>加權平均</b>，機率就是權重。期望值是 0 叫公平；它是「玩很多次以後的平均」，不是某一次一定會得到的數。</div>
+  <div class="lab-foot">期望值 ＝ Σ（每一種數值 × 它的機率），是<b>加權平均</b>，機率就是權重。期望值是 0 叫公平；它是玩很多次以後的平均，某一次不一定會得到這個數。</div>
 </div>
 
 <section id="p4">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>往後延伸</div>
-  <h2>分母不是「幾種」，是面積；23 個人為什麼就超過一半</h2>
-  <p class="lede">約會問題和蒲豐投針的機率是面積比；生日悖論的重點在「配對」而不是「人」。</p>
+  <h2>用面積當分母；23 個人為什麼就超過一半</h2>
+  <p class="lede">約會問題和蒲豐投針的機率是面積比；生日悖論要數的是「有幾對」。</p>
 </section>
 
 <div class="lab" id="lab8">
@@ -1083,7 +1083,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整</div>
   <h2>算出來之前，先問</h2>
-  <p class="lede">百分位數的分母是全部的人；機率的分母是所有的可能；期望值是每一種可能乘上它的機會。分母一換，答案就跟著換。</p>
+  <p class="lede">百分位數的分母是全部的人；機率的分母是所有的可能；期望值是每一種可能乘上它的機會。分母不同，答案就不同。</p>
   <p>接下來：高一《排列組合》會把「數出分母」變成系統的方法；高二《機率與統計》會再遇到條件機率與常態分布，快篩的陽性問題就是條件機率的經典例子。</p>
 </section>
 
@@ -1259,7 +1259,7 @@ function l3draw() {
   const row = (nm, d, f, c) => '<div class="statbox" style="border-color:' + c + '"><div class="k">' + nm + '　平均 ' + f1(mean(d)) + '　中位數 ' + f2(f[2]) + '</div><div class="v" style="color:' + c + '">' + f.map(f2).join("　") + '　IQR ' + f2(f[3] - f[1]) + '</div></div>';
   $("l3stats").innerHTML = row(q.na, q.a, fa, CIN) + row(q.nb, q.b, fb, CORG);
   if (l3i === 0) $("l3msg").innerHTML = verdict("leak", "平均一樣、中位數一樣，四分位距差三倍", "甲班 IQR " + f2(fa[3] - fa[1]) + "，乙班 IQR " + f2(fb[3] - fb[1]) + "。只看「平均 70」，你看不出乙班有人考 100、也有人考 40。想知道誰比較整齊，看四分位距。");
-  else $("l3msg").innerHTML = verdict(l3v === 1 ? "hide" : "leak", l3v === 1 ? "點圖：兩組不一樣" : "盒狀圖：兩組一模一樣", l3v === 1 ? "Y 在 44～56 之間完全沒有人，資料擠在兩邊；X 在中間一路都有人。" : "五數摘要都是 20、40、50、60、80，盒子一模一樣。切換到「只看點圖」，看看資料真的一樣嗎？");
+  else $("l3msg").innerHTML = verdict(l3v === 1 ? "hide" : "leak", l3v === 1 ? "點圖：兩組不一樣" : "盒狀圖：兩組一樣", l3v === 1 ? "Y 在 44～56 之間完全沒有人，資料擠在兩邊；X 在中間一路都有人。" : "五數摘要都是 20、40、50、60、80，盒子一樣。切換到「只看點圖」，看看資料也一樣嗎？");
 }
 $("l3pre").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; l3i = +b.dataset.i; [...$("l3pre").children].forEach(x => x.classList.toggle("on", x === b)); l3draw(); });
 $("l3view").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; l3v = +b.dataset.v; [...$("l3view").children].forEach(x => x.classList.toggle("on", x === b)); l3draw(); });
@@ -1436,7 +1436,7 @@ function l8bdraw() {
   $("l8bfig").innerHTML = lineChart({ id: "l8bsvg", x0: 0, x1: 80, y0: 0, y1: 1, yt: [0, 0.25, 0.5, 0.75, 1], xt: [0, 10, 20, 30, 40, 50, 60, 70, 80], pts, hl: [{ y: 0.5, c: CGRN, t: "50%" }], marker: [n, p, n + " 人：" + f1(p * 100) + "%"], xl: "班上人數 n", H: 210 });
   $("l8pairs").textContent = n * (n - 1) / 2; $("l8bp").textContent = f1(p * 100) + "%";
   $("l8bs").textContent = l8sv && l8sv.n === n ? f1(l8sv.v * 100) + "%" : "按「模擬」";
-  $("l8bmsg").innerHTML = verdict(p >= 0.5 ? "leak" : "hide", n + " 人：至少兩人同一天生日的機率 " + f1(p * 100) + "%", "配對數是 " + (n * (n - 1) / 2) + " 對，每一對都有 1/365 的機會。" + (n === 23 ? " 23 人就超過一半：重點是「配對」，不是「人」。" : p >= 0.5 ? " 已經超過一半。" : " 還不到一半，拉到 23 人看看。"));
+  $("l8bmsg").innerHTML = verdict(p >= 0.5 ? "leak" : "hide", n + " 人：至少兩人同一天生日的機率 " + f1(p * 100) + "%", "配對數是 " + (n * (n - 1) / 2) + " 對，每一對都有 1/365 的機會。" + (n === 23 ? " 23 人就超過一半：要數的是「有幾對」。" : p >= 0.5 ? " 已經超過一半。" : " 還不到一半，拉到 23 人看看。"));
 }
 $("l8k").addEventListener("input", l8bdraw);
 $("l8sim").addEventListener("click", () => { const n = +$("l8k").value; let c = 0; for (let t = 0; t < 2000; t++) { const seen = new Set(); let dup = false; for (let i = 0; i < n; i++) { const d = rnd(365); if (seen.has(d)) { dup = true; break; } seen.add(d); } if (dup) c++; } l8sv = { n, v: c / 2000 }; l8bdraw(); });
@@ -1556,7 +1556,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g9b-ch2-statprob", "chap": "九下2", "title": "算出來之前，先問", "topic": "統計與機率", "plain": "這座島上，算機率之前先問一句：分母是誰？", "stations": {"lab1": {"mode": "predict", "q": "全班 25 人，你的分數勝過其中 15 個人，你大約在第幾百分位？", "obs": "P₅₀ 是什麼？同樣勝過 15 個人，全班人數不同時會怎樣？"}, "lab2": {"mode": "predict", "q": "把最低分改成 0（缺考），全距和四分位距，哪一個會跟著變？", "opts": ["全距", "四分位距", "兩個都會", "兩個都不會"], "multi": false, "obs": "全部分數往後搬 10 分，五個數、全距、四分位距各怎麼變？"}, "lab3": {"mode": "predict", "q": "兩班的盒狀圖一模一樣，兩班的成績分布一定一樣嗎？", "opts": ["一定一樣", "不一定"], "multi": false, "obs": "切到點圖，兩班差在哪裡？盒狀圖看不到什麼？"}, "lab4": {"mode": "predict", "q": "擲兩顆骰子，點數和是 7 的機率是多少？", "obs": "和是 7 的格子有幾格？和是 2 呢？擲 1000 次後，長條圖和預期吻合嗎？"}, "lab5": {"mode": "predict", "q": "硬幣已經連續擲出 5 次正面，第 6 次是正面的機率是多少？", "opts": ["1/2", "比 1/2 小", "比 1/2 大", "1/64"], "multi": false, "obs": "「六次全部正面」和「這一次正面」，分母差在哪裡？"}, "lab6": {"mode": "predict", "q": "三扇門，你選 1 號。知道車在哪裡的主持人打開一扇山羊門。你改選另一扇，中獎機率是多少？", "opts": ["1/3", "1/2", "2/3"], "multi": false, "obs": "改成 100 扇門呢？主持人不知道車在哪裡時又怎樣？"}, "lab7": {"mode": "predict", "q": "擲一顆骰子，擲到 6 得 30 元，其他點數什麼都沒有。票價定多少才公平？", "obs": "玩很多次之後，平均每次的結果往哪裡走？"}, "lab8": {"mode": "predict", "q": "班上 23 個人，至少兩個人同一天生日的機率，比一半大還是小？", "opts": ["比一半大", "比一半小"], "multi": false, "obs": "23 個人之間有幾對？為什麼重點在「配對」而不是「人數」？"}}, "gates": [{"sel": "#p3", "after": "lab6"}, {"sel": "#p4", "after": "lab8"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "擲兩顆骰子，點數和是 2 的機率是多少？", "opts": ["1/36", "1/11", "1/12", "1/6"], "ans": 0, "why": ["", "點數和有 11 種，但它們出現的機會不一樣大，分母要用 36 格。", "和是 2 只有 (1, 1) 一格。", "1/6 是和為 7 的機率。"], "exp": "兩顆骰子一共 36 種一樣可能的結果，和是 2 只有 (1, 1) 一種：1/36。"}, {"q": "2、4、4、5、7、8、9 這七個數的中位數是多少？", "opts": ["4", "5", "5.6", "7"], "ans": 1, "why": ["4 是眾數。", "", "5.6 是平均數。", "中位數是排在正中間的第 4 個。"], "exp": "七個數排好後，第 4 個就是中間，是 5。"}, {"q": "擲一顆骰子，得到點數的期望值是多少？", "opts": ["3", "3.5", "4", "6"], "ans": 1, "why": ["(1 ＋ 2 ＋ ⋯ ＋ 6) ÷ 6 算算看。", "", "21 ÷ 6 不是 4。", "6 是最大的點數。"], "exp": "每個點數機率都是 1/6：(1 ＋ 2 ＋ 3 ＋ 4 ＋ 5 ＋ 6) × 1/6 ＝ 3.5。期望值不一定擲得出來。"}]};</script>
+<script>window.ISLAND={"slug": "g9b-ch2-statprob", "chap": "九下2", "title": "算出來之前，先問", "topic": "統計與機率", "plain": "這座島上，算機率之前先問一句：分母是誰？", "stations": {"lab1": {"mode": "predict", "q": "全班 25 人，你的分數勝過其中 15 個人，你大約在第幾百分位？", "obs": "P₅₀ 是什麼？同樣勝過 15 個人，全班人數不同時會怎樣？"}, "lab2": {"mode": "predict", "q": "把最低分改成 0（缺考），全距和四分位距，哪一個會跟著變？", "opts": ["全距", "四分位距", "兩個都會", "兩個都不會"], "multi": false, "obs": "全部分數往後搬 10 分，五個數、全距、四分位距各怎麼變？"}, "lab3": {"mode": "predict", "q": "兩班的盒狀圖一樣，兩班的成績分布一定一樣嗎？", "opts": ["一定一樣", "不一定"], "multi": false, "obs": "切到點圖，兩班差在哪裡？盒狀圖看不到什麼？"}, "lab4": {"mode": "predict", "q": "擲兩顆骰子，點數和是 7 的機率是多少？", "obs": "和是 7 的格子有幾格？和是 2 呢？擲 1000 次後，長條圖和預期吻合嗎？"}, "lab5": {"mode": "predict", "q": "硬幣已經連續擲出 5 次正面，第 6 次是正面的機率是多少？", "opts": ["1/2", "比 1/2 小", "比 1/2 大", "1/64"], "multi": false, "obs": "「六次全部正面」和「這一次正面」，分母差在哪裡？"}, "lab6": {"mode": "predict", "q": "三扇門，你選 1 號。知道車在哪裡的主持人打開一扇山羊門。你改選另一扇，中獎機率是多少？", "opts": ["1/3", "1/2", "2/3"], "multi": false, "obs": "改成 100 扇門呢？主持人不知道車在哪裡時又怎樣？"}, "lab7": {"mode": "predict", "q": "擲一顆骰子，擲到 6 得 30 元，其他點數什麼都沒有。票價定多少才公平？", "obs": "玩很多次之後，平均每次的結果往哪裡走？"}, "lab8": {"mode": "predict", "q": "班上 23 個人，至少兩個人同一天生日的機率，比一半大還是小？", "opts": ["比一半大", "比一半小"], "multi": false, "obs": "23 個人之間有幾對？為什麼重點在「配對」而不是「人數」？"}}, "gates": [{"sel": "#p3", "after": "lab6"}, {"sel": "#p4", "after": "lab8"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "擲兩顆骰子，點數和是 2 的機率是多少？", "opts": ["1/36", "1/11", "1/12", "1/6"], "ans": 0, "why": ["", "點數和有 11 種，但它們出現的機會不一樣大，分母要用 36 格。", "和是 2 只有 (1, 1) 一格。", "1/6 是和為 7 的機率。"], "exp": "兩顆骰子一共 36 種一樣可能的結果，和是 2 只有 (1, 1) 一種：1/36。"}, {"q": "2、4、4、5、7、8、9 這七個數的中位數是多少？", "opts": ["4", "5", "5.6", "7"], "ans": 1, "why": ["4 是眾數。", "", "5.6 是平均數。", "中位數是排在正中間的第 4 個。"], "exp": "七個數排好後，第 4 個就是中間，是 5。"}, {"q": "擲一顆骰子，得到點數的期望值是多少？", "opts": ["3", "3.5", "4", "6"], "ans": 1, "why": ["(1 ＋ 2 ＋ ⋯ ＋ 6) ÷ 6 算算看。", "", "21 ÷ 6 不是 4。", "6 是最大的點數。"], "exp": "每個點數機率都是 1/6：(1 ＋ 2 ＋ 3 ＋ 4 ＋ 5 ＋ 6) × 1/6 ＝ 3.5。期望值不一定擲得出來。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

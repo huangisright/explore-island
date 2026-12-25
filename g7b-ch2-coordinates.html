@@ -622,7 +622,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　一個數不夠</div>
   <h2>平面上的點，要一對有順序的數</h2>
-  <p class="lede">數線上一個數就釘住一個點；平面有左右、上下兩個方向，要兩個數。而且 (3, 5) 和 (5, 3) 是兩個不同的點——先橫後縱，順序也是資訊。</p>
+  <p class="lede">數線上一個數就能確定一個點；平面有左右、上下兩個方向，要兩個數。而且 (3, 5) 和 (5, 3) 是兩個不同的點：先橫後縱，順序不能換。</p>
 </section>
 
 <!-- 開場翻格漫畫：七下2〈一個數不夠〉笛卡兒與蒼蠅（傳說）。由 make_comics.py 產生，不要手改。 -->
@@ -913,7 +913,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l1msg"></div>
   </div>
-  <div class="lab-foot">切到「坐標」模式後，故意輸入 (5, 3) 和 (3, 5)，看看是不是同一格。打中一格之後，下一砲該往哪裡打？那就是在比較「哪一個坐標一樣」。</div>
+  <div class="lab-foot">切到「坐標」模式後，故意輸入 (5, 3) 和 (3, 5)，看看是不是同一格。打中一格之後，下一砲該往哪裡打？想一想，哪一個坐標要保持一樣？</div>
 </div>
 
 <section id="p2">
@@ -1004,7 +1004,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="formula" id="l4f"></div>
     <div id="l4msg"></div>
   </div>
-  <div class="lab-foot">選「<i>x</i> ＝ 3」：它其實是 1<i>x</i> ＋ 0<i>y</i> ＝ 3。點點看 (3, 0)、(3, 5)、(3, −4)——<i>y</i> 是多少都成立。在數線上 <i>x</i> ＝ 3 是一點，在平面上是一整條線。</div>
+  <div class="lab-foot">選「<i>x</i> ＝ 3」：它可以寫成 1<i>x</i> ＋ 0<i>y</i> ＝ 3。點點看 (3, 0)、(3, 5)、(3, −4)：<i>y</i> 是多少都成立。在數線上 <i>x</i> ＝ 3 是一點，在平面上是一整條線。</div>
 </div>
 
 <div class="lab" id="lab5">
@@ -1086,7 +1086,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整</div>
   <h2>一個數不夠</h2>
   <p class="lede">數線上一個數說一個位置；平面上要一對有順序的數。有了坐標，對稱是變號、平移是加減、距離是相減、面積是框起來再減掉。一條二元一次方程式的解是一條直線；兩條線的交點就是聯立的解。</p>
-  <p>數線一個數、平面兩個、空間三個——「要幾個數」本身就是一個重要的數，叫做維度。</p>
+  <p>數線一個數、平面兩個、空間三個。要用幾個數，叫做維度。</p>
 </section>
 
 </div>
@@ -1294,7 +1294,7 @@ function l2() {
   $("l2fig").innerHTML = svgWrap(pl, s, "l2svg");
   $("l2f").innerHTML = "<i>P</i>" + pt(a, b) + " 在" + quadName(a, b) + (items.length ? "　·　" + items.join("　·　") : "");
   let msg;
-  if (a === 0 || b === 0) msg = verdict("leak", "P 在軸上", "軸上的點不屬於任何象限。這時候有一個對稱點會和 P 重疊——是哪一個？");
+  if (a === 0 || b === 0) msg = verdict("leak", "P 在軸上", "軸上的點不屬於任何象限。這時候有一個對稱點會和 P 重疊，是哪一個？");
   else if (a === b && $("l2s").checked) msg = verdict("leak", "兩個坐標一樣", "對調之後還是同一點：P 就在 <i>y</i> ＝ <i>x</i> 那條線上。");
   else msg = verdict("hide", "變號是翻轉，加減是搬家", "一個坐標變號，就對一條軸翻過去；兩個都變號，就對原點翻過去。搬家不改變形狀：P 到 P′ 永遠是往右 <i>h</i>、往上 <i>k</i>。");
   $("l2msg").innerHTML = msg;
@@ -1375,7 +1375,7 @@ function l3() {
   $("l3bi").textContent = b + "／" + i;
   $("l3pk").textContent = f2(pk);
   let msg;
-  if (!ok) msg = verdict("bad", "邊交叉了（或碰在一起）", "這已經不是「一整塊」的多邊形。斜乘法把交叉的兩半一正一負算，Pick 公式也不再成立——兩個公式都要求多邊形的邊不能交叉。");
+  if (!ok) msg = verdict("bad", "邊交叉了（或碰在一起）", "這已經不是「一整塊」的多邊形。斜乘法把交叉的兩半一正一負算，Pick 公式也不再成立：兩個公式都要求多邊形的邊不能交叉。");
   else if (Math.abs(sh - pk) < 1e-9) msg = verdict("ok", "三種算法都一樣：面積 " + f2(sh), "框 " + box + " 減掉框裡、圖形外的部分 " + f2(box - sh) + "。只數點：邊上 " + b + " 個、內部 " + i + " 個，" + b + " ÷ 2 ＋ " + i + " − 1 ＝ " + f2(pk) + "。");
   else msg = verdict("leak", "公式對不上", "");
   $("l3msg").innerHTML = msg;
@@ -1426,8 +1426,8 @@ function l4() {
   $("l4f").innerHTML = f;
   const good = l4tests.filter(([x, y]) => a * x + b * y === c).length;
   let msg;
-  if (b === 0) msg = verdict("leak", "這條式子沒有 y", "它是 " + neg(a) + "<i>x</i> ＋ 0<i>y</i> ＝ " + neg(c) + "：<i>x</i> 被釘死，<i>y</i> 愛是多少都可以，所以是一條鉛直線。在數線上它是一點；在平面上，一個數不夠釘住一點。");
-  else if (a === 0) msg = verdict("leak", "這條式子沒有 x", "<i>y</i> 被釘死、<i>x</i> 自由，所以是一條水平線。");
+  if (b === 0) msg = verdict("leak", "這條式子沒有 y", "它是 " + neg(a) + "<i>x</i> ＋ 0<i>y</i> ＝ " + neg(c) + "：<i>x</i> 固定，<i>y</i> 是多少都可以，所以是一條鉛直線。在數線上它是一點；在平面上，一個數不能確定一點。");
+  else if (a === 0) msg = verdict("leak", "這條式子沒有 x", "<i>y</i> 固定、<i>x</i> 是多少都可以，所以是一條水平線。");
   else msg = verdict("hide", "點了 " + l4tests.length + " 個，其中 " + good + " 個是解", good >= 2 ? "兩點就決定一條直線。按「畫出整條線」，看看其他綠點是不是都在線上、紅點是不是都不在。" : "代進去看等號成不成立，就知道在不在線上。");
   $("l4msg").innerHTML = msg;
   document.querySelectorAll("#l4svg .l4g").forEach(r => r.addEventListener("click", () => {
@@ -1508,7 +1508,7 @@ function l6() {
   } else {
     const same = a1 * c2 === a2 * c1 && b1 * c2 === b2 * c1;
     f = eqStr(a1, b1, c1) + "　與　" + eqStr(a2, b2, c2) + "　→　消到最後：" + (same ? "0 ＝ 0" : "0 ＝ 不是 0 的數");
-    msg = same ? verdict("leak", "重合：無限多組解", "兩條其實是同一條線（一條是另一條乘上一個數）。線上每一點都同時滿足兩條。")
+    msg = same ? verdict("leak", "重合：無限多組解", "兩條是同一條線（一條是另一條乘上一個數）。線上每一點都同時滿足兩條。")
       : verdict("bad", "平行：無解", "兩條線的傾斜一樣、位置不同，永遠碰不到。沒有一組數能同時滿足兩條。");
   }
   $("l6fig").innerHTML = svgWrap(pl, s);
@@ -1553,7 +1553,7 @@ function l7() {
   const moves = l7moves();
   let msg;
   if (l7path.length === n * n) {
-    msg = cur[0] === Qc[0] && cur[1] === Qc[1] ? verdict("ok", "走到 Q 了？", "請再檢查一次——照理說不可能。") :
+    msg = cur[0] === Qc[0] && cur[1] === Qc[1] ? verdict("ok", "走到 Q 了？", "請再檢查一次，這裡應該走不到。") :
       verdict("leak", "每一格都走過了，但停在 " + pt(cur[0], cur[1]) + "，不是 Q", "走了 " + (n * n - 1) + " 步，餘數從 " + ((P[0] + P[1]) % 3) + " 輪了 " + (n * n - 1) + " 次，停在餘數 " + m + "；Q 的餘數是 " + qm + "。");
   } else if (!moves.length) msg = verdict("bad", "卡住了", "旁邊能走的格子都走過了（或走出棋盤）。按「退一步」或「重來」。");
   else msg = verdict("hide", "每一步 x ＋ y 會加 1、加 1、或減 2", "打開著色看看：減 2 和加 1 除以 3 的餘數一樣，所以不管怎麼走，餘數都照 0 → 1 → 2 → 0 輪。走遍要 " + (n * n - 1) + " 步，" + (n * n - 1) + " 除以 3 餘 " + ((n * n - 1) % 3) + "；要停在 Q，得餘 1。");

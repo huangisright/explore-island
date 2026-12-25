@@ -554,7 +554,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">八年級　數與量　　·　互動探索站</div>
   <h1>規則才是數列</h1>
   <p class="sub">數列與級數　·　從一般項與遞迴兩種寫法到等差、等比</p>
-  <p class="thesis">數列不是前面那幾項，是那條規則。</p>
+  <p class="thesis">知道規則，才知道數列的下一項。</p>
 </header>
 
 <nav>
@@ -573,9 +573,9 @@ input[type=range]{accent-color:var(--ink)}
 <!-- ================= 支點一 ================= -->
 <section id="p1">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　規則才是數列</div>
-  <h2>有限多項，永遠決定不了下一項</h2>
-  <p class="lede">只要你給我前 5 項，我就能設計一條規則，讓第 6 項變成<b>我想要的任何數</b>。所以「找規律」的題目嚴格說起來沒有標準答案，那些題目之所以有答案，是因為出題的人心裡先有一條規則，只是沒說出來。</p>
-  <p>於是這一章第一件事就是：<b>把規則寫下來</b>。規則有兩種寫法……<b>一般項</b>（給你第幾項，直接回你一個數，可以跳著算）和<b>遞迴</b>（給你前面的，回你下一個，一定要從頭走）。</p>
+  <h2>只看有限多項，決定不了下一項</h2>
+  <p class="lede">給定前 5 項，還是可以設計一條規則，讓第 6 項變成<b>任何數</b>。所以「找規律」的題目，如果沒有說明規則，答案就不只一個。</p>
+  <p>所以要先<b>把規則寫下來</b>。規則有兩種寫法：<b>一般項</b>（給你第幾項，直接回你一個數，可以跳著算）和<b>遞迴</b>（給你前面的，回你下一個，一定要從頭走）。</p>
 </section>
 
 <!-- LAB 1 -->
@@ -848,7 +848,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">圓上的點：1、2、4、8、16 的下一項不是 32</p>
-      <p class="lab-why">在紙上畫到 <b>n</b> ＝ 6 就已經數不清了，7 更不用說。這裡<b>每一塊區域都會自己上色</b>，滑鼠移過去還會標號，你可以一路看到 n ＝ 10。</p>
+      <p class="lab-why">拉動 <b>n</b>，數一數有幾塊。<b>每一塊區域都會上色</b>，滑鼠移過去會標號，最多可以看到 n ＝ 10。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -860,7 +860,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g1stat"></div>
     <div class="msg" id="g1msg"></div>
   </div>
-  <div class="lab-foot">把「正多邊形」打開再看一次 <b>n</b> ＝ 6：三條主對角線交在圓心同一點，區域少了一塊，變成 <b>30</b>。<b>這正好說明為什麼題目要寫「不要三條線交於一點」</b>——條件不是裝飾，是結果的一部分。</div>
+  <div class="lab-foot">把「正多邊形」打開再看一次 <b>n</b> ＝ 6：三條主對角線交在圓心同一點，區域少了一塊，變成 <b>30</b>。<b>所以題目要寫「不要三條線交於一點」</b>，少了這個條件，答案就不同。</div>
 </div>
 
 <!-- LAB 2 -->
@@ -868,14 +868,14 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">2</span>
     <div>
-      <p class="lab-title">前幾項一樣，之後隨我高興</p>
-      <p class="lab-why">你來決定第 6 項要是多少，<b>這裡當場替你造出那條規則</b>，並且把前 10 項算給你看。造規則這件事在紙上要算很久，在這裡是即時的。</p>
+      <p class="lab-title">前幾項一樣，第 6 項可以不同</p>
+      <p class="lab-why">決定第 6 項要是多少，<b>這裡會造出一條規則</b>，並且算出前 10 項。</p>
     </div>
   </div>
   <div class="lab-body">
     <div class="row">
       <label>我要第 6 項變成 <input type="range" id="g2t" min="-40" max="200" step="1" value="132"><b class="mono" id="g2tv">132</b></label>
-      <button class="btn" data-g2="12">12（老實的那條）</button>
+      <button class="btn" data-g2="12">12（最簡單的規則）</button>
       <button class="btn" data-g2="0">0</button>
       <button class="btn" data-g2="132">132</button>
     </div>
@@ -883,15 +883,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap" id="g2tab"></div>
     <div class="msg" id="g2msg"></div>
   </div>
-  <div class="lab-foot">祕訣就是那一串 <span class="mono">(n−1)(n−2)(n−3)(n−4)(n−5)</span>：<b>n ＝ 1 到 5 時裡面一定有一個因式是 0，整串就消失了</b>，所以前 5 項永遠不受影響；到了 n ＝ 6 它才醒過來，而且要它多大就有多大。</div>
+  <div class="lab-foot">看這一串 <span class="mono">(n−1)(n−2)(n−3)(n−4)(n−5)</span>：<b>n ＝ 1 到 5 時裡面一定有一個因式是 0，所以整串是 0</b>，前 5 項不受影響；到了 n ＝ 6 才不是 0，再乘上適當的數，就能得到想要的第 6 項。</div>
 </div>
 
 <!-- ================= 支點二 ================= -->
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　走了幾步</div>
-  <h2>那個 −1 不是規定，是數出來的</h2>
-  <p class="lede"><span class="mono">a(n) ＝ a(1) ＋ (n−1)d</span> 裡的 (n−1)，最常被寫成 n。<b>它不是背錯，是想錯了</b>：n 是「第幾個」，(n−1) 是「走了幾步」，第 1 項站在原地，一步都還沒走。</p>
-  <p>同樣的道理往前推一步就得到更好用的版本：從第 m 項走到第 n 項走了 (n−m) 步，所以 <span class="mono">a(n) ＝ a(m) ＋ (n−m)d</span>。</p>
+  <h2>為什麼是 (n−1)</h2>
+  <p class="lede"><span class="mono">a(n) ＝ a(1) ＋ (n−1)d</span> 裡的 (n−1)，最常被寫成 n。n 是「第幾個」，(n−1) 是「走了幾步」，第 1 項一步都還沒走。</p>
+  <p>用同樣的方法，從第 m 項走到第 n 項走了 (n−m) 步，所以 <span class="mono">a(n) ＝ a(m) ＋ (n−m)d</span>。</p>
 </section>
 
 <!-- LAB 3 -->
@@ -900,7 +900,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">走了幾步：把 n 和 (n−1) 擺在同一條數線上</p>
-      <p class="lab-why">拖首項和公差，數線即時重畫。<b>右邊同時算出「用 n」和「用 n−1」兩種答案</b>，讓你一眼看到差了多少，這是最常見的錯誤，值得看清楚。</p>
+      <p class="lab-why">拖首項和公差，數線即時重畫。<b>右邊同時算出「用 n」和「用 n−1」兩種答案</b>，比較差了多少。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -913,7 +913,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g3stat"></div>
     <div class="msg" id="g3msg"></div>
   </div>
-  <div class="lab-foot">把「要第幾項」拉到 1：走了 <b>0</b> 步，a₁ 就是 a₁ 本身。<b>那個 −1 就是從這裡來的。</b>公差拉成負的也試一次：「走了幾步」照樣成立，只是每一步往左走。</div>
+  <div class="lab-foot">把「要第幾項」拉到 1：走了 <b>0</b> 步，a₁ 就是 a₁ 本身。<b>所以要減 1。</b>公差拉成負的也試一次：「走了幾步」照樣成立，只是每一步往左走。</div>
 </div>
 
 <!-- LAB 4 -->
@@ -921,8 +921,8 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-head">
     <span class="lab-no">4</span>
     <div>
-      <p class="lab-title">頭尾配對：看著它把一堆數壓成兩個</p>
-      <p class="lab-why">配對這件事用講的很快，用看的更快。<b>每一對都會連起來並標出和</b>；把項數改成奇數，你會親眼看到中間那一項沒有伴，而它剛好就是平均數。</p>
+      <p class="lab-title">頭尾配對：每一對的和都一樣</p>
+      <p class="lab-why"><b>每一對都會連起來並標出和</b>。把項數改成奇數，看中間那一項和平均數有什麼關係。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -935,7 +935,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g4stat"></div>
     <div class="msg" id="g4msg"></div>
   </div>
-  <div class="lab-foot">不管你怎麼拖，<b>「總和 ÷ 項數」永遠等於「(首項＋末項) ÷ 2」</b>。等差級數的公式因此不必背：它就是<b>總和 ＝ 個數 × 平均數</b>。</div>
+  <div class="lab-foot">不管怎麼拖，<b>「總和 ÷ 項數」永遠等於「(首項＋末項) ÷ 2」</b>。所以等差級數的公式就是<b>總和 ＝ 個數 × 平均數</b>。</div>
 </div>
 
 <!-- LAB 5 -->
@@ -944,7 +944,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">5</span>
     <div>
       <p class="lab-title">S(n) 與 a(n)：加上去，和減回來</p>
-      <p class="lab-why">上學期你在統計裡做過同一對動作。這裡<b>兩個方向都可以走，而且會標出算錯的地方</b>——特別是第 1 項對不對得上，那是段考最愛設的陷阱。</p>
+      <p class="lab-why">上學期的累積次數也用過同樣的動作。這裡<b>兩個方向都可以做</b>，請特別檢查第 1 項對不對得上。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -958,15 +958,15 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap" id="g5tab"></div>
     <div class="verdict" id="g5v"></div>
   </div>
-  <div class="lab-foot">第二顆按鈕就是陷阱：通式代 n ＝ 1 和真正的 a₁ <b>對不上</b>，所以第 1 項必須單獨寫。理由很簡單……<b>S(0) 不存在</b>，第 1 項沒有「前一項的和」可以減。這和「遞迴式一定要附起點」是同一件事。</div>
+  <div class="lab-foot">按第二顆按鈕：通式代 n ＝ 1 和真正的 a₁ <b>對不上</b>，所以第 1 項必須單獨寫。因為 <b>S(0) 沒有定義</b>，第 1 項沒有「前一項的和」可以減。遞迴式一定要附起點，也是同樣的理由。</div>
 </div>
 
 <!-- ================= 支點三 ================= -->
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　兩把尺</div>
-  <h2>等差和等比是同一件事</h2>
-  <p class="lede">等差是「每一步都<b>加</b>一樣的」，等比是「每一步都<b>乘</b>一樣的」。兩個一般項裡那個 <span class="mono">(n−1)</span> 一模一樣，因為它問的是同一件事：<b>走了幾步</b>。</p>
-  <p>七年級說過「加法是平移，乘法是伸縮」。等差是一路平移，等比是一路伸縮；而<b>取對數之後，等比會變成等差</b>——那就是「指數把乘法翻成加法」。</p>
+  <h2>等差加一樣多，等比乘一樣多</h2>
+  <p class="lede">等差是「每一步都<b>加</b>一樣的」，等比是「每一步都<b>乘</b>一樣的」。兩個一般項裡那個 <span class="mono">(n−1)</span> 都是在算<b>走了幾步</b>。</p>
+  <p>七年級說過「加法是平移，乘法是伸縮」。等差是一直平移，等比是一直伸縮。<b>取對數之後，等比會變成等差</b>。</p>
 </section>
 
 <!-- LAB 6 -->
@@ -975,7 +975,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">6</span>
     <div>
       <p class="lab-title">兩把尺：同一個數列，換一把尺看</p>
-      <p class="lab-why">上排是一般的數線，下排是<b>對數尺</b>（每一格代表乘以固定倍數）。切換等差與等比，看哪一種在哪一把尺上是等距的，這件事紙上畫不動，因為要重畫兩整條刻度。</p>
+      <p class="lab-why">上排是一般的數線，下排是<b>對數尺</b>（每一格代表乘以固定倍數）。切換等差與等比，看哪一種在哪一把尺上是等距的。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -989,7 +989,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g6stat"></div>
     <div class="msg" id="g6msg"></div>
   </div>
-  <div class="lab-foot">等比在<b>一般數線</b>上越跑越開，在<b>對數尺</b>上卻是等距的；等差剛好相反。<b>「等距」這件事要問「在哪一把尺上」。</b>高中整章對數就建立在這句話上。</div>
+  <div class="lab-foot">等比在<b>一般數線</b>上越跑越開，在<b>對數尺</b>上卻是等距的；等差剛好相反。<b>要說「等距」，先說是在哪一把尺上。</b>高中學對數時會再用到。</div>
 </div>
 
 <!-- LAB 7 -->
@@ -998,7 +998,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">7</span>
     <div>
       <p class="lab-title">一直加下去：什麼時候停得下來</p>
-      <p class="lab-why">拖公比，<b>部分和會一項一項疊出來給你看</b>。|r| 小於 1 它會停在一個高度，大於 1 就衝出畫面，「收斂」這兩個字用看的比用講的清楚。</p>
+      <p class="lab-why">拖公比，<b>部分和會一項一項疊出來給你看</b>。|r| 小於 1 時，會越來越靠近一個高度；大於 1 時會超出畫面。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1013,13 +1013,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow" id="g7stat"></div>
     <div class="msg" id="g7msg"></div>
   </div>
-  <div class="lab-foot">把 r 拉到 1：分母 1 − r 變成 0，公式整條垮掉……<b>除法要買門票</b>。但這時候每一項都一樣，總和直接是 n × a，根本不需要公式。<b>公式失效的地方，通常就是它被推導出來時所依賴的那個條件。</b></div>
+  <div class="lab-foot">把 r 拉到 1：分母 1 − r 變成 0，<b>不能除以 0，所以公式不能用</b>。這時候每一項都一樣，總和直接是 n × a。</div>
 </div>
 
 <section id="end">
   <h2>回頭看那句話</h2>
-  <p class="lede">1、2、4、8、16 的下一項可以是 32，也可以是 31。那個 −1 是「走了幾步」，不是「第幾個」。等差和等比是同一件事發生在兩把尺上。<b>四個公式，其實是同一句話的兩種寫法。</b></p>
-  <p>下一章要問的是：「給你一個數，回你一個數」的規則長什麼樣子。那個規則叫函數，而數列，就是只准餵它 1、2、3、4、… 的那種函數。</p>
+  <p class="lede">1、2、4、8、16 的下一項可以是 32，也可以是 31。(n−1) 是「走了幾步」。等差每一步加一樣多，等比每一步乘一樣多。</p>
+  <p>下一章學函數：給一個數，得到一個數。數列就是只能輸入 1、2、3、4、… 的函數。</p>
 </section>
 
 </div>
@@ -1254,19 +1254,19 @@ function tableHTML(head, rows, cls) {
     const m = $("g1msg");
     if (n <= 5) {
       m.className = "msg";
-      m.innerHTML = "到目前為止，塊數確實是 <b>1、2、4、8、16</b>——和 2 的次方一模一樣。<b>再往下拉一格。</b>";
+      m.innerHTML = "到目前為止，塊數確實是 <b>1、2、4、8、16</b>，和 2 的次方一樣。<b>再往下拉一格。</b>";
     } else if (regular && n === 6) {
       m.className = "msg bad";
-      m.innerHTML = "正六邊形的<b>三條主對角線交在圓心同一點</b>，本來該分開的三塊黏成一塊，所以只有 <b>30</b> 塊。" +
-        "把勾勾拿掉，讓點的位置歪一點，就會回到 31……<b>「不要三條線交於一點」這個條件不是裝飾。</b>";
+      m.innerHTML = "正六邊形的<b>三條主對角線交在圓心同一點</b>，中間少了一塊，所以只有 <b>30</b> 塊。" +
+        "把勾勾拿掉，讓點的位置歪一點，就會回到 31。<b>所以題目要規定「不要三條線交於一點」。</b>";
     } else if (n === 6) {
       m.className = "msg bad";
-      m.innerHTML = "<b>31，不是 32。</b>前五項一路都和 2 的次方吻合，第六項就分家了。" +
-        "只憑前五項就宣布答案是 2^(n−1)，你會錯得很有自信。";
+      m.innerHTML = "<b>31，不是 32。</b>前五項都和 2 的次方一樣，第六項開始不同。" +
+        "只憑前五項就說答案是 2^(n−1)，就會答錯。";
     } else {
       m.className = "msg";
       m.innerHTML = "n ＝ " + n + " 時是 <b>" + exact + " 塊</b>，而 2 的 " + (n - 1) + " 次方是 " + pow +
-        "——差距越拉越大。這個數列的正確規則是 C(n,4) ＋ C(n,2) ＋ 1。";
+        "，差距越來越大。這個數列的正確規則是 C(n,4) ＋ C(n,2) ＋ 1。";
     }
     if (filled !== exact) {
       m.innerHTML += '<br><span style="font-size:13px;color:var(--ink-3)">（畫面上只上到 ' + filled +
@@ -1299,7 +1299,7 @@ function tableHTML(head, rows, cls) {
     $("g2eq").innerHTML =
       '<span class="hl2">a</span><i>(n)</i> ＝ 2<i>n</i>' +
       '<br><span class="hl">b</span><i>(n)</i> ＝ 2<i>n</i>' +
-      (k === 0 ? '<span style="color:var(--ink-3)">（不必加東西，這就是老實的那一條）</span>'
+      (k === 0 ? '<span style="color:var(--ink-3)">（不必加東西）</span>'
         : cstr + ' (<i>n</i>−1)(<i>n</i>−2)(<i>n</i>−3)(<i>n</i>−4)(<i>n</i>−5)');
 
     const rows = [];
@@ -1317,11 +1317,11 @@ function tableHTML(head, rows, cls) {
     const m = $("g2msg");
     if (k === 0) {
       m.className = "msg good";
-      m.innerHTML = "兩條規則現在完全一樣。<b>這就是大家默契上會挑的那一條：最簡單的那一條。</b>但它不是唯一的一條。";
+      m.innerHTML = "兩條規則現在完全一樣。<b>大家通常會選最簡單的這一條，</b>但不是只有這一條。";
     } else {
       m.className = "msg bad";
-      m.innerHTML = "前 5 項<b>一模一樣</b>（綠色），第 6 項變成 <b>" + neg(target) + "</b>（橘色）。" +
-        "你要它是多少就是多少，而前面五項連動都沒動……<b>有限多項永遠決定不了下一項。</b>";
+      m.innerHTML = "前 5 項<b>一樣</b>（綠色），第 6 項變成 <b>" + neg(target) + "</b>（橘色）。" +
+        "第 6 項可以是任何數，前面五項都沒有變。<b>只看有限多項，決定不了下一項。</b>";
     }
   }
   sl.addEventListener("input", draw);
@@ -1374,7 +1374,7 @@ function tableHTML(head, rows, cls) {
     const m = $("g3msg");
     if (k === 1) {
       m.className = "msg good";
-      m.innerHTML = "第 1 項走了 <b>0 步</b>——它站在原地。<b>那個 −1 就是從這裡來的。</b>如果誤用 n，第 1 項就會被多推一步，變成 " + neg(wrong) + "。";
+      m.innerHTML = "第 1 項走了 <b>0 步</b>。<b>所以要減 1。</b>如果誤用 n，第 1 項就會被多推一步，變成 " + neg(wrong) + "。";
     } else if (d === 0) {
       m.className = "msg";
       m.innerHTML = "公差 0，每一項都一樣，這時候用 n 還是 n−1 都看不出差別。<b>把公差拉開一點再看。</b>";
@@ -1382,7 +1382,7 @@ function tableHTML(head, rows, cls) {
       m.className = "msg";
       m.innerHTML = "從第 1 項走到第 " + k + " 項，走了 <b>" + (k - 1) + " 步</b>，每步 " + neg(d) +
         "，所以是 " + neg(a1) + " ＋ " + (k - 1) + " × " + neg(d) + " ＝ <b>" + neg(right) +
-        "</b>。誤用 n 會多走一步，答案差了整整一個公差。";
+        "</b>。誤用 n 會多走一步，答案差一個公差。";
     }
   }
   [A, Dd, K].forEach((x) => x.addEventListener("input", draw));
@@ -1440,7 +1440,7 @@ function tableHTML(head, rows, cls) {
         "</b>，所以總和 ＝ " + half + " × " + (vals[0] + vals[n - 1]) + " ＝ <b>" + sum + "</b>。";
     } else {
       m.className = "msg";
-      m.innerHTML = "項數是奇數，配成 " + half + " 對之後<b>正中間那一項沒有伴</b>——而它剛好就是平均數 " + num(avg, 2) +
+      m.innerHTML = "項數是奇數，配成 " + half + " 對之後<b>正中間那一項沒有配對</b>，它就是平均數 " + num(avg, 2) +
         "。所以總和 ＝ " + half + " × " + (vals[0] + vals[n - 1]) + " ＋ " + vals[(n - 1) / 2] + " ＝ <b>" + sum +
         "</b>，也就是 <b>項數 × 平均數</b>。";
     }
@@ -1477,15 +1477,15 @@ function tableHTML(head, rows, cls) {
     if (first === gen1) {
       V.className = "verdict hide";
       V.innerHTML = "<b>這一題可以合寫。</b>a(1) ＝ S(1) ＝ " + first + "，而通式 a(n) ＝ " + C.gen +
-        " 代 n ＝ 1 也得到 " + gen1 + "——<b>對得上</b>，所以整個數列可以寫成一條式子。" +
-        "但請注意：<b>對得上只是這一題的巧合，不是通則。</b>";
+        " 代 n ＝ 1 也得到 " + gen1 + "，<b>對得上</b>，所以整個數列可以寫成一條式子。" +
+        "但<b>其他題不一定對得上。</b>";
     } else {
       V.className = "verdict warn";
-      V.innerHTML = "<b>這一題不能合寫。</b>真正的 a(1) ＝ S(1) ＝ " + first + "，但通式 a(n) ＝ " + C.gen +
-        " 代 n ＝ 1 卻得到 " + gen1 + "——<b>對不上</b>。原因是 S(n) 多了一個常數 5，" +
+      V.innerHTML = "<b>這一題不能合寫。</b>實際的 a(1) ＝ S(1) ＝ " + first + "，但通式 a(n) ＝ " + C.gen +
+        " 代 n ＝ 1 卻得到 " + gen1 + "，<b>對不上</b>。原因是 S(n) 多了一個常數 5，" +
         "而 a(n) ＝ S(n) − S(n−1) 會把常數<b>減掉</b>，第 1 項卻沒有前一項可以減。" +
         "所以答案必須寫成兩段：a(1) ＝ " + first + "；n ≥ 2 時 a(n) ＝ " + C.gen + "。" +
-        "<b>段考最愛考這裡：先求 n ≥ 2 的通式，再代 n ＝ 1 檢查。</b>";
+        "<b>做法：先求 n ≥ 2 的通式，再代 n ＝ 1 檢查。</b>";
     }
   }
   segbind("g5seg", draw);
@@ -1544,7 +1544,7 @@ function tableHTML(head, rows, cls) {
       m.innerHTML = "等差在<b>一般數線上等距</b>（每次都往右走一樣遠），但在對數尺上越來越擠，因為 5 是 2 的 2.5 倍，14 卻只是 11 的 1.27 倍。";
     } else {
       m.className = "msg good";
-      m.innerHTML = "等比在<b>對數尺上等距</b>！這就是「指數把乘法翻成加法」：取對數之後，2、4、8、16、32 變成 1、2、3、4、5……<b>一個公差 1 的等差數列</b>。";
+      m.innerHTML = "等比在<b>對數尺上等距</b>。取對數之後，2、4、8、16、32 變成 1、2、3、4、5，<b>一個公差 1 的等差數列</b>。";
     }
   }
   segbind("g6seg", draw);
@@ -1611,20 +1611,20 @@ function tableHTML(head, rows, cls) {
     const m = $("g7msg");
     if (Math.abs(r - 1) < 1e-9) {
       m.className = "msg bad";
-      m.innerHTML = "r ＝ 1：公式的分母 1 − r 變成 <b>0</b>，整條公式垮掉……<b>除法要買門票</b>。" +
-        "但這時候每一項都是 1，總和就是 k，根本不需要公式。<b>公式失效的地方，就是推導時所依賴的那個條件。</b>";
+      m.innerHTML = "r ＝ 1：公式的分母 1 − r 變成 <b>0</b>，<b>不能除以 0，所以公式不能用</b>。" +
+        "但這時候每一項都是 1，總和就是 k。";
     } else if (!conv) {
       m.className = "msg bad";
-      m.innerHTML = "|r| ≥ 1：每一項都沒有變小，加下去<b>永遠停不下來</b>（紅點是已經衝出畫面的部分）。" +
-        "「1 ＋ 2 ＋ 3 ＋ 4 ＋ …」也是這一類，它連收斂的門檻都到不了。";
+      m.innerHTML = "|r| ≥ 1：每一項都沒有變小，加下去<b>不會靠近某一個數</b>（紅點是已經超出畫面的部分）。" +
+        "「1 ＋ 2 ＋ 3 ＋ 4 ＋ …」也是這一類，不會收斂。";
     } else if (r < 0) {
       m.className = "msg good";
-      m.innerHTML = "公比是負的，部分和<b>上下跳動</b>，但跳動的幅度越來越小，最後還是收在 <b>" + num(lim, 3) +
+      m.innerHTML = "公比是負的，部分和<b>上下跳動</b>，但跳動的幅度越來越小，越來越靠近 <b>" + num(lim, 3) +
         "</b>。收斂看的是 |r|，不是 r 的正負。";
     } else {
       m.className = "msg good";
       m.innerHTML = "|r| < 1，每一項都比前一項小，部分和越來越靠近 <b>" + num(lim, 3) +
-        "</b> 卻永遠到不了。<b>「到不了」不是「差一點點」，而是你要多接近都做得到。</b>" +
+        "</b>，雖然到不了，<b>但要多接近都做得到。</b>" +
         (Math.abs(r - 0.5) < 1e-9 ? " 這就是那個正方形塗色圖：1 ＋ 1 ＝ 2。" : "");
     }
   }
@@ -1749,7 +1749,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g8b-ch1-sequences", "chap": "八下1", "title": "規則才是數列", "topic": "等差與等比數列", "plain": "這座島上，數列不是猜出來的，是規則寫出來的；第 1 項站在原地，一步都還沒走。", "stations": {"lab1": {"mode": "predict", "q": "圓上取 n 個點兩兩連線，切出的區域數是 1、2、4、8、16。n ＝ 6 時，會是 32 塊嗎？", "opts": ["是 32 塊", "不是 32 塊"], "multi": false, "obs": "n ＝ 6 時數到幾塊？打開「正多邊形」又變成幾塊？"}, "lab2": {"mode": "predict", "q": "1、2、4、8、16 之後，第 6 項有沒有可能是 132？", "opts": ["有可能", "不可能"], "multi": false, "obs": "那一串 (n−1)(n−2)(n−3)(n−4)(n−5) 為什麼不會動到前 5 項？"}, "lab3": {"mode": "predict", "q": "首項 3、公差 4，第 6 項是多少？", "obs": "用 n 和用 (n − 1) 算出來差了多少？要第 1 項時，走了幾步？"}, "lab4": {"mode": "predict", "q": "1 加到 10，頭尾配對，每一對加起來是多少？如果項數是奇數，會發生什麼事？", "obs": "「總和 ÷ 項數」和「(首項 ＋ 末項) ÷ 2」比一比。"}, "lab5": {"mode": "predict", "q": "S(n) ＝ n² ＋ 2n ＋ 5。用 S(n) − S(n − 1) 算出通式，代 n ＝ 1，和真正的第 1 項對得上嗎？", "opts": ["對得上", "對不上"], "multi": false, "obs": "為什麼第 1 項要單獨算？"}, "lab6": {"mode": "predict", "q": "等比數列 2、4、8、16……在哪一把尺上是等距的？", "opts": ["一般的數線", "對數尺", "兩把都是"], "multi": false, "obs": "等差數列呢？「等距」要先問什麼？"}, "lab7": {"mode": "predict", "q": "1 ＋ 1/2 ＋ 1/4 ＋ 1/8 ＋ ⋯ 一直加下去，會停在某個數嗎？如果公比是 1.2 呢？", "obs": "公比在什麼範圍裡，部分和會停下來？r ＝ 1 的時候公式怎麼了？"}}, "gates": [{"sel": "#p1", "after": "lab2"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#p3", "after": "lab6"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "首項 5、公差 3 的等差數列，第 10 項是多少？", "opts": ["35", "32", "30", "50"], "ans": 1, "why": ["35 ＝ 5 ＋ 10 × 3，第 1 項到第 10 項只走了 9 步。", "", "30 ＝ 10 × 3，忘了首項。", "50 ＝ 5 × 10，等差是加，不是乘。"], "exp": "從第 1 項到第 10 項走了 9 步：5 ＋ 9 × 3 ＝ 32。"}, {"q": "1 ＋ 2 ＋ 3 ＋ ⋯ ＋ 100 等於多少？", "opts": ["5050", "10100", "5000", "2550"], "ans": 0, "why": ["", "10100 ＝ 101 × 100，每一對算了兩次，要除以 2。", "平均數是 50.5，不是 50。", "2550 是 2 ＋ 4 ＋ ⋯ ＋ 100。"], "exp": "頭尾配對，每一對都是 101，一共 50 對：101 × 50 ＝ 5050。也就是個數 × 平均數。"}, {"q": "等比數列 3、6、12……的第 6 項是多少？", "opts": ["96", "192", "18", "48"], "ans": 0, "why": ["", "192 ＝ 3 × 2⁶，多乘了一次，第 1 項到第 6 項只走了 5 步。", "18 ＝ 3 × 6，等比是一直乘公比。", "48 ＝ 3 × 2⁴，少乘了一次。"], "exp": "從第 1 項到第 6 項走了 5 步，每步乘 2：3 × 2⁵ ＝ 96。"}]};</script>
+<script>window.ISLAND={"slug": "g8b-ch1-sequences", "chap": "八下1", "title": "規則才是數列", "topic": "等差與等比數列", "plain": "這座島上要先知道規則，才知道數列的下一項；第 1 項站在原地，一步都還沒走。", "stations": {"lab1": {"mode": "predict", "q": "圓上取 n 個點兩兩連線，切出的區域數是 1、2、4、8、16。n ＝ 6 時，會是 32 塊嗎？", "opts": ["是 32 塊", "不是 32 塊"], "multi": false, "obs": "n ＝ 6 時數到幾塊？打開「正多邊形」又變成幾塊？"}, "lab2": {"mode": "predict", "q": "1、2、4、8、16 之後，第 6 項有沒有可能是 132？", "opts": ["有可能", "不可能"], "multi": false, "obs": "那一串 (n−1)(n−2)(n−3)(n−4)(n−5) 為什麼不會動到前 5 項？"}, "lab3": {"mode": "predict", "q": "首項 3、公差 4，第 6 項是多少？", "obs": "用 n 和用 (n − 1) 算出來差了多少？要第 1 項時，走了幾步？"}, "lab4": {"mode": "predict", "q": "1 加到 10，頭尾配對，每一對加起來是多少？如果項數是奇數，會發生什麼事？", "obs": "「總和 ÷ 項數」和「(首項 ＋ 末項) ÷ 2」比一比。"}, "lab5": {"mode": "predict", "q": "S(n) ＝ n² ＋ 2n ＋ 5。用 S(n) − S(n − 1) 算出通式，代 n ＝ 1，和 S(1) 對得上嗎？", "opts": ["對得上", "對不上"], "multi": false, "obs": "為什麼第 1 項要單獨算？"}, "lab6": {"mode": "predict", "q": "等比數列 2、4、8、16……在哪一把尺上是等距的？", "opts": ["一般的數線", "對數尺", "兩把都是"], "multi": false, "obs": "等差數列呢？「等距」要先問什麼？"}, "lab7": {"mode": "predict", "q": "1 ＋ 1/2 ＋ 1/4 ＋ 1/8 ＋ ⋯ 一直加下去，會停在某個數嗎？如果公比是 1.2 呢？", "obs": "公比在什麼範圍裡，部分和會停下來？r ＝ 1 的時候公式怎麼了？"}}, "gates": [{"sel": "#p1", "after": "lab2"}, {"sel": "#p2", "after": "lab3"}, {"sel": "#p3", "after": "lab6"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "首項 5、公差 3 的等差數列，第 10 項是多少？", "opts": ["35", "32", "30", "50"], "ans": 1, "why": ["35 ＝ 5 ＋ 10 × 3，第 1 項到第 10 項只走了 9 步。", "", "30 ＝ 10 × 3，忘了首項。", "50 ＝ 5 × 10，等差是加，不是乘。"], "exp": "從第 1 項到第 10 項走了 9 步：5 ＋ 9 × 3 ＝ 32。"}, {"q": "1 ＋ 2 ＋ 3 ＋ ⋯ ＋ 100 等於多少？", "opts": ["5050", "10100", "5000", "2550"], "ans": 0, "why": ["", "10100 ＝ 101 × 100，每一對算了兩次，要除以 2。", "平均數是 50.5，不是 50。", "2550 是 2 ＋ 4 ＋ ⋯ ＋ 100。"], "exp": "頭尾配對，每一對都是 101，一共 50 對：101 × 50 ＝ 5050。也就是個數 × 平均數。"}, {"q": "等比數列 3、6、12……的第 6 項是多少？", "opts": ["96", "192", "18", "48"], "ans": 0, "why": ["", "192 ＝ 3 × 2⁶，多乘了一次，第 1 項到第 6 項只走了 5 步。", "18 ＝ 3 × 6，等比是一直乘公比。", "48 ＝ 3 × 2⁴，少乘了一次。"], "exp": "從第 1 項到第 6 項走了 5 步，每步乘 2：3 × 2⁵ ＝ 96。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

@@ -622,7 +622,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">七年級　數與量　學習單　·　互動探索站</div>
   <h1>換一個基準看</h1>
   <p class="sub">比與比例式　·　從會考 C 的人數到正比、反比與黃金比例</p>
-  <p class="thesis">只看多少會被騙。比，是先說好以誰為基準，再問是它的幾倍；換一個基準看，同一組數字會說出不同的話。</p>
+  <p class="thesis">比，是先說好以誰為基準，再問是它的幾倍；換一個基準看，同一組數字會得到不同的結論。</p>
 </header>
 
 <nav>
@@ -913,7 +913,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">1</span>
     <div>
       <p class="lab-title">人數還是比例</p>
-      <p class="lab-why">五所國中數學會考拿 C 的人數。切換「人數」與「比例」兩種看法，看哪些結論會翻過來。</p>
+      <p class="lab-why">五所國中數學會考拿 C 的人數。切換「人數」與「比例」兩種看法，看哪些結論會改變。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1011,7 +1011,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　固定的是什麼</div>
   <h2>正比固定 <i>y</i> ÷ <i>x</i>，反比固定 <i>x</i> × <i>y</i></h2>
-  <p class="lede">一起變大不一定是正比，此消彼長也不一定是反比。判斷的時候，問「什麼是固定的」。而反比換一個基準看——以 1/<i>x</i> 為基準——也是正比。</p>
+  <p class="lede">一起變大不一定是正比，此消彼長也不一定是反比。判斷的時候，問「什麼是固定的」。反比改用 1/<i>x</i> 當基準，也是正比。</p>
 </section>
 
 <div class="lab" id="lab5">
@@ -1063,7 +1063,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l6msg"></div>
   </div>
-  <div class="lab-foot">先在「橫軸是 <i>x</i>」拖出一條曲線，再切到「橫軸改成 1/<i>x</i>」——同一批點排成了一條過原點的直線。</div>
+  <div class="lab-foot">先在「橫軸是 <i>x</i>」拖出一條曲線，再切到「橫軸改成 1/<i>x</i>」，同一批點排成了一條過原點的直線。</div>
 </div>
 
 <div class="lab" id="lab7">
@@ -1071,7 +1071,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">7</span>
     <div>
       <p class="lab-title">向日葵與黃金角</p>
-      <p class="lab-why">種子從中心一顆一顆長出來，每長一顆就轉一個固定角度。拉動角度，看種子怎麼排。</p>
+      <p class="lab-why">種子從中心一顆一顆長出來。每長一顆就轉一個固定角度。拉動角度，看種子怎麼排。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1086,14 +1086,14 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap" id="l7tab"></div>
     <div id="l7msg"></div>
   </div>
-  <div class="lab-foot">黃金角 ＝ 把 360° 照黃金比例（大 ：小 ＝ 1.618 ：1）切兩段的小的那段 ≈ 137.5°。從 137.5° 往旁邊拉 0.5°，螺旋臂就冒出來了。</div>
+  <div class="lab-foot">黃金角 ＝ 把 360° 照黃金比例（大 ：小 ＝ 1.618 ：1）切兩段的小的那段 ≈ 137.5°。從 137.5° 往旁邊拉 0.5°，就看得到螺旋臂。</div>
 </div>
 
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整</div>
   <h2>換一個基準看</h2>
-  <p class="lede">比與比值是先說好以誰為基準；比例式是兩個比換到同一個基準之後一樣，所以內項積 ＝ 外項積；按比分配以全部為基準、密度以 1 平方公里為基準。正比固定 <i>y</i> ÷ <i>x</i>，反比固定 <i>x</i> × <i>y</i>，而反比以 1/<i>x</i> 為基準就是正比。</p>
-  <p>開頭的龍鳳胎——三個人放進同一個比——叫做連比，九年級再把它做完。</p>
+  <p class="lede">比與比值是先說好以誰為基準；比例式是兩個比換到同一個基準之後一樣，所以內項積 ＝ 外項積；按比分配以全部為基準、密度以 1 平方公里為基準。正比固定 <i>y</i> ÷ <i>x</i>，反比固定 <i>x</i> × <i>y</i>；反比以 1/<i>x</i> 為基準就是正比。</p>
+  <p>開頭的龍鳳胎，三個人放進同一個比，叫做連比，九年級會再學。</p>
 </section>
 
 </div>
@@ -1204,8 +1204,8 @@ function l1() {
     $("l1tab").innerHTML = t + '</table>';
   } else $("l1tab").innerHTML = "";
   $("l1msg").innerHTML = R
-    ? verdict("ok", "以畢業人數為基準", "<i>C</i> 國中 32.1% → 29.1%，其實進步了；<i>A</i> 國中人數少了 3 個（98 → 95），畢業生卻少了 21 個（328 → 307），比例從 29.9% 升到 30.9%，是五校裡唯一變差的。<i>E</i> 國中兩年的比例都最低。")
-    : verdict("bad", "只看人數", "看起來 <i>A</i> 國中最差、<i>E</i> 國中最好，而且只有 <i>C</i> 國中變多（紅色箭頭）。但各校的畢業人數差很多——這些結論靠得住嗎？");
+    ? verdict("ok", "以畢業人數為基準", "<i>C</i> 國中 32.1% → 29.1%，進步了；<i>A</i> 國中人數少了 3 個（98 → 95），畢業生卻少了 21 個（328 → 307），比例從 29.9% 升到 30.9%，是五校裡唯一變差的。<i>E</i> 國中兩年的比例都最低。")
+    : verdict("bad", "只看人數", "看起來 <i>A</i> 國中最差、<i>E</i> 國中最好，而且只有 <i>C</i> 國中變多（紅色箭頭）。但各校的畢業人數差很多，這些結論可靠嗎？");
 }
 $("l1n").onclick = () => { l1mode = "n"; seg(["l1n", "l1r"], "l1n"); l1(); };
 $("l1r").onclick = () => { l1mode = "r"; seg(["l1n", "l1r"], "l1r"); l1(); };
@@ -1227,7 +1227,7 @@ function l2() {
   $("l2d0").textContent = neg(a - b); $("l2d1").textContent = neg(A - B);
   $("l2r0").textContent = frs(a, b); $("l2r1").textContent = B ? frs(A, B) : "—";
   let msg;
-  if (l2op === "mul" && k === 0) msg = verdict("bad", "同乘 0", "兩項都變成 0，0 ：0 沒有比值——後項不能是 0。");
+  if (l2op === "mul" && k === 0) msg = verdict("bad", "同乘 0", "兩項都變成 0，0 ：0 沒有比值，因為後項不能是 0。");
   else if (l2op === "add") msg = (k === 0 || a === b) ? verdict("hide", "比值沒變", k === 0 ? "加 0 等於沒加。" : "a ＝ b 時比值是 1，同加還是 1。其他時候都會變。")
     : verdict("bad", "差沒變，比值變了", "同加 " + k + "：差還是 " + neg(a - b) + "，比值從 " + frs(a, b) + " 變成 " + frs(A, B) + "。加上去的 " + k + "，對 a 和 b 來說不是同樣的倍數。");
   else msg = verdict("ok", "比值沒變，差變了", "同乘 " + k + "：比值還是 " + frs(a, b) + "，差從 " + neg(a - b) + " 變成 " + neg(A - B) + "。基準也跟著一起放大了。");
@@ -1307,7 +1307,7 @@ function l4() {
   if (l4mode === "h") {
     const dW = out[0];
     $("l4msg").innerHTML = verdict(w === 1 || w === 0 ? "ok" : "hide", "西半島分到 " + dW.toFixed(0) + " 萬",
-      "全按人口（約 3 ：2）西半島約 " + (M0 * G[0][1] / P).toFixed(0) + " 萬；全按面積（約 5 ：8）只有約 " + (M0 * G[0][2] / A).toFixed(0) + " 萬。<b>數字沒有變，變的是基準。</b>道路養護比較偏向哪一個？社區圖書館呢？");
+      "全按人口（約 3 ：2）西半島約 " + (M0 * G[0][1] / P).toFixed(0) + " 萬；全按面積（約 5 ：8）只有約 " + (M0 * G[0][2] / A).toFixed(0) + " 萬。<b>總額沒有變，變的是基準。</b>道路養護比較偏向哪一個？社區圖書館呢？");
   } else {
     $("l4msg").innerHTML = verdict("hide", "六個鄉鎮", "金城鎮人口最多、面積卻第三小，密度大約是金沙鎮的 4 倍。按人口分金城拿最多；按面積分，金湖、金沙拿最多。");
   }
@@ -1386,7 +1386,7 @@ function l6() {
       });
       h.addEventListener("pointerup", () => { dragging = false; });
     }
-    $("l6msg").innerHTML = verdict("hide", "x × y 永遠是 " + k, "長變成 2 倍，寬就變成 1/2 倍。軌跡是一條曲線，不是直線；而且永遠碰不到兩軸——<i>x</i> ＝ 0 時 0 × <i>y</i> 不可能是 " + k + "。");
+    $("l6msg").innerHTML = verdict("hide", "x × y 永遠是 " + k, "長變成 2 倍，寬就變成 1/2 倍。軌跡是一條曲線，不是直線；而且碰不到兩軸：<i>x</i> ＝ 0 時 0 × <i>y</i> 不可能是 " + k + "。");
   } else {
     const pts = l6trail.filter(p => p[2] === k);
     const ux = Math.max(2.2, ...pts.map(p => 1 / p[0])) * 1.05, uy = Math.max(k * ux, 1) * 1.02;
@@ -1430,8 +1430,8 @@ function l7() {
   $("l7tab").innerHTML = t + '</tr>' + r + '</tr></table>';
   let msg;
   if (best) msg = verdict("bad", a.toFixed(1) + "° ＝ 360° 的 " + best[0] + "/" + best[1], "每轉 " + best[1] + " 顆就回到同一個方向，種子排成 " + best[1] + " 條直線，中間留下很多空隙。");
-  else if (Math.abs(a - GA) < 0.051) msg = verdict("ok", "黃金角 ≈ 137.5°", "360 ÷ (1 ＋ 1.618) ≈ 137.5：把一圈照黃金比例分成兩段的小的那段。黃金比例不能寫成兩個整數的比，所以種子永遠不會轉回同一個方向，塞得最滿。下表是費氏數列相鄰兩項的比，越來越接近 1.618。");
-  else msg = verdict("hide", a.toFixed(1) + "°", "不是簡單的分數，但很接近某個分數時，還是會冒出一條一條的螺旋臂。往 137.5° 拉拉看。");
+  else if (Math.abs(a - GA) < 0.051) msg = verdict("ok", "黃金角 ≈ 137.5°", "360 ÷ (1 ＋ 1.618) ≈ 137.5：把一圈照黃金比例分成兩段的小的那段。黃金比例不能寫成兩個整數的比，所以種子不會轉回同一個方向，空隙最少。下表是費氏數列相鄰兩項的比，越來越接近 1.618。");
+  else msg = verdict("hide", a.toFixed(1) + "°", "不是簡單的分數，但很接近某個分數時，還是會看到一條一條的螺旋臂。往 137.5° 拉拉看。");
   $("l7msg").innerHTML = msg;
 }
 ["l7a", "l7n"].forEach(i => $(i).addEventListener("input", () => { seg(["l7s1", "l7s2", "l7s3", "l7s4"], ""); l7(); }));

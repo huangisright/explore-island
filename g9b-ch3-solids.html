@@ -487,7 +487,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">九年級　空間與形狀　學習單　·　互動探索站</div>
   <h1>多出來的那個方向</h1>
   <p class="sub">立體圖形　·　歪斜線、展開圖、柱體與錐體的體積</p>
-  <p class="thesis">立體圖形多了一個方向。處理這個方向只有兩招：把它攤平（算面積），或一層一層疊它（算體積）。</p>
+  <p class="thesis">立體圖形多了一個方向。算面積時把它攤平，算體積時一層一層疊起來。</p>
 </header>
 
 <nav>
@@ -1449,7 +1449,7 @@ function l6draw() {
     markers: [[n, outer / tot, "", CORG], [n, inner / tot, "", CIN]] });
   $("l6o").textContent = f3(outer / tot); $("l6i").textContent = f3(inner / tot); $("l6d").textContent = f3(1 / n); $("l6t").textContent = f3(1 / 3);
   $("l6msg").innerHTML = verdict(n >= 30 ? "hide" : "leak", "n ＝ " + n + "：外接 " + outer + "，內接 " + inner + "，真實 " + f2(tot / 3),
-    "柱體是 n³ ＝ " + tot + "。外接是柱體的 " + f3(outer / tot) + "，內接是 " + f3(inner / tot) + "，真實的錐體夾在中間，差 1 ÷ n ＝ " + f3(1 / n) + "。" + (n >= 30 ? "兩邊已經很靠近 1/3 ≈ 0.333。" : "把 n 拉大，看兩條線怎麼收攏到 1/3。"));
+    "柱體是 n³ ＝ " + tot + "。外接是柱體的 " + f3(outer / tot) + "，內接是 " + f3(inner / tot) + "，真實的錐體夾在中間，差 1 ÷ n ＝ " + f3(1 / n) + "。" + (n >= 30 ? "兩邊已經很靠近 1/3 ≈ 0.333。" : "把 n 拉大，看兩條線怎麼靠近 1/3。"));
 }
 $("l6n").addEventListener("input", l6draw);
 l6draw();

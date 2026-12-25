@@ -630,7 +630,7 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">七年級　資料與不確定性　學習單　·　互動探索站</div>
   <h1>誰能代表大家</h1>
   <p class="sub">統計圖表與資料分析　·　從平均月薪的爭議到平均數、中位數與眾數</p>
-  <p class="thesis">沒有一個數字代表得了所有人。先問你想回答什麼問題，再決定用誰來代表大家。</p>
+  <p class="thesis">一個數字代表不了所有人。先想清楚要回答什麼問題，再決定用哪一個數。</p>
 </header>
 
 <nav>
@@ -936,7 +936,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l1msg"></div>
   </div>
-  <div class="lab-foot">會考那一組：會考數學每年不到 30 題，9 年加起來不到 270 題；16 個主題的題數加起來卻有 302 題——一題被算進好幾個主題，所以不能畫成圓形圖。</div>
+  <div class="lab-foot">會考那一組：會考數學每年不到 30 題，9 年加起來不到 270 題；16 個主題的題數加起來卻有 302 題。一題被算進好幾個主題，所以不能畫成圓形圖。</div>
 </div>
 
 <div class="lab" id="lab2">
@@ -958,7 +958,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tablewrap" id="l2tab"></div>
     <div id="l2msg"></div>
   </div>
-  <div class="lab-foot">只有傾斜、沒有厚度的時候，四塊頂面在畫面上的比例其實沒變（整個圓一起被壓扁）；真正騙人的是<b>前面多出來的側面</b>，而轉到前面的那幾塊才有側面。</div>
+  <div class="lab-foot">只有傾斜、沒有厚度的時候，四塊頂面在畫面上的比例沒變（整個圓一起被壓扁）；會讓人看錯的是<b>前面多出來的側面</b>，轉到前面的那幾塊才有側面。</div>
 </div>
 
 <section id="p2">
@@ -1011,7 +1011,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p3">
   <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　三種代表</div>
   <h2>平均是平分、中位數是中間的人、眾數是最多人的那格</h2>
-  <p class="lede">平均數是蹺蹺板的支點：每個數與平均的差加起來一定是 0，所以一個人坐得很遠，支點就被拉過去。中位數只看排在中間的是誰；眾數只看哪一格最多人。三個回答三個不同的問題。</p>
+  <p class="lede">平均數是蹺蹺板的支點：每個數與平均的差加起來一定是 0，所以一個人坐得很遠，支點就被拉過去。中位數只看排在中間的是誰；眾數只看哪一格最多人。三個數回答的問題不同。</p>
 </section>
 
 <div class="lab" id="lab5">
@@ -1036,7 +1036,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l5msg"></div>
   </div>
-  <div class="lab-foot">試試「村子的年齡」：平均數落在 13 到 65 歲之間那一大段沒有人的地方。只給一個數，就把「分成兩群」的樣子丟掉了。</div>
+  <div class="lab-foot">試試「村子的年齡」：平均數落在 13 到 65 歲之間那一大段沒有人的地方。只看一個數，看不出資料分成兩群。</div>
 </div>
 
 <div class="lab" id="lab6">
@@ -1060,7 +1060,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l6msg"></div>
   </div>
-  <div class="lab-foot">113 年工業及服務業全體受僱員工全年總薪資：平均 73.2 萬元、中位數 54.6 萬元，68.75％ 的人領不到平均（行政院主計總處，2025 年 11 月公布）。和這家咖啡店是同一件事，只是放大了。</div>
+  <div class="lab-foot">113 年工業及服務業全體受僱員工全年總薪資：平均 73.2 萬元、中位數 54.6 萬元，68.75％ 的人領不到平均（行政院主計總處，2025 年 11 月公布）。和這家咖啡店的情形一樣。</div>
 </div>
 
 <div class="lab" id="lab7">
@@ -1084,7 +1084,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l7msg"></div>
   </div>
-  <div class="lab-foot">站牌往右移 1：左邊每戶多走 1、右邊每戶少走 1。只要左邊的戶數比右邊少，往右移就划算——所以最好的位置停在左右戶數一樣多的地方，也就是中位數。</div>
+  <div class="lab-foot">站牌往右移 1：左邊每戶多走 1、右邊每戶少走 1。只要左邊的戶數比右邊少，往右移，距離和就會變小，所以最好的位置是左右戶數一樣多的地方，也就是中位數。</div>
 </div>
 
 <section id="end">
@@ -1249,15 +1249,15 @@ function l2draw() {
     g += T(lp[0], lp[1] + 5, s.n, { c: "#fff", w: 700, cls: "big" });
   });
   $("l2fig").innerHTML = svgWrap(W, H, g);
-  let t = '<table class="mtab"><tr><th></th><th>數量</th><th>真正占全部</th><th>看起來占畫面</th><th>差</th></tr>';
+  let t = '<table class="mtab"><tr><th></th><th>數量</th><th>實際占全部</th><th>看起來占畫面</th><th>差</th></tr>';
   sl.forEach(s => {
     const tr = s.v / tot * 100, ap = s.vis / visTot * 100, df = ap - tr;
     t += '<tr><th>' + s.n + '</th><td>' + s.v + '</td><td>' + r1(tr) + '％</td><td class="' + (Math.abs(df) > 2 ? "hi" : "") + '">' + r1(ap) + '％</td><td>' + (df >= 0 ? "＋" : "−") + r1(Math.abs(df)) + '</td></tr>';
   });
   $("l2tab").innerHTML = t + '</table>';
   const big = [...sl].sort((p, q) => q.vis - p.vis)[0];
-  if (dep < 0.5) $("l2msg").innerHTML = verdict("ok", "沒有厚度：畫面比例 ＝ 真正的比例。", "整個圓被一起壓扁，四塊縮成一樣的倍數，所以誰大誰小不變。最大的是 <i>A</i>（30.5％）。");
-  else $("l2msg").innerHTML = verdict(big.n === "A" ? "" : "bad", "現在畫面上最「大」的是 " + big.n + "。", "真正最大的是 <i>A</i>（500，30.5％）。轉到前面的塊多了一圈側面，看起來就變大；轉到後面的塊只剩被壓扁的頂面。");
+  if (dep < 0.5) $("l2msg").innerHTML = verdict("ok", "沒有厚度：畫面比例 ＝ 實際的比例。", "整個圓被一起壓扁，四塊縮成一樣的倍數，所以誰大誰小不變。最大的是 <i>A</i>（30.5％）。");
+  else $("l2msg").innerHTML = verdict(big.n === "A" ? "" : "bad", "現在畫面上最「大」的是 " + big.n + "。", "實際最大的是 <i>A</i>（500，30.5％）。轉到前面的塊多了一圈側面，看起來就變大；轉到後面的塊只剩被壓扁的頂面。");
 }
 ["l2t", "l2h", "l2r"].forEach(k => $(k).addEventListener("input", l2draw));
 $("l2flat").addEventListener("click", () => { $("l2t").value = 0; $("l2h").value = 0; $("l2r").value = 0; l2draw(); });
@@ -1347,7 +1347,7 @@ function l4draw() {
       g += R(x, Y(c[1]), bw, oy - Y(c[1]), "var(--orange-soft)", CORG) + T(x + bw / 2, Y(c[1]) - 5, c[1]) + T(x + bw / 2, oy + 18, c[0], { cls: "lbl" });
     });
     g += L(ox, oy, W - 10, oy, CINK, 1.5) + T(ox, 16, "人數", { a: "start", cls: "lbl" });
-    msg = verdict("ok", "長條圖：只有高度有意思。", "類別之間沒有大小、沒有順序，怎麼排、畫多寬，說的都是同一件事：家長接送 15 人最多。");
+    msg = verdict("ok", "長條圖：只有高度有意思。", "類別之間沒有大小、沒有順序，怎麼排、畫多寬，意思都一樣：家長接送 15 人最多。");
   } else if (l4mode === "l4m2") {
     const G = groupsOf(HT, 5, 145), mx = 10, Y = v => oy - v / mx * top;
     const X = v => ox + (v - 140) / 40 * (W - ox - 20);
@@ -1363,7 +1363,7 @@ function l4draw() {
     for (let v = 140; v <= 180; v += 5) g += L(X(v), oy, X(v), oy + 4, CINK, 1) + T(X(v), oy + 17, v);
     g += T(W - 12, oy - 6, "公分", { a: "end", cls: "lbl" }) + T(ox, 16, "人數", { a: "start", cls: "lbl" });
     if (l4swap) msg = verdict("bad", "對調之後，橫軸的數字對不上了。", "150～155 的 5 人被畫到了 165～170 的位置。直方圖的橫軸是數線，每一根的位置就是它的值，不能搬。");
-    else if (l4gap) msg = verdict("bad", "留了空隙，好像在說「154.9 到 155.1 之間沒有人」。", "可是 155.0 就有一個人。區間一段接一段，長條就一定要黏在一起。");
+    else if (l4gap) msg = verdict("bad", "留了空隙，好像在說「154.9 到 155.1 之間沒有人」。", "可是 155.0 就有一個人。區間一段接一段，所以長條要黏在一起。");
     else msg = verdict("ok", "直方圖：長條黏在一起，寬就是組距。", "橫軸是一條數線，每一根占住一整段區間，中間沒有縫。");
   } else {
     const D = [[0, 10, 12], [10, 20, 9], [20, 40, 8], [40, 60, 1]];
@@ -1378,8 +1378,8 @@ function l4draw() {
     g += L(ox, oy, W - 10, oy, CINK, 1.5);
     [0, 10, 20, 40, 60].forEach(v => g += L(X(v), oy, X(v), oy + 4, CINK, 1) + T(X(v), oy + 17, v));
     g += T(W - 12, oy - 6, "分鐘", { a: "end", cls: "lbl" }) + T(ox, 16, l4dens ? "每 1 分鐘的人數" : "人數", { a: "start", cls: "lbl" });
-    msg = l4dens ? verdict("ok", "面積 ＝ 高 × 寬 ＝ 人數。", "20～40 那根變矮了：它有 8 人，可是攤在 20 分鐘上，每 1 分鐘只有 0.4 人。現在眼睛看到的面積就是人數。")
-      : verdict("bad", "20～40 看起來和 10～20 差不多大。", "它寬了一倍，眼睛看到的是面積：8 × 20 比 9 × 10 還大。其實它每 1 分鐘只有 0.4 人，是 10～20 的一半不到。");
+    msg = l4dens ? verdict("ok", "面積 ＝ 高 × 寬 ＝ 人數。", "20～40 那根變矮了：它有 8 人，但是攤在 20 分鐘上，每 1 分鐘只有 0.4 人。現在眼睛看到的面積就是人數。")
+      : verdict("bad", "20～40 看起來和 10～20 差不多大。", "它寬了一倍，眼睛看到的是面積：8 × 20 比 9 × 10 還大。但它每 1 分鐘只有 0.4 人，是 10～20 的一半不到。");
   }
   $("l4fig").innerHTML = svgWrap(W, H, g, "wide");
   $("l4msg").innerHTML = msg;
@@ -1426,7 +1426,7 @@ function l5draw() {
   const gapMax = (() => { const s = [...a].sort((x, y) => x - y); let m = 0, at = 0; for (let i = 1; i < s.length; i++) if (s[i] - s[i - 1] > m) { m = s[i] - s[i - 1]; at = i; } return { m, lo: s[at - 1], hi: s[at] }; })();
   let msg;
   if (gapMax.m > span * 0.4 && mu > gapMax.lo && mu < gapMax.hi) msg = verdict("bad", "平均數落在沒有人的地方。", fmt(gapMax.lo) + " 到 " + fmt(gapMax.hi) + " 之間一個數都沒有，平均 " + fmt(mu) + " 卻剛好在那裡。資料分成兩群，一個數代表不了。");
-  else if (Math.abs(mu - md) > span * 0.12) msg = verdict("bad", "平均數被拉走了。", "平均 " + fmt(mu) + " 和中位數 " + fmt(md) + " 差了 " + fmt(Math.abs(mu - md)) + "：有數離得很遠，把「平分」的結果往那一邊拉。中位數只看中間的人，不受影響。");
+  else if (Math.abs(mu - md) > span * 0.12) msg = verdict("bad", "平均數被拉走了。", "平均 " + fmt(mu) + " 和中位數 " + fmt(md) + " 差了 " + fmt(Math.abs(mu - md)) + "：有數離得很遠，平均數就會往那一邊移。中位數只看中間的人，不受影響。");
   else msg = verdict("ok", "三個代表數差不多。", "資料集中、沒有特別遠的數時，平分之後的每一份、正中間的人、最多人的那格，會落在差不多的地方。");
   $("l5msg").innerHTML = msg;
 }
@@ -1533,7 +1533,7 @@ function l7draw() {
   const left = l7h.filter(h => h < l7s - 1e-9).length, right = l7h.filter(h => h > l7s + 1e-9).length;
   let msg;
   if (Math.abs(c - best) < 1e-9) msg = verdict("ok", "距離和 " + fmt(c) + "，已經是最短。", n % 2 ? "站牌在正中間那一戶門口，也就是中位數 " + fmt(md) + "。" : "戶數是偶數：站在中間兩戶 " + fmt(s[n / 2 - 1]) + " 和 " + fmt(s[n / 2]) + " 之間的任何地方，距離和都一樣。");
-  else msg = verdict("bad", "左邊 " + left + " 戶、右邊 " + right + " 戶。", "往" + (left < right ? "右" : "左") + "移 1，" + (left < right ? "左" : "右") + "邊 " + Math.min(left, right) + " 戶各多走 1，另一邊 " + Math.max(left, right) + " 戶各少走 1——划算。最短是 " + fmt(best) + "。");
+  else msg = verdict("bad", "左邊 " + left + " 戶、右邊 " + right + " 戶。", "往" + (left < right ? "右" : "左") + "移 1，" + (left < right ? "左" : "右") + "邊 " + Math.min(left, right) + " 戶各多走 1，另一邊 " + Math.max(left, right) + " 戶各少走 1，距離和變小。最短是 " + fmt(best) + "。");
   $("l7msg").innerHTML = msg;
 }
 (function () {
@@ -1675,7 +1675,7 @@ button.isl-clear{border:0!important;background:none!important;color:var(--ink-3)
 :where(.lab) > :where(.lab-body){padding:16px 20px}
 :where(.lab) > :where(.lab-foot){padding:12px 20px;background:var(--green-soft);border-top:1px solid var(--edge-soft);font-size:14.5px}
 </style>
-<script>window.ISLAND={"slug": "g7b-ch5-statistics", "chap": "七下5", "title": "誰能代表大家", "topic": "統計圖表與資料分析", "plain": "這座島上，要選一個數代表一群人：平均、中間的那個、最多人的那個，各回答不同的問題。", "stations": {"lab1": {"mode": "predict", "q": "「喜歡的運動」可以複選，這種資料能畫成圓形圖嗎？", "opts": ["可以", "不行"], "multi": false, "obs": "各類加起來和全部對不上時，發生什麼事？"}, "lab2": {"mode": "predict", "q": "立體圓形圖裡，轉到前面的那一塊，看起來會比實際的比例大還是小？", "opts": ["看起來比較大", "看起來比較小", "一樣"], "multi": false, "obs": "傾斜、加厚度、轉動，哪一個動作真正在騙人？"}, "lab3": {"mode": "predict", "q": "30 位同學的身高，組距要怎麼選，直方圖的形狀才看得最清楚？", "opts": ["越小越清楚", "越大越清楚", "太小、太大都看不清楚"], "multi": false, "obs": "剛好 160.0 公分的人算在哪一組？每個人都只被數到一次嗎？"}, "lab4": {"mode": "predict", "q": "直方圖的長條中間可以留空隙嗎？長條圖的長條可以對調順序嗎？", "obs": "組距不一樣寬的時候，長條的高度該畫什麼？"}, "lab5": {"mode": "predict", "q": "每個數都減掉平均數，全部加起來會是多少？", "obs": "看「村子的年齡」：平均數落在哪裡？那裡有人嗎？"}, "lab6": {"mode": "predict", "q": "咖啡店老闆的月薪變成 500 千元，平均數、中位數、眾數，哪幾個會跟著動？", "opts": ["平均數", "中位數", "眾數"], "multi": true, "obs": "「每人加 2 千」和「每人加一成」，三個數各怎麼變？"}, "lab7": {"mode": "predict", "q": "一條直路上住著五戶人家，站牌設在哪裡，大家走到站牌的距離加起來最短？", "opts": ["五戶位置的平均數", "排在正中間的那一戶", "這條路的正中央"], "multi": false, "obs": "站牌往右移一步，誰多走、誰少走？什麼時候移動就不划算了？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab4"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "3、5、5、7、20 這五個數，平均數和中位數各是多少？", "opts": ["平均 8、中位數 5", "平均 5、中位數 8", "平均 8、中位數 7", "平均 7、中位數 5"], "ans": 0, "why": ["", "兩個讀反了。平均是加起來除以 5。", "中位數是排在中間的那一個，第 3 個是 5。", "平均是 40 ÷ 5。"], "exp": "總和 40，平均 8；排好之後第 3 個是 5，中位數 5。20 一個人就把平均拉高了。"}, {"q": "圓形圖裡，某一類佔全部的 25％，它的圓心角是幾度？", "opts": ["25°", "45°", "90°", "100°"], "ans": 2, "why": ["25 是百分比，圓心角要乘上 360°。", "45° 是 12.5％。", "", "100° 不是 360° 的四分之一。"], "exp": "圓心角 ＝ 360° × 0.25 ＝ 90°，剛好四分之一個圓。"}, {"q": "每個人的分數都加 2 分，平均數會怎樣？", "opts": ["也加 2 分", "不變", "加 2 × 人數", "看情況"], "ans": 0, "why": ["", "每個人都變多了，平分之後每人也會多。", "總分加了 2 × 人數，但平均還要再除以人數。", "每個人都加一樣的數，結果是固定的。"], "exp": "總分多了 2 × 人數，除以人數之後，平均剛好多 2 分。中位數、眾數也都多 2。"}]};</script>
+<script>window.ISLAND={"slug": "g7b-ch5-statistics", "chap": "七下5", "title": "誰能代表大家", "topic": "統計圖表與資料分析", "plain": "這座島上，要選一個數代表一群人：平均、中間的那個、最多人的那個，各回答不同的問題。", "stations": {"lab1": {"mode": "predict", "q": "「喜歡的運動」可以複選，這種資料能畫成圓形圖嗎？", "opts": ["可以", "不行"], "multi": false, "obs": "各類加起來和全部對不上時，發生什麼事？"}, "lab2": {"mode": "predict", "q": "立體圓形圖裡，轉到前面的那一塊，看起來會比實際的比例大還是小？", "opts": ["看起來比較大", "看起來比較小", "一樣"], "multi": false, "obs": "傾斜、加厚度、轉動，哪一個動作會讓人看錯？"}, "lab3": {"mode": "predict", "q": "30 位同學的身高，組距要怎麼選，直方圖的形狀才看得最清楚？", "opts": ["越小越清楚", "越大越清楚", "太小、太大都看不清楚"], "multi": false, "obs": "剛好 160.0 公分的人算在哪一組？每個人都只被數到一次嗎？"}, "lab4": {"mode": "predict", "q": "直方圖的長條中間可以留空隙嗎？長條圖的長條可以對調順序嗎？", "obs": "組距不一樣寬的時候，長條的高度該畫什麼？"}, "lab5": {"mode": "predict", "q": "每個數都減掉平均數，全部加起來會是多少？", "obs": "看「村子的年齡」：平均數落在哪裡？那裡有人嗎？"}, "lab6": {"mode": "predict", "q": "咖啡店老闆的月薪變成 500 千元，平均數、中位數、眾數，哪幾個會跟著動？", "opts": ["平均數", "中位數", "眾數"], "multi": true, "obs": "「每人加 2 千」和「每人加一成」，三個數各怎麼變？"}, "lab7": {"mode": "predict", "q": "一條直路上住著五戶人家，站牌設在哪裡，大家走到站牌的距離加起來最短？", "opts": ["五戶位置的平均數", "排在正中間的那一戶", "這條路的正中央"], "multi": false, "obs": "站牌往右移一步，誰多走、誰少走？什麼時候移動就不划算了？"}}, "gates": [{"sel": "#p1", "after": "lab1"}, {"sel": "#p2", "after": "lab4"}, {"sel": "#p3", "after": "lab5"}, {"sel": "#end", "after": "ALL"}], "quiz": [{"q": "3、5、5、7、20 這五個數，平均數和中位數各是多少？", "opts": ["平均 8、中位數 5", "平均 5、中位數 8", "平均 8、中位數 7", "平均 7、中位數 5"], "ans": 0, "why": ["", "兩個讀反了。平均是加起來除以 5。", "中位數是排在中間的那一個，第 3 個是 5。", "平均是 40 ÷ 5。"], "exp": "總和 40，平均 8；排好之後第 3 個是 5，中位數 5。20 一個人就把平均拉高了。"}, {"q": "圓形圖裡，某一類佔全部的 25％，它的圓心角是幾度？", "opts": ["25°", "45°", "90°", "100°"], "ans": 2, "why": ["25 是百分比，圓心角要乘上 360°。", "45° 是 12.5％。", "", "100° 不是 360° 的四分之一。"], "exp": "圓心角 ＝ 360° × 0.25 ＝ 90°，剛好四分之一個圓。"}, {"q": "每個人的分數都加 2 分，平均數會怎樣？", "opts": ["也加 2 分", "不變", "加 2 × 人數", "看情況"], "ans": 0, "why": ["", "每個人都變多了，平分之後每人也會多。", "總分加了 2 × 人數，但平均還要再除以人數。", "每個人都加一樣的數，結果是固定的。"], "exp": "總分多了 2 × 人數，除以人數之後，平均剛好多 2 分。中位數、眾數也都多 2。"}]};</script>
 <script>
 /* ===== 探索島：預測／紀錄／判斷題／單元章 =====
    沒登入：紀錄只存在這台裝置的瀏覽器（localStorage）。

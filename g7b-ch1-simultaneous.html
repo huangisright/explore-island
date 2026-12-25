@@ -590,13 +590,13 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">七年級　代數　學習單　·　互動探索站</div>
   <h1>一條不夠</h1>
   <p class="sub">二元一次聯立方程式　·　從一條式子只剩一整串到消去一個未知數</p>
-  <p class="thesis">一條式子只能縮小範圍；第二條線索才把答案釘死。消去，就是把未知數減少一個。</p>
+  <p class="thesis">一條式子只能縮小範圍；要有第二條線索，才能確定答案。消去，就是把未知數減少一個。</p>
 </header>
 
 <nav>
   <a href="#p1">① 一條不夠</a>
   <a href="#p2">② 消去就是少一個</a>
-  <a href="#p3">③ 線索會打架，也會重複</a>
+  <a href="#p3">③ 線索會矛盾，也會重複</a>
   <a href="#lab1">解排成一條線</a>
   <a href="#lab2">代入機</a>
   <a href="#lab3">加減消去乘數器</a>
@@ -893,13 +893,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="formula" id="l1f"></div>
     <div id="l1msg"></div>
   </div>
-  <div class="lab-foot">先用 <i>x</i> ＋ 2<i>y</i> ＝ 7：正整數解只有三組。再把滑桿停在 <i>x</i> ＝ 2，<i>y</i> ＝ 2.5 也在那條線上——解不只格子點。改成 <i>x</i> ＋ 3<i>y</i> ＝ 9 看看學習單那張表。</div>
+  <div class="lab-foot">先用 <i>x</i> ＋ 2<i>y</i> ＝ 7：正整數解只有三組。再把滑桿停在 <i>x</i> ＝ 2，<i>y</i> ＝ 2.5 也在那條線上，所以解不只格子點。改成 <i>x</i> ＋ 3<i>y</i> ＝ 9 看看學習單那張表。</div>
 </div>
 
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　消去就是少一個</div>
   <h2>把兩條線索合成一條只剩一個未知數的式子</h2>
-  <p class="lede">代入：把一個未知數用另一個說出來，代進<b>另一條</b>式子。加減：把整條式子乘上一個數，讓某一個未知數的係數加起來變成 0。兩招都在把未知數減少一個。</p>
+  <p class="lede">代入：把一個未知數用另一個說出來，代進<b>另一條</b>式子。加減：把整條式子乘上一個數，讓某一個未知數的係數加起來變成 0。兩種方法都是把未知數減少一個。</p>
 </section>
 
 <div class="lab" id="lab2">
@@ -921,7 +921,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="deriv" id="l2steps"></div>
     <div id="l2msg"></div>
   </div>
-  <div class="lab-foot">試試「從第一條說出 y、代進第一條」：會得到 5 ＝ 5。那不是無限多組解，是拿第一條去檢查第一條。再試學習單的 2<i>x</i> ＋ 3<i>y</i> ＝ 7、5<i>x</i> − <i>y</i> ＝ 9：說出哪一個不會出現分數？</div>
+  <div class="lab-foot">試試「從第一條說出 y、代進第一條」：會得到 5 ＝ 5。這是拿第一條去檢查第一條，不代表有無限多組解。再試學習單的 2<i>x</i> ＋ 3<i>y</i> ＝ 7、5<i>x</i> − <i>y</i> ＝ 9：說出哪一個不會出現分數？</div>
 </div>
 
 <div class="lab" id="lab3">
@@ -942,13 +942,13 @@ input[type=range]{accent-color:var(--ink)}
     <div class="tblwrap"><table class="elim" id="l3tab"></table></div>
     <div id="l3msg"></div>
   </div>
-  <div class="lab-foot">2<i>x</i> ＋ 3<i>y</i> ＝ 12、3<i>x</i> ＋ 2<i>y</i> ＝ 13：試 ×3 與 ×(−2)，<i>x</i> 會消掉。再試 ×1 與 ×1、×1 與 ×(−1)：係數對調的兩條式子，加一次、減一次就變回猜數遊戲。</div>
+  <div class="lab-foot">2<i>x</i> ＋ 3<i>y</i> ＝ 12、3<i>x</i> ＋ 2<i>y</i> ＝ 13：試 ×3 與 ×(−2)，<i>x</i> 會消掉。再試 ×1 與 ×1、×1 與 ×(−1)：係數對調的兩條式子，加一次、減一次就容易解了。</div>
 </div>
 
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　線索會打架，也會重複</div>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　線索會矛盾，也會重複</div>
   <h2>消到最後，看剩下什麼</h2>
-  <p class="lede">剩下「<i>x</i> ＝ 某個數」：恰好一組。剩下「0 ＝ 一個不是 0 的數」：兩條線索互相矛盾，無解。剩下「0 ＝ 0」：兩條其實是同一條，無限多組。畫成圖，就是兩條線相交、平行、重合。</p>
+  <p class="lede">剩下「<i>x</i> ＝ 某個數」：恰好一組。剩下「0 ＝ 一個不是 0 的數」：兩條線索互相矛盾，無解。剩下「0 ＝ 0」：兩條是同一條，無限多組。畫成圖，就是兩條線相交、平行、重合。</p>
 </section>
 
 <div class="lab" id="lab4">
@@ -986,7 +986,7 @@ input[type=range]{accent-color:var(--ink)}
     <div id="l5fig"></div>
     <div id="l5msg"></div>
   </div>
-  <div class="lab-foot">把第一條乘 2 得 2<i>x</i> ＋ 4<i>y</i> ＝ 14，再和第二條相減。<i>k</i> ≠ 4 時永遠恰好一組；<i>k</i> ＝ 4 時，要看 <i>m</i> 是不是 14。</div>
+  <div class="lab-foot">把第一條乘 2 得 2<i>x</i> ＋ 4<i>y</i> ＝ 14，再和第二條相減。<i>k</i> ≠ 4 時恰好一組；<i>k</i> ＝ 4 時，要看 <i>m</i> 是不是 14。</div>
 </div>
 
 <div class="lab" id="lab6">
@@ -1008,7 +1008,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="deriv" id="l6steps"></div>
     <div id="l6msg"></div>
   </div>
-  <div class="lab-foot">試 10 頭 27 腳：解得出 3.5 隻兔子，方程式有解、題目沒答案。再試 10 頭 50 腳。100 頭 272 腳時，表格就太長了——這就是需要消去法的理由。</div>
+  <div class="lab-foot">試 10 頭 27 腳：解得出 3.5 隻兔子，方程式有解、題目沒答案。再試 10 頭 50 腳。100 頭 272 腳時，表格就太長了，所以需要消去法。</div>
 </div>
 
 <div class="lab" id="lab7">
@@ -1016,7 +1016,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">7</span>
     <div>
       <p class="lab-title">百錢買百雞</p>
-      <p class="lab-why">公雞一隻 5 錢，母雞一隻 3 錢，小雞三隻 1 錢。三個未知數只有兩條線索，可是「隻數是整數」也是線索。</p>
+      <p class="lab-why">公雞一隻 5 錢，母雞一隻 3 錢，小雞三隻 1 錢。三個未知數只有兩條線索，但「隻數是整數」也是線索。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -1036,8 +1036,8 @@ input[type=range]{accent-color:var(--ink)}
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整</div>
   <h2>一條不夠</h2>
-  <p class="lede">兩個未知數、一條式子：一整串，排成一直線。兩條各說各的線索：恰好一組，兩線交於一點。互相矛盾：無解，兩線平行。其實同一條：無限多組，兩線重合。</p>
-  <p>代入和加減，都是在把未知數減少一個。三個未知數，就消兩次。</p>
+  <p class="lede">兩個未知數、一條式子：一整串，排成一直線。兩條各說各的線索：恰好一組，兩線交於一點。互相矛盾：無解，兩線平行。是同一條：無限多組，兩線重合。</p>
+  <p>代入和加減，都是把未知數減少一個。三個未知數，就消兩次。</p>
 </section>
 
 </div>
@@ -1151,7 +1151,7 @@ function l1() {
   let f = "", msg = "";
   if (b === 0) {
     const xx = F(c, a);
-    f = "<i>x</i> 只能是 " + fs(xx) + "，<i>y</i> 愛是多少都可以";
+    f = "<i>x</i> 只能是 " + fs(xx) + "，<i>y</i> 是多少都可以";
     s += lineABC(pl, a, b, c, CGRN, 2);
     msg = verdict("leak", "這條式子沒有 y", "所以它只限制了 <i>x</i>。<i>y</i> 完全自由，解排成一條鉛直線。");
   } else {
@@ -1208,9 +1208,9 @@ function l2() {
   h += '<div><span class="k">整理</span>' + (isZ(k) ? "<span class='hi'>" + fs(fmul(TV, q)) + " ＝ " + fs(C) + "</span>" : lin([k], [other]) + " ＝ " + fs(r)) + '</div>';
   if (isZ(k)) {
     if (l2from === l2to) {
-      m = verdict("bad", "代回了同一條", "拿第" + (l2from === 1 ? "一" : "二") + "條去檢查第" + (l2from === 1 ? "一" : "二") + "條，當然永遠成立。這不是「無限多組解」，而是根本沒用到另一條線索。改成代進另一條。");
+      m = verdict("bad", "代回了同一條", "拿第" + (l2from === 1 ? "一" : "二") + "條去檢查第" + (l2from === 1 ? "一" : "二") + "條，一定成立，但沒有用到另一條線索。改成代進另一條。");
     } else if (isZ(r)) {
-      m = verdict("leak", "0 ＝ 0：兩條其實是同一條", "代進<b>另一條</b>還是恆成立，表示兩條線索說的是同一件事，解有無限多組。");
+      m = verdict("leak", "0 ＝ 0：兩條是同一條", "代進<b>另一條</b>還是恆成立，表示兩條線索相同，解有無限多組。");
     } else {
       m = verdict("bad", "矛盾：無解", "代進另一條得到一個不可能成立的等式，表示兩條線索互相矛盾，沒有任何一組數能同時滿足。");
     }
@@ -1255,7 +1255,7 @@ function l3() {
   if (k1 === 0 || k2 === 0) {
     m = verdict("bad", "有一條被乘成 0 了", "乘 0 之後那一條變成 0 ＝ 0，等於把那條線索丟掉。乘數一定不能是 0。");
   } else if (sm[0] === 0 && sm[1] === 0) {
-    m = sm[2] === 0 ? verdict("leak", "0 ＝ 0：兩條其實是同一條", "兩個未知數一起消失，右邊也是 0。兩條線索說的是同一件事，解有無限多組。")
+    m = sm[2] === 0 ? verdict("leak", "0 ＝ 0：兩條是同一條", "兩個未知數一起消失，右邊也是 0。兩條線索相同，解有無限多組。")
                     : verdict("bad", "0 ＝ " + neg(sm[2]) + "：無解", "兩個未知數一起消失，右邊卻不是 0。兩條線索互相矛盾。");
   } else if (sm[0] === 0 || sm[1] === 0) {
     const v = sm[0] === 0 ? "y" : "x", co = sm[0] === 0 ? sm[1] : sm[0];
@@ -1364,7 +1364,7 @@ function l6() {
   let m;
   if (y.d !== 1) m = verdict("bad", "方程式有解，題目沒答案", "解出兔 " + fs(y) + " 隻、雞 " + fs(F(2 * H - (L - 2 * H), 2)) + " 隻。聯立方程式恰好一組解，但半隻兔子不合題意。");
   else if (yv < 0 || xv < 0) m = verdict("bad", "方程式有解，題目沒答案", "解出兔 " + neg(yv) + " 隻、雞 " + neg(xv) + " 隻。隻數不能是負的。");
-  else m = verdict("hide", "雞 " + xv + " 隻、兔 " + yv + " 隻", (4 * r + 2 * (H - r) === L ? "你已經找到了。" : "拖動兔子的隻數，讓「和 " + L + " 差」那一欄變成 0。") + (H > 20 ? "頭數一多，表格就太長了——這正是需要消去法的理由。" : ""));
+  else m = verdict("hide", "雞 " + xv + " 隻、兔 " + yv + " 隻", (4 * r + 2 * (H - r) === L ? "你已經找到了。" : "拖動兔子的隻數，讓「和 " + L + " 差」那一欄變成 0。") + (H > 20 ? "頭數一多，表格就太長了，所以需要消去法。" : ""));
   $("l6msg").innerHTML = m;
 }
 ["l6h", "l6l", "l6r"].forEach(i => $(i).addEventListener("input", l6));

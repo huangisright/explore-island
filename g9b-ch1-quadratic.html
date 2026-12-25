@@ -514,13 +514,13 @@ input[type=range]{accent-color:var(--ink)}
   <div class="eyebrow">九年級　函數　學習單　·　互動探索站</div>
   <h1>同一條，搬了家</h1>
   <p class="sub">二次函數　·　從 y ＝ ax² 出發，搬到頂點、再找最高與最低</p>
-  <p class="thesis">所有二次函數的圖形，都是 y ＝ ax² 搬家、伸縮來的；頂點說了算，最高和最低都在頂點。</p>
+  <p class="thesis">所有二次函數的圖形，都可以由 y ＝ ax² 搬家得到；最高點或最低點就在頂點。</p>
 </header>
 
 <nav>
   <a href="#p1">① 基本圖形</a>
   <a href="#p2">② 搬家</a>
-  <a href="#p3">③ 頂點說了算</a>
+  <a href="#p3">③ 最高、最低在頂點</a>
   <a href="#p4">④ 往後延伸</a>
   <a href="#lab1">a 管胖瘦與開口</a>
   <a href="#lab2">搬家</a>
@@ -827,7 +827,7 @@ input[type=range]{accent-color:var(--ink)}
 <section id="p2">
   <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　搬家</div>
   <h2>上下搬加 k，左右搬把 x 換成 x − h</h2>
-  <p class="lede">y ＝ a(x − h)² ＋ k 就是把 y ＝ ax² 往右搬 h、往上搬 k。一般式 ax² ＋ bx ＋ c 是搬完家以後、把括號打開的樣子，配方就是把它搬回原位。</p>
+  <p class="lede">y ＝ a(x − h)² ＋ k 就是把 y ＝ ax² 往右搬 h、往上搬 k。一般式 ax² ＋ bx ＋ c 是把括號乘開的樣子，用配方可以找出搬了多少。</p>
 </section>
 
 <div class="lab" id="lab2">
@@ -854,7 +854,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow"><div class="statbox cool" style="min-width:min(92%,420px)"><div class="k">式子</div><div class="v" id="l2eq"></div></div></div>
     <div id="l2msg"></div>
   </div>
-  <div class="lab-foot">往右搬 2，原來在 x ＝ 0 的頂點現在在 x ＝ 2：新的函數要在 x − 2 ＝ 0 時才「輪到」原來 x ＝ 0 的那個值，所以式子是 (x − 2)²。直線可以「上搬 3」等於「左搬 1.5」，因為直線沒有頂點；拋物線有頂點，上搬和左搬永遠蓋不到同一條。</div>
+  <div class="lab-foot">往右搬 2，原來在 x ＝ 0 的頂點現在在 x ＝ 2：新的函數在 x − 2 ＝ 0 時，才得到原來 x ＝ 0 的那個值，所以式子是 (x − 2)²。直線可以「上搬 3」等於「左搬 1.5」，因為直線沒有頂點；拋物線有頂點，上搬和左搬不會得到同一條。</div>
 </div>
 
 <div class="lab" id="lab3">
@@ -862,7 +862,7 @@ input[type=range]{accent-color:var(--ink)}
     <span class="lab-no">3</span>
     <div>
       <p class="lab-title">a、b、c 各管什麼</p>
-      <p class="lab-why">一般式 y ＝ ax² ＋ bx ＋ c。每次只動一個，看圖形哪裡在變。打開「頂點軌跡」再拉 b，頂點不是亂跑的。</p>
+      <p class="lab-why">一般式 y ＝ ax² ＋ bx ＋ c。每次只動一個，看圖形哪裡在變。打開「頂點軌跡」再拉 b，看頂點怎麼走。</p>
     </div>
   </div>
   <div class="lab-body">
@@ -880,7 +880,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l3msg"></div>
   </div>
-  <div class="lab-foot">x ＝ 0 代進去得 y ＝ c，所以 c 是和 y 軸的交點，和 b 無關；b 和 a 一起決定對稱軸 x ＝ −b/2a。b 變動時頂點 (−b/2a, c − b²/4a) 沿著 y ＝ c − ax² 走，它是一條開口相反的拋物線。b 不是「斜率」，不要把它當成一次函數的一次項係數。</div>
+  <div class="lab-foot">x ＝ 0 代進去得 y ＝ c，所以 c 是和 y 軸的交點，和 b 無關；b 和 a 一起決定對稱軸 x ＝ −b/2a。b 變動時頂點 (−b/2a, c − b²/4a) 沿著 y ＝ c − ax² 走，它是一條開口相反的拋物線。這裡的 b 不是斜率，和一次函數不同。</div>
 </div>
 
 <div class="lab" id="lab4">
@@ -903,11 +903,11 @@ input[type=range]{accent-color:var(--ink)}
     <div class="statrow"><div class="statbox cool" style="min-width:min(92%,460px)"><div class="k">配方</div><div class="v" id="l4eq"></div></div></div>
     <div id="l4msg"></div>
   </div>
-  <div class="lab-foot">配方 y ＝ ax² ＋ bx ＋ c ＝ a(x − h)² ＋ k 之後，頂點是 (h, k)；把整條曲線往右搬 −h、往上搬 −k，頂點回到原點，就是 y ＝ ax²。頂點公式 (−b/2a, (4ac − b²)/4a) 是配方做完一次的收據，不是第三招。</div>
+  <div class="lab-foot">配方 y ＝ ax² ＋ bx ＋ c ＝ a(x − h)² ＋ k 之後，頂點是 (h, k)；把整條曲線往右搬 −h、往上搬 −k，頂點回到原點，就是 y ＝ ax²。頂點公式 (−b/2a, (4ac − b²)/4a) 就是把一般式配方得到的，忘了就重新配方。</div>
 </div>
 
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　頂點說了算</div>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　最高、最低在頂點</div>
   <h2>最高、最低都在頂點；限定範圍時，要比一比端點</h2>
   <p class="lede">a(x − h)² ≥ 0 或 ≤ 0，所以頂點就是最低點（a ＞ 0）或最高點（a ＜ 0）。範圍一限定，頂點可能在範圍外面，最大、最小就跑到端點。</p>
 </section>
@@ -934,7 +934,7 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l5msg"></div>
   </div>
-  <div class="lab-foot">做法只有兩步：先配方，找到頂點；再看頂點的 x 在不在範圍裡。在，頂點就是最大或最小，另一個要到離對稱軸較遠的端點去找；不在，範圍裡一路上升或一路下降，最大、最小都在端點。</div>
+  <div class="lab-foot">做法只有兩步：先配方，找到頂點；再看頂點的 x 在不在範圍裡。如果在，頂點就是最大或最小，另一個要到離對稱軸較遠的端點去找；如果不在，範圍裡一路上升或一路下降，最大、最小都在端點。</div>
 </div>
 
 <div class="lab" id="lab6">
@@ -987,13 +987,13 @@ input[type=range]{accent-color:var(--ink)}
     </div>
     <div id="l7msg"></div>
   </div>
-  <div class="lab-foot">y ＝ k 和 y ＝ ax² ＋ bx ＋ c 相交，就是解 ax² ＋ bx ＋ (c − k) ＝ 0；它的判別式是 b² − 4a(c − k)，正是「頂點的高度」的反映：k 越過頂點的 y 坐標，判別式就由負轉正。斜線的情形要先聯立，再看判別式；D ＝ 0 時只有一個交點，線和拋物線相切。</div>
+  <div class="lab-foot">y ＝ k 和 y ＝ ax² ＋ bx ＋ c 相交，就是解 ax² ＋ bx ＋ (c − k) ＝ 0；它的判別式是 b² − 4a(c − k)，和頂點的高度有關：k 越過頂點的 y 坐標，判別式的正負就改變。斜線的情形要先聯立，再看判別式；D ＝ 0 時只有一個交點，線和拋物線相切。</div>
 </div>
 
 <section id="end">
   <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>統整</div>
   <h2>同一條，搬了家</h2>
-  <p class="lede">a 管開口和胖瘦；h、k 管搬到哪裡；配方把搬了家的拋物線搬回原位，頂點現身；最大值、最小值就在頂點，限定範圍時要比較端點。</p>
+  <p class="lede">a 管開口和胖瘦；h、k 管搬到哪裡；用配方找出頂點；最大值、最小值就在頂點，限定範圍時要比較端點。</p>
   <p>接下來：高一《多項式函數》會把 x² 推廣到 xⁿ，那時候「差的差」變成「差的差的差」；高二會再遇到拋物線，它是圓錐被平面切出來的一種曲線。</p>
 </section>
 
