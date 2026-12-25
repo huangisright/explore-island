@@ -199,6 +199,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ===== IsRight 的教室：上課筆跡 =====
+    //   ink/{uid}/lessons/{哪一堂}  摘要（時間、班級、聯想、寫過哪幾頁）；ink/{uid}/parts/{哪一堂-第幾包}  線條
+    //   只有寫的那位老師本人能讀、寫、刪；其他老師、管理者、學生都讀不到
+    match /ink/{uid}/{kind}/{id} {
+      allow read, write: if isTeacher() && request.auth.uid == uid && kind in ['lessons', 'parts'];
+    }
+
     // ===== 方塊摺學（小學 STEAM 課「用STEAM玩創意」）課堂紀錄牆 =====
     //   網頁在 huangisright.github.io/origami/（board.html 老師、live.html 學生）
     //   origami/{room}             場次 { title, groups:[組名], open, created, updated }：老師開、老師改
