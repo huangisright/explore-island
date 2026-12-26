@@ -196,6 +196,43 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // ===== 挑戰拾光（challenge.html 學生、challenge-tv.html 電視、teacher.html 的分頁） =====
+    //   資料說明見 challenge-lib.js。chal/now 不登入就讀得到（電視），所以只放題目、人數和「班級＋姓氏」
+    function chNow() { return /databases/$(db)/documents/chal/now; }
+    function chOpen(s) { return s.out == false && (s.first == null || request.time < s.first + duration.value(24, 'h')); }
+    match /chal/{id} {
+      allow get: if id == 'now';
+      allow create, delete: if isTeacher();
+      allow update: if isTeacher() || (rostered() && id == 'now' && chOpen(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'first'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.first == (resource.data.first == null ? request.time : resource.data.first)
+        && !exists(/databases/$(db)/documents/chal_subs/$(resource.data.rid + '_' + request.auth.uid))
+        && existsAfter(/databases/$(db)/documents/chal_subs/$(resource.data.rid + '_' + request.auth.uid)));
+    }
+    match /chal_bank/{id} { allow read: if isTeacher(); allow write: if isAdmin(); }
+    match /chal_subs/{id} {
+      function chMine() { return rostered() && id == get(chNow()).data.rid + '_' + request.auth.uid && chOpen(get(chNow()).data); }
+      function chOk(d) { return d.keys().hasOnly(['rid', 'uid', 'name', 'cls', 'seat', 'idea', 'n', 'at'])
+        && d.uid == request.auth.uid && d.rid == get(chNow()).data.rid && d.at == request.time
+        && d.name == myRoster().get('name', '') && d.cls == myRoster().get('cls', '') && d.seat == myRoster().get('seat', 0)
+        && d.idea is string && d.idea.size() <= 60 && d.n is int && d.n >= 1 && d.n <= 3; }
+      allow get: if canView() || (rostered() && id.matches('.*_' + request.auth.uid));
+      allow list: if canView();
+      allow create: if chMine() && chOk(request.resource.data) && getAfter(chNow()).data.count == get(chNow()).data.count + 1;
+      allow update: if chMine() && chOk(request.resource.data);
+      allow delete: if isTeacher();
+      match /img/{i} {
+        allow read: if canView() || (rostered() && id.matches('.*_' + request.auth.uid));
+        allow create, update: if chMine() && i in ['0', '1', '2'] && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string && request.resource.data.data.size() < 900000;
+        allow delete: if chMine() || isTeacher();
+      }
+    }
+    match /chal_judge/{id} { allow read: if canView(); allow write: if isTeacher(); }
+    match /chal_results/{uid}/items/{id} { allow read: if canView() || isOwner(uid); allow write: if isTeacher(); }
+    match /chal_roll/{id} { allow read: if rostered() || canView(); allow write: if isTeacher(); }
+
     // ===== IsRight 的教室（huangisright.github.io/room/）教師內容 =====
     //   room/{代號}-{第幾包}  { from 第一張是第幾頁, last 是不是最後一包, p:[圖檔…], updated }
     //   簡報（投影版與教師版）、教師版學習單。只有管理者與「老師」讀得到；學生、檢視帳號、沒登入的人都讀不到。只有管理者能上傳、刪除

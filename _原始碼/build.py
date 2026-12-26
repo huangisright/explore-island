@@ -364,6 +364,14 @@ def build_og(out):
         f.write(s)
 
 
+def build_tv(out):
+    """挑戰拾光電視頁：把學生頁網址的 QR（challenge-qr.svg）放進去。"""
+    s = read(os.path.join(HERE, "challenge-tv.tpl.html"))
+    assert s.count("/*QR*/") == 1
+    with open(os.path.join(out, "challenge-tv.html"), "w", encoding="utf8") as f:
+        f.write(s.replace("/*QR*/", read(os.path.join(HERE, "challenge-qr.svg")).strip()))
+
+
 def build_teacher(out):
     tpl = read(os.path.join(HERE, "teacher.tpl.html"))
     page = tpl.replace("/*CFGS*/[]", json.dumps([{k: v for k, v in c.items() if k not in NOCFG} for c in BUILT], ensure_ascii=False))
@@ -379,7 +387,7 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for c in BUILT:
         build_unit(src, out, c, content_dir)
-    for f in ["island-cloud.js", "firebase-config.js", "island-map.js", "upload.html", "comments.html", "comments-fs.js", "igp.js", "igp-template.json", "badges.js", "badges-ans.js", "badges.html"]:
+    for f in ["island-cloud.js", "firebase-config.js", "island-map.js", "upload.html", "comments.html", "comments-fs.js", "igp.js", "igp-template.json", "badges.js", "badges-ans.js", "badges.html", "challenge.html", "challenge-lib.js", "challenge-teacher.js"]:
         shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
     build_geo(out)
     build_alg(out)
@@ -387,6 +395,7 @@ if __name__ == "__main__":
     build_og(out)
     build_teacher(out)
     build_report(out)
+    build_tv(out)
     build_home(src, out)
     open(os.path.join(out, ".nojekyll"), "w").close()
     n, b = build_passport(src, out)

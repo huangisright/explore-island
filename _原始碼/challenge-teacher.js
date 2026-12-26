@@ -1,0 +1,128 @@
+/* ===== 挑戰拾光：老師頁的分頁（teacher.html「挑戰拾光」） ===== */
+import { db, emailOf, auth } from "./island-cloud.js";
+import { V, esc, rich, phase, left, status, label, shrink } from "./challenge-lib.js";
+import { doc, getDoc, getDocs, setDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const CSS = `.ch-sub{border-top:1px solid var(--edge);padding:16px 0}.ch-pics{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.ch-pics img{max-height:260px;max-width:100%;border:1px solid var(--edge);border-radius:5px;cursor:zoom-in}.ch-pics img.z{max-height:none;width:100%;cursor:zoom-out}
+.ch textarea{display:block;width:100%;font:inherit;color:var(--ink);padding:7px 9px;border:1px solid var(--edge);border-radius:5px;margin-top:3px}
+.ch button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}.ch .t{font-variant-numeric:tabular-nums}.ch h2{margin:2px 0;font-size:21px}.ch .warn{color:var(--orange);font-weight:700}
+.ch-q{display:flex;gap:10px;align-items:center;border-top:1px solid var(--edge);padding:5px 0}.ch-q span:nth-child(2){flex:1}.ch button{min-height:36px}`;
+let box = null, unsub = null, timer = null;
+export function stopChallenge() { if (unsub) unsub(); unsub = null; clearInterval(timer); box = null; }
+
+export function drawChallenge(pane, role) {
+  stopChallenge(); box = pane; const my = pane, can = role === "admin" || role === "teacher";
+  if (!document.getElementById("ch-css")) { const c = document.createElement("style"); c.id = "ch-css"; c.textContent = CSS; document.head.appendChild(c); }
+  pane.innerHTML = '<div class="ch"><p class="muted">讀取中…</p></div>';
+  let S, bank = [], subs = [], J = {}, note = "", bad = "", busy = false, last = "", ask = "", saving = {};
+  const now = doc(db, "chal", "now"), $ = s => my.querySelector(s), alive = () => box === my && my.isConnected;
+  const cur = () => bank.find(b => S && b.id === S.pid);
+
+  async function loadBank() { if (!can) return; const l = []; (await getDocs(collection(db, "chal_bank"))).forEach(d => l.push({ id: d.id, ...d.data() })); bank = l.sort((a, b) => a.no - b.no); }
+  async function loadSubs() {
+    if (!S) { subs = []; return; }
+    const rid = S.rid, l = [];
+    (await getDocs(query(collection(db, "chal_subs"), where("rid", "==", rid)))).forEach(d => l.push({ id: d.id, ...d.data() }));
+    l.sort((a, b) => (a.at ? a.at.toMillis() : 0) - (b.at ? b.at.toMillis() : 0));
+    await Promise.all(l.map(async x => {
+      const [j, ...p] = await Promise.all([getDoc(doc(db, "chal_judge", x.id)), ...Array.from({ length: x.n }, (_, i) => getDoc(doc(db, "chal_subs", x.id, "img", String(i))))]);
+      x.pics = p.filter(d => d.exists()).map(d => d.data().data);
+      if (!saving[x.id]) { const c = j.exists() ? j.data() : {}; J[x.id] = { v: Number.isInteger(c.v) ? c.v : -1, say: c.say || "" }; }
+    }));
+    if (S && S.rid === rid) subs = l;
+  }
+  /* 判定和回應邊寫邊存，公布前學生看不到 */
+  function keep(id) {
+    clearTimeout(saving[id]);
+    const me = saving[id] = setTimeout(async () => {
+      try { await setDoc(doc(db, "chal_judge", id), { ...J[id], by: emailOf(auth.currentUser) }); if (saving[id] === me) delete saving[id]; }
+      catch (e) { bad = "判定沒有存成功，請確認網路。"; const w = $("#ch-bad"); if (w) w.textContent = bad; }
+    }, 600);
+  }
+  function draw() {
+    if (!alive()) return;
+    const p = phase(S), [a, b] = status(S), q = cur(), top = scrollY; last = p;
+    let h = note ? '<p role="status"><b>' + esc(note) + "</b></p>" : "";
+    h += `<div class="card">${S ? `<span class="muted">第 ${esc(S.no)} 題${q ? "，" + esc(q.pre) : ""}</span><h2>${esc(S.title)}</h2>` : ""}<b>${esc(a)}${p === "run" ? '，還有 <span class="t" id="ch-t">' + left(S) + "</span>" : ""}</b><div class="muted">${esc(b)}</div>` +
+      (q ? `<details><summary>答案與判讀重點</summary><p><b>答案：</b>${rich(q.a)}</p><p><b>關鍵：</b>${rich(q.key)}</p><p><b>判讀重點：</b>${rich(q.c)}</p></details>` : "") +
+      `<p class="muted">電視頁：<a href="challenge-tv.html" target="_blank">橫放</a>　<a href="challenge-tv.html?orient=portrait" target="_blank">直掛</a>　　<a href="challenge.html" target="_blank">學生頁</a></p></div>`;
+    if (subs.length) {
+      const lock = p !== "review" || !can;
+      h += `<div class="card"><b>收到的作答（${subs.length} 份）</b>${p === "run" ? '<div class="muted">倒數中，學生還可以重交；時間到再判定。</div>' : ""}` + subs.map(x => {
+        const j = J[x.id];
+        return `<div class="ch-sub"><b>${esc(x.cls)} 班 ${esc(x.seat)} 號 ${esc(x.name)}</b><div class="ch-pics">${x.pics.map(u => `<img src="${esc(u)}" alt="作答照片，點一下放大">`).join("")}</div>${x.idea ? "<p>最關鍵的一步：" + esc(x.idea) + "</p>" : ""}` +
+          (p === "run" ? "" : `<div class="row">${V.map((t, k) => `<button data-j="${esc(x.id)}" data-k="${k}" class="${j.v === k ? "on" : ""}"${lock ? " disabled" : ""}>${t}</button>`).join("")}</div><label class="muted">給學生的一句話（必填）<textarea data-r="${esc(x.id)}" rows="2" maxlength="200"${lock ? " disabled" : ""}>${esc(j.say)}</textarea></label>`) + "</div>";
+      }).join("") + (p === "review" && can ? `<p class="warn" id="ch-bad" role="alert">${esc(bad)}</p><button class="p" id="ch-pub"${busy ? " disabled" : ""}>公布結果</button>` : "") + "</div>";
+    } else if (S) h += `<div class="card"><span class="muted">${S.count ? "作答讀取中…" : "還沒有人交。第一份交來以後，開始倒數 24 小時。"}</span></div>`;
+    if (p === "out" && can) h += `<div class="card"><b>已經公布</b><p>學生看得到自己的結果，電視顯示解開的人。準備好就在下面換題。</p><label>合照（選填，只有登入的學生看得到）<br><input type="file" id="ch-pic" accept="image/*"></label></div>`;
+    if (can) h += '<div class="card"><b>題目</b>' + (bank.length ? bank.map(x => `<div class="ch-q"><span>${esc(x.no)}</span><span>${esc(x.t)} <span class="muted">${esc(x.pre)}</span></span>${S && x.id === S.pid ? "<b>正在掛</b>" : ["none", "open", "out"].includes(p) ? (ask === x.id ? `<button class="p" data-put="${esc(x.id)}">確定換成這題</button>` : `<button data-ask="${esc(x.id)}">掛這題</button>`) : ""}</div>`).join("") : '<p class="muted">題庫還是空的。</p>') +
+      (role === "admin" ? '<p><label class="muted">匯入題庫檔 challenge-bank.json（含答案，匯入後只有老師讀得到）<br><input type="file" id="ch-bank" accept=".json"></label></p>' : "") + "</div>";
+    my.innerHTML = '<div class="ch">' + h + "</div>"; scrollTo(0, top); bind();
+  }
+  function bind() {
+    my.querySelectorAll(".ch-pics img").forEach(i => i.onclick = () => i.classList.toggle("z"));
+    my.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { J[b.dataset.j].v = +b.dataset.k; keep(b.dataset.j); my.querySelectorAll("[data-j]").forEach(x => { if (x.dataset.j === b.dataset.j) x.classList.toggle("on", x === b); }); });
+    my.querySelectorAll("[data-r]").forEach(t => t.oninput = () => { J[t.dataset.r].say = t.value; keep(t.dataset.r); });
+    my.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => { ask = b.dataset.ask; draw(); });
+    my.querySelectorAll("[data-put]").forEach(b => b.onclick = () => put(b.dataset.put));
+    if ($("#ch-pub")) $("#ch-pub").onclick = publish;
+    if ($("#ch-pic")) $("#ch-pic").onchange = async e => { try { const pic = await shrink(e.target.files[0]); await setDoc(doc(db, "chal_roll", S.rid), { pic }, { merge: true }); note = "合照放好了。"; } catch (x) { note = "合照沒有放成功：" + (x.message || x.code); } draw(); };
+    if ($("#ch-bank")) $("#ch-bank").onchange = importBank;
+  }
+  const newRid = pid => pid + "-" + Date.now().toString(36);
+  async function put(id) {
+    const x = bank.find(b => b.id === id); if (busy || !x) return; busy = true;
+    try {
+      const f = await getDoc(now), n = f.exists() ? f.data() : null;       // 按下去的前一刻可能剛好有人交了
+      if (n && n.count && !n.out) throw { message: "剛剛有人交了作答，先等這一輪結束" };
+      const b = writeBatch(db);
+      b.set(now, { rid: newRid(id), pid: id, no: x.no, title: x.t, q: x.q, fig: x.fig || "", since: serverTimestamp(), round: 1, first: null, count: 0, out: false, solved: [], last: n && n.out ? { title: n.title, names: n.solved } : n && n.last || null });
+      await b.commit(); note = "已經掛上《" + x.t + "》。";
+    } catch (e) { note = "沒有換題：" + (e.code || e.message); }
+    ask = ""; busy = false; draw();
+  }
+  async function publish() {
+    if (busy) return; busy = true; $("#ch-pub").disabled = true; bad = "";
+    try {
+      await loadSubs();                                     // 截止前最後一刻交的也要算進來
+      const x = subs.find(s => J[s.id].v < 0 || !J[s.id].say.trim());
+      if (subs.length < S.count) bad = "還有作答沒有讀到，請重新整理再公布。";
+      else if (x) bad = x.name + (J[x.id].v < 0 ? "還沒有判定。" : "還沒有寫一句話。");
+      else {
+        const b = writeBatch(db), at = new Date().toISOString(), ok = subs.filter(s => J[s.id].v === 0);
+        subs.forEach(s => b.set(doc(db, "chal_results", s.uid, "items", S.rid), { no: S.no, title: S.title, v: J[s.id].v, say: J[s.id].say.trim(), at }));
+        if (ok.length) {
+          b.set(doc(db, "chal_roll", S.rid), { no: S.no, title: S.title, names: ok.map(s => s.name), at });
+          b.update(now, { out: true, solved: ok.map(s => label(s.cls, s.name)) });
+        } else b.update(now, { rid: newRid(S.pid), round: S.round + 1, first: null, count: 0 });
+        await b.commit();
+        note = ok.length ? "公布了。電視上會出現解開的人。" : "這一輪沒有人解開，回應都送出了，題目繼續掛著。";
+      }
+    } catch (e) { bad = "沒有公布成功，請再按一次（" + (e.code || e.message) + "）。"; }
+    busy = false; draw();
+  }
+  async function importBank(e) {
+    try {
+      const l = JSON.parse(await e.target.files[0].text());
+      if (!Array.isArray(l) || !l.length || !l.every(x => Number.isInteger(x.no) && x.t && Array.isArray(x.q) && x.a)) throw new Error("檔案格式不對");
+      const b = writeBatch(db); l.forEach(x => b.set(doc(db, "chal_bank", "p" + String(x.no).padStart(2, "0")), { no: x.no, t: x.t, lv: x.lv || 1, pre: x.pre || "", q: x.q, fig: x.fig || "", a: x.a, key: x.key || "", c: x.c || "" }));
+      await b.commit(); await loadBank(); note = "匯入 " + l.length + " 題。";
+    } catch (x) { note = "沒有匯入：" + (x.code || x.message); }
+    draw();
+  }
+  loadBank().catch(() => { note = "題庫讀不到，請重新整理。"; }).then(() => {
+    if (!alive()) return;
+    unsub = onSnapshot(now, async d => {
+      const old = S; S = d.exists() ? d.data() : null;
+      if (old && (!S || old.rid !== S.rid)) { subs = []; J = {}; }
+      if (S && S.count && (!old || old.rid !== S.rid || old.count !== S.count)) { try { await loadSubs(); } catch (e) { note = "作答讀不到，請重新整理。"; } }
+      if (!busy && !(document.activeElement && document.activeElement.dataset.r)) draw();
+    }, e => { my.innerHTML = '<p class="muted">讀不到挑戰拾光（' + esc(e.code || "") + "）。</p>"; });
+  });
+  timer = setInterval(async () => {
+    if (!alive() || S === undefined || busy) return;
+    if (phase(S) !== last) { last = phase(S); try { await loadSubs(); } catch (e) {} draw(); }
+    else if (last === "run") { const t = $("#ch-t"); if (t) t.textContent = left(S); }
+  }, 1000);
+}

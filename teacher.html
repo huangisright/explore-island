@@ -74,6 +74,7 @@ th{font-size:12.5px;color:var(--ink-3);letter-spacing:.06em;position:sticky;top:
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, emailOf, TEACHER, ROLES, staffRole } from "./island-cloud.js";
+import { drawChallenge, stopChallenge } from "./challenge-teacher.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { collection, getDocs, getDoc, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -82,7 +83,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const app = $("app");
 let myRole = "", staffList = [];
-let roster = [], uidOf = {}, tab = "sum", cls = "", unitSlug = U[0] && U[0].slug, station = "", live = {}, unsubs = [];
+let roster = [], uidOf = {}, tab = location.hash === "#challenge" ? "chal" : "sum", cls = "", unitSlug = U[0] && U[0].slug, station = "", live = {}, unsubs = [];
 
 onAuthStateChanged(auth, async u => {
   if (!u) {
@@ -109,7 +110,8 @@ async function loadAll() {
 }
 
 function draw() {
-  const tabs = [["sum", "跨章總表"], ["rec", "單章紀錄"]];
+  stopChallenge();
+  const tabs = [["sum", "跨章總表"], ["rec", "單章紀錄"], ["chal", "挑戰拾光"]];
   if (myRole !== "viewer") tabs.push(["ros", "學生名單"]);
   if (myRole === "admin") tabs.push(["staff", "老師帳號"]);
   if (!tabs.some(t => t[0] === tab)) tab = "sum";
@@ -117,7 +119,7 @@ function draw() {
   app.querySelector(".tabs").insertAdjacentHTML("beforeend", '<a href="rd-view.html" style="margin-left:auto;align-self:center;font-size:13.5px;color:var(--indigo)">讀本紀錄</a><a href="badges.html" style="margin-left:14px;align-self:center;font-size:13.5px;color:var(--indigo)">徽章總覽</a><a href="report-show.html" style="margin-left:14px;align-self:center;font-size:13.5px;color:var(--indigo)">章後延伸報告（一線之外）</a>' +
     (myRole === "admin" ? '<a href="upload.html" style="margin-left:14px;align-self:center;font-size:13.5px;color:var(--indigo)">教材上傳</a>' : ""));
   app.querySelectorAll(".tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.onclick = () => { tab = b.dataset.t; draw(); }; });
-  if (tab === "ros") drawRoster(); else if (tab === "staff") drawStaff(); else if (tab === "sum") drawSummary(); else drawRecords();
+  if (tab === "chal") drawChallenge($("pane"), myRole); else if (tab === "ros") drawRoster(); else if (tab === "staff") drawStaff(); else if (tab === "sum") drawSummary(); else drawRecords();
 }
 
 /* ---------- 老師帳號（只有管理者） ---------- */

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挑戰拾光｜電視</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<!-- 走廊電視用，不用登入。直掛的電視網址加 ?orient=portrait（電視訊號永遠是橫的，這裡把畫面轉 90 度；轉錯邊改成 ?orient=portrait-left） -->
+<style>
+:root{color-scheme:light;--paper:#fdfcf8;--ink:#1d1d1d;--grass:#cfe3bf;--sun:#f0b429}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"LXGW WenKai TC","Kaiti TC","KaiTi",serif;cursor:none}
+#st{--u:10px;--v:7px;position:absolute;top:0;left:0;overflow:hidden;background:var(--paper)}
+.mv{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;grid-template-columns:minmax(0,1fr) calc(27*var(--u));grid-template-rows:auto minmax(0,1fr) calc(23*var(--v));grid-column-gap:calc(3*var(--u));padding:calc(3.6*var(--v)) calc(3.4*var(--u)) 0;animation:d 240s ease-in-out infinite}
+@keyframes d{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(.5*var(--u)),calc(.3*var(--v)))}50%{transform:translate(0,calc(.6*var(--v)))}75%{transform:translate(calc(-.5*var(--u)),calc(.3*var(--v)))}}
+.h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:calc(2*var(--u))}
+.h b{font-size:calc(2.7*var(--u));letter-spacing:.1em}
+.q{align-self:center;padding-bottom:calc(5*var(--u))}
+.q h2{font-size:calc(4.3*var(--u));line-height:1.35;margin-bottom:calc(1.4*var(--v))}
+.q p{font-size:var(--fs);line-height:1.55;margin-bottom:calc(.9*var(--v))}
+.q .f{float:right;width:calc(19*var(--u));margin:0 0 var(--v) calc(2*var(--u))}
+.m{font-family:"Times New Roman",serif}
+.s{align-self:center;text-align:center}
+.qr{width:calc(18*var(--u));background:#fff;padding:var(--u);margin:0 auto;border:calc(.2*var(--u)) solid var(--ink)}
+.qr svg{display:block;width:100%;height:auto}
+.s p{font-size:calc(1.9*var(--u));line-height:1.45;margin-top:var(--v)}
+.sky{position:absolute;left:0;right:0;bottom:0;height:calc(23*var(--v));border-top:calc(.25*var(--u)) solid var(--ink);background:var(--grass);display:flex;align-items:center;justify-content:space-between;padding:0 calc(3.4*var(--u))}
+.sky b{display:block;font-size:calc(3.4*var(--u));line-height:1.3}.sky span{font-size:calc(1.9*var(--u))}
+.sky .big{font-size:calc(5.6*var(--u));font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sun{position:absolute;bottom:calc(23*var(--v));width:calc(9*var(--u));height:calc(4.5*var(--u));overflow:hidden;transform:translateX(-50%)}
+.sun i{display:block;width:calc(9*var(--u));height:calc(9*var(--u));border-radius:50%;background:var(--sun);border:calc(.25*var(--u)) solid var(--ink)}
+.new{position:absolute;top:calc(3*var(--v));left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--paper);font-size:calc(2.6*var(--u));font-weight:700;padding:calc(.6*var(--u)) calc(2.4*var(--u));border-radius:calc(4*var(--u))}
+.none{display:flex;height:100%;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.none b{font-size:calc(7*var(--u));letter-spacing:.1em}.none span{font-size:calc(2.6*var(--u))}
+.po .mv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto calc(19*var(--v));padding:calc(3*var(--v)) calc(6*var(--u)) 0;grid-row-gap:var(--v)}
+.po .h{font-size:calc(3.6*var(--u))}.po .h b{font-size:calc(5*var(--u))}
+.po .q{padding-bottom:0}.po .q h2{font-size:calc(8*var(--u))}
+.po .q .f{float:none;display:block;width:calc(33*var(--u));margin:0 auto var(--v)}
+.po .s{display:flex;align-items:center;text-align:left;padding-bottom:calc(9*var(--u))}
+.po .qr{width:calc(32*var(--u));flex:none;margin:0 calc(5*var(--u)) 0 0}.po .s p{font-size:calc(4.2*var(--u))}
+.po .sky{height:calc(19*var(--v));padding:0 calc(6*var(--u));flex-direction:column;justify-content:center;align-items:flex-start}
+.po .sky b{font-size:calc(6.6*var(--u))}.po .sky span{font-size:calc(3.7*var(--u))}.po .sky .big{font-size:calc(10*var(--u));line-height:1.2}
+.po .sun{bottom:calc(19*var(--v));width:calc(16*var(--u));height:calc(8*var(--u))}.po .sun i{width:calc(16*var(--u));height:calc(16*var(--u))}
+.po .new{font-size:calc(5*var(--u))}
+@media (prefers-reduced-motion:reduce){.mv{animation:none}}
+</style>
+</head>
+<body>
+<div id="st"><div class="none"><b>挑戰拾光</b><span>連線中</span></div></div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { DAY, esc, phase, left, due, status, problem } from "./challenge-lib.js";
+const QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" class="segno"><path class="qrline" stroke="#000" d="M1 1.5h7m1 0h1m2 0h2m3 0h6m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h4m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m4 0h3m3 0h1m1 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m2 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m-31 1h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h2m2 0h2m2 0h2m1 0h4m-32 1h2m2 0h4m2 0h3m4 0h1m1 0h4m1 0h1m1 0h3m1 0h2m-33 1h1m1 0h1m1 0h2m3 0h1m2 0h1m2 0h1m2 0h3m2 0h2m2 0h1m1 0h1m1 0h1m-31 1h1m1 0h2m1 0h2m1 0h3m2 0h1m2 0h1m4 0h4m1 0h3m2 0h1m-33 1h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m4 0h1m4 0h1m1 0h1m-30 1h3m1 0h2m2 0h4m5 0h1m1 0h2m1 0h1m1 0h3m-29 1h1m1 0h2m1 0h1m2 0h1m2 0h3m1 0h2m3 0h3m1 0h3m2 0h2m-30 1h1m1 0h1m1 0h2m1 0h4m1 0h3m2 0h2m1 0h3m1 0h2m1 0h3m-31 1h3m1 0h1m2 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h4m1 0h2m2 0h1m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m10 0h3m1 0h2m-31 1h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m2 0h2m-30 1h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m7 0h2m-31 1h1m1 0h1m4 0h1m6 0h1m1 0h1m1 0h4m1 0h1m1 0h2m2 0h1m2 0h1m-31 1h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h2m1 0h1m4 0h2m1 0h2m-32 1h2m1 0h2m4 0h1m2 0h2m4 0h2m1 0h1m1 0h2m2 0h2m1 0h1m-32 1h1m1 0h7m2 0h2m2 0h1m1 0h1m1 0h1m2 0h7m2 0h2m-25 1h2m1 0h1m3 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h2m1 0h1m1 0h1m3 0h4m1 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h3m1 0h2m1 0h4m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h1m1 0h9m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h4m3 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m6 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-30 1h1m5 0h1m2 0h1m2 0h1m4 0h1m2 0h1m1 0h3m1 0h3m3 0h1m-33 1h7m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3"/></svg>`;
+const db = getFirestore(initializeApp(window.ISLAND_FIREBASE));
+const st = document.getElementById("st"), o = new URLSearchParams(location.search).get("orient") || "", po = o.startsWith("portrait");
+let S, seen = null, last = "";
+function size() {
+  const W = innerWidth, H = innerHeight, w = po ? H : W, h = po ? W : H;
+  st.style.width = w + "px"; st.style.height = h + "px";
+  st.style.setProperty("--u", (po ? Math.min(w / 100, h / 177.78) : Math.min(w / 100, h / 56.25)) + "px");
+  st.style.setProperty("--v", h / 100 + "px");
+  st.style.transformOrigin = "0 0";
+  st.style.transform = !po ? "" : o === "portrait-left" ? `translateY(${H}px) rotate(-90deg)` : `translateX(${W}px) rotate(90deg)`;
+}
+const sunX = () => { const p = phase(S); return p === "open" ? 8 : p === "run" ? 8 + 84 * (S.first ? Math.max(0, 1 - (due(S) - Date.now()) / DAY) : 0) : 92; };
+function draw() {
+  const p = phase(S); last = p; st.className = po ? "po" : "";
+  if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span></div>'; return; }
+  const [a, b] = status(S), L = S.q.join("").length, f = !!S.fig;
+  st.style.setProperty("--fs", `calc(${po ? (f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
+  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><span>第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，拍下你的想法<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
+    `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc((S.last.names || []).join("、"))}</b></div>` : ""}</div>`;
+}
+let bell = 0;
+function hello() {
+  let e = st.querySelector(".new"); if (!e) { e = document.createElement("div"); e.className = "new"; e.textContent = "剛剛有人交了"; st.appendChild(e); }
+  clearTimeout(bell); bell = setTimeout(() => { const x = st.querySelector(".new"); if (x) x.remove(); }, 20000);
+}
+size(); addEventListener("resize", size);
+onSnapshot(doc(db, "chal", "now"), d => {
+  S = d.exists() ? d.data() : null; draw();
+  if (S && seen && seen.rid === S.rid && S.count > seen.count) hello();
+  seen = S && { rid: S.rid, count: S.count };
+}, () => { const s = st.querySelector(".none span"); if (s) s.textContent = "連不上資料庫，一分鐘後再試"; setTimeout(() => location.reload(), 60000); });
+setInterval(() => {
+  if (S === undefined) return;
+  if (phase(S) !== last) { draw(); return; }
+  if (last === "run") { const t = document.getElementById("t"), s = st.querySelector(".sun"); if (t) t.textContent = left(S); if (s) s.style.left = sunX() + "%"; }
+}, 1000);
+/* 每天清晨重新載入一次，換上新版頁面；螢幕不要睡著 */
+const n = new Date(), r = new Date(n); r.setHours(4, 10, 0, 0); if (r <= n) r.setDate(r.getDate() + 1); setTimeout(() => location.reload(), r - n);
+const awake = () => { try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
+awake(); document.addEventListener("visibilitychange", () => { if (!document.hidden) awake(); });
+</script>
+</body>
+</html>

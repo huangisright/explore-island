@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挑戰拾光｜一線數光</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="report.css?v=20261218d">
+<style>
+.wrap{max-width:820px}
+button{min-height:44px}
+.prob h2,.res h2{margin:0;font-size:25px;line-height:1.35}
+.prob p{margin:8px 0;font-size:17.5px}
+.prob .f{float:right;width:min(210px,42%);margin:0 0 8px 14px}.prob::after{content:"";display:block;clear:both}
+.big{font-size:22px;font-weight:700;margin:0}.big+.muted{margin:0 0 14px}
+.t{font-variant-numeric:tabular-nums}
+.res{border-radius:12px;padding:14px 18px;margin:0 0 16px;background:var(--sand)}.res.v0{background:var(--grass)}
+.res p{margin:6px 0 0;overflow-wrap:anywhere}.res .muted,.big+.muted{color:var(--ink-2)}
+.drop{display:flex;align-items:center;justify-content:center;min-height:110px;border:2px dashed var(--edge);border-radius:10px;font-weight:700;padding:12px;text-align:center;position:relative;cursor:pointer}
+.drop input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.drop:focus-within,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.imgs figure button{min-height:40px;min-width:40px}
+.roll{list-style:none;margin:6px 0 0;padding:0}.roll li{border-top:1px dashed var(--edge);padding:10px 0}
+.roll img{display:block;max-width:100%;max-height:300px;border-radius:6px;margin-top:8px}
+h3{margin:0;font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="back" href="index.html">← 回地圖</a><h1>挑戰拾光</h1><p class="say">牆上一題，等你來解。</p></header>
+<div id="main"></div>
+<div id="res"></div>
+<section class="sketch prob" id="prob"><p class="muted">題目讀取中</p></section>
+<div id="stat"></div>
+<div id="hand"></div>
+<section class="sketch2" id="roll" hidden></section>
+<footer>黃士祐 老師（IsRight）</footer>
+</div>
+<script src="firebase-config.js"></script>
+<script type="module">
+import { auth, db, login, logout, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
+import { esc, phase, left, status, problem, shrink } from "./challenge-lib.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const $ = i => document.getElementById(i), bar = authBar($("main"));
+let S, user = null, me = null, staff = "", mine = null, mineRid = "", edit = false, busy = false, err = "", last = "", draft = { pics: [], idea: "" };
+
+function paintBar() {
+  if (!user) { bar.innerHTML = '<span>登入以後才能交。可以用縣網帳號或自己的 Google 帳號。</span><button class="p">用 Google 登入</button>'; bar.querySelector("button").onclick = () => login().catch(() => {}); return; }
+  bar.innerHTML = (staff ? "<span>" + ROLES[staff] + '帳號：作答在<a href="teacher.html#challenge">老師頁面</a>看。</span>'
+    : me ? "<span><b>" + esc(me.name) + "</b>（" + esc(me.cls) + " 班 " + esc(me.seat) + " 號）</span>"
+    : '<span class="warn">這個帳號不在名單上</span><span>' + esc(user.email) + "</span>") + "<button>" + (staff || me ? "登出" : "換帳號") + "</button>";
+  bar.querySelector("button").onclick = () => logout();
+}
+onAuthStateChanged(auth, async u => {
+  user = u; me = null; staff = ""; mine = null; mineRid = ""; edit = false; err = ""; draft = { pics: [], idea: "" }; $("res").innerHTML = ""; $("roll").hidden = true;
+  if (!u) { paintBar(); draw(); return; }
+  bar.innerHTML = "<span>確認名單中…</span>";
+  let r = await rosterOf(u), k = r ? "" : await staffRole(u);
+  if (user !== u) return;
+  if (!r && !k && canSelfJoin(u)) { r = await new Promise(ok => joinForm(bar, u, ok, () => { ok(null); logout(); })); if (!r || user !== u) return; }
+  me = r; staff = k; paintBar(); await loadMine(); draw(); loadResults(); loadRoll();
+});
+const subId = () => S.rid + "_" + user.uid;
+async function loadMine() {
+  if (!S || !me || mineRid === S.rid) return;
+  const rid = S.rid, u = user, ref = doc(db, "chal_subs", subId());
+  try {
+    const d = await getDoc(ref), got = d.exists() ? { ...d.data(), pics: [] } : null;
+    if (got) for (let i = 0; i < got.n; i++) { const p = await getDoc(doc(ref, "img", String(i))); if (p.exists()) got.pics.push(p.data().data); }
+    if (user !== u || !S || S.rid !== rid) return;
+    mine = got; mineRid = rid; err = "";
+  } catch (e) { if (user === u) err = "讀不到你之前交的作答，請重新整理。"; }
+}
+async function loadResults() {
+  if (!me) return; const u = user;
+  try {
+    const l = []; (await getDocs(collection(db, "chal_results", u.uid, "items"))).forEach(d => l.push(d.data()));
+    if (user !== u) return;
+    const x = l.sort((a, b) => b.at.localeCompare(a.at))[0];
+    $("res").innerHTML = x ? `<div class="res v${+x.v}"><span class="muted">第 ${esc(x.no)} 題《${esc(x.title)}》老師看過了</span><h2>${["解開了", "走到關鍵的一步了", "再想一下"][x.v] || ""}</h2><p>${esc(x.say)}</p></div>` : "";
+  } catch (e) {}
+}
+async function loadRoll() {
+  if (!me && !staff) return; const u = user;
+  try {
+    const l = []; (await getDocs(collection(db, "chal_roll"))).forEach(d => l.push(d.data()));
+    if (user !== u) return;
+    l.sort((a, b) => b.at.localeCompare(a.at));
+    $("roll").hidden = false;
+    $("roll").innerHTML = "<h3>解開的人</h3>" + (l.length ? '<ul class="roll">' + l.map(r => `<li><b>第 ${esc(r.no)} 題《${esc(r.title)}》</b><br>${esc(r.names.join("、"))}${r.pic ? `<img src="${esc(r.pic)}" alt="合照">` : ""}</li>`).join("") + "</ul>" : '<p class="muted">第一個名字還空著。</p>');
+  } catch (e) {}
+}
+const imgs = (l, del) => '<div class="imgs">' + l.map((u, i) => `<figure><img src="${esc(u)}" alt="第 ${i + 1} 張">${del ? `<button data-x="${i}" aria-label="拿掉第 ${i + 1} 張">✕</button>` : ""}</figure>`).join("") + "</div>";
+function draw() {
+  const p = phase(S); last = p;
+  $("prob").innerHTML = S ? problem(S) : S === null ? "<p>下一題準備中，過幾天再來看看。</p>" : '<p class="muted">題目讀取中</p>';
+  if (!S) { $("stat").innerHTML = $("hand").innerHTML = ""; return; }
+  const [a, b] = status(S);
+  $("stat").innerHTML = `<p class="big">${esc(a)}${p === "run" ? '，還有 <span class="t" id="t">' + left(S) + "</span>" : ""}</p><p class="muted">${esc(b)}</p>`;
+  const H = $("hand"), open = p === "open" || p === "run";
+  if (!me) { H.innerHTML = ""; return; }
+  if (mineRid !== S.rid) { H.innerHTML = err ? `<p class="warn" role="alert">${esc(err)}</p>` : ""; return; }
+  if (mine && !(edit && open)) {
+    H.innerHTML = `<div class="sketch2"><h3>你的作答交出去了</h3>${imgs(mine.pics)}${mine.idea ? "<p>最關鍵的一步：" + esc(mine.idea) + "</p>" : ""}<p class="muted">同學看不到你的作答。${open ? "倒數結束前可以重交，以最後一次為準。" : p === "review" ? "老師公布以後，這一頁會出現給你的回應。" : ""}</p>${open ? '<button id="again">重新交</button>' : ""}</div>`;
+    if (open) $("again").onclick = () => { edit = true; draft = { pics: [...mine.pics], idea: mine.idea }; draw(); };
+    return;
+  }
+  if (!open) { H.innerHTML = ""; return; }
+  H.innerHTML = `<div class="sketch2"><h3>交出你的想法</h3><p class="muted">解到一半也可以交，老師會回你一句話。照片上不要寫名字。</p>${imgs(draft.pics, !busy)}` +
+    (draft.pics.length < 3 && !busy ? `<label class="drop">${draft.pics.length ? "再加一張（最多 3 張）" : "拍照或選照片（必填，1～3 張）"}<input type="file" id="f" accept="image/*" multiple></label>` : "") +
+    `<div class="field"><label for="idea">最關鍵的一步是什麼？<span class="muted">可以不寫</span></label><input type="text" id="idea" maxlength="60" value="${esc(draft.idea)}"${busy ? " disabled" : ""}></div><p class="warn" id="err" role="alert">${esc(err)}</p><button class="p" id="go"${busy ? " disabled" : ""}>${busy ? "交出去中，先不要關掉…" : mine ? "換成這一份" : "交出去"}</button></div>`;
+  $("idea").oninput = e => { draft.idea = e.target.value; };
+  H.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { draft.pics.splice(+b.dataset.x, 1); draw(); });
+  if ($("f")) $("f").onchange = async e => { err = ""; for (const f of [...e.target.files].slice(0, 3 - draft.pics.length)) { try { draft.pics.push(await shrink(f)); } catch (x) { err = x.message; } } draw(); };
+  $("go").onclick = send;
+}
+async function send() {
+  if (busy) return;
+  if (!draft.pics.length) { err = "還沒有照片，放一張就能交。"; draw(); return; }
+  busy = true; err = ""; draw();
+  const rid = S.rid, ref = doc(db, "chal_subs", subId()), now = doc(db, "chal", "now"), pics = [...draft.pics], idea = draft.idea.trim(), who = user.uid;
+  try {
+    if (!navigator.onLine) throw { code: "unavailable" };       // 斷網時 setDoc 不會報錯，只會一直等
+    const work = (async () => {
+      for (let i = 0; i < pics.length; i++) await setDoc(doc(ref, "img", String(i)), { data: pics[i] });
+      await runTransaction(db, async t => {
+        const s = (await t.get(now)).data(), old = await t.get(ref);
+        if (!s || s.rid !== rid) throw { code: "moved" };
+        t.set(ref, { rid, uid: who, name: me.name || "", cls: me.cls || "", seat: me.seat || 0, idea, n: pics.length, at: serverTimestamp() });
+        if (!old.exists()) t.update(now, s.first ? { count: s.count + 1 } : { count: s.count + 1, first: serverTimestamp() });
+      });
+    })();
+    await Promise.race([work, new Promise((_, no) => setTimeout(() => no({ code: "timeout" }), 60000))]);
+    for (let i = pics.length; i < 3; i++) deleteDoc(doc(ref, "img", String(i))).catch(() => {});
+    mine = { idea, n: pics.length, pics }; mineRid = rid; edit = false; draft = { pics: [], idea: "" };
+  } catch (e) {
+    err = e.code === "moved" ? "這一題剛剛換掉了，照片還在，看看新的題目。" : e.code === "permission-denied" ? "交不出去：這一輪可能剛好截止了。請重新整理看看。" : "沒有交成功，照片還在。請確認網路，再按一次。";
+  }
+  busy = false; if (S && mineRid !== S.rid) await loadMine(); draw();
+}
+onSnapshot(doc(db, "chal", "now"), async d => {
+  const old = S; S = d.exists() ? d.data() : null;
+  if (S && !busy && (!old || old.rid !== S.rid)) { edit = false; await loadMine(); }
+  if (old && (!S || old.rid !== S.rid || old.out !== S.out)) { loadResults(); loadRoll(); }
+  if (busy) return;
+  /* 正在打字就只更新人數，不重畫，免得打到一半被打斷 */
+  if (document.activeElement && document.activeElement.id === "idea" && old && S && old.rid === S.rid && phase(S) === last && last === "run") { $("stat").querySelector(".big").firstChild.textContent = status(S)[0] + "，還有 "; return; }
+  draw();
+}, () => { if (!S) $("prob").innerHTML = '<p class="warn">讀不到題目，請確認網路後重新整理。</p>'; });
+setInterval(() => { if (busy || S === undefined) return; if (phase(S) !== last) draw(); else if (last === "run" && $("t")) $("t").textContent = left(S); }, 1000);
+</script>
+</body>
+</html>
