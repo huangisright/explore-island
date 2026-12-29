@@ -200,10 +200,27 @@ service cloud.firestore {
     //   資料說明見 challenge-lib.js。chal/now 不登入就讀得到（電視），所以只放題目、人數和「班級＋姓氏」
     function chNow() { return /databases/$(db)/documents/chal/now; }
     function chOpen(s) { return s.out == false && (s.first == null || request.time < s.first + duration.value(24, 'h')); }
+    // 訪客：不在學生名單上的人，用「挑戰碼」（config/chal 的 code）加入 chal_guests/{email} { name, org, code, at }。只能交挑戰拾光，讀不到一線數光的任何資料
+    function chGuest() { return /databases/$(db)/documents/chal_guests/$(myEmail()); }
+    function guested() { return verified() && exists(chGuest()); }
+    function chCan() { return rostered() || guested(); }
+    match /config/chal { allow read, write: if isTeacher(); }
+    match /chal_guests/{email} {
+      allow get: if canView() || (verified() && email == myEmail());
+      allow list: if canView();
+      allow create: if verified() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['name', 'org', 'code', 'at'])
+        && request.resource.data.code is string && request.resource.data.code.size() >= 4
+        && request.resource.data.code == get(/databases/$(db)/documents/config/chal).data.code
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.org is string && request.resource.data.org.size() > 0 && request.resource.data.org.size() <= 30
+        && request.resource.data.at == request.time;
+      allow delete: if isTeacher();
+    }
     match /chal/{id} {
       allow get: if id == 'now';
       allow create, delete: if isTeacher();
-      allow update: if isTeacher() || (rostered() && id == 'now' && chOpen(resource.data)
+      allow update: if isTeacher() || (chCan() && id == 'now' && chOpen(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'first'])
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.first == (resource.data.first == null ? request.time : resource.data.first)
@@ -212,18 +229,20 @@ service cloud.firestore {
     }
     match /chal_bank/{id} { allow read: if isTeacher(); allow write: if isAdmin(); }
     match /chal_subs/{id} {
-      function chMine() { return rostered() && id == get(chNow()).data.rid + '_' + request.auth.uid && chOpen(get(chNow()).data); }
-      function chOk(d) { return d.keys().hasOnly(['rid', 'uid', 'name', 'cls', 'seat', 'idea', 'n', 'at'])
+      function chMine() { return chCan() && id == get(chNow()).data.rid + '_' + request.auth.uid && chOpen(get(chNow()).data); }
+      function chOk(d) { return d.keys().hasOnly(['rid', 'uid', 'name', 'cls', 'seat', 'idea', 'n', 'at', 'guest'])
         && d.uid == request.auth.uid && d.rid == get(chNow()).data.rid && d.at == request.time
-        && d.name == myRoster().get('name', '') && d.cls == myRoster().get('cls', '') && d.seat == myRoster().get('seat', 0)
+        && (rostered()
+          ? (!('guest' in d) && d.name == myRoster().get('name', '') && d.cls == myRoster().get('cls', '') && d.seat == myRoster().get('seat', 0))
+          : (d.guest == true && d.name == get(chGuest()).data.name && d.cls == get(chGuest()).data.org && d.seat == 0))
         && d.idea is string && d.idea.size() <= 60 && d.n is int && d.n >= 1 && d.n <= 3; }
-      allow get: if canView() || (rostered() && id.matches('.*_' + request.auth.uid));
+      allow get: if canView() || (chCan() && id.matches('.*_' + request.auth.uid));
       allow list: if canView();
       allow create: if chMine() && chOk(request.resource.data) && getAfter(chNow()).data.count == get(chNow()).data.count + 1;
       allow update: if chMine() && chOk(request.resource.data);
       allow delete: if isTeacher();
       match /img/{i} {
-        allow read: if canView() || (rostered() && id.matches('.*_' + request.auth.uid));
+        allow read: if canView() || (chCan() && id.matches('.*_' + request.auth.uid));
         allow create, update: if chMine() && i in ['0', '1', '2'] && request.resource.data.keys().hasOnly(['data'])
           && request.resource.data.data is string && request.resource.data.data.size() < 900000;
         allow delete: if chMine() || isTeacher();

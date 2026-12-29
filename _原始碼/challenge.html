@@ -24,6 +24,8 @@ button{min-height:44px}
 .roll{list-style:none;margin:6px 0 0;padding:0}.roll li{border-top:1px dashed var(--edge);padding:10px 0}
 .roll img{display:block;max-width:100%;max-height:300px;border-radius:6px;margin-top:8px}
 h3{margin:0;font-size:19px}
+.gf{display:grid;gap:10px;width:100%}.gf label{display:grid;gap:3px;font-weight:700}.isl-auth .gf input{font:inherit;font-size:17px;font-weight:400;min-height:44px;width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--ink)}
+.gf p{margin:0}.gb{display:flex;flex-wrap:wrap;gap:8px}.isl-auth .gb button{margin-left:0}
 </style>
 </head>
 <body>
@@ -49,9 +51,32 @@ let S, user = null, me = null, staff = "", mine = null, mineRid = "", edit = fal
 function paintBar() {
   if (!user) { bar.innerHTML = '<span>登入以後才能交。可以用縣網帳號或自己的 Google 帳號。</span><button class="p">用 Google 登入</button>'; bar.querySelector("button").onclick = () => login().catch(() => {}); return; }
   bar.innerHTML = (staff ? "<span>" + ROLES[staff] + '帳號，這一頁不能交作答。</span>'
+    : me && me.guest ? "<span><b>" + esc(me.name) + "</b>（" + esc(me.cls) + "）</span>"
     : me ? "<span><b>" + esc(me.name) + "</b>（" + esc(me.cls) + " 班 " + esc(me.seat) + " 號）</span>"
     : '<span class="warn">這個帳號不在名單上</span><span>' + esc(user.email) + "</span>") + "<button>" + (staff || me ? "登出" : "換帳號") + "</button>";
   bar.querySelector("button").onclick = () => logout();
+}
+const guestRef = u => doc(db, "chal_guests", (u.email || "").toLowerCase());
+async function guestOf(u) { try { const d = await getDoc(guestRef(u)); return d.exists() ? { name: d.data().name, cls: d.data().org, guest: true } : null; } catch (e) { return null; } }
+/* 不在學生名單上的人：填稱呼、單位、挑戰碼就能交；成功回傳訪客資料，按「換帳號」回傳 null */
+function guestForm(u) {
+  return new Promise(ok => {
+    const form = () => {
+      bar.innerHTML = '<form class="gf"><b>第一次來，請填一次</b><label>稱呼<input id="gn" maxlength="20" autocomplete="nickname"></label><label>學校或單位<input id="go2" maxlength="30" autocomplete="organization"></label><label>挑戰碼<input id="gc" maxlength="20" autocomplete="off"></label><p class="muted">挑戰碼請問現場的老師。稱呼和單位只有老師看得到；解開題目時，電視上只會出現第一個字。</p><p class="warn" id="gm" role="alert"></p><div class="gb"><button class="p" id="gk">開始挑戰</button><button type="button" id="gs">我有學生加入碼</button><button type="button" id="gx">換帳號</button></div></form>';
+      const m = $("gm");
+      $("gx").onclick = () => { ok(null); logout(); };
+      $("gs").onclick = () => joinForm(bar, u, ok, form);
+      bar.querySelector("form").onsubmit = async e => {
+        e.preventDefault();
+        const name = $("gn").value.trim(), org = $("go2").value.trim(), code = $("gc").value.trim();
+        if (!name || !org || !code) { m.textContent = "三格都要填。"; return; }
+        $("gk").disabled = true; m.textContent = "加入中…";
+        try { await setDoc(guestRef(u), { name, org, code, at: serverTimestamp() }); ok({ name, cls: org, guest: true }); }
+        catch (x) { $("gk").disabled = false; m.textContent = x.code === "permission-denied" ? "挑戰碼不對，請再確認一次。" : "沒有加入成功。請確認網路，再按一次。"; }
+      };
+    };
+    form();
+  });
 }
 onAuthStateChanged(auth, async u => {
   user = u; me = null; staff = ""; mine = null; mineRid = ""; edit = false; err = ""; draft = { pics: [], idea: "" }; $("res").innerHTML = ""; $("roll").hidden = true;
@@ -59,7 +84,9 @@ onAuthStateChanged(auth, async u => {
   bar.innerHTML = "<span>確認名單中…</span>";
   let r = await rosterOf(u), k = r ? "" : await staffRole(u);
   if (user !== u) return;
-  if (!r && !k && canSelfJoin(u)) { r = await new Promise(ok => joinForm(bar, u, ok, () => { ok(null); logout(); })); if (!r || user !== u) return; }
+  if (!r && !k) r = await guestOf(u);
+  if (user !== u) return;
+  if (!r && !k && canSelfJoin(u)) { r = await guestForm(u); if (!r || user !== u) return; }
   me = r; staff = k; paintBar(); await loadMine(); draw(); loadResults(); loadRoll();
 });
 const subId = () => S.rid + "_" + user.uid;
@@ -83,7 +110,7 @@ async function loadResults() {
   } catch (e) {}
 }
 async function loadRoll() {
-  if (!me && !staff) return; const u = user;
+  if ((!me && !staff) || (me && me.guest)) return; const u = user;      // 全名與合照只給學生和老師
   try {
     const l = []; (await getDocs(collection(db, "chal_roll"))).forEach(d => l.push(d.data()));
     if (user !== u) return;
@@ -128,7 +155,7 @@ async function send() {
       await runTransaction(db, async t => {
         const s = (await t.get(now)).data(), old = await t.get(ref);
         if (!s || s.rid !== rid) throw { code: "moved" };
-        t.set(ref, { rid, uid: who, name: me.name ?? "", cls: me.cls ?? "", seat: me.seat ?? 0, idea, n: pics.length, at: serverTimestamp() });
+        t.set(ref, { rid, uid: who, name: me.name ?? "", cls: me.cls ?? "", seat: me.seat ?? 0, idea, n: pics.length, at: serverTimestamp(), ...(me.guest ? { guest: true } : {}) });
         if (!old.exists()) t.update(now, s.first ? { count: s.count + 1 } : { count: s.count + 1, first: serverTimestamp() });
       });
     })();

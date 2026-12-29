@@ -3,9 +3,10 @@
      chal/now                正在掛的題目與狀態，不登入也讀得到：
                              { rid 這一輪的代號, pid, no, title, q:[…], fig, since 掛上的時間, round 第幾輪, first 第一份交來的時間或 null, count, out, solved:["801 林同學"], last:{title,names}|null }
      chal_bank/{p01…}        題庫與答案，只有老師讀得到：{ no, t, lv, pre, q, fig, a, key, c }
-     chal_subs/{rid}_{uid}   作答 { rid, uid, name, cls, seat, idea, n, at }；照片在 img/{0~2}。只有本人和老師讀得到
+     chal_subs/{rid}_{uid}   作答 { rid, uid, name, cls, seat, idea, n, at, guest? }；訪客的 cls 是單位、seat 是 0；照片在 img/{0~2}。只有本人和老師讀得到
      chal_judge/{rid}_{uid}  老師還沒公布的判定 { v, say, by }，只有老師讀得到
      chal_results/{uid}/items/{rid}  公布後給學生本人看的 { no, title, v, say, at }
+     chal_guests/{email}     用挑戰碼加入的訪客 { name, org, code, at }，只有本人和老師讀得到；挑戰碼在 config/chal
      chal_roll/{rid}         解開的人（登入的學生看得到全名與合照）{ no, title, names, at, pic } */
 export const DAY = 24 * 60 * 60 * 1000;
 export const V = ["解出", "差一點", "還沒"];
@@ -35,8 +36,10 @@ export function status(s) {
 }
 /* 電視上的稱呼：班級＋姓氏。電視頁不用登入就看得到，不放全名 */
 const TWO = ["歐陽", "司馬", "上官", "諸葛", "司徒", "張簡", "范姜", "夏侯", "皇甫", "公孫"];
-export function label(cls, name) {
+/* 訪客只顯示「訪客」加第一個字，單位和完整稱呼只有老師看得到 */
+export function label(cls, name, guest) {
   const n = String(name || "").trim(), two = TWO.find(x => n.startsWith(x) && n.length > 2);
+  if (guest) return "訪客 " + (two || Array.from(n)[0] || "");
   return (cls ? cls + " " : "") + (two || Array.from(n)[0] || "") + "同學";
 }
 export function figure(k) {
