@@ -128,7 +128,7 @@ async function send() {
       await runTransaction(db, async t => {
         const s = (await t.get(now)).data(), old = await t.get(ref);
         if (!s || s.rid !== rid) throw { code: "moved" };
-        t.set(ref, { rid, uid: who, name: me.name || "", cls: me.cls || "", seat: me.seat || 0, idea, n: pics.length, at: serverTimestamp() });
+        t.set(ref, { rid, uid: who, name: me.name ?? "", cls: me.cls ?? "", seat: me.seat ?? 0, idea, n: pics.length, at: serverTimestamp() });
         if (!old.exists()) t.update(now, s.first ? { count: s.count + 1 } : { count: s.count + 1, first: serverTimestamp() });
       });
     })();
