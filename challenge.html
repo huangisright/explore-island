@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>挑戰拾光｜一線數光</title>
+<title>挑戰拾光</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="report.css?v=20261218d">
@@ -28,7 +28,7 @@ h3{margin:0;font-size:19px}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="back" href="index.html">← 回地圖</a><h1>挑戰拾光</h1><p class="say">牆上一題，等你來解。</p></header>
+<header class="top"><h1>挑戰拾光</h1><p class="say">牆上一題，等你來解。</p></header>
 <div id="main"></div>
 <div id="res"></div>
 <section class="sketch prob" id="prob"><p class="muted">題目讀取中</p></section>
@@ -48,7 +48,7 @@ let S, user = null, me = null, staff = "", mine = null, mineRid = "", edit = fal
 
 function paintBar() {
   if (!user) { bar.innerHTML = '<span>登入以後才能交。可以用縣網帳號或自己的 Google 帳號。</span><button class="p">用 Google 登入</button>'; bar.querySelector("button").onclick = () => login().catch(() => {}); return; }
-  bar.innerHTML = (staff ? "<span>" + ROLES[staff] + '帳號：作答在<a href="teacher.html#challenge">老師頁面</a>看。</span>'
+  bar.innerHTML = (staff ? "<span>" + ROLES[staff] + '帳號，這一頁不能交作答。</span>'
     : me ? "<span><b>" + esc(me.name) + "</b>（" + esc(me.cls) + " 班 " + esc(me.seat) + " 號）</span>"
     : '<span class="warn">這個帳號不在名單上</span><span>' + esc(user.email) + "</span>") + "<button>" + (staff || me ? "登出" : "換帳號") + "</button>";
   bar.querySelector("button").onclick = () => logout();
