@@ -6,7 +6,7 @@
 <title>數說分明｜一線之外｜一線數光</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="report.css?v=20261218d">
+<link rel="stylesheet" href="report.css?v=20261229a">
 <style>
 .ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:4px 0 12px}
 .yr{display:flex;gap:6px;margin:0 0 12px}
@@ -102,7 +102,7 @@
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
-import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, RUBRIC_DESC, aiText, fmtDue, hasSelf, progList, LEVEL, STARS, esc, rich, plain, fmtTime, chapLabel } from "./report-lib.js?v=20261221a";
+import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, RUBRIC_DESC, aiText, fmtDue, hasSelf, progList, LEVEL, STARS, esc, rich, plain, fmtTime, chapLabel, planOf, hasPlan, planHtml, planText } from "./report-lib.js?v=20261229a";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteField, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -398,14 +398,14 @@ function drawStatus() {
 }
 function exportCsv(rows) {
   const c = chapById(chap);
-  const head = ["章", "班級", "座號", "姓名", "狀態", "方向", "題目", "一句話結論", "連結", "交件時間", ...RUBRIC, "老師總分", "老師評語", "評語公開", ...RUBRIC.map(r => "自評：" + r), "自評總分", ...RUBRIC.map(r => "自評理由：" + r), "AI 用在哪裡", "進度紀錄次數", "進度紀錄（時間｜猜｜做了）", "同學評分人數", "同學平均星數", "同學的話"];
+  const head = ["章", "班級", "座號", "姓名", "狀態", "方向", "題目", "一句話結論", "連結", "交件時間", ...RUBRIC, "老師總分", "老師評語", "評語公開", ...RUBRIC.map(r => "自評：" + r), "自評總分", ...RUBRIC.map(r => "自評理由：" + r), "AI 用在哪裡", "動手前的構想", "進度紀錄次數", "進度紀錄（時間｜猜｜做了）", "同學評分人數", "同學平均星數", "同學的話"];
   const lines = [head];
   rows.forEach(({ r, s }) => {
     if (!s) { lines.push([c.code, r.cls, r.seat, r.name, "未選"]); return; }
     const [u, x] = s, g = grades[u] || {}, p = peerStat(u), se = selfs[u] || {}, ss = se.s || {}, sw = se.why || {};
     lines.push([c.code, x.cls, x.seat, x.name, x.done ? "已交" : "已選未交", x.k, x.title, x.concl, x.link, x.doneAt,
       ...RUBRIC.map((t, i) => g.s && g.s["r" + i] ? g.s["r" + i] : ""), scored(g) ? total(g) : "", g.comment || "", g.show ? "是" : "",
-      ...RUBRIC.map((t, i) => ss["r" + i] || ""), se.s ? RUBRIC.reduce((a, t, i) => a + (+ss["r" + i] || 0), 0) : "", ...RUBRIC.map((t, i) => sw["r" + i] || ""), aiText(se.ai), progList(se).length || "", progList(se).map(p => fmtTime(p.at) + "｜" + p.guess + "｜" + p.made).join(" ／ "),
+      ...RUBRIC.map((t, i) => ss["r" + i] || ""), se.s ? RUBRIC.reduce((a, t, i) => a + (+ss["r" + i] || 0), 0) : "", ...RUBRIC.map((t, i) => sw["r" + i] || ""), aiText(se.ai), planText(planOf(se)), progList(se).length || "", progList(se).map(p => fmtTime(p.at) + "｜" + p.guess + "｜" + p.made).join(" ／ "),
       p.n || "", p.n ? p.avg.toFixed(2) : "", p.l.map(y => y.name + "：" + "★".repeat(y.stars) + (y.comment ? " " + y.comment : "")).join("／")]);
   });
   const csv = "﻿" + lines.map(l => l.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
@@ -467,6 +467,7 @@ function gradeForm(box, u, compact) {
   delete box.dataset.dirty;
   box.innerHTML = '<div class="sketch" style="margin-top:12px"><b>老師評分</b>　<span class="muted">批改看五件事，每項 1～3</span>' +
     '<div class="rub" style="margin:8px 0">' + RUBRIC.map((r, i) => '<span title="做到：' + esc(RUBRIC_DESC[i][0]) + '\n很好：' + esc(RUBRIC_DESC[i][1]) + '" style="cursor:help;border-bottom:1px dotted var(--edge)">' + esc(r) + '</span><span class="lv" data-i="' + i + '">' + [1, 2, 3].map(n => '<button data-n="' + n + '"' + (s["r" + i] === n ? ' class="on"' : "") + (ro ? " disabled" : "") + (n > 1 ? ' title="' + esc(RUBRIC_DESC[i][n - 2]) + '"' : "") + ">" + n + " " + LEVEL[n] + "</button>").join("") + "</span>" + sfCell(i)).join("") + "</div>" +
+    (hasPlan(planOf(se)) ? '<details style="margin:4px 0"><summary><b>動手前的構想</b></summary>' + planHtml(planOf(se)) + "</details>" : "") +
     (progList(se).length ? '<div style="margin:4px 0"><b>進度紀錄：</b>' + progHtml(progList(se), 14) + "</div>" : "") +
     (hasSelf(se) ? '<p style="margin:4px 0 8px"><b>AI 用在哪裡：</b>' + (aiText(se.ai) ? esc(aiText(se.ai)) : '<span class="muted">（交件時還沒有這一欄）</span>') + "</p>" : "") +
     '<div class="row"><span>總分 <b class="tt">' + RUBRIC.reduce((a, r, i) => a + (s["r" + i] || 0), 0) + "</b>／15</span></div>" +

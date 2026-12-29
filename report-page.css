@@ -119,6 +119,22 @@ article.q .need,.topic .need{background:none;padding:0}
 .missbox{margin:0;padding:18px 32px;background:#fdf1e6;border-top:1px solid #f0d3b8;scroll-margin-bottom:90px}
 .missbox ul{margin:6px 0 0;padding-left:1.3em}.missbox a{display:inline-block;padding:3px 0}
 .end{margin:0;padding:8px 32px 14px;text-align:right}
+/* 想清楚：八張思維圖、四種說法 */
+.maps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.maps button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:10px;font-weight:400;line-height:1.4}
+.maps svg{width:60px;height:40px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.maps b{font-size:15.5px}.maps span{font-size:14px;color:var(--ink-2)}
+.maps em{font:600 13px/1.5 var(--sans);color:#7a5207;background:var(--sun-2);border-radius:5px;padding:0 7px}
+.maps button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--sun-2)}
+.maphow{margin:10px 0 0;min-height:1.6em;font-size:15px}
+.ways{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 0;border:1px solid var(--field);border-radius:12px;overflow:hidden}
+.ways>div{padding:14px 16px;min-width:0}
+.ways>div:nth-child(even){border-left:1px solid var(--field)}.ways>div:nth-child(n+3){border-top:1px solid var(--field)}
+.ways label{font-weight:700;font-size:17px}.ways .hint{margin:0 0 6px}
+.ways textarea{width:100%;min-height:92px;box-sizing:border-box}
+.mainpick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}.mainpick select{width:auto}
+.ref{background:#fcfaf5;border:1px solid var(--rule);border-radius:10px;padding:8px 16px;margin:14px 0 0}
+@media (max-width:620px){.maps{grid-template-columns:1fr 1fr}.ways{grid-template-columns:1fr}.ways>div:nth-child(even){border-left:0}.ways>div+div{border-top:1px solid var(--field)}}
 @media (max-width:860px){
   .line{grid-template-columns:1fr;margin-block:22px 30px}
   .line li{padding:0 0 20px 34px}
@@ -127,7 +143,7 @@ article.q .need,.topic .need{background:none;padding:0}
   .line i,.line .sun i{top:8px}.line .sun i{left:-6px;width:28px;height:14px}
   .guide{grid-template-columns:1fr}.guide>div,.guide>div:first-child{padding:18px 0}.guide>div+div{border-left:0;border-top:1px solid var(--rule)}
   .wgrid{grid-template-columns:minmax(0,1fr)}
-  .rail{position:static;display:grid;grid-template-columns:repeat(4,1fr);padding:18px 12px 12px;border-bottom:1px solid var(--rule)}
+  .rail{position:static;display:grid;grid-template-columns:repeat(5,1fr);padding:18px 12px 12px;border-bottom:1px solid var(--rule)}
   .rail a{padding:24px 4px 0;text-align:center;font-size:14px}
   .rail i{left:calc(50% - 8px);top:0}
   .rail a::before{left:50%;right:-50%;top:8px;bottom:auto;border-left:0;border-top:2px solid var(--rule)}

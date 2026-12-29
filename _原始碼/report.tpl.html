@@ -6,8 +6,8 @@
 <title>一線之外｜一線數光</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="report.css?v=20261218d">
-<link rel="stylesheet" href="report-page.css?v=20261221a">
+<link rel="stylesheet" href="report.css?v=20261229a">
+<link rel="stylesheet" href="report-page.css?v=20261229a">
 </head>
 <body>
 <div class="wrap">
@@ -19,7 +19,7 @@
 <div id="main"></div>
 <div id="resume"></div>
 <ol class="line">
-  <li><i></i><b>選題、動手</b><em>第一節</em><p>先選章，再挑一題，照延伸任務開始算、查、試。每節下課前交一次「今天的進度」。</p></li>
+  <li><i></i><b>選題、想清楚</b><em>第一節</em><p>先選章，再挑一題。畫一張思維圖，試著用四種方式說，再照延伸任務開始算、查、試。每節下課前交一次「今天的進度」。</p></li>
   <li><i></i><b>做海報</b><em>第二節</em><p>一頁就好：題目、一句話的結論、支持結論的證據、什麼時候不成立。</p></li>
   <li><i></i><b>交出去</b><em>第二節</em><p>拍照上傳或附連結，替自己打分數，說明 AI 用在哪裡。寫到一半會自動存檔，截止前都能改。</p></li>
   <li class="sun"><i></i><b>上台</b><em>第三節</em><p>輪到的時候上台報告；台下打開<a href="report-show.html">數說分明</a>給星星、寫一句話。</p></li>
@@ -35,7 +35,7 @@
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, emailOf, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
-import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, needsOutside, fmtDue, pastDue, hasSelf, progList, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload } from "./report-lib.js?v=20261221a";
+import { CH, chapById, SEMS, DIR_NOTE, RUBRIC, LEVEL, AI_USE, aiText, needsOutside, fmtDue, pastDue, hasSelf, progList, RUBRIC_DESC, POSTER_MUST, esc, rich, plain, fmtTime, prepImage, driveReady, driveUpload, MAPS, MAP_BY, MAP_TIP, WAYS, planOf, planCount, hasPlan, planHtml } from "./report-lib.js?v=20261229a";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
@@ -156,13 +156,13 @@ const dropLocal = (id, u) => { try { localStorage.removeItem(LK(id, u)); } catch
 async function loadDraft(id) {
   const u = user, m = mine[id];
   await Promise.race([chain, new Promise(r => setTimeout(r, 3000))]);
-  const D = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, hi: "", lo: "", ai: { use: [], q: "", judge: "" } }, progs: [], pgg: null, pgm: "", dirty: false, rev: 0, bad: !!badLoad[id] };
+  const D = { concl: m ? m.concl || "" : "", link: m ? m.link || "" : "", imgs: [], self: { s: {}, why: {}, hi: "", lo: "", ai: { use: [], q: "", judge: "" } }, progs: [], plan: planOf(null), pgg: null, pgm: "", dirty: false, rev: 0, bad: !!badLoad[id] };
   let se = null;
   if (m) { try { const d = await getDoc(selfRef(id, u)); if (d.exists()) se = d.data(); } catch (e) { D.bad = true; } }
   if (se) {
     const ai = se.ai || {};
     D.self = { s: { ...(se.s || {}) }, why: { ...(se.why || {}) }, hi: se.hi || "", lo: se.lo || "", ai: { use: [...(ai.use || [])], q: ai.q || "", judge: ai.judge || "" } };
-    D.progs = progList(se);
+    D.progs = progList(se); D.plan = planOf(se);
     const pd = (se.progs || []).find(p => p.draft); if (pd) { D.pgg = pd.guess; D.pgm = pd.made; }
   }
   if (m && m.n) {
@@ -175,10 +175,12 @@ async function loadDraft(id) {
   /* 這台裝置上有比雲端新的內容（上次沒存完就關掉）：拿回來 */
   const L = m && !D.bad ? readLocal(id) : null;
   if (L && L.at > [m.updated || "", (se && se.updated) || ""].sort()[1]) {
-    Object.assign(D, { concl: L.concl, link: L.link, self: L.self, pgg: L.pgg, pgm: L.pgm });
+    Object.assign(D, { concl: L.concl, link: L.link, self: L.self, pgg: L.pgg, pgm: L.pgm, plan: planOf({ plan: L.plan || D.plan }) });
     note = "上次沒存完的內容已經拿回來了";
     D.dirty = true;
   }
+  /* 構想上次沒能存進雲端、只留在這台裝置：補回來再存一次 */
+  const L2 = L && planOf(L); if (L2 && hasPlan(L2) && !hasPlan(D.plan)) { D.plan = L2; D.dirty = true; }
   selfEv = se; draft = D;
   if (D.dirty) { if (m.done) save = "edited"; else { save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 400); } }
   else if (m && !m.done) { save = "saved"; saveAt = m.updated; }
@@ -247,16 +249,17 @@ function mineCard(c, m, lock) {
     if (m.concl) h += "<p><b>一句話結論：</b>" + esc(m.concl) + "</p>";
     h += '<div class="imgs">' + draft.imgs.map(im => '<figure><img src="' + im.show + '" alt="海報照片"></figure>').join("") + "</div>";
     if (httpsOk(m.link || "")) h += '<p><a href="' + esc(m.link) + '" target="_blank" rel="noopener">海報連結 →</a></p>';
+    if (hasPlan(draft.plan)) h += "<b>動手前的構想</b>" + planHtml(draft.plan);
     if (hasSelf(selfEv) && !grade) h += selfTable(selfEv);
     return h + "</div></section>";
   }
   if (draft.bad) return '<section class="work" id="mine">' + topic + '<div class="sec"><p class="warn">之前寫的內容沒有讀到，可能是網路不穩。先不要重打，重新整理就會回來。</p><button class="p" id="reload">重新整理</button></div></section>';
   const req = '<span class="req">必填</span>';
   const step = (id, t) => '<a href="#" data-go="' + id + '" id="nav-' + id + '"><i></i><span>' + t + "<small></small></span></a>";
-  return '<section class="work" id="mine">' + topic + '<div class="wgrid"><nav class="rail" aria-label="報告單的四個部分">' +
-    step("prog", "今天的進度") + step("poster", "海報") + step("self", "自評") + step("ai", "AI 用在哪裡") + '</nav><div class="secs">' +
-    progForm(m) +
-    '<section class="sec" id="s-poster"><h4>海報</h4>' +
+  return '<section class="work" id="mine">' + topic + '<div class="wgrid"><nav class="rail" aria-label="報告單的五個部分">' +
+    step("plan", "想清楚") + step("prog", "今天的進度") + step("poster", "海報") + step("self", "自評") + step("ai", "AI 用在哪裡") + '</nav><div class="secs">' +
+    planForm(x) + progForm(m) +
+    '<section class="sec" id="s-poster"><h4>海報</h4><div id="planref"></div>' +
     '<div class="field"><label for="fc">一句話的結論 ' + req + '</label><p class="hint">海報上最顯眼的那一句。<span id="fcn"></span></p><textarea id="fc" maxlength="120">' + esc(draft.concl) + "</textarea></div>" +
     '<div class="field"><b class="lab">海報照片或連結 <span class="req">至少一樣</span></b><p class="hint">海報還沒做好可以先空著，其他部分照樣會存。</p><div class="two"><div class="imgs" id="imgs">' +
     draft.imgs.map((im, i) => '<figure><img src="' + im.show + '" alt="海報照片"><button type="button" data-del="' + i + '" aria-label="拿掉這張照片">✕</button></figure>').join("") +
@@ -268,6 +271,19 @@ function mineCard(c, m, lock) {
     '<div class="dock"><div class="dk"><p id="sv" role="status"></p><p id="left"></p></div>' +
     (m.done ? "" : '<button type="button" id="keep">先存著</button>') + '<button type="button" class="p" id="send">' + (m.done ? "更新交出去的內容" : "交出去") + "</button></div>" +
     '<div id="miss" role="alert"></div><p class="end"><button type="button" class="txt" id="drop">取消選題</button></p></section>';
+}
+/* 想清楚：選一張思維圖（畫在紙上），再用四種方式說同一件事。全部選填，不影響交件 */
+const howMap = k => MAP_BY[k] ? "<b>" + MAP_BY[k][1] + "怎麼畫：</b>" + esc(MAP_BY[k][3]) + "畫在紙上就好，不用上傳。" : "選一張，會出現畫法。";
+function planForm(x) {
+  const p = draft.plan, tip = MAP_TIP[x.k] || [];
+  return '<section class="sec" id="s-plan"><h4>想清楚，再動手</h4><p class="hint">選填，不寫也能交出去。寫過的句子，做海報和上台時可以直接用。</p>' +
+    '<div class="field"><b class="lab" id="mapl">這一題最需要做哪一件事？</b><div class="maps" role="group" aria-labelledby="mapl">' +
+    MAPS.map(m => '<button type="button" data-map="' + m[0] + '" aria-pressed="' + (p.map === m[0]) + '">' + m[4] + "<b>" + m[1] + "</b><span>" + esc(m[2]) + "</span>" + (tip.includes(m[0]) ? "<em>「" + esc(x.k) + "」題常用</em>" : "") + "</button>").join("") +
+    '</div><p class="maphow" id="maphow" role="status">' + howMap(p.map) + "</p></div>" +
+    '<div class="field"><b class="lab">同一件事，用四種方式說</b><p class="hint">把這一題的重點各說一次。寫不出來的那一格，就是還要再想的地方。</p><div class="ways">' +
+    WAYS.map(w => '<div><label for="w-' + w[0] + '">' + w[1] + '</label><p class="hint">' + esc(w[2]) + '</p><textarea id="w-' + w[0] + '" maxlength="150">' + esc(p[w[0]]) + "</textarea></div>").join("") + "</div>" +
+    '<div class="mainpick"><label for="wmain">哪一種最能讓人看懂？拿來當海報的主角：</label><select id="wmain"><option value="">還沒決定</option>' +
+    WAYS.map(w => '<option value="' + w[0] + '"' + (p.main === w[0] ? " selected" : "") + ">" + w[1] + "</option>").join("") + "</select></div></div></section>";
 }
 function progForm(m) {
   const list = draft.progs, last = list[list.length - 1];
@@ -305,6 +321,14 @@ function wireMine(c, m, lock) {
   bind("fc", v => draft.concl = v); bind("fl", v => draft.link = v);
   bind("pgg", v => draft.pgg = v); bind("pgm", v => draft.pgm = v);
   bind("aiq", v => ai.q = v); bind("aij", v => ai.judge = v);
+  const p = draft.plan;
+  WAYS.forEach(w => bind("w-" + w[0], v => p[w[0]] = v));
+  $("wmain").onchange = e => { p.main = e.target.value; touch(); };
+  $("s-plan").querySelectorAll("[data-map]").forEach(b => b.onclick = () => {
+    p.map = p.map === b.dataset.map ? "" : b.dataset.map;
+    $("s-plan").querySelectorAll("[data-map]").forEach(o => o.setAttribute("aria-pressed", o.dataset.map === p.map));
+    $("maphow").innerHTML = howMap(p.map); touch();
+  });
   if ($("add")) $("add").onclick = () => $("pick").click();
   $("imgs").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { draft.imgs.splice(+b.dataset.del, 1); draft.imgsChanged = true; touch(); drawChap(); });
   $("s-self").querySelectorAll(".se").forEach(se => se.querySelectorAll("button").forEach(b => b.onclick = () => {
@@ -347,12 +371,17 @@ function refresh() {
     const a = $("nav-" + k), n = draft.progs.length, ok = k === "prog" ? n > 0 : !cnt[k];
     a.className = ok ? "ok" : ""; a.querySelector("small").textContent = k === "prog" ? (n ? "交了 " + n + " 次" : "還沒交過") : ok ? "寫好了" : "還差 " + cnt[k] + " 樣";
   });
+  const pn = planCount(draft.plan), pa = $("nav-plan"), pok = !!draft.plan.map && pn === 4;
+  pa.className = pok ? "ok" : ""; pa.querySelector("small").textContent = pok ? "寫好了" : hasPlan(draft.plan) ? "四種說法寫了 " + pn + " 種" : "選填";
+  const pr = $("planref"), sig = JSON.stringify(draft.plan);
+  if (pr.dataset.sig !== sig) { const op = pr.querySelector("details")?.open; pr.dataset.sig = sig; pr.innerHTML = pn ? '<details class="more ref"' + (op ? " open" : "") + '><summary>看「想清楚」寫過的四種說法</summary>' + planHtml(draft.plan) + '<p class="hint">主角放大放中間；上台時先用「語言」那句開場，再指著圖講。</p></details>' : ""; }
   $("fcn").textContent = "　" + draft.concl.length + "／120 字";
   const T = {
     idle: ["", ""], wait: ["正在寫…", ""], saving: ["存檔中…", ""],
     saved: ["✓ 已存到雲端　" + fmtTime(saveAt), "ok"],
     slow: ["網路不穩：先存在這台裝置，連上後會自動補存，先不要關掉這一頁", "warn"],
     err: ["雲端沒有存成功：內容還留在這台裝置，請按「先存著」再試一次", "warn"],
+    plan: ["「想清楚」這一區暫時只存在這台裝置，其他內容已存到雲端", "warn"],
     denied: ["雲端不能存：可能已經截止收件，請找老師。內容還留在這台裝置", "warn"],
     edited: ["有修改還沒更新，按「更新交出去的內容」才會換掉原本的", "warn"],
     sending: ["交出去中…先不要關掉這一頁", ""],
@@ -419,7 +448,7 @@ function queue(fn) { const p = chain.then(fn); chain = p.catch(() => {}); return
 
 function touch() {
   draft.dirty = true; draft.rev++; note = "";
-  try { localStorage.setItem(LK(chap, user), JSON.stringify({ at: new Date().toISOString(), concl: draft.concl, link: draft.link, self: draft.self, pgg: draft.pgg, pgm: draft.pgm })); } catch (e) {}
+  try { localStorage.setItem(LK(chap, user), JSON.stringify({ at: new Date().toISOString(), concl: draft.concl, link: draft.link, self: draft.self, pgg: draft.pgg, pgm: draft.pgm, plan: draft.plan })); } catch (e) {}
   if (mine[chap].done) save = "edited";
   else { if (!["slow", "err", "denied"].includes(save)) save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 1200); }
   refresh();
@@ -433,6 +462,7 @@ function selfDoc(D, now) {
   /* 進度寫到一半也存（標 draft，不算交了一次）；雲端規則最多 12 筆，滿了就只留在這台裝置 */
   if (progs.length < 12 && (D.pgm.trim() || (D.pgg !== null && D.pgg.trim() && D.pgg !== (last ? last.guess : "")))) progs.push({ guess: (D.pgg ?? (last ? last.guess : "")).slice(0, 120), made: D.pgm.slice(0, 300), at: now, draft: true });
   if (progs.length) d.progs = progs;
+  if (hasPlan(D.plan) || D.plan.main) { const p = D.plan; d.plan = { map: p.map, main: p.main }; WAYS.forEach(w => d.plan[w[0]] = p[w[0]].trim().slice(0, 150)); }
   return d;
 }
 async function putImgs(id, D, u, now) {
@@ -447,12 +477,17 @@ async function writeAll(id, D, u, more) {
   const now = new Date().toISOString(), rev = D.rev;
   const slow = setTimeout(() => { if (draft === D) { save = "slow"; refresh(); } }, 6000);
   try {
-    const sd = selfDoc(D, now); await setDoc(selfRef(id, u), sd);
+    const sd = selfDoc(D, now);
+    try { await setDoc(selfRef(id, u), sd); D.planLocal = false; }
+    catch (e) {      // 雲端規則還不認得 plan：其他內容照存，構想留在這台裝置，不能因為它讓整張報告單存不進去
+      if (e.code !== "permission-denied" || !sd.plan) throw e;
+      delete sd.plan; await setDoc(selfRef(id, u), sd); D.planLocal = true;
+    }
     if (chap === id) selfEv = sd;
     await putImgs(id, D, u, now);
     const d = subDoc(id, D, now, more); await setDoc(subRef(id, u), d);
     mine[id] = d; D.imgsChanged = false;
-    if (D.rev === rev) { D.dirty = false; if (!(D.link.trim() && !d.link)) dropLocal(id, u); }
+    if (D.rev === rev) { D.dirty = false; if (!(D.link.trim() && !d.link) && !D.planLocal) dropLocal(id, u); }
     return d;
   } finally { clearTimeout(slow); }
 }
@@ -465,7 +500,7 @@ function flush() {
     if (draft === D) { save = "saving"; refresh(); }
     try {
       const d = await writeAll(id, D, u);
-      if (draft === D) { if (D.dirty) { save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 1200); } else { save = "saved"; saveAt = d.updated; } refresh(); }
+      if (draft === D) { if (D.dirty) { save = "wait"; clearTimeout(timer); timer = setTimeout(flush, 1200); } else { save = D.planLocal ? "plan" : "saved"; saveAt = d.updated; } refresh(); }
     } catch (e) { if (draft === D) { save = e.code === "permission-denied" ? "denied" : "err"; refresh(); } }
   });
 }
@@ -493,7 +528,7 @@ async function pickQ(q) {
 
 async function dropPick() {
   const id = chap, u = user, m = mine[id];
-  if (!confirm(m.done ? "已經交過了，取消會把交上來的海報和自評一起刪掉。確定？" : "取消選題會把這一章寫好的內容（結論、照片、自評、進度紀錄）全部刪掉。確定？")) return;
+  if (!confirm(m.done ? "已經交過了，取消會把交上來的海報和自評一起刪掉。確定？" : "取消選題會把這一章寫好的內容（構想、結論、照片、自評、進度紀錄）全部刪掉。確定？")) return;
   clearTimeout(timer);
   try {
     await queue(async () => {
@@ -538,7 +573,7 @@ async function submit() {
   try {
     const d = await queue(() => { const now = new Date().toISOString(); return writeAll(id, D, u, { done: true, doneAt: now }); });
     busy = false; note = "✓ 交出去了";
-    if (draft === D) { save = D.dirty ? "edited" : "saved"; saveAt = d.updated; }
+    if (draft === D) { save = D.dirty ? "edited" : D.planLocal ? "plan" : "saved"; saveAt = d.updated; }
     drawChaps(); drawResume(); if (chap === id) { drawChap(); $("mine").scrollIntoView({ behavior: "smooth", block: "start" }); }
     if (D.imgs.length && !(d.drive || []).length && driveReady()) backup(id, u, d, D.imgs.map(im => im.full || im.show));
   } catch (e) {

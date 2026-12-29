@@ -141,3 +141,11 @@ details.prog p{margin:4px 0}
 .tag.lo{background:#f9e0c8}
 .prog .pglist{margin:6px 0 2px;padding-left:1.4em;font-size:14.5px}
 .prog .pglist li{margin:4px 0}
+
+/* 動手前的構想：四種說法 */
+.planout{margin:6px 0;font-size:15px}.planout p{margin:0 0 6px}
+.planout dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.planout dl>div{border:1px solid rgba(35,38,45,.18);border-radius:8px;padding:8px 12px;min-width:0}
+.planout dt{font-weight:700}.planout dt .tag{margin-left:8px;font-size:13px;font-weight:600}
+.planout dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (max-width:620px){.planout dl{grid-template-columns:1fr}}
