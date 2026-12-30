@@ -13,7 +13,7 @@ button{min-height:44px}
 .prob h2,.res h2{margin:0;font-size:25px;line-height:1.35}
 .prob p{margin:8px 0;font-size:17.5px}
 .prob .f{float:right;width:min(210px,42%);margin:0 0 8px 14px}.prob::after{content:"";display:block;clear:both}
-.prob img.f{height:auto}
+.prob img.f{height:auto}.prob .src{font-size:14.5px;color:var(--ink-2)}
 .big{font-size:22px;font-weight:700;margin:0}.big+.muted{margin:0 0 14px}
 .t{font-variant-numeric:tabular-nums}
 .res{border-radius:12px;padding:14px 18px;margin:0 0 16px;background:var(--sand)}.res.v0{background:var(--grass)}
@@ -120,7 +120,7 @@ async function loadRoll() {
     if (user !== u) return;
     l.sort((a, b) => b.at.localeCompare(a.at));
     $("roll").hidden = false;
-    $("roll").innerHTML = "<h3>解開的人</h3>" + (l.length ? '<ul class="roll">' + l.map(r => `<li><b>第 ${esc(r.no)} 題《${esc(r.title)}》</b><br>${esc(r.names.join("、"))}${r.pic ? `<img src="${esc(r.pic)}" alt="合照">` : ""}</li>`).join("") + "</ul>" : '<p class="muted">第一個名字還空著。</p>');
+    $("roll").innerHTML = "<h3>解開的人</h3>" + (l.length ? '<ul class="roll">' + l.map(r => `<li><b>第 ${esc(r.no)} 題《${esc(r.title)}》</b><br>${esc(r.names.join("、"))}${r.src ? `<br><span class="muted">出處：${esc(r.src)}</span>` : ""}${r.pic ? `<img src="${esc(r.pic)}" alt="合照">` : ""}</li>`).join("") + "</ul>" : '<p class="muted">第一個名字還空著。</p>');
   } catch (e) {}
 }
 const imgs = (l, del) => '<div class="imgs">' + l.map((u, i) => `<figure><img src="${esc(u)}" alt="第 ${i + 1} 張">${del ? `<button data-x="${i}" aria-label="拿掉第 ${i + 1} 張">✕</button>` : ""}</figure>`).join("") + "</div>";

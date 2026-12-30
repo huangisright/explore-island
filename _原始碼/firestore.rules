@@ -241,17 +241,25 @@ service cloud.firestore {
       allow update: if (resource.data.email == myEmail() && resource.data.st == 'new' && chOffer(request.resource.data))
         || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st in ['new', 'in', 'no']);
     }
+    // 協同老師 chal_staff/{email} { name }：只能處理挑戰拾光（看作答、判定、公布、換題），讀不到一線數光的名單與紀錄；由管理者或老師增減
+    function chHelp() { return verified() && exists(/databases/$(db)/documents/chal_staff/$(myEmail())); }
+    match /chal_staff/{email} {
+      allow get: if isTeacher() || (verified() && email == myEmail());
+      allow list, delete: if isTeacher();
+      allow create, update: if isTeacher() && request.resource.data.keys().hasOnly(['name']) && chText(request.resource.data, 'name', 1, 20);
+    }
     match /chal/{id} {
       allow get: if id == 'now';
       allow create, delete: if isTeacher();
-      allow update: if isTeacher() || (chCan() && id == 'now' && chOpen(resource.data)
+      allow create: if chHelp() && id == 'now';
+      allow update: if isTeacher() || (chHelp() && id == 'now') || (chCan() && id == 'now' && chOpen(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'first'])
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.first == (resource.data.first == null ? request.time : resource.data.first)
         && !exists(/databases/$(db)/documents/chal_subs/$(resource.data.rid + '_' + request.auth.uid))
         && existsAfter(/databases/$(db)/documents/chal_subs/$(resource.data.rid + '_' + request.auth.uid)));
     }
-    match /chal_bank/{id} { allow read: if isTeacher(); allow write: if isAdmin(); }
+    match /chal_bank/{id} { allow read: if isTeacher() || chHelp(); allow write: if isAdmin(); }
     match /chal_subs/{id} {
       function chMine() { return chCan() && id == get(chNow()).data.rid + '_' + request.auth.uid && chOpen(get(chNow()).data); }
       function chOk(d) { return d.keys().hasOnly(['rid', 'uid', 'name', 'cls', 'seat', 'idea', 'n', 'at', 'guest'])
@@ -260,21 +268,21 @@ service cloud.firestore {
           ? (!('guest' in d) && d.name == myRoster().get('name', '') && d.cls == myRoster().get('cls', '') && d.seat == myRoster().get('seat', 0))
           : (d.guest == true && d.name == get(chGuest()).data.name && d.cls == get(chGuest()).data.org && d.seat == 0))
         && d.idea is string && d.idea.size() <= 60 && d.n is int && d.n >= 1 && d.n <= 3; }
-      allow get: if canView() || (chCan() && id.matches('.*_' + request.auth.uid));
-      allow list: if canView();
+      allow get: if canView() || chHelp() || (chCan() && id.matches('.*_' + request.auth.uid));
+      allow list: if canView() || chHelp();
       allow create: if chMine() && chOk(request.resource.data) && getAfter(chNow()).data.count == get(chNow()).data.count + 1;
       allow update: if chMine() && chOk(request.resource.data);
       allow delete: if isTeacher();
       match /img/{i} {
-        allow read: if canView() || (chCan() && id.matches('.*_' + request.auth.uid));
+        allow read: if canView() || chHelp() || (chCan() && id.matches('.*_' + request.auth.uid));
         allow create, update: if chMine() && i in ['0', '1', '2'] && request.resource.data.keys().hasOnly(['data'])
           && request.resource.data.data is string && request.resource.data.data.size() < 900000;
         allow delete: if chMine() || isTeacher();
       }
     }
-    match /chal_judge/{id} { allow read: if canView(); allow write: if isTeacher(); }
-    match /chal_results/{uid}/items/{id} { allow read: if canView() || isOwner(uid); allow write: if isTeacher(); }
-    match /chal_roll/{id} { allow read: if rostered() || canView(); allow write: if isTeacher(); }
+    match /chal_judge/{id} { allow read: if canView() || chHelp(); allow write: if isTeacher() || chHelp(); }
+    match /chal_results/{uid}/items/{id} { allow read: if canView() || chHelp() || isOwner(uid); allow write: if isTeacher() || chHelp(); }
+    match /chal_roll/{id} { allow read: if rostered() || canView() || chHelp(); allow write: if isTeacher() || chHelp(); }
 
     // ===== IsRight 的教室（huangisright.github.io/room/）教師內容 =====
     //   room/{代號}-{第幾包}  { from 第一張是第幾頁, last 是不是最後一包, p:[圖檔…], updated }

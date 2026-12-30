@@ -1,10 +1,11 @@
 /* ===== 挑戰拾光：電視頁、學生頁、老師頁共用 =====
    資料（規則在 firestore.rules）：
      chal/now                正在掛的題目與狀態，不登入也讀得到：
-                             { rid 這一輪的代號, pid, no, title, q:[…], fig, since 掛上的時間, round 第幾輪, first 第一份交來的時間或 null, closed 老師提早截止, count, out, solved:["801 林同學"], last:{title,names}|null }
+                             { rid 這一輪的代號, pid, no, title, q:[…], fig, since 掛上的時間, round 第幾輪, first 第一份交來的時間或 null, closed 老師提早截止, count, out, solved:["801 林同學"], last:{title,names}|null, src 公布後才有 }
      chal_bank/{p01…}        題庫與答案，只有老師讀得到：{ no, t, lv, pre, q, fig, a, key, c }
      chal_subs/{rid}_{uid}   作答 { rid, uid, name, cls, seat, idea, n, at, guest? }；訪客的 cls 是單位、seat 是 0；照片在 img/{0~2}。只有本人和老師讀得到
-     chal_judge/{rid}_{uid}  老師還沒公布的判定 { v, say, by }，只有老師讀得到
+     chal_judge/{rid}_{uid}  老師還沒公布的判定 { rid, v, say, by, who }，只有老師和協同老師讀得到
+     chal_staff/{email}      協同老師 { name }：只能處理挑戰拾光，用 challenge-judge.html
      chal_results/{uid}/items/{rid}  公布後給學生本人看的 { no, title, v, say, at }
      chal_guests/{email}     用挑戰碼加入的訪客 { name, org, code, at }，只有本人和老師讀得到；挑戰碼在 config/chal
      chal_authors/{email}    投稿題目的老師 { name, school, code, at }；出題碼在 config/chalq
@@ -59,7 +60,7 @@ export function figure(k) {
   }
   return "";
 }
-export const problem = s => `<h2>${esc(s.title)}</h2>${s.img ? `<img class="f" src="${esc(s.img)}" alt="題目附圖">` : figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}`;
+export const problem = s => `<h2>${esc(s.title)}</h2>${s.img ? `<img class="f" src="${esc(s.img)}" alt="題目附圖">` : figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}${s.out && s.src ? `<p class="src">出處：${esc(s.src)}</p>` : ""}`;      // 出處公布後才出現，免得先透露線索
 /* 照片在瀏覽器裡縮小成 JPEG；limit 是 base64 字數上限（Firestore 一份文件 1 MB） */
 export function shrink(file, limit = 700000) {
   return new Promise((ok, bad) => {
