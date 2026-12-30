@@ -1,7 +1,7 @@
 /* ===== 挑戰拾光：電視頁、學生頁、老師頁共用 =====
    資料（規則在 firestore.rules）：
      chal/now                正在掛的題目與狀態，不登入也讀得到：
-                             { rid 這一輪的代號, pid, no, title, q:[…], fig, since 掛上的時間, round 第幾輪, first 第一份交來的時間或 null, count, out, solved:["801 林同學"], last:{title,names}|null }
+                             { rid 這一輪的代號, pid, no, title, q:[…], fig, since 掛上的時間, round 第幾輪, first 第一份交來的時間或 null, closed 老師提早截止, count, out, solved:["801 林同學"], last:{title,names}|null }
      chal_bank/{p01…}        題庫與答案，只有老師讀得到：{ no, t, lv, pre, q, fig, a, key, c }
      chal_subs/{rid}_{uid}   作答 { rid, uid, name, cls, seat, idea, n, at, guest? }；訪客的 cls 是單位、seat 是 0；照片在 img/{0~2}。只有本人和老師讀得到
      chal_judge/{rid}_{uid}  老師還沒公布的判定 { v, say, by }，只有老師讀得到
@@ -19,20 +19,22 @@ export function phase(s, now = Date.now()) {
   if (!s) return "none";
   if (s.out) return "out";
   if (!s.first) return s.count ? "run" : "open";      // 剛交出去、伺服器時間還沒回來
-  return now < due(s) ? "run" : "review";
+  return !s.closed && now < due(s) ? "run" : "review";
 }
 export function left(s, now = Date.now()) {
   const n = s.first ? Math.min(86400, Math.max(0, Math.ceil((due(s) - now) / 1000))) : 86400, p = x => String(x).padStart(2, "0");
   return p(Math.floor(n / 3600)) + ":" + p(Math.floor(n / 60) % 60) + ":" + p(n % 60);
 }
 export const daysUp = (s, now = Date.now()) => s.since ? Math.max(1, Math.floor((now - ms(s.since)) / DAY) + 1) : 1;
+/* 電視放不下太多名字：超過 12 位只列前 10 位，完整名單在登入後的榮譽榜 */
+export const brief = l => (l = l || []).length > 12 ? l.slice(0, 10).join("、") + " 等 " + l.length + " 人" : l.join("、");
 export function status(s) {
   const p = phase(s);
   if (p === "none") return ["還沒有題目", "掛上題目以後，就會出現在這裡"];
   if (p === "open") return s.round > 1 ? ["還沒有人解開", "上一輪都收到老師的回應了，換你試試"] : ["等第一個人來解", "已經掛了 " + daysUp(s) + " 天"];
   if (p === "run") return [s.count + " 個人交了", "倒數結束前都還可以交"];
   if (p === "review") return ["老師正在看", "一共 " + s.count + " 份作答"];
-  return ["解開了", (s.solved || []).join("、")];
+  return ["解開了", brief(s.solved)];
 }
 /* 電視上的稱呼：班級＋姓氏。電視頁不用登入就看得到，不放全名 */
 const TWO = ["歐陽", "司馬", "上官", "諸葛", "司徒", "張簡", "范姜", "夏侯", "皇甫", "公孫"];

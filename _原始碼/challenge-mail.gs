@@ -25,7 +25,7 @@ function check() {
   if (r.getResponseCode() === 404) return;                       // 還沒掛題目
   if (r.getResponseCode() !== 200) throw new Error("讀不到 chal/now：" + r.getResponseCode());
   const f = JSON.parse(r.getContentText()).fields, first = f.first && f.first.timestampValue;
-  if (!first || (f.out && f.out.booleanValue)) return;
+  if (!first || (f.out && f.out.booleanValue) || (f.closed && f.closed.booleanValue)) return;   // 老師自己提早截止的不用再通知
   const rid = f.rid.stringValue, n = Number(f.count.integerValue), title = "第 " + f.no.integerValue + " 題《" + f.title.stringValue + "》";
   const due = new Date(new Date(first).getTime() + 24 * 60 * 60 * 1000), P = PropertiesService.getScriptProperties();
   const when = Utilities.formatDate(due, "Asia/Taipei", "M/d HH:mm");

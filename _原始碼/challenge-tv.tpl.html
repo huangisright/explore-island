@@ -52,7 +52,7 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { DAY, esc, phase, left, due, status, problem } from "./challenge-lib.js";
+import { DAY, brief, esc, phase, left, due, status, problem } from "./challenge-lib.js";
 const QR = `/*QR*/`;
 const db = getFirestore(initializeApp(window.ISLAND_FIREBASE));
 const st = document.getElementById("st"), o = new URLSearchParams(location.search).get("orient") || "", po = o.startsWith("portrait");
@@ -72,7 +72,7 @@ function draw() {
   const [a, b] = status(S), L = S.q.join("").length, f = !!S.fig;
   st.style.setProperty("--fs", `calc(${po ? (f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
   st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><span>第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，拍下你的想法<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
-    `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc((S.last.names || []).join("、"))}</b></div>` : ""}</div>`;
+    `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}</div>`;
 }
 let bell = 0;
 function hello() {

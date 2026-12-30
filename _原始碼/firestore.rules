@@ -199,7 +199,7 @@ service cloud.firestore {
     // ===== 挑戰拾光（challenge.html 學生、challenge-tv.html 電視、teacher.html 的分頁） =====
     //   資料說明見 challenge-lib.js。chal/now 不登入就讀得到（電視），所以只放題目、人數和「班級＋姓氏」
     function chNow() { return /databases/$(db)/documents/chal/now; }
-    function chOpen(s) { return s.out == false && (s.first == null || request.time < s.first + duration.value(24, 'h')); }
+    function chOpen(s) { return s.out == false && s.get('closed', false) != true && (s.first == null || request.time < s.first + duration.value(24, 'h')); }
     // 訪客：不在學生名單上的人，用「挑戰碼」（config/chal 的 code）加入 chal_guests/{email} { name, org, code, at }。只能交挑戰拾光，讀不到一線數光的任何資料
     function chGuest() { return /databases/$(db)/documents/chal_guests/$(myEmail()); }
     function guested() { return verified() && exists(chGuest()); }
