@@ -77,7 +77,7 @@ function draw() {
   if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span><span>' + today() + '</span><p class="quote">' + quote() + "</p></div>"; return; }
   const [a, b] = status(S), L = S.q.join("").length, f = !!(S.fig || S.img);
   st.style.setProperty("--fs", `calc(${po ? (L > 170 ? (f ? 2.9 : 3.5) : f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (L > 170 ? (f ? 1.5 : 1.7) : f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
-  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><p class="quote">${quote()}</p><span>${today()}　第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，用平板交<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
+  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><p class="quote">${quote()}</p><span>${today()}　第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，用平板交<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "登入以後<br>換你改一題"}</p></div></div>` +
     `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}</div>`;
 }
 let bell = 0;

@@ -10,7 +10,8 @@
      chal_guests/{email}     用挑戰碼加入的訪客 { name, org, code, at }，只有本人和老師讀得到；挑戰碼在 config/chal
      chal_authors/{email}    投稿題目的老師 { name, school, code, at }；出題碼在 config/chalq
      chal_offers/{id}        投稿 { email, name, school, t, q, a, src, key, pre, img, st: new／in／no, at }，只有投稿的人和老師讀得到
-     chal_roll/{rid}         解開的人（登入的學生看得到全名與合照）{ no, title, names, at, pic } */
+     chal_roll/{rid}         解開的人（登入的學生看得到全名與合照）{ no, title, q, fig, names, at, pic }
+     chal_mods/{rid}_{uid}   學生改題，說明見 challenge-mods.js；chal/now 的 mod 是「誰改的」（班級＋姓氏，學生同意才寫） */
 export const DAY = 24 * 60 * 60 * 1000;
 export const V = ["解出", "差一點", "還沒"];
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -81,7 +82,7 @@ const QUOTES = [
   ["知之為知之，不知為不知，是知也。", "《論語．為政》"]
 ];
 export const quote = (d = new Date()) => { const [q, by] = QUOTES[Math.floor(TW(d).getTime() / DAY) % QUOTES.length]; return `<q>${esc(q)}</q><cite>${esc(by)}</cite>`; };
-export const problem = s => `<h2>${esc(s.title)}</h2>${s.img ? `<img class="f" src="${esc(s.img)}" alt="題目附圖">` : figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}${s.out && s.src ? `<p class="src">出處：${esc(s.src)}</p>` : ""}`;      // 出處公布後才出現，免得先透露線索
+export const problem = s => `<h2>${esc(s.title)}</h2>${s.img ? `<img class="f" src="${esc(s.img)}" alt="題目附圖">` : figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}${s.mod ? `<p class="src">改題：${esc(s.mod)}</p>` : ""}${s.out && s.src ? `<p class="src">出處：${esc(s.src)}</p>` : ""}`;      // 出處公布後才出現，免得先透露線索
 /* 照片在瀏覽器裡縮小成 JPEG；limit 是 base64 字數上限（Firestore 一份文件 1 MB） */
 export function shrink(file, limit = 700000) {
   return new Promise((ok, bad) => {

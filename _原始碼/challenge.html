@@ -25,6 +25,8 @@ button{min-height:44px}
 .roll{list-style:none;margin:6px 0 0;padding:0}.roll li{border-top:1px dashed var(--edge);padding:10px 0}
 .roll img{display:block;max-width:100%;max-height:300px;border-radius:6px;margin-top:8px}
 h3{margin:0;font-size:19px}
+#mods h4{margin:18px 0 0}#mods .field{display:grid;gap:4px;margin:12px 0;font-weight:700}#mods textarea,#mods select,#mods input[type=text]{font:inherit;font-weight:400;font-size:17px;width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--ink)}#mods fieldset{border:0;padding:0;margin:12px 0}#mods legend{font-weight:700;padding:0}#mods .ck{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:16px}#mods .ck input{width:20px;height:20px}#mods summary{cursor:pointer;min-height:36px}#mods .roll p{margin:6px 0 0;overflow-wrap:anywhere;clear:both}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:5px;background:var(--sand);font-size:14.5px}.tag.in{background:var(--grass)}.tag.fix{font-weight:700}
 .day{margin:2px 0 0;text-align:center;font-weight:700}
 .quote{margin:22px 0 0;text-align:center;font-size:18px;line-height:1.6}.quote q{quotes:"「" "」"}.quote cite{display:block;font-style:normal;font-size:14.5px;color:var(--ink-2)}
 /* 大螢幕（投影、電腦）才出現 QR，手機上不佔位置 */
@@ -43,6 +45,7 @@ h3{margin:0;font-size:19px}
 <div id="stat"></div>
 <div id="hand"></div>
 <section class="sketch2" id="roll" hidden></section>
+<section class="sketch2" id="mods" hidden></section>
 <p class="quote" id="quote"></p>
 <footer>黃士祐 老師（IsRight）</footer>
 </div>
@@ -50,10 +53,11 @@ h3{margin:0;font-size:19px}
 <script type="module">
 import { auth, db, login, logout, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
 import { esc, phase, left, status, problem, shrink, today, quote } from "./challenge-lib.js";
+import { modsUI } from "./challenge-mods.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const $ = i => document.getElementById(i), bar = authBar($("main"));
-let S, user = null, me = null, staff = "", mine = null, mineRid = "", edit = false, busy = false, err = "", last = "", draft = { pics: [], idea: "" };
+let S, mods = null, user = null, me = null, staff = "", mine = null, mineRid = "", edit = false, busy = false, err = "", last = "", draft = { pics: [], idea: "" };
 
 const dayline = () => { if ($("day").textContent !== today()) { $("day").textContent = today(); $("quote").innerHTML = quote(); } };
 dayline(); setInterval(dayline, 60000);
@@ -88,7 +92,7 @@ function guestForm(u) {
   });
 }
 onAuthStateChanged(auth, async u => {
-  user = u; me = null; staff = ""; mine = null; mineRid = ""; edit = false; err = ""; draft = { pics: [], idea: "" }; $("res").innerHTML = ""; $("roll").hidden = true;
+  user = u; me = null; staff = ""; mine = null; mineRid = ""; edit = false; err = ""; draft = { pics: [], idea: "" }; $("res").innerHTML = ""; $("roll").hidden = $("mods").hidden = true; mods = null;
   if (!u) { paintBar(); draw(); return; }
   bar.innerHTML = "<span>確認名單中…</span>";
   let r = await rosterOf(u), k = r ? "" : await staffRole(u);
@@ -121,9 +125,10 @@ async function loadResults() {
 async function loadRoll() {
   if ((!me && !staff) || (me && me.guest)) return; const u = user;      // 全名與合照只給學生和老師
   try {
-    const l = []; (await getDocs(collection(db, "chal_roll"))).forEach(d => l.push(d.data()));
+    const l = []; (await getDocs(collection(db, "chal_roll"))).forEach(d => l.push({ rid: d.id, ...d.data() }));
     if (user !== u) return;
     l.sort((a, b) => b.at.localeCompare(a.at));
+    (mods = mods || modsUI($("mods"), user, me)).load(l);
     $("roll").hidden = false;
     $("roll").innerHTML = "<h3>解開的人</h3>" + (l.length ? '<ul class="roll">' + l.map(r => `<li><b>第 ${esc(r.no)} 題《${esc(r.title)}》</b><br>${esc(r.names.join("、"))}${r.src ? `<br><span class="muted">出處：${esc(r.src)}</span>` : ""}${r.pic ? `<img src="${esc(r.pic)}" alt="合照">` : ""}</li>`).join("") + "</ul>" : '<p class="muted">第一個名字還空著。</p>');
   } catch (e) {}

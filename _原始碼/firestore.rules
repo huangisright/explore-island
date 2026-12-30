@@ -283,6 +283,29 @@ service cloud.firestore {
     match /chal_judge/{id} { allow read: if canView() || chHelp(); allow write: if isTeacher() || chHelp(); }
     match /chal_results/{uid}/items/{id} { allow read: if canView() || chHelp() || isOwner(uid); allow write: if isTeacher() || chHelp(); }
     match /chal_roll/{id} { allow read: if rostered() || canView() || chHelp(); allow write: if isTeacher() || chHelp(); }
+    // 學生改題 chal_mods/{rid}_{uid}（說明見 challenge-mods.js）：那一輪公布、進了 chal_roll 才能改；老師分享（st = ok）以前只有本人和老師讀得到。答案在 key/a，同學讀不到。訪客不能改也看不到
+    match /chal_mods/{id} {
+      function mRoll(r) { return /databases/$(db)/documents/chal_roll/$(r); }
+      function mOk(d) { return rostered() && d.uid == request.auth.uid && id == d.rid + '_' + request.auth.uid
+        && d.keys().hasOnly(['rid', 'no', 'title', 'uid', 'name', 'cls', 'kind', 'q', 'why', 'img', 'tv', 'st', 'at'])
+        && d.name == myRoster().get('name', '') && d.cls == myRoster().get('cls', '')
+        && exists(mRoll(d.rid)) && d.no == get(mRoll(d.rid)).data.no && d.title == get(mRoll(d.rid)).data.title
+        && d.st == 'new' && d.at == request.time && d.tv is bool
+        && chText(d, 'kind', 1, 20) && chText(d, 'q', 1, 200) && chText(d, 'why', 0, 100) && chText(d, 'img', 0, 320000); }
+      allow read: if canView() || chHelp() || (rostered() && (resource.data.uid == request.auth.uid || resource.data.st == 'ok'));
+      allow create: if mOk(request.resource.data);
+      allow update: if (resource.data.uid == request.auth.uid && resource.data.st in ['new', 'back'] && mOk(request.resource.data))
+        || ((isTeacher() || chHelp()) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'say', 'fix', 'ans', 'inb'])
+          && request.resource.data.st in ['ok', 'back', 'in']);
+      allow delete: if isTeacher() || (rostered() && resource.data.uid == request.auth.uid && resource.data.st in ['new', 'back']);
+      match /key/{k} {
+        function mMine() { return rostered() && id.matches('.*_' + request.auth.uid); }
+        allow read: if canView() || chHelp() || mMine();
+        allow create, update: if mMine() && k == 'a' && request.resource.data.keys().hasOnly(['a']) && chText(request.resource.data, 'a', 1, 500)
+          && getAfter(/databases/$(db)/documents/chal_mods/$(id)).data.st == 'new';
+        allow delete: if isTeacher() || (mMine() && get(/databases/$(db)/documents/chal_mods/$(id)).data.st in ['new', 'back']);
+      }
+    }
 
     // ===== IsRight 的教室（huangisright.github.io/room/）教師內容 =====
     //   room/{代號}-{第幾包}  { from 第一張是第幾頁, last 是不是最後一包, p:[圖檔…], updated }
