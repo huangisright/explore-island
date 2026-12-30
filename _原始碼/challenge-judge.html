@@ -57,14 +57,14 @@ import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-
 const $ = i => document.getElementById(i); let user = null;
 onAuthStateChanged(auth, async u => {
   user = u; stopChallenge(); $("who").innerHTML = "";
-  if (!u) { $("app").innerHTML = '<div class="gate"><p>請用黃老師幫你開通的 Google 帳號登入。</p><button class="p" id="in">用 Google 登入</button></div>'; $("in").onclick = () => login().catch(() => {}); return; }
+  if (!u) { $("app").innerHTML = '<div class="gate"><p>請用管理員幫你開通的 Google 帳號登入。</p><button class="p" id="in">用 Google 登入</button></div>'; $("in").onclick = () => login().catch(() => {}); return; }
   $("app").innerHTML = '<p class="gate muted">確認帳號中…</p>';
   let name = "", role = "";
   try { const d = await getDoc(doc(db, "chal_staff", emailOf(u))); if (d.exists()) { role = "helper"; name = d.data().name || ""; } else role = await staffRole(u); }
   catch (e) { if (user === u) $("app").innerHTML = '<p class="gate">確認不到帳號，請檢查網路後重新整理。</p>'; return; }
   if (user !== u) return;
   $("who").innerHTML = "<span>" + esc(name || emailOf(u)) + "</span><button>登出</button>"; $("who").querySelector("button").onclick = () => logout();
-  if (!role) { $("app").innerHTML = '<p class="gate">這個帳號還沒有開通：' + esc(emailOf(u)) + "<br>請把這個帳號告訴黃士祐老師，或登出換另一個帳號。</p>"; return; }
+  if (!role) { $("app").innerHTML = '<p class="gate">這個帳號還沒有開通：' + esc(emailOf(u)) + "<br>請把這個帳號告訴管理員，或登出換另一個帳號。</p>"; return; }
   $("app").innerHTML = '<div id="pane"></div>'; drawChallenge($("pane"), role, name);
 });
 </script>
