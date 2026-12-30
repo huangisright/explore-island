@@ -17,9 +17,12 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 .h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:calc(2*var(--u))}
 .h b{font-size:calc(2.7*var(--u));letter-spacing:.1em}
 .h{gap:calc(2.5*var(--u))}.h>span,.h>b{white-space:nowrap}
-.quote{flex:1;text-align:center;font-size:calc(1.6*var(--u));line-height:1.35}.quote q{quotes:"「" "」"}.quote cite{display:block;font-style:normal;font-size:calc(1.25*var(--u));opacity:.7}
+.quote{text-align:center;font-size:calc(1.6*var(--u));line-height:1.35}.quote q{quotes:"「" "」"}.quote cite{display:block;font-style:normal;font-size:calc(1.25*var(--u));opacity:.7}
 .none .quote{flex:none;margin-top:calc(4*var(--u));font-size:calc(2.2*var(--u))}
-.po .h{flex-wrap:wrap}.po .h .quote{order:3;flex:0 0 100%;font-size:calc(3*var(--u));margin-top:var(--v)}.po .h .quote cite{font-size:calc(2.3*var(--u))}
+.sky>div:first-child{flex:none;margin-right:calc(5*var(--u))}.sky .lst b{font-size:calc(2.4*var(--u))}.sky .lst.many b{font-size:calc(1.8*var(--u))}
+/* 名言放在最下面一行，和題目分開 */
+.sky .quote{position:absolute;left:0;right:0;bottom:calc(1.3*var(--v));padding:0 calc(3.4*var(--u))}.sky .quote cite{display:inline;margin-left:var(--u);opacity:.8}
+.po .sky .quote{font-size:calc(2.9*var(--u));bottom:var(--v)}.po .sky .quote cite{font-size:calc(2.4*var(--u))}
 .q{align-self:center;padding-bottom:calc(5*var(--u))}
 .q h2{font-size:calc(4.3*var(--u));line-height:1.35;margin-bottom:calc(1.4*var(--v))}
 .q p{font-size:var(--fs);line-height:1.55;margin-bottom:calc(.9*var(--v))}
@@ -31,7 +34,7 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 .qr{width:calc(18*var(--u));background:#fff;padding:var(--u);margin:0 auto;border:calc(.2*var(--u)) solid var(--ink)}
 .qr svg{display:block;width:100%;height:auto}
 .s p{font-size:calc(1.9*var(--u));line-height:1.45;margin-top:var(--v)}
-.sky{position:absolute;left:0;right:0;bottom:0;height:calc(23*var(--v));border-top:calc(.25*var(--u)) solid var(--ink);background:var(--grass);display:flex;align-items:center;justify-content:space-between;padding:0 calc(3.4*var(--u))}
+.sky{position:absolute;left:0;right:0;bottom:0;height:calc(23*var(--v));border-top:calc(.25*var(--u)) solid var(--ink);background:var(--grass);display:flex;align-items:center;justify-content:space-between;padding:0 calc(3.4*var(--u)) calc(3.6*var(--v))}
 .sky b{display:block;font-size:calc(3.4*var(--u));line-height:1.3}.sky span{font-size:calc(1.9*var(--u))}
 .sky .big{font-size:calc(5.6*var(--u));font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sun{position:absolute;bottom:calc(23*var(--v));width:calc(9*var(--u));height:calc(4.5*var(--u));overflow:hidden;transform:translateX(-50%)}
@@ -39,15 +42,16 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 .new{position:absolute;top:calc(3*var(--v));left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:var(--paper);font-size:calc(2.6*var(--u));font-weight:700;padding:calc(.6*var(--u)) calc(2.4*var(--u));border-radius:calc(4*var(--u))}
 .none{display:flex;height:100%;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .none b{font-size:calc(7*var(--u));letter-spacing:.1em}.none span{font-size:calc(2.6*var(--u))}
-.po .mv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto calc(19*var(--v));padding:calc(3*var(--v)) calc(6*var(--u)) 0;grid-row-gap:var(--v)}
+.po .mv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto calc(22*var(--v));padding:calc(3*var(--v)) calc(6*var(--u)) 0;grid-row-gap:var(--v)}
 .po .h{font-size:calc(3.6*var(--u))}.po .h b{font-size:calc(5*var(--u))}
 .po .q{padding-bottom:0}.po .q h2{font-size:calc(8*var(--u))}
 .po .q .f{float:none;display:block;width:calc(33*var(--u));margin:0 auto var(--v)}
 .po .s{display:flex;align-items:center;text-align:left;padding-bottom:calc(9*var(--u))}
 .po .qr{width:calc(32*var(--u));flex:none;margin:0 calc(5*var(--u)) 0 0}.po .s p{font-size:calc(4.2*var(--u))}
-.po .sky{height:calc(19*var(--v));padding:0 calc(6*var(--u));flex-direction:column;justify-content:center;align-items:flex-start}
+.po .sky{height:calc(22*var(--v));padding:0 calc(6*var(--u)) calc(4*var(--v));flex-direction:column;justify-content:center;align-items:flex-start}
 .po .sky b{font-size:calc(6.6*var(--u))}.po .sky span{font-size:calc(3.7*var(--u))}.po .sky .big{font-size:calc(10*var(--u));line-height:1.2}
-.po .sun{bottom:calc(19*var(--v));width:calc(16*var(--u));height:calc(8*var(--u))}.po .sun i{width:calc(16*var(--u));height:calc(16*var(--u))}
+.po .sun{bottom:calc(22*var(--v));width:calc(16*var(--u));height:calc(8*var(--u))}.po .sun i{width:calc(16*var(--u));height:calc(16*var(--u))}
+.po .sky>div:first-child{margin-right:0}.po .sky .lst{margin-top:var(--v)}.po .sky .lst span{font-size:calc(3.2*var(--u))}.po .sky .lst b{font-size:calc(4*var(--u))}.po .sky .lst.many b{font-size:calc(3*var(--u))}
 .po .new{font-size:calc(5*var(--u))}
 @media (prefers-reduced-motion:reduce){.mv{animation:none}}
 </style>
@@ -77,8 +81,8 @@ function draw() {
   if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span><span>' + today() + '</span><p class="quote">' + quote() + "</p></div>"; return; }
   const [a, b] = status(S), L = S.q.join("").length, f = !!(S.fig || S.img);
   st.style.setProperty("--fs", `calc(${po ? (L > 170 ? (f ? 2.9 : 3.5) : f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (L > 170 ? (f ? 1.5 : 1.7) : f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
-  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><p class="quote">${quote()}</p><span>${today()}</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，用平板交<br>答案和理由都要寫" : p === "review" ? "這一輪已經截止" : "登入以後<br>換你改一題"}</p></div></div>` +
-    `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}</div>`;
+  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><span>${today()}</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，用平板交<br>答案和理由都要寫" : p === "review" ? "這一輪已經截止" : "登入以後<br>換你改一題"}</p></div></div>` +
+    `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div class="lst${S.last.names.length > 4 ? " many" : ""}"><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}<p class="quote">${quote()}</p></div>`;
 }
 let bell = 0;
 function hello() {
