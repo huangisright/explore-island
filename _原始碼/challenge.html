@@ -25,6 +25,8 @@ button{min-height:44px}
 .roll{list-style:none;margin:6px 0 0;padding:0}.roll li{border-top:1px dashed var(--edge);padding:10px 0}
 .roll img{display:block;max-width:100%;max-height:300px;border-radius:6px;margin-top:8px}
 h3{margin:0;font-size:19px}
+.day{margin:2px 0 0;text-align:center;font-weight:700}
+.quote{margin:22px 0 0;text-align:center;font-size:18px;line-height:1.6}.quote q{quotes:"「" "」"}.quote cite{display:block;font-style:normal;font-size:14.5px;color:var(--ink-2)}
 /* 大螢幕（投影、電腦）才出現 QR，手機上不佔位置 */
 .scan{display:none}@media(min-width:760px){.show{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px;align-items:center}.scan{display:block;text-align:center}.scan svg{display:block;width:200px;height:200px;background:#fff}.scan p{margin:6px 0 0;font-weight:700}}
 .gf{display:grid;gap:10px;width:100%}.gf label{display:grid;gap:3px;font-weight:700}.isl-auth .gf input{font:inherit;font-size:17px;font-weight:400;min-height:44px;width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--edge);border-radius:5px;background:#fff;color:var(--ink)}
@@ -33,25 +35,28 @@ h3{margin:0;font-size:19px}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><h1>挑戰拾光</h1><p class="say">牆上一題，等你來解。</p></header>
+<header class="top"><h1>挑戰拾光</h1><p class="say">牆上一題，等你來解。</p><p class="day" id="day"></p></header>
 <div id="main"></div>
 <div id="res"></div>
 <div class="show"><section class="sketch prob" id="prob"><p class="muted">題目讀取中</p></section>
-<div class="scan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" class="segno"><path class="qrline" stroke="#000" d="M1 1.5h7m1 0h1m2 0h2m3 0h6m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h4m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m4 0h3m3 0h1m1 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m2 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m-31 1h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h2m2 0h2m2 0h2m1 0h4m-32 1h2m2 0h4m2 0h3m4 0h1m1 0h4m1 0h1m1 0h3m1 0h2m-33 1h1m1 0h1m1 0h2m3 0h1m2 0h1m2 0h1m2 0h3m2 0h2m2 0h1m1 0h1m1 0h1m-31 1h1m1 0h2m1 0h2m1 0h3m2 0h1m2 0h1m4 0h4m1 0h3m2 0h1m-33 1h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m4 0h1m4 0h1m1 0h1m-30 1h3m1 0h2m2 0h4m5 0h1m1 0h2m1 0h1m1 0h3m-29 1h1m1 0h2m1 0h1m2 0h1m2 0h3m1 0h2m3 0h3m1 0h3m2 0h2m-30 1h1m1 0h1m1 0h2m1 0h4m1 0h3m2 0h2m1 0h3m1 0h2m1 0h3m-31 1h3m1 0h1m2 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h4m1 0h2m2 0h1m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m10 0h3m1 0h2m-31 1h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m2 0h2m-30 1h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m7 0h2m-31 1h1m1 0h1m4 0h1m6 0h1m1 0h1m1 0h4m1 0h1m1 0h2m2 0h1m2 0h1m-31 1h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h2m1 0h1m4 0h2m1 0h2m-32 1h2m1 0h2m4 0h1m2 0h2m4 0h2m1 0h1m1 0h2m2 0h2m1 0h1m-32 1h1m1 0h7m2 0h2m2 0h1m1 0h1m1 0h1m2 0h7m2 0h2m-25 1h2m1 0h1m3 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h2m1 0h1m1 0h1m3 0h4m1 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h3m1 0h2m1 0h4m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h1m1 0h9m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h4m3 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m6 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-30 1h1m5 0h1m2 0h1m2 0h1m4 0h1m2 0h1m1 0h3m1 0h3m3 0h1m-33 1h7m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3"/></svg><p>掃這裡，用手機交</p></div></div>
+<div class="scan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" class="segno"><path class="qrline" stroke="#000" d="M1 1.5h7m1 0h1m2 0h2m3 0h6m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m6 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h4m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h1m1 0h1m2 0h1m1 0h5m1 0h1m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m4 0h3m3 0h1m1 0h1m-25 1h1m1 0h2m1 0h3m2 0h3m2 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h2m-31 1h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h1m1 0h2m2 0h2m2 0h2m1 0h4m-32 1h2m2 0h4m2 0h3m4 0h1m1 0h4m1 0h1m1 0h3m1 0h2m-33 1h1m1 0h1m1 0h2m3 0h1m2 0h1m2 0h1m2 0h3m2 0h2m2 0h1m1 0h1m1 0h1m-31 1h1m1 0h2m1 0h2m1 0h3m2 0h1m2 0h1m4 0h4m1 0h3m2 0h1m-33 1h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h4m2 0h1m4 0h1m4 0h1m1 0h1m-30 1h3m1 0h2m2 0h4m5 0h1m1 0h2m1 0h1m1 0h3m-29 1h1m1 0h2m1 0h1m2 0h1m2 0h3m1 0h2m3 0h3m1 0h3m2 0h2m-30 1h1m1 0h1m1 0h2m1 0h4m1 0h3m2 0h2m1 0h3m1 0h2m1 0h3m-31 1h3m1 0h1m2 0h1m2 0h2m1 0h4m1 0h1m1 0h1m2 0h4m1 0h2m2 0h1m-32 1h1m1 0h1m1 0h2m1 0h1m1 0h1m3 0h2m10 0h3m1 0h2m-31 1h1m2 0h1m2 0h2m3 0h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m1 0h1m2 0h2m-30 1h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h2m3 0h1m7 0h2m-31 1h1m1 0h1m4 0h1m6 0h1m1 0h1m1 0h4m1 0h1m1 0h2m2 0h1m2 0h1m-31 1h3m1 0h1m1 0h1m1 0h2m5 0h2m1 0h2m1 0h1m4 0h2m1 0h2m-32 1h2m1 0h2m4 0h1m2 0h2m4 0h2m1 0h1m1 0h2m2 0h2m1 0h1m-32 1h1m1 0h7m2 0h2m2 0h1m1 0h1m1 0h1m2 0h7m2 0h2m-25 1h2m1 0h1m3 0h2m2 0h1m1 0h1m1 0h2m3 0h2m-30 1h7m1 0h2m1 0h1m1 0h1m3 0h4m1 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h3m1 0h2m1 0h4m1 0h2m3 0h5m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h1m2 0h1m1 0h1m1 0h9m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h4m3 0h1m1 0h2m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m6 0h1m2 0h1m1 0h2m1 0h5m1 0h1m-30 1h1m5 0h1m2 0h1m2 0h1m4 0h1m2 0h1m1 0h3m1 0h3m3 0h1m-33 1h7m1 0h3m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h3"/></svg><p>掃這裡，用平板交</p></div></div>
 <div id="stat"></div>
 <div id="hand"></div>
 <section class="sketch2" id="roll" hidden></section>
+<p class="quote" id="quote"></p>
 <footer>黃士祐 老師（IsRight）</footer>
 </div>
 <script src="firebase-config.js"></script>
 <script type="module">
 import { auth, db, login, logout, ROLES, staffRole, rosterOf, canSelfJoin, authBar, joinForm } from "./island-cloud.js";
-import { esc, phase, left, status, problem, shrink } from "./challenge-lib.js";
+import { esc, phase, left, status, problem, shrink, today, quote } from "./challenge-lib.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { doc, getDoc, getDocs, setDoc, deleteDoc, collection, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const $ = i => document.getElementById(i), bar = authBar($("main"));
 let S, user = null, me = null, staff = "", mine = null, mineRid = "", edit = false, busy = false, err = "", last = "", draft = { pics: [], idea: "" };
 
+const dayline = () => { if ($("day").textContent !== today()) { $("day").textContent = today(); $("quote").innerHTML = quote(); } };
+dayline(); setInterval(dayline, 60000);
 function paintBar() {
   if (!user) { bar.innerHTML = '<span>登入以後才能交。可以用縣網帳號或自己的 Google 帳號。</span><button class="p">用 Google 登入</button>'; bar.querySelector("button").onclick = () => login().catch(() => {}); return; }
   bar.innerHTML = (staff ? "<span>" + ROLES[staff] + '帳號，這一頁不能交作答。</span>'

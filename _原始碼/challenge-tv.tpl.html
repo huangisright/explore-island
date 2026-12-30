@@ -16,12 +16,16 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 @keyframes d{0%,100%{transform:translate(0,0)}25%{transform:translate(calc(.5*var(--u)),calc(.3*var(--v)))}50%{transform:translate(0,calc(.6*var(--v)))}75%{transform:translate(calc(-.5*var(--u)),calc(.3*var(--v)))}}
 .h{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:calc(2*var(--u))}
 .h b{font-size:calc(2.7*var(--u));letter-spacing:.1em}
+.h{gap:calc(2.5*var(--u))}.h>span,.h>b{white-space:nowrap}
+.quote{flex:1;text-align:center;font-size:calc(1.6*var(--u));line-height:1.35}.quote q{quotes:"「" "」"}.quote cite{display:block;font-style:normal;font-size:calc(1.25*var(--u));opacity:.7}
+.none .quote{flex:none;margin-top:calc(4*var(--u));font-size:calc(2.2*var(--u))}
+.po .h{flex-wrap:wrap}.po .h .quote{order:3;flex:0 0 100%;font-size:calc(3*var(--u));margin-top:var(--v)}.po .h .quote cite{font-size:calc(2.3*var(--u))}
 .q{align-self:center;padding-bottom:calc(5*var(--u))}
 .q h2{font-size:calc(4.3*var(--u));line-height:1.35;margin-bottom:calc(1.4*var(--v))}
 .q p{font-size:var(--fs);line-height:1.55;margin-bottom:calc(.9*var(--v))}
 .q .f{float:right;width:calc(19*var(--u));margin:0 0 var(--v) calc(2*var(--u))}
 .q .src{font-size:calc(1.6*var(--u));opacity:.75}.po .q .src{font-size:calc(3*var(--u))}
-.q img.f{max-height:calc(42*var(--v));object-fit:contain}.po .q img.f{max-height:calc(24*var(--v))}
+.q img.f{max-height:calc(42*var(--v));object-fit:contain}.po .q img.f{max-height:calc(16*var(--v))}
 .m{font-family:"Times New Roman",serif}
 .s{align-self:center;text-align:center}
 .qr{width:calc(18*var(--u));background:#fff;padding:var(--u);margin:0 auto;border:calc(.2*var(--u)) solid var(--ink)}
@@ -54,11 +58,11 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { DAY, brief, esc, phase, left, due, status, problem } from "./challenge-lib.js";
+import { DAY, brief, esc, phase, left, due, status, problem, today, quote } from "./challenge-lib.js";
 const QR = `/*QR*/`;
 const db = getFirestore(initializeApp(window.ISLAND_FIREBASE));
 const st = document.getElementById("st"), o = new URLSearchParams(location.search).get("orient") || "", po = o.startsWith("portrait");
-let S, seen = null, last = "";
+let S, seen = null, last = "", day = "";
 function size() {
   const W = innerWidth, H = innerHeight, w = po ? H : W, h = po ? W : H;
   st.style.width = w + "px"; st.style.height = h + "px";
@@ -69,11 +73,11 @@ function size() {
 }
 const sunX = () => { const p = phase(S); return p === "open" ? 8 : p === "run" ? 8 + 84 * (S.first ? Math.max(0, 1 - (due(S) - Date.now()) / DAY) : 0) : 92; };
 function draw() {
-  const p = phase(S); last = p; st.className = po ? "po" : "";
-  if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span></div>'; return; }
+  const p = phase(S); last = p; day = today(); st.className = po ? "po" : "";
+  if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span><span>' + today() + '</span><p class="quote">' + quote() + "</p></div>"; return; }
   const [a, b] = status(S), L = S.q.join("").length, f = !!(S.fig || S.img);
-  st.style.setProperty("--fs", `calc(${po ? (f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
-  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><span>第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，拍下你的想法<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
+  st.style.setProperty("--fs", `calc(${po ? (L > 170 ? (f ? 2.9 : 3.5) : f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (L > 170 ? (f ? 1.5 : 1.7) : f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
+  st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><p class="quote">${quote()}</p><span>${today()}　第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，用平板交<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
     `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}</div>`;
 }
 let bell = 0;
@@ -89,7 +93,7 @@ onSnapshot(doc(db, "chal", "now"), d => {
 }, () => { const s = st.querySelector(".none span"); if (s) s.textContent = "連不上資料庫，一分鐘後再試"; setTimeout(() => location.reload(), 60000); });
 setInterval(() => {
   if (S === undefined) return;
-  if (phase(S) !== last) { draw(); return; }
+  if (phase(S) !== last || today() !== day) { draw(); return; }      // 過了半夜換日期和名言
   if (last === "run") { const t = document.getElementById("t"), s = st.querySelector(".sun"); if (t) t.textContent = left(S); if (s) s.style.left = sunX() + "%"; }
 }, 1000);
 /* 每天清晨重新載入一次，換上新版頁面；螢幕不要睡著 */
