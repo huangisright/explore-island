@@ -217,6 +217,30 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow delete: if isTeacher();
     }
+    // 其他老師投稿題目（challenge-offer.html）：第一次用「出題碼」（config/chalq 的 code）登記 chal_authors/{email}，目前只開放本校；投稿放 chal_offers，本人只讀得到自己的，讀不到題庫
+    function chAuthor() { return /databases/$(db)/documents/chal_authors/$(myEmail()); }
+    function chText(d, k, lo, hi) { return d[k] is string && d[k].size() >= lo && d[k].size() <= hi; }
+    function chOffer(d) { return verified() && exists(chAuthor()) && d.email == myEmail()
+      && d.keys().hasOnly(['email', 'name', 'school', 't', 'q', 'a', 'src', 'key', 'pre', 'img', 'st', 'at'])
+      && d.name == get(chAuthor()).data.name && d.school == get(chAuthor()).data.school && d.st == 'new' && d.at == request.time
+      && chText(d, 't', 1, 20) && chText(d, 'q', 1, 200) && chText(d, 'a', 1, 300) && chText(d, 'src', 1, 100)
+      && chText(d, 'key', 0, 1000) && chText(d, 'pre', 0, 30) && chText(d, 'img', 0, 320000); }
+    match /config/chalq { allow read, write: if isTeacher(); }
+    match /chal_authors/{email} {
+      allow get: if isTeacher() || (verified() && email == myEmail());
+      allow list, delete: if isTeacher();
+      allow create: if verified() && email == myEmail()
+        && request.resource.data.keys().hasOnly(['name', 'school', 'code', 'at'])
+        && chText(request.resource.data, 'code', 4, 20) && request.resource.data.code == get(/databases/$(db)/documents/config/chalq).data.code
+        && chText(request.resource.data, 'name', 1, 20) && request.resource.data.school == '金城國中'
+        && request.resource.data.at == request.time;
+    }
+    match /chal_offers/{id} {
+      allow read: if isTeacher() || (verified() && resource.data.email == myEmail());
+      allow create: if chOffer(request.resource.data);
+      allow update: if (resource.data.email == myEmail() && resource.data.st == 'new' && chOffer(request.resource.data))
+        || (isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st']) && request.resource.data.st in ['new', 'in', 'no']);
+    }
     match /chal/{id} {
       allow get: if id == 'now';
       allow create, delete: if isTeacher();

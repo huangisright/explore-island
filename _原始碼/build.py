@@ -387,7 +387,7 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     for c in BUILT:
         build_unit(src, out, c, content_dir)
-    for f in ["island-cloud.js", "firebase-config.js", "island-map.js", "upload.html", "comments.html", "comments-fs.js", "igp.js", "igp-template.json", "badges.js", "badges-ans.js", "badges.html", "challenge.html", "challenge-lib.js", "challenge-teacher.js"]:
+    for f in ["island-cloud.js", "firebase-config.js", "island-map.js", "upload.html", "comments.html", "comments-fs.js", "igp.js", "igp-template.json", "badges.js", "badges-ans.js", "badges.html", "challenge.html", "challenge-offer.html", "challenge-lib.js", "challenge-teacher.js"]:
         shutil.copy(os.path.join(HERE, f), os.path.join(out, f))
     build_geo(out)
     build_alg(out)

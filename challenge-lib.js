@@ -7,6 +7,8 @@
      chal_judge/{rid}_{uid}  老師還沒公布的判定 { v, say, by }，只有老師讀得到
      chal_results/{uid}/items/{rid}  公布後給學生本人看的 { no, title, v, say, at }
      chal_guests/{email}     用挑戰碼加入的訪客 { name, org, code, at }，只有本人和老師讀得到；挑戰碼在 config/chal
+     chal_authors/{email}    投稿題目的老師 { name, school, code, at }；出題碼在 config/chalq
+     chal_offers/{id}        投稿 { email, name, school, t, q, a, src, key, pre, img, st: new／in／no, at }，只有投稿的人和老師讀得到
      chal_roll/{rid}         解開的人（登入的學生看得到全名與合照）{ no, title, names, at, pic } */
 export const DAY = 24 * 60 * 60 * 1000;
 export const V = ["解出", "差一點", "還沒"];
@@ -57,7 +59,7 @@ export function figure(k) {
   }
   return "";
 }
-export const problem = s => `<h2>${esc(s.title)}</h2>${figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}`;
+export const problem = s => `<h2>${esc(s.title)}</h2>${s.img ? `<img class="f" src="${esc(s.img)}" alt="題目附圖">` : figure(s.fig)}${(s.q || []).map(x => `<p>${rich(x)}</p>`).join("")}`;
 /* 照片在瀏覽器裡縮小成 JPEG；limit 是 base64 字數上限（Firestore 一份文件 1 MB） */
 export function shrink(file, limit = 700000) {
   return new Promise((ok, bad) => {

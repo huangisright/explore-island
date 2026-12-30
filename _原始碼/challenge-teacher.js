@@ -7,7 +7,7 @@ const CSS = `.ch-sub{border-top:1px solid var(--edge);padding:16px 0}.ch-pics{di
 .ch-pics img{max-height:260px;max-width:100%;border:1px solid var(--edge);border-radius:5px;cursor:zoom-in}.ch-pics img.z{max-height:none;width:100%;cursor:zoom-out}
 .ch textarea{display:block;width:100%;font:inherit;color:var(--ink);padding:7px 9px;border:1px solid var(--edge);border-radius:5px;margin-top:3px}
 .ch button.on{background:var(--indigo);color:#fff;border-color:var(--indigo)}.ch .t{font-variant-numeric:tabular-nums}.ch h2{margin:2px 0;font-size:21px}.ch .warn{color:var(--orange);font-weight:700}
-.ch-q{display:flex;gap:10px;align-items:center;border-top:1px solid var(--edge);padding:5px 0}.ch-q span:nth-child(2){flex:1}.ch button{min-height:36px}.ch-pk{display:block;margin-bottom:4px;cursor:pointer}.ch-pk input{width:18px;height:18px;vertical-align:-3px}`;
+.ch-q{display:flex;gap:10px;align-items:center;border-top:1px solid var(--edge);padding:5px 0}.ch-q span:nth-child(2){flex:1}.ch textarea{min-height:0}.ch button{min-height:36px}.ch-pk{display:block;margin-bottom:4px;cursor:pointer}.ch-pk input{width:18px;height:18px;vertical-align:-3px}`;
 let box = null, unsub = null, timer = null;
 export function stopChallenge() { if (unsub) unsub(); unsub = null; clearInterval(timer); box = null; }
 
@@ -15,7 +15,7 @@ export function drawChallenge(pane, role) {
   stopChallenge(); box = pane; const my = pane, can = role === "admin" || role === "teacher";
   if (!document.getElementById("ch-css")) { const c = document.createElement("style"); c.id = "ch-css"; c.textContent = CSS; document.head.appendChild(c); }
   pane.innerHTML = '<div class="ch"><p class="muted">讀取中…</p></div>';
-  let S, bank = [], subs = [], J = {}, note = "", bad = "", busy = false, last = "", ask = "", saving = {}, guests = [], gcode = "", drop = "", end = false, bulk = "", pick = new Set();
+  let S, bank = [], subs = [], J = {}, note = "", bad = "", busy = false, last = "", ask = "", saving = {}, guests = [], gcode = "", authors = [], qcode = "", offers = [], O = {}, no = "", drop = "", end = false, bulk = "", pick = new Set();
   const now = doc(db, "chal", "now"), $ = s => my.querySelector(s), alive = () => box === my && my.isConnected;
   const cur = () => bank.find(b => S && b.id === S.pid);
 
@@ -24,6 +24,13 @@ export function drawChallenge(pane, role) {
     if (!can) return;
     const [c, g] = await Promise.all([getDoc(doc(db, "config", "chal")), getDocs(collection(db, "chal_guests"))]);
     gcode = c.exists() ? c.data().code || "" : ""; guests = []; g.forEach(d => guests.push({ id: d.id, ...d.data() }));
+  }
+  async function loadOffers() {
+    if (!can) return;
+    const [c, a, f] = await Promise.all([getDoc(doc(db, "config", "chalq")), getDocs(collection(db, "chal_authors")), getDocs(query(collection(db, "chal_offers"), where("st", "==", "new")))]);
+    qcode = c.exists() ? c.data().code || "" : ""; authors = []; a.forEach(d => authors.push({ id: d.id, ...d.data() })); offers = []; f.forEach(d => offers.push({ id: d.id, ...d.data() }));
+    offers.sort((x, y) => (x.at ? x.at.toMillis() : 0) - (y.at ? y.at.toMillis() : 0));
+    offers.forEach(x => { O[x.id] = O[x.id] || { t: x.t, q: x.q, a: x.a, key: x.key, pre: x.pre }; });
   }
   async function loadSubs() {
     if (!S) { subs = []; return; }
@@ -50,7 +57,7 @@ export function drawChallenge(pane, role) {
     const p = phase(S), [a, b] = status(S), q = cur(), top = scrollY; last = p;
     let h = note ? '<p role="status"><b>' + esc(note) + "</b></p>" : "";
     h += `<div class="card">${S ? `<span class="muted">第 ${esc(S.no)} 題${q ? "，" + esc(q.pre) : ""}</span><h2>${esc(S.title)}</h2>` : ""}<b>${esc(a)}${p === "run" ? '，還有 <span class="t" id="ch-t">' + left(S) + "</span>" : ""}</b><div class="muted">${esc(b)}</div>` +
-      (q ? `<details><summary>答案與判讀重點</summary><p><b>答案：</b>${rich(q.a)}</p><p><b>關鍵：</b>${rich(q.key)}</p><p><b>判讀重點：</b>${rich(q.c)}</p></details>` : "") +
+      (q ? `<details><summary>答案與判讀重點</summary><p><b>答案：</b>${rich(q.a)}</p><p><b>關鍵：</b>${rich(q.key)}</p><p><b>判讀重點：</b>${rich(q.c)}</p>${q.by ? `<p><b>投稿：</b>${esc(q.by)}　出處：${esc(q.src)}</p>` : ""}</details>` : "") +
       `<p class="muted">電視頁：<a href="challenge-tv.html" target="_blank">橫放</a>　<a href="challenge-tv.html?orient=portrait" target="_blank">直掛</a>　　<a href="challenge.html" target="_blank">學生頁</a></p></div>`;
     if (subs.length) {
       const lock = p !== "review" || !can;
@@ -63,6 +70,10 @@ export function drawChallenge(pane, role) {
     if (p === "out" && can) h += `<div class="card"><b>已經公布</b><p>學生看得到自己的結果，電視顯示解開的人。準備好就在下面換題。</p><label>合照（選填，只有登入的學生看得到）<br><input type="file" id="ch-pic" accept="image/*"></label></div>`;
     if (can) h += '<div class="card"><b>題目</b>' + (bank.length ? bank.map(x => `<div class="ch-q"><span>${esc(x.no)}</span><span>${esc(x.t)} <span class="muted">${esc(x.pre)}</span></span>${S && x.id === S.pid ? "<b>正在掛</b>" : ["none", "open", "out"].includes(p) ? (ask === x.id ? `<button class="p" data-put="${esc(x.id)}">確定換成這題</button>` : `<button data-ask="${esc(x.id)}">掛這題</button>`) : ""}</div>`).join("") : '<p class="muted">題庫還是空的。</p>') +
       (role === "admin" ? '<p><label class="muted">匯入題庫檔 challenge-bank.json（含答案，匯入後只有老師讀得到）<br><input type="file" id="ch-bank" accept=".json"></label></p>' : "") + "</div>";
+    if (can) h += `<div class="card"><b>老師投稿的題目（${offers.length} 題待看）</b><p class="muted">投稿頁：<a href="challenge-offer.html" target="_blank">challenge-offer.html</a>　把網址和出題碼給本校要投稿的老師。目前只開放本校，出題碼請不要給外校。</p>` + offers.map(x => `<div class="ch-sub"><span class="muted">${esc(x.name)}（${esc(x.school)}）　出處：${esc(x.src)}</span>${x.img ? `<div class="ch-pics"><img src="${esc(x.img)}" alt="附圖，點一下放大"></div>` : ""}` +
+        [["t", "題目名稱", 1, 20], ["q", "題目內容", 4, 200], ["a", "答案", 2, 300], ["key", "解法或關鍵", 2, 1000], ["pre", "適合年級", 1, 30]].map(([k, n, r, m]) => `<label class="muted">${n}<textarea data-o="${esc(x.id)}" data-f="${k}" rows="${r}" maxlength="${m}">${esc(O[x.id][k])}</textarea></label>`).join("") +
+        `<div class="row">${role === "admin" ? `<button class="p" data-in="${esc(x.id)}">收進題庫</button>` : ""}${no === x.id ? `<button data-nope="${esc(x.id)}">確定不收</button>` : `<button data-no="${esc(x.id)}">不收</button>`}</div></div>`).join("") +
+      `<div class="ch-sub"><p>出題碼：<b class="t">${qcode ? esc(qcode) : "還沒有設（老師還不能投稿）"}</b></p><div class="row"><input id="ch-qcode" maxlength="20" placeholder="新的出題碼，至少 4 個字" aria-label="新的出題碼" autocomplete="off"><button id="ch-setq">更新</button></div>${authors.length ? '<p class="muted">登記過的老師：' + authors.map(a => esc(a.name) + "（" + esc(a.school) + "）").join("、") + "</p>" : ""}</div></div>`;
     if (can) h += `<div class="card"><b>訪客</b><p>挑戰碼：<b class="t">${gcode ? esc(gcode) : "還沒有設（訪客加入不了）"}</b></p><p class="muted">不在學生名單上的人，用 Google 登入再輸入挑戰碼，就能交挑戰拾光。他們進不了一線數光。換了挑戰碼，已經加入的訪客不受影響。</p>
       <div class="row"><input id="ch-code" maxlength="20" placeholder="新的挑戰碼，至少 4 個字" aria-label="新的挑戰碼" autocomplete="off"><button id="ch-setc">更新</button>${gcode ? '<button id="ch-offc">先不收新訪客</button>' : ""}</div>` +
       guests.map(g => `<div class="ch-q"><span></span><span>${esc(g.name)}（${esc(g.org)}） <span class="muted">${esc(g.id)}</span></span>${drop === g.id ? `<button class="p" data-gone="${esc(g.id)}">確定移除</button>` : `<button data-drop="${esc(g.id)}">移除</button>`}</div>`).join("") + "</div>";
@@ -79,6 +90,21 @@ export function drawChallenge(pane, role) {
     if ($("#ch-offc")) $("#ch-offc").onclick = () => setCode("", "先不收新訪客了，要再開放就設一組新的挑戰碼。");
     my.querySelectorAll("[data-drop]").forEach(b => b.onclick = () => { drop = b.dataset.drop; draw(); });
     my.querySelectorAll("[data-gone]").forEach(b => b.onclick = async () => { const id = b.dataset.gone; try { await deleteDoc(doc(db, "chal_guests", id)); guests = guests.filter(g => g.id !== id); note = "移除了。要防止他再加入，請換一組挑戰碼。"; } catch (e) { note = "沒有移除成功。"; } drop = ""; draw(); });
+    if ($("#ch-setq")) $("#ch-setq").onclick = async () => { const c = $("#ch-qcode").value.trim(); if (c.length < 4) note = "出題碼至少要 4 個字。"; else try { await setDoc(doc(db, "config", "chalq"), { code: c }); qcode = c; note = "出題碼換好了。"; } catch (e) { note = "出題碼沒有存成功（" + (e.code || e.message) + "）。"; } draw(); };
+    my.querySelectorAll("[data-o]").forEach(t => t.oninput = () => { O[t.dataset.o][t.dataset.f] = t.value; });
+    my.querySelectorAll("[data-no]").forEach(b => b.onclick = () => { no = b.dataset.no; draw(); });
+    my.querySelectorAll("[data-nope]").forEach(b => b.onclick = async () => { const id = b.dataset.nope; try { await updateDoc(doc(db, "chal_offers", id), { st: "no" }); offers = offers.filter(x => x.id !== id); note = "這題不收，投稿的老師會看到「這次沒有用上」。"; } catch (e) { note = "沒有存成功，請再按一次。"; } no = ""; draw(); });
+    my.querySelectorAll("[data-in]").forEach(b => b.onclick = async () => {
+      const x = offers.find(y => y.id === b.dataset.in), o = O[x.id], q = o.q.split("\n").map(s => s.trim()).filter(Boolean); if (busy) return;
+      if (!o.t.trim() || !q.length || !o.a.trim()) { note = "題目名稱、內容、答案都要有。"; draw(); return; }
+      busy = true;
+      try {
+        await loadBank(); const n = Math.max(0, ...bank.map(y => y.no)) + 1, w = writeBatch(db);
+        w.set(doc(db, "chal_bank", "p" + String(n).padStart(2, "0")), { no: n, t: o.t.trim(), lv: 1, pre: o.pre.trim(), q, fig: "", img: x.img || "", a: o.a.trim(), key: o.key.trim(), c: "", src: x.src, by: x.name + "（" + x.school + "）" });
+        w.update(doc(db, "chal_offers", x.id), { st: "in" }); await w.commit(); offers = offers.filter(y => y !== x); await loadBank(); note = "收進題庫了，是第 " + n + " 題。";
+      } catch (e) { note = "沒有收進去（" + (e.code || e.message) + "），請再按一次。"; }
+      busy = false; draw();
+    });
     if ($("#ch-ask")) $("#ch-ask").onclick = () => { end = true; draw(); };
     if ($("#ch-keep")) $("#ch-keep").onclick = () => { end = false; draw(); };
     if ($("#ch-end")) $("#ch-end").onclick = async () => { end = false; try { await updateDoc(now, { closed: true }); note = "截止了，可以開始判定。"; } catch (e) { note = "沒有截止成功（" + (e.code || e.message) + "）。"; } draw(); };
@@ -102,7 +128,7 @@ export function drawChallenge(pane, role) {
       const f = await getDoc(now), n = f.exists() ? f.data() : null;       // 按下去的前一刻可能剛好有人交了
       if (n && n.count && !n.out) throw { message: "剛剛有人交了作答，先等這一輪結束" };
       const b = writeBatch(db);
-      b.set(now, { rid: newRid(id), pid: id, no: x.no, title: x.t, q: x.q, fig: x.fig || "", since: serverTimestamp(), round: 1, first: null, count: 0, out: false, solved: [], last: n && n.out ? { title: n.title, names: n.solved } : n && n.last || null });
+      b.set(now, { rid: newRid(id), pid: id, no: x.no, title: x.t, q: x.q, fig: x.fig || "", img: x.img || "", since: serverTimestamp(), round: 1, first: null, count: 0, out: false, solved: [], last: n && n.out ? { title: n.title, names: n.solved } : n && n.last || null });
       await b.commit(); note = "已經掛上《" + x.t + "》。";
     } catch (e) { note = "沒有換題：" + (e.code || e.message); }
     ask = ""; busy = false; draw();
@@ -136,13 +162,13 @@ export function drawChallenge(pane, role) {
     } catch (x) { note = "沒有匯入：" + (x.code || x.message); }
     draw();
   }
-  Promise.all([loadBank(), loadGuests()]).catch(() => { note = "題庫或訪客名單讀不到，請重新整理。"; }).then(() => {
+  Promise.all([loadBank(), loadGuests(), loadOffers()]).catch(() => { note = "題庫、投稿或訪客名單讀不到，請重新整理。"; }).then(() => {
     if (!alive()) return;
     unsub = onSnapshot(now, async d => {
       const old = S; S = d.exists() ? d.data() : null;
       if (old && (!S || old.rid !== S.rid)) { subs = []; J = {}; pick = new Set(); bulk = ""; end = false; }
       if (S && S.count && (!old || old.rid !== S.rid || old.count !== S.count)) { try { await loadSubs(); } catch (e) { note = "作答讀不到，請重新整理。"; } }
-      if (!busy && !(document.activeElement && (document.activeElement.dataset.r || ["ch-code", "ch-bulk"].includes(document.activeElement.id)))) draw();
+      if (!busy && !(document.activeElement && (document.activeElement.dataset.r || document.activeElement.dataset.o || ["ch-code", "ch-qcode", "ch-bulk"].includes(document.activeElement.id)))) draw();
     }, e => { my.innerHTML = '<p class="muted">讀不到挑戰拾光（' + esc(e.code || "") + "）。</p>"; });
   });
   timer = setInterval(async () => {

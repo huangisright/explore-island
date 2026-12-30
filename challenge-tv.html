@@ -20,6 +20,7 @@ html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);f
 .q h2{font-size:calc(4.3*var(--u));line-height:1.35;margin-bottom:calc(1.4*var(--v))}
 .q p{font-size:var(--fs);line-height:1.55;margin-bottom:calc(.9*var(--v))}
 .q .f{float:right;width:calc(19*var(--u));margin:0 0 var(--v) calc(2*var(--u))}
+.q img.f{max-height:calc(42*var(--v));object-fit:contain}.po .q img.f{max-height:calc(24*var(--v))}
 .m{font-family:"Times New Roman",serif}
 .s{align-self:center;text-align:center}
 .qr{width:calc(18*var(--u));background:#fff;padding:var(--u);margin:0 auto;border:calc(.2*var(--u)) solid var(--ink)}
@@ -69,7 +70,7 @@ const sunX = () => { const p = phase(S); return p === "open" ? 8 : p === "run" ?
 function draw() {
   const p = phase(S); last = p; st.className = po ? "po" : "";
   if (p === "none") { st.innerHTML = '<div class="none"><b>挑戰拾光</b><span>下一題準備中</span></div>'; return; }
-  const [a, b] = status(S), L = S.q.join("").length, f = !!S.fig;
+  const [a, b] = status(S), L = S.q.join("").length, f = !!(S.fig || S.img);
   st.style.setProperty("--fs", `calc(${po ? (f && L > 110 ? 3.4 : L > 125 || f ? 4 : 4.7) : (f && L > 110 ? 1.8 : L > 125 ? 2 : 2.4)}*var(--u))`);
   st.innerHTML = `<div class="mv"><div class="h"><b>挑戰拾光</b><span>第 ${esc(S.no)} 題</span></div><div class="q">${problem(S)}</div><div class="s"><div class="qr">${QR}</div><p>${p === "open" || p === "run" ? "掃這裡，拍下你的想法<br>寫到一半也可以交" : p === "review" ? "這一輪已經截止" : "下一題快來了"}</p></div></div>` +
     `<div class="sun" style="left:${sunX()}%"><i></i></div><div class="sky"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${p === "run" ? `<div class="big" id="t">${left(S)}</div>` : S.last && p === "open" ? `<div><span>上一題《${esc(S.last.title)}》解開的人</span><b>${esc(brief(S.last.names))}</b></div>` : ""}</div>`;
