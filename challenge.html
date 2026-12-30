@@ -149,7 +149,7 @@ function draw() {
     return;
   }
   if (!open) { H.innerHTML = ""; return; }
-  H.innerHTML = `<div class="sketch2"><h3>交出你的想法</h3><p class="muted">解到一半也可以交，老師會回你一句話。照片上不要寫名字。</p>${imgs(draft.pics, !busy)}` +
+  H.innerHTML = `<div class="sketch2"><h3>交出你的想法</h3><p class="muted">答案和理由都寫好再交，老師會回你一句話。照片上不要寫名字。</p>${imgs(draft.pics, !busy)}` +
     (draft.pics.length < 3 && !busy ? `<label class="drop">${draft.pics.length ? "再加一張（最多 3 張）" : "拍照或選照片（必填，1～3 張）"}<input type="file" id="f" accept="image/*" multiple></label>` : "") +
     `<div class="field"><label for="idea">最關鍵的一步是什麼？<span class="muted">可以不寫</span></label><input type="text" id="idea" maxlength="60" value="${esc(draft.idea)}"${busy ? " disabled" : ""}></div><p class="warn" id="err" role="alert">${esc(err)}</p><button class="p" id="go"${busy ? " disabled" : ""}>${busy ? "交出去中，先不要關掉…" : mine ? "換成這一份" : "交出去"}</button></div>`;
   $("idea").oninput = e => { draft.idea = e.target.value; };

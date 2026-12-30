@@ -29,13 +29,14 @@ export function left(s, now = Date.now()) {
   const n = s.first ? Math.min(86400, Math.max(0, Math.ceil((due(s) - now) / 1000))) : 86400, p = x => String(x).padStart(2, "0");
   return p(Math.floor(n / 3600)) + ":" + p(Math.floor(n / 60) % 60) + ":" + p(n % 60);
 }
-export const daysUp = (s, now = Date.now()) => s.since ? Math.max(1, Math.floor((now - ms(s.since)) / DAY) + 1) : 1;
+/* 哪一天掛上的，只給老師看 */
+export const upOn = s => { const t = new Date((ms(s.since) || Date.now()) + 8 * 3600000); return (t.getUTCMonth() + 1) + "/" + t.getUTCDate() + " 掛上"; };
 /* 電視放不下太多名字：超過 12 位只列前 10 位，完整名單在登入後的榮譽榜 */
 export const brief = l => (l = l || []).length > 12 ? l.slice(0, 10).join("、") + " 等 " + l.length + " 人" : l.join("、");
 export function status(s) {
   const p = phase(s);
   if (p === "none") return ["還沒有題目", "掛上題目以後，就會出現在這裡"];
-  if (p === "open") return s.round > 1 ? ["還沒有人解開", "上一輪都收到老師的回應了，換你試試"] : ["等第一個人來解", "已經掛了 " + daysUp(s) + " 天"];
+  if (p === "open") return s.round > 1 ? ["還沒有人解開", "上一輪都收到老師的回應了，換你試試"] : ["等你來解", "第一份交來以後，倒數 24 小時"];
   if (p === "run") return [s.count + " 個人交了", "倒數結束前都還可以交"];
   if (p === "review") return ["老師正在看", "一共 " + s.count + " 份作答"];
   return ["解開了", brief(s.solved)];

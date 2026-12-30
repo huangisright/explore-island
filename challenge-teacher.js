@@ -1,6 +1,6 @@
 /* ===== 挑戰拾光：老師頁的分頁（teacher.html「挑戰拾光」），也給協同老師頁 challenge-judge.html 用（role = helper） ===== */
 import { db, emailOf, auth } from "./island-cloud.js";
-import { V, esc, rich, phase, left, status, label, shrink } from "./challenge-lib.js";
+import { V, esc, rich, phase, left, status, upOn, label, shrink } from "./challenge-lib.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const CSS = `.ch-sub{border-top:1px solid var(--edge);padding:16px 0}.ch-pics{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
@@ -109,7 +109,7 @@ export function drawChallenge(pane, role, name) {
     if (!alive()) return;
     const p = phase(S), [a, b] = status(S), q = cur(), top = scrollY; last = p;
     let h = note ? '<p role="status"><b>' + esc(note) + "</b></p>" : "";
-    h += `<div class="card">${S ? `<span class="muted">第 ${esc(S.no)} 題${q ? "，" + esc(q.pre) : ""}</span><h2>${esc(S.title)}</h2>` : ""}<b>${esc(a)}${p === "run" ? '，還有 <span class="t" id="ch-t">' + left(S) + "</span>" : ""}</b><div class="muted">${esc(b)}</div>` +
+    h += `<div class="card">${S ? `<span class="muted">第 ${esc(S.no)} 題${q ? "，" + esc(q.pre) : ""}</span><h2>${esc(S.title)}</h2>` : ""}<b>${esc(a)}${p === "run" ? '，還有 <span class="t" id="ch-t">' + left(S) + "</span>" : ""}</b><div class="muted">${esc(b)}${p === "open" ? "　" + upOn(S) : ""}</div>` +
       (q ? `<details><summary>答案與判讀重點</summary><p><b>答案：</b>${rich(q.a)}</p><p><b>關鍵：</b>${rich(q.key)}</p><p><b>判讀重點：</b>${rich(q.c)}</p>${q.src ? `<p><b>出處：</b>${esc(q.src)}（公布後才會顯示給學生）</p>` : ""}${q.by ? `<p><b>投稿：</b>${esc(q.by)}</p>` : ""}</details>` : "") +
       `<p class="muted">電視頁：<a href="challenge-tv.html" target="_blank">橫放</a>　<a href="challenge-tv.html?orient=portrait" target="_blank">直掛</a>　　<a href="challenge.html" target="_blank">學生頁</a></p></div>`;
     if (subs.length) {
