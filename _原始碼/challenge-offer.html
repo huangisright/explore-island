@@ -33,7 +33,7 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/fi
 import { doc, getDoc, getDocs, setDoc, collection, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const $ = i => document.getElementById(i), bar = authBar($("main"));
 const SCHOOL = "金城國中";      // 目前只開放本校老師；要開放外校時，這裡和規則的 chal_authors 一起改
-const ST = { new: "等黃老師看", in: "收進題庫了", no: "這次沒有用上" };
+const ST = { new: "等管理員看", in: "收進題庫了", no: "這次沒有用上" };
 /* [欄位, 名稱, 字數上限, 必填, 多行, 說明] */
 const F = [["t", "題目名稱", 20, 1, 0, ""], ["q", "題目內容", 200, 1, 1, "200 字以內，電視才放得下；要分段就換行"], ["a", "答案", 300, 1, 1, ""], ["src", "出處", 100, 1, 0, "自編，或改編自哪裡"], ["key", "解法或關鍵", 1000, 0, 1, ""], ["pre", "適合年級", 30, 0, 0, "例：八上（乘法公式）"]];
 let user = null, me = null, list = [], cur = null, d = {}, busy = false, msg = "";
@@ -44,7 +44,7 @@ function paint() {
   bar.querySelector("button").onclick = () => user ? logout() : login().catch(() => {});
 }
 function first(u) {
-  bar.innerHTML = '<form class="fm"><b>第一次來，請填一次</b><label>姓名<input id="n" maxlength="20" autocomplete="name"></label><label>出題碼<input id="c" maxlength="20" autocomplete="off"></label><p class="muted">出題碼請問黃士祐老師。姓名只有黃老師看得到，不會公開。下次登入就不用再填。</p><p class="warn" id="m" role="alert"></p><div class="bt"><button class="p" id="k">開始投稿</button><button type="button" id="x">換帳號</button></div></form>';
+  bar.innerHTML = '<form class="fm"><b>第一次來，請填一次</b><label>姓名<input id="n" maxlength="20" autocomplete="name"></label><label>出題碼<input id="c" maxlength="20" autocomplete="off"></label><p class="muted">出題碼請問管理員。姓名只有管理員看得到，不會公開。下次登入就不用再填。</p><p class="warn" id="m" role="alert"></p><div class="bt"><button class="p" id="k">開始投稿</button><button type="button" id="x">換帳號</button></div></form>';
   $("x").onclick = () => logout();
   bar.querySelector("form").onsubmit = async e => {
     e.preventDefault(); const name = $("n").value.trim(), school = SCHOOL, code = $("c").value.trim();
@@ -61,7 +61,7 @@ async function load() {
   draw();
 }
 function draw() {
-  $("form").innerHTML = '<div class="sketch2"><h3>' + (cur ? "修改投稿" : "投稿一題") + '</h3><p class="muted">題目會公開顯示在電視上，請確認可以公開使用。答案和解法只有黃老師看得到。</p>' +
+  $("form").innerHTML = '<div class="sketch2"><h3>' + (cur ? "修改投稿" : "投稿一題") + '</h3><p class="muted">題目會公開顯示在電視上，請確認可以公開使用。答案和解法只有管理員看得到。</p>' +
     F.map(([k, n, max, must, big, tip]) => `<div class="field"><label for="f-${k}">${n} <span class="${must ? "req" : "muted"}">${must ? "必填" : "可以不填"}</span>${tip ? ' <span class="muted">' + tip + "</span>" : ""}</label>${big ? `<textarea id="f-${k}" rows="${k === "q" ? 5 : 3}" maxlength="${max}">${esc(d[k])}</textarea>` : `<input type="text" id="f-${k}" maxlength="${max}" value="${esc(d[k])}">`}</div>`).join("") +
     `<div class="field"><label for="f-img">附圖 <span class="muted">可以不放，最多一張</span></label>${d.img ? `<img class="pv" src="${esc(d.img)}" alt="附圖"><button id="noimg">拿掉這張圖</button>` : '<input type="file" id="f-img" accept="image/*">'}</div>` +
     `<p class="warn" id="msg" role="alert">${esc(msg)}</p><div class="bt"><button class="p" id="go"${busy ? " disabled" : ""}>${busy ? "送出中…" : cur ? "存成這一份" : "送出"}</button>${cur ? '<button id="stop">不改了</button>' : ""}</div></div>`;
@@ -83,7 +83,7 @@ async function send() {
     const o = { email: u.email.toLowerCase(), name: me.name, school: me.school, img: d.img, st: "new", at: serverTimestamp() }; F.forEach(([k]) => { o[k] = d[k].trim(); });
     const r = cur ? doc(db, "chal_offers", cur) : doc(collection(db, "chal_offers"));
     await Promise.race([setDoc(r, o), new Promise((_, no) => setTimeout(no, 30000))]);
-    const was = cur; blank(); msg = was ? "改好了。" : "收到了，謝謝您。黃老師看過後，下面會顯示結果。";
+    const was = cur; blank(); msg = was ? "改好了。" : "收到了，謝謝您。管理員看過後，下面會顯示結果。";
   } catch (e) { msg = e && e.code === "permission-denied" ? "沒有送出去：這一題可能已經看過了。請重新整理。" : "沒有送出去，內容還在。請確認網路，再按一次。"; }
   busy = false; if (user === u) await load();
 }
