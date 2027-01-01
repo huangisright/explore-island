@@ -561,9 +561,9 @@ input[type=range]{accent-color:var(--ink)}
   <a href="#lab6">費馬</a>
 </nav>
 
-<!-- ================= 支點一 ================= -->
+<!-- ================= 重點一 ================= -->
 <section id="p1">
-  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　同餘是一種等號</div>
+  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>重點一　同餘是一種等號</div>
   <h2>把無限多個整數，壓成 <i>m</i> 個抽屜</h2>
   <p class="lede">現在是星期三，100 天後是星期幾？你算 100 ÷ 7 ＝ 14 餘 2，然後往後數 2 天。<b>只用到餘數 2。</b></p>
   <p>只留餘數、不管商，數線就捲成一個只有 <i>m</i> 個位置的圈。落在同一個位置的數當成同一類，記作 <span class="mono">a ≡ b (mod m)</span>，意思是 <i>m</i> 整除 <span class="mono">a − b</span>。</p>
@@ -862,9 +862,9 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-foot">動手之後回答：<b>−7 在 mod 5 底下落在哪一欄？</b> 餘數要在 0 到 <i>m</i>−1 之間，每個數才<b>只有一個餘數</b>。</div>
 </div>
 
-<!-- ================= 支點二 ================= -->
+<!-- ================= 重點二 ================= -->
 <section id="p2">
-  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　除法要有條件</div>
+  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>重點二　除法要有條件</div>
   <h2>加、減、乘都搬得進來，除法不行</h2>
   <p class="lede">若 <span class="mono">a ≡ b</span> 且 <span class="mono">c ≡ d</span>，那麼 <span class="mono">a＋c ≡ b＋d</span>、<span class="mono">a−c ≡ b−d</span>、<span class="mono">ac ≡ bd</span>。乘法那一條的證明只用到<b>分配律</b>。</p>
   <p>但是 <span class="mono">6×2 ≡ 6×7 (mod 10)</span> 成立，<span class="mono">2 ≡ 7 (mod 10)</span> 卻不成立。所以<b>只有和 <i>m</i> 互質的 <i>c</i> 才能消去</b>。下面這一站來看為什麼。</p>
@@ -901,9 +901,9 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-foot">試試 <b>3 · mod 10</b>：每個點都只有一條線進來，所以可以消去。再試 <b>4 · mod 12</b>：12 個點只會到其中 3 個。<b>乘法把不同的數送到同一個地方，就沒辦法反過來做。</b></div>
 </div>
 
-<!-- ================= 支點三 ================= -->
+<!-- ================= 重點三 ================= -->
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　捲起來就有週期</div>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>重點三　捲起來就有週期</div>
   <h2>圈上只有 <i>m</i> 個位置，一直走一定會重複</h2>
   <p class="lede">2 的次方除以 10 的餘數是 2, 4, 8, 6, 2, 4, 8, 6⋯⋯ 週期 4。所以 <span class="mono">2¹⁰⁰</span> 的個位數不必算 31 位數，只要算 100 ÷ 4。</p>
   <p>週期和底數、模數都有關。模數是質數的時候，可以用費馬小定理來說明。</p>

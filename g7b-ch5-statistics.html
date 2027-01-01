@@ -647,7 +647,7 @@ input[type=range]{accent-color:var(--ink)}
 </nav>
 
 <section id="p1">
-  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　部分與全部</div>
+  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>重點一　部分與全部</div>
   <h2>圓形圖畫的是「占全部的幾分之幾」</h2>
   <p class="lede">把全部當成一整個圓（360°、100％），每一類切多大的扇形：圓心角 ＝ 360° × 這一類占全部的比。所以各部分加起來一定剛好是全部，一個人只能算在一塊裡。</p>
 </section>
@@ -962,7 +962,7 @@ input[type=range]{accent-color:var(--ink)}
 </div>
 
 <section id="p2">
-  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　橫軸是數線</div>
+  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>重點二　橫軸是數線</div>
   <h2>分組會丟掉什麼；直方圖為什麼要黏在一起</h2>
   <p class="lede">次數分配表把資料分成等寬的區間，丟掉每個人確切的值，留下每一段有幾人。直方圖的橫軸是一條數線，區間一段接一段，長條一定要黏在一起；長條圖的橫軸只是幾個類別。</p>
 </section>
@@ -1009,9 +1009,9 @@ input[type=range]{accent-color:var(--ink)}
 </div>
 
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　三種代表</div>
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>重點三　三種代表</div>
   <h2>平均是平分、中位數是中間的人、眾數是最多人的那格</h2>
-  <p class="lede">平均數是蹺蹺板的支點：每個數與平均的差加起來一定是 0，所以一個人坐得很遠，支點就被拉過去。中位數只看排在中間的是誰；眾數只看哪一格最多人。三個數回答的問題不同。</p>
+  <p class="lede">平均數是蹺蹺板的支點：每個數與平均的差加起來一定是 0，所以一個人坐得很遠，重點就被拉過去。中位數只看排在中間的是誰；眾數只看哪一格最多人。三個數回答的問題不同。</p>
 </section>
 
 <div class="lab" id="lab5">
@@ -1414,7 +1414,7 @@ function l5draw() {
   for (let v = Math.ceil((lo - pad) / step) * step; v <= hi + pad; v += step) g += L(X(v), oy, X(v), oy + 4, CINK, 1) + T(X(v), oy + 17, r2(v));
   const lv = {};
   [...a].sort((x, y) => x - y).forEach(v => { const k = Math.round(X(v) / 9); lv[k] = (lv[k] || 0) + 1; g += '<circle cx="' + X(v).toFixed(1) + '" cy="' + (oy - 8 - 9 * (lv[k] - 1)).toFixed(1) + '" r="4" style="fill:' + CIN + '"/>'; });
-  // 支點三角形
+  // 重點三角形
   g += '<path d="M' + X(mu).toFixed(1) + ',' + (oy + 2) + ' l-9,16 l18,0 Z" style="fill:' + CORG + '"/>';
   g += L(X(mu), 22, X(mu), oy, CORG, 1.5, "5 4") + T(X(mu), 16, "平均 " + fmt(mu), { c: CORG, cls: "lbl" });
   g += L(X(md), 40, X(md), oy, CGRN, 1.5, "2 3") + T(X(md), 34, "中位數 " + fmt(md), { c: CGRN, cls: "lbl", a: Math.abs(X(md) - X(mu)) < 70 ? (md < mu ? "end" : "start") : "middle" });

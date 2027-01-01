@@ -564,9 +564,9 @@ input[type=range]{accent-color:var(--ink)}
   <a href="#lab5">代進去看看</a>
 </nav>
 
-<!-- ================= 支點一 ================= -->
+<!-- ================= 重點一 ================= -->
 <section id="p1">
-  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>支點一　尾巴推到無窮遠</div>
+  <div class="pillar-tag" style="color:var(--indigo)"><span class="dot" style="background:var(--indigo)"></span>重點一　尾巴推到無窮遠</div>
   <h2>無限長的式子，可以有一個很短的名字</h2>
   <p class="lede">乘開就看得到：<span class="mono">(1 − x)(1 ＋ x ＋ ⋯ ＋ xⁿ) ＝ 1 − xⁿ⁺¹</span>。除了 1 以外，<b>只剩一條尾巴</b>。</p>
   <p>讓 <i>n</i> 一直變大，尾巴 <span class="mono">xⁿ⁺¹</span> 就被推到越來越後面的格子。指定任何一格，只要 <i>n</i> 夠大，<b>尾巴就在那一格的後面</b>。於是 <span class="mono">(1−x)(1＋x＋x²＋⋯) ＝ 1</span>，我們就把那一整串叫做 <span class="mono">1/(1−x)</span>。</p>
@@ -860,15 +860,15 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-foot">中間的每一格都是 0：乘 1 抄一次、乘 (−x) 往右移一格再抄一次，<b>上下錯開一格，剛好一對一相消</b>。剩下的只有頭的 1 和尾的 −xⁿ⁺¹，尾巴會越推越遠。</div>
 </div>
 
-<!-- ================= 支點二 ================= -->
+<!-- ================= 重點二 ================= -->
 <section id="p2">
-  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>支點二　錯開再相減</div>
+  <div class="pillar-tag" style="color:var(--orange)"><span class="dot" style="background:var(--orange)"></span>重點二　錯開再相減</div>
   <h2>遞迴關係，就是「減完之後歸零」</h2>
   <p class="lede">上卷做過「錯開一格再<b>相加</b>」，得到巴斯卡三角。這裡改成錯開再<b>相減</b>。</p>
   <p>費氏數列滿足 <span class="mono">Fₙ − Fₙ₋₁ − Fₙ₋₂ ＝ 0</span>。把 <span class="mono">F(x)</span> 往右移一格、移兩格，三列對齊相減，除了第一格以外<b>每一格都歸零</b>，因為每一格算的就是那個遞迴式。於是 <span class="mono">F(x)(1 − x − x²) ＝ x</span>，也就是 <span class="mono">F(x) ＝ x/(1−x−x²)</span>。這就是費氏數列的生成函數。</p>
 </section>
 
-<!-- LAB 3（費氏逼出器，排在支點二後） -->
+<!-- LAB 3（費氏逼出器，排在重點二後） -->
 <div class="lab" id="lab3">
   <div class="lab-head">
     <span class="lab-no">2</span>
@@ -929,9 +929,9 @@ input[type=range]{accent-color:var(--ink)}
   <div class="lab-foot">「湊不出來」就是<b>那一格的係數等於 0</b>。試試 3 與 5：湊不出來的是 1、2、4、7，最大的是 7，剛好 3×5−3−5。</div>
 </div>
 
-<!-- ================= 支點三 ================= -->
+<!-- ================= 重點三 ================= -->
 <section id="p3">
-  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>支點三　一種零件，一個括號
+  <div class="pillar-tag" style="color:var(--green)"><span class="dot" style="background:var(--green)"></span>重點三　一種零件，一個括號
   </div>
   <h2>分割數：數字一大就很難列完</h2>
   <p class="lede">把 <i>n</i> 拆成正整數的和（不管順序）有幾種？拆法就是「用了幾個 1、幾個 2、幾個 3⋯⋯」，所以<b>每一種零件給一個括號</b>。</p>
@@ -970,7 +970,7 @@ input[type=range]{accent-color:var(--ink)}
     <div class="subhd">歐拉怎麼把「好像」變成「一定」</div>
     <div class="eqbig">1 ＋ x<sup>k</sup> ＝ (1 − x<sup>2k</sup>) / (1 − x<sup>k</sup>)</div>
     <p>把相異的每一個括號都換掉，整個乘積變成 <span class="mono">(1−x²)(1−x⁴)(1−x⁶)⋯</span> 除以 <span class="mono">(1−x)(1−x²)(1−x³)⋯</span>。<b>上面是偶數，下面是全部</b>，約掉之後，剩下的是只有奇數的那些。</p>
-    <p class="hint">而那個換分數的技巧，就是支點一那個等式取 <i>n</i> ＝ 1，再把 <i>x</i> 換成 <span class="mono">xᵏ</span>。</p>
+    <p class="hint">而那個換分數的技巧，就是重點一那個等式取 <i>n</i> ＝ 1，再把 <i>x</i> 換成 <span class="mono">xᵏ</span>。</p>
   </div>
   <div class="lab-foot">驗一百個 <i>n</i> 還不能確定每個 <i>n</i> 都一樣；約分之後，就<b>證明了兩種拆法一定一樣多</b>。</div>
 </div>
